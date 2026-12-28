@@ -2,7 +2,7 @@
   /* The logo's green on white and warm ivory. */
   --green:#273825;--green-hover:#3f5a3c;--ivory:#f3f0ea;
   --page:#fff;--panel:var(--ivory);--tile:var(--ivory);--ink:var(--green);--muted:#5a6456;--border:rgba(39,56,37,.24);
-  --error:#a32a20;--shade:rgba(21,31,20,.9);--shade-middle:rgba(21,31,20,.58);--shade-light:rgba(21,31,20,.1);
+  --error:#a32a20;--shade:rgba(0,0,0,.72);--shade-middle:rgba(0,0,0,.4);--shade-light:transparent;
   --page-gutter:clamp(24px,4.5vw,80px);--section-gap:clamp(72px,8vw,128px);--header-height:150px;
   --radius:12px;--radius-panel:20px;--panel-heading:clamp(27px,2.3vw,34px);
   --font-sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--ease:cubic-bezier(.2,.7,.2,1);
@@ -21,31 +21,25 @@ em{font-style:normal}
 .button-primary{background:var(--green);color:#fff}
 .button-primary:hover{background:var(--green-hover)}
 /* Over a photo, a thin light edge keeps the green button easy to see. */
-.home-hero .button-primary,.is-clear .button-primary{border-color:rgba(255,255,255,.55)}
+.home-hero .button-primary{border-color:rgba(255,255,255,.55)}
 .button-outline{border-color:currentColor}
 .button-outline:hover{background:#fff;color:var(--green)}
 
 /* Header */
 .site-header{position:fixed;inset:0 0 auto;z-index:100;padding-top:env(safe-area-inset-top);background:rgba(255,255,255,var(--solid,1));color:var(--green);border-bottom:1px solid rgba(39,56,37,calc(var(--solid,1)*.24));transition:color .25s}
-.site-header:before{content:'';position:absolute;inset:0 0 -40px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(21,31,20,.5),rgba(21,31,20,.42) 70%,transparent);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
-.site-header.is-clear:before{opacity:1;visibility:visible}
-.site-header.is-clear{color:#fff}
+.site-header:before{content:'';position:absolute;inset:0 0 -30px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.42) 75%,transparent);opacity:0;transition:opacity .25s}
+.site-header.is-clear:before{opacity:1}
 .header-top{height:96px;padding-inline:var(--page-gutter);display:flex;align-items:center;gap:24px}
-/* The whole logo stays green. Over a photo, a soft light behind it keeps it readable. */
-.brand{position:relative;display:flex;flex-shrink:0}
-.brand:before{content:'';position:absolute;inset:-34px -56px -22px -72px;z-index:-1;background:radial-gradient(closest-side,rgba(255,255,255,.82) 35%,rgba(255,255,255,.45) 65%,transparent);pointer-events:none;opacity:0;transition:opacity .25s}
-.is-clear .brand:before{opacity:1}
+/* Logo, menu and icons are green over photos too, so the photo needs no dark shadow, only a little light. */
+.brand{display:flex;flex-shrink:0}
 .brand img{width:auto;height:84px}
 .header-search{flex:1;min-width:0;height:46px;display:flex;align-items:center;border:1px solid #8b9488;border-radius:12px;background:#fff;transition:background .25s,border-color .25s}
 .header-search:focus-within{border-color:var(--green)}
-.is-clear .header-search:focus-within{border-color:#fff}
 .header-search input:focus-visible{outline:0}
 .header-search input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--green);padding:0 16px;font-size:16px;outline-offset:0}
 .header-search input::placeholder{color:var(--muted);opacity:1}
 .header-search input::-webkit-search-cancel-button{display:none}
-.is-clear .header-search{background:rgba(21,31,20,.45);border-color:rgba(255,255,255,.75)}
-.is-clear .header-search input,.is-clear .header-search input::placeholder{color:#fff}
-.is-clear .header-search .icon-button,.is-clear .header-links>*+*{border-color:rgba(255,255,255,.45)}
+.is-clear .header-search{background:rgba(255,255,255,.88)}
 .header-search .icon-button{height:44px;border-left:1px solid var(--border)}
 .header-cta{min-height:46px;padding-block:8px;white-space:nowrap}
 .header-links{display:flex;align-items:center}
@@ -58,7 +52,8 @@ em{font-style:normal}
 .icon-button.menu-toggle{display:none}
 .menu-lines{display:flex;flex-direction:column;gap:7px}
 .menu-lines span{display:block;width:24px;height:1.5px;background:currentColor}
-.product-nav{height:54px;padding-inline:var(--page-gutter);background:rgba(39,56,37,var(--solid,1));color:#fff}
+.product-nav{height:54px;padding-inline:var(--page-gutter);background:var(--green);color:#fff;transition:background .25s,color .25s}
+.is-clear .product-nav{background:transparent;color:var(--green)}
 .product-nav>ul{height:100%;display:flex;justify-content:space-between;gap:12px;list-style:none;margin:0;padding:0}
 .product-nav>ul>li{position:relative;display:flex;align-items:center}
 .product-nav>ul>li>a{display:flex;align-items:center;height:100%;font-size:14px;font-weight:500;white-space:nowrap}
@@ -79,7 +74,7 @@ em{font-style:normal}
 .photo-panel{position:relative;isolation:isolate;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;background:var(--green);color:#fff}
 .photo-panel>img{object-fit:cover;z-index:-2}
 /* The store sign is right of the middle of the photo. This centers it on a phone, where only a third of the photo fits. */
-.photo-storefront>img{object-position:76.5% 35%}
+.photo-storefront.photo-storefront>img{object-position:76.5% 35%}
 .photo-panel:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--shade),var(--shade-middle) 30%,var(--shade-light) 65%)}
 .photo-panel-copy{width:100%;padding:0 var(--page-gutter) clamp(48px,8vh,92px)}
 .photo-panel-copy p{margin-top:12px;max-width:480px;font-size:18px;line-height:1.5;color:var(--ivory)}
@@ -120,7 +115,7 @@ button,select,input,textarea{border-radius:0}
 button{color:inherit}
 a,button{touch-action:manipulation}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);outline-offset:5px}
-.is-clear :focus-visible,.product-nav>ul>li>:focus-visible,.home-hero :focus-visible,.photo-panel :focus-visible,.editorial-hero :focus-visible,.site-footer :focus-visible{outline-color:#fff}
+.site-header:not(.is-clear) .product-nav>ul>li>:focus-visible,.home-hero :focus-visible,.photo-panel :focus-visible,.editorial-hero :focus-visible,.site-footer :focus-visible{outline-color:#fff}
 p{margin:0}
 svg{width:24px;height:24px;flex-shrink:0}
 .section{padding-inline:var(--page-gutter)}
@@ -137,7 +132,7 @@ svg{width:24px;height:24px;flex-shrink:0}
 .icon-button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;background:transparent}
 .muted{color:var(--muted)}
 .page-main{padding-top:var(--header-height)}
-.hero-shade{position:absolute;inset:0;background:linear-gradient(0deg,var(--shade),var(--shade-middle) 40%,var(--shade-light) 80%);z-index:-1}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,.28) 45%,transparent 75%),radial-gradient(80% 80% at 0 70%,rgba(0,0,0,.45),transparent);z-index:-1}
 .faq-section{border-top:1px solid var(--border);padding-block:var(--section-gap);display:grid;grid-template-columns:1fr 1.1fr;gap:10%}
 .faq-section h2{margin:24px 0}
 .faq-list details{border-top:1px solid var(--border)}
@@ -408,7 +403,7 @@ summary::-webkit-details-marker{display:none}
 /* Home page opening photo */
 .home-hero{position:relative;isolation:isolate;min-height:max(100svh,700px);display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--header-height) + 28px) var(--page-gutter) 0;overflow:hidden;background:var(--green);color:#fff}
 .home-hero>img{object-fit:cover;object-position:center 61%;z-index:-2}
-.home-hero:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,23,13,.2),rgba(14,23,13,.12) 30%,rgba(14,23,13,.3) 50%,rgba(14,23,13,.8)),linear-gradient(90deg,rgba(10,20,10,.45),transparent 80%)}
+.home-hero:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,.28) 45%,transparent 72%),radial-gradient(80% 75% at 0 75%,rgba(0,0,0,.4),transparent)}
 .hero-location{display:flex;align-items:center;gap:12px;margin-bottom:22px;letter-spacing:.14em}
 .hero-location:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 1.5px #fff}
 .home-hero h1{font-size:clamp(46px,min(15.3vw,max(60px,7.5vw),15svh),120px);line-height:1;letter-spacing:-.055em}

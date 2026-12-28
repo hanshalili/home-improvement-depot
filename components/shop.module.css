@@ -59,7 +59,7 @@
 .receive label{border-radius:var(--radius);display:flex;flex:1;align-items:center;gap:10px;min-height:50px;padding:0 16px;border:1px solid var(--border);background:#fff;font-size:15px}
 .receive input{width:18px;height:18px;accent-color:var(--green)}
 .drawer{position:fixed;inset:0 0 0 auto;width:min(480px,100vw);height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:var(--ink)}
-.drawer::backdrop{background:rgba(21,31,20,.55)}
+.drawer::backdrop{background:rgba(0,0,0,.45)}
 .drawer[open]{animation:slide .25s var(--ease)}
 @keyframes slide{from{transform:translateX(100%)}}
 .drawerPanel{display:flex;flex-direction:column;height:100%}

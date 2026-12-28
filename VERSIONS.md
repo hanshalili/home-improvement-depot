@@ -19,6 +19,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-13-ready-to-launch](https://github.com/hanshalili/home-improvement-depot/tree/version-13-ready-to-launch) | **Live since December 28, 2026.** One calm headline style, sharper photos and matching boxes on every page, full sizes in the cart and quote, and a launch setup for quote requests with no samples |
 | [version-14-search-and-storefront](https://github.com/hanshalili/home-improvement-depot/tree/version-14-search-and-storefront) | No orange outline on the search box, and the whole store sign shows in the storefront photo on every screen |
 | [version-15-green](https://github.com/hanshalili/home-improvement-depot/tree/version-15-green) | Green instead of orange everywhere, and the opening screen with the location, the italic headline and the scroll line |
+| [version-16-clean-photos](https://github.com/hanshalili/home-improvement-depot/tree/version-16-clean-photos) | No green shadow or tint on the photos, and green menu words over them |
 
 ## Pictures
 
@@ -132,6 +133,15 @@ Before on the left, after on the right.
 <img src="docs/versions/version-15-home-page-after.jpg" width="49%" alt="Version 15: Home page, after">
 <img src="docs/versions/version-15-product-page-before.jpg" width="49%" alt="Version 15: Product page, before">
 <img src="docs/versions/version-15-product-page-after.jpg" width="49%" alt="Version 15: Product page, after">
+
+### Version 16
+
+Before on the left, after on the right.
+
+<img src="docs/versions/version-16-home-page-before.jpg" width="49%" alt="Version 16: Home page, before">
+<img src="docs/versions/version-16-home-page-after.jpg" width="49%" alt="Version 16: Home page, after">
+<img src="docs/versions/version-16-about-page-before.jpg" width="49%" alt="Version 16: About page, before">
+<img src="docs/versions/version-16-about-page-after.jpg" width="49%" alt="Version 16: About page, after">
 
 ## Go back
 
