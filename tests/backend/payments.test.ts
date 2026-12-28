@@ -144,6 +144,67 @@ test("valid signed paid webhooks confirm exactly once and browser return cannot 
   assert.ok(!JSON.stringify(stored).includes("payment_intent"));
 });
 
+test("signed retries with formatting, key order, and pending-webhook changes acknowledge the same event without mutation",async()=>{
+  const created=quote();enabled();const {session}=await checkout(created);const signed=event(session);
+  await handle(signed);
+  const originalEvent=getDatabase().prepare("SELECT * FROM payment_events WHERE event_id=?").get(signed.value.id);
+  const originalQuote=getDatabase().prepare("SELECT * FROM payment_quotes WHERE id=?").get(created.quote.id);
+  const variants=[
+    JSON.stringify({...signed.value,pending_webhooks:3},null,2),
+    JSON.stringify({pending_webhooks:0,data:{object:Object.fromEntries(Object.entries(signed.value.data.object).reverse())},created:signed.value.created,livemode:false,type:signed.value.type,object:signed.value.object,id:signed.value.id}),
+  ];
+  for(const body of variants){
+    const signature=new Stripe("sk_test_synthetic_only").webhooks.generateTestHeaderString({payload:body,secret:webhookSecret});
+    const result=await processPaymentWebhook(Buffer.from(body),signature,{retrieveSession:async()=>{throw new Error("A settled duplicate must not request provider verification again.");}});
+    assert.deepEqual(result,{received:true,duplicate:true});
+    assert.deepEqual(getDatabase().prepare("SELECT * FROM payment_events WHERE event_id=?").get(signed.value.id),originalEvent,"retain the first delivery's audit hash");
+    assert.deepEqual(getDatabase().prepare("SELECT * FROM payment_quotes WHERE id=?").get(created.quote.id),originalQuote);
+  }
+  assert.equal(getDatabase().prepare("SELECT COUNT(*) AS n FROM audit_events WHERE action='payment.confirmed'").get()?.n,1);
+});
+
+test("persisted event IDs still reject changed type, resource, mode, and invalid signatures",async()=>{
+  const created=quote();enabled();const {session}=await checkout(created);const signed=event(session);
+  await handle(signed);
+  const snapshot=getDatabase().prepare("SELECT * FROM payment_events WHERE event_id=?").get(signed.value.id);
+  const variants=[
+    {value:{...signed.value,type:"checkout.session.expired"},status:409},
+    {value:{...signed.value,data:{object:{...signed.value.data.object,id:"cs_test_different_resource"}}},status:409},
+    {value:{...signed.value,livemode:true},status:400},
+  ];
+  for(const variant of variants){
+    const body=JSON.stringify(variant.value);
+    const signature=new Stripe("sk_test_synthetic_only").webhooks.generateTestHeaderString({payload:body,secret:webhookSecret});
+    await assert.rejects(()=>processPaymentWebhook(Buffer.from(body),signature,{retrieveSession:async()=>{throw new Error("Conflicting duplicates must not reach the provider.");}}),(error)=>error instanceof ApiError&&error.status===variant.status);
+  }
+  await assert.rejects(()=>processPaymentWebhook(signed.raw,"invalid-signature"),(error)=>error instanceof ApiError&&error.status===400);
+  assert.deepEqual(getDatabase().prepare("SELECT * FROM payment_events WHERE event_id=?").get(signed.value.id),snapshot);
+  assert.equal(getDatabase().prepare("SELECT COUNT(*) AS n FROM audit_events WHERE action='payment.confirmed'").get()?.n,1);
+  assert.equal(publicPaymentQuote(created.token).status,"paid");
+});
+
+test("overlapping signed deliveries with different JSON settle one event transactionally",{timeout:5000},async()=>{
+  const created=quote();enabled();const {session}=await checkout(created);const signed=event(session);
+  const alternate=JSON.stringify({...signed.value,pending_webhooks:2},null,2);
+  const alternateSignature=new Stripe("sk_test_synthetic_only").webhooks.generateTestHeaderString({payload:alternate,secret:webhookSecret});
+  let arrivals=0,release!:()=>void;
+  const gate=new Promise<void>((resolve)=>{release=resolve;});
+  const retrieveSession=async()=>{
+    if(++arrivals===2)release();
+    await gate;
+    return signed.value.data.object as Stripe.Checkout.Session;
+  };
+  const results=await Promise.all([
+    processPaymentWebhook(signed.raw,signed.signature,{retrieveSession}),
+    processPaymentWebhook(Buffer.from(alternate),alternateSignature,{retrieveSession}),
+  ]);
+  assert.equal(arrivals,2,"both deliveries passed the initial absence check before provider retrieval finished");
+  assert.equal(results.filter((result)=>result.duplicate).length,1);
+  assert.equal(results.filter((result)=>result.paid).length,1);
+  assert.equal(getDatabase().prepare("SELECT COUNT(*) AS n FROM payment_events").get()?.n,1);
+  assert.equal(getDatabase().prepare("SELECT COUNT(*) AS n FROM audit_events WHERE action='payment.confirmed'").get()?.n,1);
+});
+
 test("bad signatures, tampered payloads, and mismatched quote amounts never confirm payment",async()=>{
   const created=quote();enabled();const {session}=await checkout(created);
   const valid=event(session);

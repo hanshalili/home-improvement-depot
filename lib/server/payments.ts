@@ -1,7 +1,7 @@
 import Stripe from "stripe";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
-import { getDatabase, transaction } from "./db";
+import { getDatabase, transaction, type Database } from "./db";
 import { ApiError } from "./errors";
 import { decryptPrivateData, encryptPrivateData } from "./privacy";
 import { runtimeConfiguration } from "./runtime-config";
@@ -163,9 +163,19 @@ export async function processPaymentWebhook(raw:Buffer,signature:string,options:
   if(typeof event.id!=="string"||!/^evt_[A-Za-z0-9_-]{1,250}$/.test(event.id)||typeof event.type!=="string"||!event.data?.object)throw new ApiError(400,"Invalid payment event structure.");
   if(event.livemode!==(config.mode==="live"))throw new ApiError(400,"The payment event environment does not match.");
   const hash=digest(raw.toString("utf8"));
-  const prior=getDatabase().prepare("SELECT payload_hash FROM payment_events WHERE event_id=?").get(event.id) as {payload_hash:string}|undefined;
-  if(prior){if(prior.payload_hash!==hash)throw new ApiError(409,"This event identifier was already used.");return {received:true,duplicate:true};}
   const supported=["checkout.session.completed","checkout.session.async_payment_succeeded","checkout.session.async_payment_failed","checkout.session.expired"];
+  const alreadyProcessed=(db:Database):boolean=>{
+    const prior=db.prepare(`SELECT e.event_type,e.quote_id,q.stripe_session_id AS resource_id
+      FROM payment_events e LEFT JOIN payment_quotes q ON q.id=e.quote_id WHERE e.event_id=?`)
+      .get(event.id) as {event_type:string;quote_id:string|null;resource_id:string|null}|undefined;
+    if(!prior)return false;
+    // Signature and environment were verified above. Stripe retries can change
+    // JSON formatting and delivery counters; event identity stays unchanged.
+    const sameResource=!supported.includes(event.type)||(prior.quote_id!==null&&prior.resource_id===(event.data.object as {id?:string}).id);
+    if(prior.event_type!==event.type||!sameResource)throw new ApiError(409,"This event identifier was already used for a different payment event.");
+    return true;
+  };
+  if(alreadyProcessed(getDatabase()))return {received:true,duplicate:true};
   let currentSession:Stripe.Checkout.Session|null=null;
   if(supported.includes(event.type)){
     const sessionId=(event.data.object as Stripe.Checkout.Session).id;
@@ -175,8 +185,7 @@ export async function processPaymentWebhook(raw:Buffer,signature:string,options:
     if(currentSession.id!==sessionId)throw new ApiError(422,"The provider returned a different payment session.");
   }
   return transaction((db)=>{
-    const prior=db.prepare("SELECT payload_hash FROM payment_events WHERE event_id=?").get(event.id) as {payload_hash:string}|undefined;
-    if(prior){if(prior.payload_hash!==hash)throw new ApiError(409,"This event identifier was already used.");return {received:true,duplicate:true};}
+    if(alreadyProcessed(db))return {received:true,duplicate:true};
     if(!supported.includes(event.type)){
       db.prepare("INSERT INTO payment_events(event_id,payload_hash,event_type,applied,created_at) VALUES(?,?,?,0,?)").run(event.id,hash,event.type,now);
       return {received:true,ignored:true};

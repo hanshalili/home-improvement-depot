@@ -121,7 +121,12 @@ export class Store {
 }
 
 const worker = {
-  async fetch(request: Request, _environment: Environment, context: Context): Promise<Response> {
+  async fetch(request: Request, environment: Environment, context: Context): Promise<Response> {
+    const url = new URL(request.url);
+    const canonical = environment.APP_ORIGIN ? new URL(environment.APP_ORIGIN) : null;
+    if (canonical && url.hostname === `www.${canonical.hostname}`) {
+      return Response.redirect(`${canonical.origin}${url.pathname}${url.search}`, 308);
+    }
     const headers = new Headers(request.headers);
     // Cloudflare replaces CF-Connecting-IP at ingress. Do not accept competing
     // client-supplied proxy identities; local workerd may legitimately omit it.

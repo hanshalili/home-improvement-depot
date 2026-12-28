@@ -1,66 +1,92 @@
 # Home Improvement Depot
 
-An owner-ready showroom redesign with a cinematic storefront, 128 source-backed product pages, quote selections, design-appointment requests, and a protected owner workspace.
+A full-stack showroom for exploring home finishes, planning a project, and paying an owner-approved quote.
+
+**[Explore the live website →](https://thehomeimprovementdepot.com)**
+
+![Home Improvement Depot homepage with its original colored logo and showroom photography](docs/previews/home-desktop.png)
+
+<details>
+<summary>View the mobile layout</summary>
+
+<img src="docs/previews/home-mobile.png" width="360" alt="Mobile storefront with responsive navigation and product collections">
+
+</details>
+
+## Features
+
+- **128 product pages** across six collections, with original store photography.
+- **Saved selections** and quote or design-appointment requests.
+- **Protected owner workspace** for inquiries, product visibility, and approved payment requests.
+- **Stripe hosted Checkout** for fixed-price quotes and deposits, with verified, idempotent webhooks.
+- **Responsive, accessible navigation** with keyboard support and reduced-motion behavior.
+- **Encrypted inquiries and recovery backups**, plus canonical metadata and a 140-page sitemap.
+
+Payments currently use Stripe's **sandbox**. Real charges require the store's verified live merchant account. Appointment requests require staff confirmation.
+
+## Tech stack
+
+| Layer | Tools |
+| --- | --- |
+| Interface | Next.js 16, React 19, TypeScript, CSS |
+| Backend | Next.js route handlers, Zod, SQLite |
+| Live hosting | Cloudflare Workers Free, SQLite Durable Objects, vinext/Vite |
+| Payments | Stripe Checkout and signed webhooks |
+| Verification | Node.js tests, real workerd, Playwright, axe |
+
+```mermaid
+flowchart LR
+  Visitor[Visitor] --> App[Next.js storefront on Cloudflare]
+  Owner[Authenticated owner] --> App
+  App --> Store[Encrypted SQLite Durable Object]
+  App --> Checkout[Stripe hosted Checkout]
+  Checkout -->|Signed webhook| App
+  Store --> Backup[Encrypted recovery export]
+```
 
 ## Run locally
 
-Use Node.js 24 or newer.
+Requires **Node.js 24+** and npm. Repository access is required while this project is private.
 
 ```sh
+git clone https://github.com/hanshalili/home-improvement-depot.git
+cd home-improvement-depot
 npm ci
 npm run setup:admin
 npm run dev
 ```
 
-Open [the storefront](http://127.0.0.1:3000) and [the owner workspace](http://127.0.0.1:3000/admin). The setup command creates local configuration and credentials; follow its output. Keep `.env.local`, `.local/`, and `storage/` private. See [backend setup](docs/BACKEND.md) for environment variables and recovery requirements.
+Open [localhost:3000](http://127.0.0.1:3000). The setup command creates local configuration and saves owner credentials privately; follow its output to sign in at `/admin`. Browsing and inquiries work without external service credentials.
 
-For the owner presentation, use the optimized production preview:
+Optional configuration is documented in [.env.example](.env.example) and [backend setup](docs/BACKEND.md). Use `npm run stripe:connect` to configure local Stripe **test** credentials securely. Never commit credentials, customer databases, or backups.
 
-```sh
-npm run build
-npm run start
-```
-
-The start command assembles Next's standalone server with local public assets, uses the existing database, and binds to this computer's loopback address.
-
-## Review the proposal
-
-- [Optimized prompt](docs/OPTIMIZED-PROMPT.md)
-- [Project plan and architecture](docs/PROJECT-PLAN.md)
-- [Owner presentation walkthrough](docs/OWNER-PRESENTATION.md)
-- [Asset inventory and source limitations](docs/ASSET-INVENTORY.md)
-- [Original brand audit](docs/BRAND-AUDIT.md)
-- [Validation evidence](docs/VALIDATION.md)
-- [Deployment recipe](docs/DEPLOYMENT.md)
-
-The agreed customer flow is browsing and quote/design requests. Payment processing, live stock, invented prices, and automatically confirmed bookings are outside scope. The existing live store website has not been changed.
-
-## Verify
+## Checks
 
 ```sh
 npm run typecheck
 npm run lint
 npm test
-npm run build
-npx playwright install chromium
-npm run test:e2e
+npm run cloudflare:build
 ```
 
-## Production model
+The latest validation passed **110 backend tests** and checked **all 140 public pages** on the live domain. Desktop/phone workflows, accessibility, owner access, payment retries, and encrypted recovery are covered in [validation evidence](docs/VALIDATION.md).
 
-The application uses SQLite on a persistent disk. Deploy one application instance with a persistent `storage/` volume behind HTTPS, and retain the encryption key with database backups. An ephemeral serverless filesystem is unsuitable for this configuration. PostgreSQL is the next step for multi-instance writes.
+## Deployment and recovery
+
+The live site uses free Cloudflare hosting, managed SSL, and persistent SQLite storage. Domain email forwards into the owner's existing inbox. Free-tier quotas apply; real payment processing has Stripe transaction fees after live activation.
 
 ```sh
-docker build -t hidepot-preview .
-docker run --env-file .env.production -p 3000:3000 -v hidepot-storage:/app/storage hidepot-preview
+npm run cloudflare:build
+npm run cloudflare:backup
 ```
 
-Create the owner in the production database before inviting staff, configure the public origin and a real notification provider, and review the launch checklist in [backend documentation](docs/BACKEND.md). Docker execution and external email delivery require their own deployment validation.
+Deployment needs the owner's Cloudflare access and private runtime configuration. See the [deployment and recovery guide](docs/CLOUDFLARE-LAUNCH.md) for the exact deploy command, backup keys, limits, and remaining live-payment setup. The standard Next.js/Node workflow remains available with `npm run build` and `npm run start`.
 
-## Launch setup
+## Project notes
 
-Start with the [owner launch proposal](docs/LAUNCH-PLAN.md), [Stripe integration plan](docs/STRIPE-INTEGRATION-PLAN.md), and [current validation](docs/VALIDATION.md). All89 backend tests and36 production desktop/phone checks pass; two device-specific checks are intentionally skipped. Domain/provider setup remains external and payments stay disabled by default.
+- [Owner walkthrough](docs/OWNER-PRESENTATION.md)
+- [Architecture](docs/PROJECT-PLAN.md)
+- [Source media inventory](docs/ASSET-INVENTORY.md)
+- [Stripe integration and test results](docs/STRIPE-TEST-RESULT.md)
 
-## Free Cloudflare deployment
-
-The approved domain-only deployment uses Cloudflare Free with persistent SQLite Durable Objects. See [Cloudflare launch](docs/CLOUDFLARE-LAUNCH.md). The original Next/Node workflow remains available.
+Store branding, photographs, and product facts come from the original store website. Model-identification limitations are documented in the inventory. This repository has no open-source license granting reuse of those assets.

@@ -1,34 +1,45 @@
-# Domain-only launch
+# Live deployment
 
-Approved scope: thehomeimprovementdepot.com, free Cloudflare hosting/SSL, and hello@thehomeimprovementdepot.com forwarding to hansvhalili@gmail.com. No paid Workers plan, Render service, mailbox subscription or add-on is authorized. The domain was available at USD11.17/year; checkout must recheck price and availability. Registration has not occurred.
+The website is published at https://thehomeimprovementdepot.com on Cloudflare Workers Free, using the owner's existing registered domain. No paid hosting, disk, mailbox, or upgrade was added. The account had no paid subscriptions when checked.
 
-## Backend preserved
+## Domain, SSL and email
 
-The existing Next workflow remains available. A separate vinext/Cloudflare build routes dynamic requests through one SQLite Durable Object, retaining encrypted inquiries, owner sessions, quote approval, rate limits, notification leases and payment event deduplication. Static assets bypass that object. Transactions use Cloudflare's synchronous transaction API; filesystem-backed Node SQLite is used only by the local/Render workflows.
+- The apex and www hostnames are attached to the Worker. Public TLS certificate verification passes.
+- Cloudflare Always Use HTTPS redirects HTTP to HTTPS. The Worker redirects www page routes to the apex, preserving path and query. Static assets may be served directly on either hostname.
+- Minimum TLS is 1.2, with TLS 1.3 enabled. Certificates are managed by Cloudflare.
+- hello@thehomeimprovementdepot.com forwards to the verified the owner's verified Gmail inbox destination. Cloudflare reports routing ready/synced, with the forwarding rule enabled and provider-managed MX/SPF/DKIM records installed. An actual inbox delivery was not observed during deployment.
+- Forwarding receives email into Gmail; it does not create an outgoing domain mailbox. The new address appears in the footer, contact page, privacy contact and business search metadata.
 
-`npm run cloudflare:build` builds the app; `npm run cloudflare:check` performs a deployment dry run without provisioning or changing traffic. `npm run cloudflare:deploy` deploys only after account authorization and verification of the Free plan. Runtime secrets are provided privately; production payment creation remains disabled until merchant configuration is approved. Local .dev.vars and production secrets are ignored by Git.
+## Persistent backend and payments
 
-## Verified
+Dynamic requests run inside one SQLite Durable Object named primary, retaining encrypted inquiries, owner sessions, quote approvals, catalog visibility, rate limits, notification leases and payment event deduplication. Static files bypass the object. No existing local customer database was uploaded.
 
-- Cloudflare build and deployment dry run passed. Worker compressed bundle approximately469KiB, below the Free plan's3MiB limit.
-- 106 backend checks passed before the final Stripe portability correction; all17 payment regressions and the new real-workerd WebCrypto regression passed afterward. Final full-suite results are recorded in VALIDATION.md.
-- 26 desktop/phone checks passed against the actual local Cloudflare runtime; two device-specific duplicates were skipped. All128 product routes and six collections worked. Inquiry submission, owner management, catalog visibility, private quote preparation/revocation, accessibility and security headers passed.
-- A real USD1 sandbox Checkout completed through the Cloudflare app. Testing caught Stripe's Worker SDK requiring asynchronous WebCrypto signature verification. The handler now uses constructEventAsync. A valid signed replay of the provider's real event returned200 and persisted paid status; another Checkout attempt returned409. This replay was locally signed, not a second provider delivery. No real funds moved.
-- Workerd regression verifies valid signatures, tampered/invalid rejection, duplicate handling and exactly one confirmation audit entry. Actual SQLite DO tests verify schema4, rollback, CAS counts, encryption, persistence boundaries and async request context.
+Owner login with a Secure/HttpOnly cookie passed on HTTPS. Its session persisted after deployment. A synthetic inquiry submitted twice with one idempotency key produced one record. Public health returns 200; unauthenticated owner APIs return 401.
 
-## Remaining account steps
+Stripe uses the connected Green Key & Company sandbox. A USD 1 sandbox payment for synthetic reference HID-20261228-2702C386 completed through hosted Checkout and the actual HTTPS provider webhook persisted paid status. No real funds moved. The production endpoint has its own signing secret, distinct from the local Stripe CLI listener. Only the four Checkout Session lifecycle events needed by this integration are subscribed.
 
-1. Sign in/create the owner's Cloudflare account and register only the chosen domain. Stay on Workers Free.
-2. Authorize the official Cloudflare CLI. Verify the account and plan, then deploy the prepared build and private bootstrap settings. No existing local customer database or Stripe secrets are uploaded automatically.
-3. Verify the Worker hostname, persistent owner/inquiry data after restart, trusted CF-Connecting-IP behavior, and an actual provider webhook on HTTPS.
-4. Attach the custom domain using Cloudflare's generated configuration. Verify certificate, HTTPS redirect, canonical host and cookies. Enable indexing only after domain/content verification.
-5. Create the forwarding address and verify hansvhalili@gmail.com as its destination. Apply provider-generated MX/SPF records and test forwarding. Email forwarding is not a separate sending mailbox.
-6. Configure the production Stripe webhook and its own signing secret; a local CLI signing secret is not the production endpoint secret. Keep test mode until the store's merchant account and live settings are approved.
+Live verification found that raw JSON hashes incorrectly rejected equivalent signed webhook retries. Deduplication now checks authenticated event ID, event type and associated Checkout resource. Raw hashes remain for audit. Retries cannot repeat the confirmation or substitute another resource. Tests cover changed serialization/delivery counters, invalid signatures, reused IDs and exactly one confirmation.
 
-## Free-tier limits and recovery
+Real charges remain disabled: STRIPE_MODE=test and PAYMENTS_LIVE_APPROVED=false. Before accepting customer money, the store owner must connect and verify the correct live merchant account and supply live keys plus a live webhook secret. Do not use the sandbox merchant as the store's live identity.
 
-Free Workers/SQLite Durable Objects have usage limits and can stop serving dynamic requests when quotas are exhausted; there is no automatic paid upgrade in this setup. The documented DO allowances include100,000 requests/day, five million rows read/day and100,000 rows written/day. Monitor usage before campaigns or expected traffic spikes.
+Owner inquiries work in the dashboard. Staff notification emails remain queued until an outbound sending provider is configured; receiving-domain forwarding does not send application alerts.
 
-SQLite Durable Objects provide automatic30-day point-in-time recovery. It restores the same object and is not an independent off-site copy. Cloud recovery must be rehearsed after deployment; it cannot be proven by local Miniflare tests. Retain encryption keys separately. Existing Node backup/restore tools remain for the Node deployment and do not back up the Cloudflare object.
+## Recovery and private configuration
 
-References: [Free DO pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/), [storage/recovery](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/), [framework guidance](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/), and [email routing](https://developers.cloudflare.com/email-service/routing/).
+SQLite Durable Objects include automatic 30-day point-in-time recovery history. A complete remote snapshot and recovery bookmark were exported without modifying the object. An independently encrypted local backup passed authenticated decryption, SQLite integrity verification and decryption of every inquiry in a temporary restore file. This verified a local restore, not an in-place production rollback.
+
+Run `npm run cloudflare:backup` after authenticating the official CLI to make another verified encrypted export. Backups and manifests go to `.local/backups/cloudflare/`. The separate backup key defaults to `.local/launch/backup-key.txt`; retain it and the deployed DATA_ENCRYPTION_KEY separately in the owner's vault. Losing either key prevents recovery. Temporary plaintext exports are removed by the script.
+
+Runtime secrets are in the ignored private `.local/launch/cloudflare-secrets.json` file and Cloudflare secrets. Owner access instructions are in `.local/launch/owner-access.txt`. One-time bootstrap is disabled after the first successful owner login. Credentials, payment capabilities, databases and backups are excluded from Git.
+
+## Operations and limits
+
+- Build: `npm run cloudflare:build`.
+- Deploy with private configuration: `node_modules/.bin/cf deploy --prebuilt --provision=false --secrets-file .local/launch/cloudflare-secrets.json`.
+- The compressed Worker is approximately 469KiB and uses free SQLite storage, with no R2/KV/D1 or paid binding provisioned.
+- Free quotas can stop dynamic requests when exhausted; this setup does not automatically upgrade to a paid plan. Monitor traffic before campaigns.
+- Public metadata and the 140-entry sitemap use the live canonical domain. Owner, API, payment and inquiry pages remain excluded from indexing. Optional Google Analytics remains disabled without an approved measurement ID; Cloudflare traffic metrics are available in the account.
+
+References: [DO pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/), [recovery](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/#pitr-point-in-time-recovery-api), and [email routing](https://developers.cloudflare.com/email-service/routing/).
+
+Current validation: 140/140 public pages and 110/110 backend tests passed; typecheck/lint passed. Stripe reports zero pending webhook deliveries. The saved owner credentials matched the password hash in the recovered cloud snapshot without making another network request. The deployed source and operating instructions are maintained in this repository.

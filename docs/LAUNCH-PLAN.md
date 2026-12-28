@@ -50,4 +50,4 @@ Production startup now requires explicit first-owner bootstrap on a fresh disk. 
 
 ## Superseding budget decision
 
-The user chose domain cost only and free hosting/email forwarding. The earlier Render/Zoho paid proposal is on hold. Current implementation and account steps are in [CLOUDFLARE-LAUNCH.md](CLOUDFLARE-LAUNCH.md). Forwarding destination was explicitly confirmed as hansvhalili@gmail.com.
+The user chose domain cost only and free hosting/email forwarding. The earlier Render/Zoho paid proposal is on hold. Current implementation and account steps are in [CLOUDFLARE-LAUNCH.md](CLOUDFLARE-LAUNCH.md). Forwarding destination was explicitly confirmed as the owner's verified Gmail inbox.

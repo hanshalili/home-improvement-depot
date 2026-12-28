@@ -4,7 +4,7 @@ export function serializeStructuredData(data: unknown): string { return JSON.str
 export function routeStructuredData(path: string, origin: string, product?: Product, category?: Category): Record<string,unknown>[] {
   path = publicPath(path);
   if (privatePath(path)) return [];
-  const business = { '@context':'https://schema.org', '@type':'HomeGoodsStore', '@id':`${origin}/#showroom`, name:'Home Improvement Depot', url:origin, logo:`${origin}/media/logo.png`, image:`${origin}/media/hero-showroom.jpg`, telephone:'+17606884868', email:'info@hidepot.net', address:{'@type':'PostalAddress',streetAddress:'3751 S Dogwood Rd',addressLocality:'El Centro',addressRegion:'CA',postalCode:'92243',addressCountry:'US'}, areaServed:'Imperial Valley' };
+  const business = { '@context':'https://schema.org', '@type':'HomeGoodsStore', '@id':`${origin}/#showroom`, name:'Home Improvement Depot', url:origin, logo:`${origin}/media/logo.png`, image:`${origin}/media/hero-showroom.jpg`, telephone:'+17606884868', email:'hello@thehomeimprovementdepot.com', address:{'@type':'PostalAddress',streetAddress:'3751 S Dogwood Rd',addressLocality:'El Centro',addressRegion:'CA',postalCode:'92243',addressCountry:'US'}, areaServed:'Imperial Valley' };
   const result: Record<string,unknown>[] = ['/', '/about', '/contact'].includes(path) ? [business] : [];
   const breadcrumbs = [{name:'Home',item:`${origin}/`}];
   if (product || category || path === '/products') breadcrumbs.push({name:'Collections',item:`${origin}/products`});

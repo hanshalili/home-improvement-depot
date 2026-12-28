@@ -24,6 +24,7 @@
     "cloudflare:build": "vite build",
     "cloudflare:preview": "vite preview",
     "cloudflare:check": "cf deploy --dry-run --prebuilt --provision=false",
+    "cloudflare:backup": "node --import tsx scripts/backup-cloudflare.ts",
     "cloudflare:deploy": "cf deploy --prebuilt --provision=false"
   },
   "dependencies": {

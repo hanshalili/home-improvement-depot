@@ -53,7 +53,7 @@ test("workerd verifies Stripe WebCrypto signatures and settles exactly once", { 
   try {
     const setup = await runtime.dispatchFetch("https://fixture.invalid/");
     assert.equal(setup.status, 200, await setup.clone().text());
-    const session = await setup.json();
+    const session = await setup.json() as Stripe.Checkout.Session;
     const raw = JSON.stringify({ id: "evt_cloudflare_signature_fixture", type: "checkout.session.completed", livemode: false, data: { object: session } });
     const signature = new Stripe("rk_test_synthetic_only").webhooks.generateTestHeaderString({ payload: raw, secret });
     const deliver = (body: string, header = signature) => runtime.dispatchFetch("https://fixture.invalid/", { method: "POST", headers: { "Stripe-Signature": header }, body });
@@ -63,6 +63,28 @@ test("workerd verifies Stripe WebCrypto signatures and settles exactly once", { 
     const duplicate = await deliver(raw);
     assert.equal(duplicate.status, 200);
     assert.deepEqual(await duplicate.json(), { received: true, duplicate: true, status: "paid", confirmations: 1 });
+    const sign = (body: string) => new Stripe("rk_test_synthetic_only").webhooks.generateTestHeaderString({ payload: body, secret });
+    const sameEvent = JSON.parse(raw);
+    const semanticRetries = [
+      JSON.stringify({ ...sameEvent, pending_webhooks: 3 }, null, 2),
+      JSON.stringify({ pending_webhooks: 0, data: { object: Object.fromEntries(Object.entries(session).reverse()) }, livemode: false, type: sameEvent.type, id: sameEvent.id }),
+    ];
+    for (const body of semanticRetries) {
+      const retried = await deliver(body, sign(body));
+      assert.equal(retried.status, 200, await retried.clone().text());
+      assert.deepEqual(await retried.json(), { received: true, duplicate: true, status: "paid", confirmations: 1 });
+    }
+    for (const changed of [
+      { ...sameEvent, type: "checkout.session.expired" },
+      { ...sameEvent, data: { object: { ...session, id: "cs_test_different_resource" } } },
+    ]) {
+      const body = JSON.stringify(changed);
+      const conflict = await deliver(body, sign(body));
+      assert.equal(conflict.status, 409, await conflict.clone().text());
+    }
+    const finalReplay = await deliver(raw);
+    assert.equal(finalReplay.status, 200);
+    assert.deepEqual(await finalReplay.json(), { received: true, duplicate: true, status: "paid", confirmations: 1 });
     assert.equal((await deliver(raw + " ")).status, 400);
     assert.equal((await deliver(raw, "invalid")).status, 400);
   } finally { await runtime.dispose(); }

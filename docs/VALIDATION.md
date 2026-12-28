@@ -1,5 +1,19 @@
 # Validation evidence
 
+## Current hosted verification — 2026-12-28
+
+- Published at https://thehomeimprovementdepot.com on Cloudflare Free. Valid TLS, HTTP-to-HTTPS 301 and www-to-apex 308 redirects verified. All 140 public sitemap pages, including every product, returned 200 with the new domain contact email.
+- All 110 backend tests, TypeScript and ESLint passed. Tests include actual local workerd SQLite/WebCrypto, changed webhook serialization, concurrent duplicate delivery and exactly-once settlement. Earlier Cloudflare browser verification passed 26 desktop/phone checks with two device-specific skips.
+- Live owner login and Secure session cookies passed. The same owner session and stored inquiry survived deployments. Repeated inquiry submission with one idempotency key produced one record. Unauthenticated owner APIs returned 401; invalid webhook signatures returned 400.
+- A real USD 1 Stripe sandbox Checkout completed through the public HTTPS endpoint. The backend and customer page confirmed payment. After fixing equivalent-event deduplication, signed repeats returned 200 and Stripe reported zero pending webhook deliveries. A final recovered snapshot contained one inquiry, one paid quote, one payment event and exactly one confirmation audit entry. No real funds moved.
+- Cloudflare reports free email routing ready/synced and the hello-address forwarding rule enabled to the verified Gmail destination. An actual inbox delivery was not observed.
+- A complete cloud recovery snapshot/bookmark was exported, encrypted with a separate key, and restored into a temporary local database. SQLite integrity and every inquiry decryption passed. The encrypted backup remains private; temporary plaintext snapshots were removed. This did not perform an in-place production rollback.
+- Runtime secrets and bootstrap password were excluded from source/build output; one-time owner bootstrap is now disabled. No paid hosting/mailbox services were added. Live Stripe charges, outbound application notification email and Google Analytics remain unconfigured.
+
+See [live deployment details](CLOUDFLARE-LAUNCH.md). The sections below preserve earlier local validation history; statements that deployment was pending describe those earlier checks.
+
+## Earlier local verification
+
 Verified locally on 2026-12-27 with Node 25.8.2, Next.js 16.5.3, React 19.3.1, and the pinned dependency lockfile. The final browser run used the optimized standalone production server at an isolated `http://127.0.0.1:3001` with 321 synthetic inquiries, including its production Content Security Policy and session cookies.
 
 ## Results
@@ -64,10 +78,10 @@ All saved presentation inquiries use clearly labeled test names and `presentatio
 - Docker executable exists but the daemon is not running, so container build/runtime testing remains unverified.
 - Paid deployment, domain registration, mailbox/DNS setup, managed certificate issuance, real email and cloud backup delivery, real sandbox Checkout/webhook flow, live payments and external uptime alerts were not performed. See [launch plan](LAUNCH-PLAN.md).
 
-Final preview refresh: homepage, health endpoint, original hero image and optimized hero image all returned200. Migration to schema4 preserved all four original inquiry IDs; the new consistent snapshot passed SQLite integrity and all four contact payloads decrypted. The standalone output contained1683 files, zero private configuration/database files and zero configured secret literals.
+Final preview refresh: homepage, health endpoint, original hero image and optimized hero image all returned 200. Migration to schema4 preserved all four original inquiry IDs; the new consistent snapshot passed SQLite integrity and all four contact payloads decrypted. The standalone output contained1683 files, zero private configuration/database files and zero configured secret literals.
 
 Real Stripe sandbox verification is now complete: USD 1.00 hosted Checkout, actual CLI-forwarded signed webhook HTTP200, persisted paid status and exactly one confirmation audit entry. Paid-quote reuse returns409 and an invalid signature returns400. See [Stripe test result](STRIPE-TEST-RESULT.md). This does not enable live payments.
 
 ## Free Cloudflare migration
 
-107 backend checks passed, including actual workerd SQLite and Stripe WebCrypto regressions. Typecheck/lint passed.26 Cloudflare desktop/phone checks passed with2 intentional device skips. Production build and non-provisioning dry run passed; compressed Worker approximately469KiB. A real USD1 sandbox Checkout through the Cloudflare app completed. A locally signed replay of its provider event returned200 and saved paid status after correcting asynchronous WebCrypto verification; paid-quote reuse returned409. Actual Cloudflare account deployment, HTTPS, ingress behavior, email forwarding and cloud PITR rehearsal remain pending. See CLOUDFLARE-LAUNCH.md.
+107 backend checks passed, including actual workerd SQLite and Stripe WebCrypto regressions. Typecheck/lint passed.26 Cloudflare desktop/phone checks passed with2 intentional device skips. Production build and non-provisioning dry run passed; compressed Worker approximately 469KiB. A real USD 1 sandbox Checkout through the Cloudflare app completed. A locally signed replay of its provider event returned 200 and saved paid status after correcting asynchronous WebCrypto verification; paid-quote reuse returned409. Actual Cloudflare account deployment, HTTPS, ingress behavior, email forwarding and cloud PITR rehearsal remain pending. See CLOUDFLARE-LAUNCH.md.

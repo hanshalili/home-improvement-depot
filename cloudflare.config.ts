@@ -1,14 +1,15 @@
 import { bindings, defineConfig, exports } from "cf/config";
 
-// No domain, account, paid service, or provider credential is created by this file.
-// Production APP_ORIGIN must be configured for the actual deployed hostname.
+// Uses the owner's existing domain and free Workers/SQLite services.
+// Production APP_ORIGIN must match the deployed hostname.
 export default defineConfig((context) => ({
   worker: {
     name: "home-improvement-depot",
     entrypoint: "./cloudflare/worker.ts",
     compatibilityDate: "2026-12-17",
     compatibilityFlags: ["nodejs_compat"],
-    workersDev: true,
+    workersDev: false,
+    domains: context.mode === "development" ? [] : ["thehomeimprovementdepot.com", "www.thehomeimprovementdepot.com"],
     previewUrls: false,
     assets: { notFoundHandling: "none", runWorkerFirst: ["/api/*", "/admin*", "/pay/*"] },
     exports: { Store: exports.durableObject({ storage: "sqlite" }) },
