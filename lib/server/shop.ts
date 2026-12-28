@@ -1,11 +1,12 @@
-import sample from "../../data/shop-sample.json";
-import { priceFor } from "../shop";
-import type { FrontRow, ShopGroup, ShopItem } from "../shop";
+import { offerOf, priceFor } from "../shop";
+import type { Offer, ShopItem } from "../shop";
 import { readPublishedProducts } from "./catalog";
 import { ApiError } from "./errors";
+import { getPriceRows } from "./price-list";
+import type { PriceRow } from "./price-list";
 import { runtimeConfiguration } from "./runtime-config";
 
-/** The prices are samples, so the shop also refuses to run on any address outside this computer. */
+/** Some prices are samples, so the shop also refuses to run on any address outside this computer. */
 export function shopEnabled(environment: Readonly<Record<string, string | undefined>> = process.env): boolean {
   return environment.SHOP_PREVIEW === "true" && runtimeConfiguration(environment).loopback;
 }
@@ -14,18 +15,26 @@ export function requireShop(): void {
   if (!shopEnabled()) throw new ApiError(404, "This page is not available.");
 }
 
-export const SHOP_PRODUCT_ID = sample.productId;
-
+/** Every published product can be bought. One that is missing from the price list simply has no price yet. */
 export function getShopItems(discountPercent = 0): ShopItem[] {
-  const line = shopEnabled() ? readPublishedProducts().find((product) => product.id === sample.productId) : undefined;
-  if (!line) return [];
-  return sample.items.map(({ listCents, group, front, ...item }) => ({
-    ...item,
-    slug: item.sku.toLowerCase(),
-    group: group as ShopGroup,
-    front: front as FrontRow[],
-    image: line.images[0],
-    lineName: line.name,
-    price: priceFor(listCents, discountPercent),
-  }));
+  if (!shopEnabled()) return [];
+  const rowsByProduct = Map.groupBy(getPriceRows(), (row) => row.productId);
+  return readPublishedProducts().flatMap((product) => {
+    const rows: Partial<PriceRow>[] = rowsByProduct.get(product.id) ?? [{}];
+    return rows.map(({ code, option = "", size = null, details = [], listCents, stock = null, wait = "", sample = false }) => {
+      const id = option ? code!.toLowerCase() : product.id;
+      return {
+        id, code: code || null, option, size, details, stock, wait, sample,
+        name: option ? `${product.name} ${option}` : product.name,
+        productId: product.id, productName: product.name, category: product.category, categoryName: product.categoryName,
+        href: size ? `/shop/${id}` : `/products/${product.slug}`,
+        image: product.images[0],
+        price: listCents ? priceFor(listCents, discountPercent) : null,
+      };
+    });
+  });
+}
+
+export function offersByProduct(items: ShopItem[]): Map<string, Offer> {
+  return new Map([...Map.groupBy(items, (item) => item.productId)].map(([id, choices]) => [id, offerOf(choices)]));
 }

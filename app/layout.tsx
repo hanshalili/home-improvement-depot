@@ -6,6 +6,7 @@ import { getSiteOrigin, indexingEnabled, privatePath, publicPath } from '@/lib/s
 import { headers } from 'next/headers';
 import { routeStructuredData, serializeStructuredData } from '@/lib/seo';
 import { measurementId } from '@/lib/analytics';
+import { CartDrawer } from '@/components/cart-drawer';
 import { AnalyticsConsentControl } from '@/components/analytics-consent';
 import { currentCustomer } from '@/lib/server/customer-session';
 import { shopEnabled } from '@/lib/server/shop';
@@ -37,5 +38,5 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   if(shopEnabled())menu[0]?.groups.unshift({label:'Shop',links:[{label:'Sizes and prices',href:'/shop'}]});
   const shop=shopEnabled()?{signedIn:Boolean(await currentCustomer())}:null;
 
-  return <html lang="en" data-scroll-behavior="smooth"><body><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader menu={menu} shop={shop}/>{children}<SiteFooter/><AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth"><body><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader menu={menu} shop={shop}/>{children}<SiteFooter/>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></body></html>;
 }

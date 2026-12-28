@@ -1,18 +1,23 @@
 'use client';
-import Link from 'next/link';
 import { useState } from 'react';
 import { CartIcon } from './icons';
 import { QuantityField } from './quantity-field';
 import styles from './shop.module.css';
-import { addToCart, useCart } from './use-cart';
+import { addToCart, openCart, useCart } from './use-cart';
 
-export function AddToCart({ sku, name }: { sku: string; name: string }) {
+/** Adds to the cart and slides it open, so the customer sees it happened. `quick` leaves out the quantity box. */
+export function AddToCart({ id, name, quick = false }: { id: string; name: string; quick?: boolean }) {
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
-  const inCart = useCart()[sku] || 0;
-  return <div className={styles.add}>
-    <QuantityField name={name} value={quantity} onChange={setQuantity}/>
-    <button type="button" className="button button-primary" aria-label={`Add ${name} to cart`} onClick={() => { addToCart(sku, quantity); setQuantity(1); setAdded(true); }}><CartIcon/>Add to cart</button>
-    <p className={styles.added} role="status">{added && inCart > 0 && <>{inCart} in your cart. <Link href="/cart">View cart</Link></>}</p>
+  const [full, setFull] = useState(false);
+  const inCart = useCart()[id] || 0;
+  function add() {
+    if (!addToCart(id, quantity)) { setFull(true); return; }
+    setQuantity(1);
+    openCart(id);
+  }
+  return <div className={`${styles.add} ${quick ? styles.quick : ''}`}>
+    {!quick && <QuantityField name={name} value={quantity} onChange={setQuantity}/>}
+    <button type="button" className="button button-primary" aria-label={`Add ${name} to cart`} onClick={add}><CartIcon/>Add to cart</button>
+    {(!quick || full || inCart > 0) && <p className={styles.added} role="status">{full ? 'Your cart is full. Send this quote first, or remove a product.' : inCart > 0 && <>{inCart} in your cart. <button type="button" onClick={() => openCart()}>View cart</button></>}</p>}
   </div>;
 }

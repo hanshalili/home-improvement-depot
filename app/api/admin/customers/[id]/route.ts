@@ -5,7 +5,10 @@ import { ApiError, errorResponse } from "@/lib/server/errors";
 import { assertSameOrigin, readJson } from "@/lib/server/security";
 import { requireShop } from "@/lib/server/shop";
 
-const schema = z.object({ discountPercent: z.number().int().min(0).max(MAX_DISCOUNT_PERCENT) }).strict();
+const schema = z.union([
+  z.object({ discountPercent: z.number().int().min(0).max(MAX_DISCOUNT_PERCENT) }).strict(),
+  z.object({ levelId: z.uuid() }).strict(),
+]);
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
@@ -13,9 +16,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     assertSameOrigin(request);
     const owner = requireOwner(request);
     const parsed = schema.safeParse(await readJson(request, 1024));
-    if (!parsed.success) throw new ApiError(422, `Enter a whole-number discount from 0 to ${MAX_DISCOUNT_PERCENT}.`);
+    if (!parsed.success) throw new ApiError(422, `Choose a level, or enter a whole-number discount from 0 to ${MAX_DISCOUNT_PERCENT}.`);
     const { id } = await context.params;
-    setCustomerDiscount(id, parsed.data.discountPercent, owner.id);
-    return Response.json({ message: "Customer discount saved.", discountPercent: parsed.data.discountPercent }, { headers: { "Cache-Control": "no-store" } });
+    const discountPercent = setCustomerDiscount(id, parsed.data, owner.id);
+    return Response.json({ message: "Customer discount saved.", discountPercent }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return errorResponse(error); }
 }

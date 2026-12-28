@@ -77,6 +77,7 @@ test("every header and home page link leads to a working page", async ({ page, r
 });
 
 test("a real product can be selected and selection survives reload", async ({ page }) => {
+  test.skip(process.env.SHOP_PREVIEW === "true", "The cart replaces the saved list while the shop is on.");
   const product = catalog().products[0];
   await page.goto(`/products/${product.slug}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(product.name);
@@ -161,6 +162,7 @@ test("photos are served as small resized copies", async ({ page }) => {
 });
 
 test("an older saved selection keeps its products and gains quantities", async ({ page }) => {
+  test.skip(process.env.SHOP_PREVIEW === "true", "The cart replaces the saved list while the shop is on.");
   const product = catalog().products[0];
   await page.addInitScript((id) => { if (!localStorage.getItem("hidepot-quote-v2")) localStorage.setItem("hidepot-quote-v1", JSON.stringify([id])); }, product.id);
   await page.goto("/quote");

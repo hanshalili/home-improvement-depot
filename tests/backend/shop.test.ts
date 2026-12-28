@@ -11,7 +11,18 @@ import { PATCH as setDiscount } from "../../app/api/admin/customers/[id]/route";
 import { createSession, SESSION_COOKIE, upsertOwner } from "../../lib/server/auth";
 import { createCustomerSession, CUSTOMER_COOKIE, CUSTOMER_SESSION_SECONDS, getSessionCustomer, listCustomers } from "../../lib/server/customers";
 import { closeDatabases, getDatabase } from "../../lib/server/db";
+import { deleteLevel, listLevels, saveLevel } from "../../lib/server/customers";
+import { getInquiry } from "../../lib/server/inquiries";
+import { runWithNotificationEnvironment, type StaffEmail } from "../../lib/server/notification-transport";
+import { processNotificationOutbox } from "../../lib/server/outbox";
+import { currentPriceListCsv, parseCsv, priceListSummary, readPriceList } from "../../lib/server/price-list";
+import { readSourceCatalog } from "../../lib/server/catalog";
 import { getShopItems, shopEnabled } from "../../lib/server/shop";
+import { GET as downloadList, PUT as uploadList } from "../../app/api/admin/price-list/route";
+import { DELETE as removeLevel, PUT as putLevel } from "../../app/api/admin/levels/route";
+import { POST as readCart } from "../../app/api/cart/route";
+import { POST as sendQuote } from "../../app/api/quotes/route";
+import startingPriceList from "../../data/starting-price-list";
 import { issueVisitorToken, VISITOR_COOKIE } from "../../lib/server/visitor";
 import { cartTotals, formatMoney, priceFor, sizeOf } from "../../lib/shop";
 
@@ -19,6 +30,7 @@ const origin = "http://127.0.0.1:3000";
 const password = randomBytes(12).toString("base64url");
 let directory = "";
 let ownerCookie = "";
+let ownerId = "";
 
 function request(path: string, body?: unknown, cookie = "", method = "POST") {
   return new Request(`${origin}${path}`, { method, headers: { Origin: origin, "Content-Type": "application/json", Cookie: `${VISITOR_COOKIE}=${issueVisitorToken()}; ${cookie}` }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -35,7 +47,8 @@ before(() => {
   directory = mkdtempSync(join(tmpdir(), "hidepot-shop-"));
   Object.assign(process.env, { DATABASE_PATH: join(directory, "shop.db"), DATA_ENCRYPTION_KEY: randomBytes(32).toString("hex"), APP_ORIGIN: origin, TRUST_PROXY: "false", SHOP_PREVIEW: "true" });
   delete process.env.CATALOG_PATH;
-  ownerCookie = `${SESSION_COOKIE}=${createSession(upsertOwner("owner@example.test", randomBytes(24).toString("base64url")).id)}`;
+  ownerId = upsertOwner("owner@example.test", randomBytes(24).toString("base64url")).id;
+  ownerCookie = `${SESSION_COOKIE}=${createSession(ownerId)}`;
 });
 after(() => { closeDatabases(); rmSync(directory, { recursive: true, force: true }); });
 
@@ -43,7 +56,8 @@ test("discounted prices round to whole cents and add up", () => {
   assert.deepEqual(priceFor(33662, 20), { listCents: 33662, priceCents: 26930, saveCents: 6732, percent: 20 });
   assert.equal(priceFor(33662, 0).saveCents, 0);
   assert.equal(formatMoney(26930), "$269.30");
-  assert.deepEqual(cartTotals([{ price: priceFor(33662, 20), quantity: 3 }, { price: priceFor(1000, 20), quantity: 1 }]), { listCents: 101986, totalCents: 81590, saveCents: 20396 });
+  assert.deepEqual(cartTotals([{ price: priceFor(33662, 20), quantity: 3 }, { price: priceFor(1000, 20), quantity: 1 }]), { listCents: 101986, totalCents: 81590, saveCents: 20396, unpriced: 0 });
+  assert.deepEqual(cartTotals([{ price: null, quantity: 5 }, { price: priceFor(1000, 0), quantity: 2 }]), { listCents: 2000, totalCents: 2000, saveCents: 0, unpriced: 1 });
   assert.equal(sizeOf({ width: 6, depth: 24, height: 34.5 }), '6"W x 24"D x 34-1/2"H');
 });
 
@@ -64,10 +78,10 @@ test("each customer gets the discount the store set for them", async () => {
   assert.equal(getSessionCustomer(first.token)?.discountPercent, 0);
   assert.equal((await discount(first.id, 20)).status, 200);
   assert.equal((await discount(second.id, 35)).status, 200);
-  const priceOf = (token: string) => getShopItems(getSessionCustomer(token)!.discountPercent).find((item) => item.sku === "HID-WS-SPB9")!.price.priceCents;
+  const priceOf = (token: string) => getShopItems(getSessionCustomer(token)!.discountPercent).find((item) => item.code === "HID-WS-SPB9")!.price!.priceCents;
   assert.equal(priceOf(first.token), 26930);
   assert.equal(priceOf(second.token), 21880);
-  assert.equal(getShopItems()[0].price.saveCents, 0);
+  assert.equal(getShopItems().find((item) => item.price)!.price!.saveCents, 0);
 });
 
 test("only the store can set a discount, within limits", async () => {
@@ -98,4 +112,133 @@ test("sign-in, sign-out and expiry work, and personal details are encrypted", as
   assert.equal(getSessionCustomer(expiring, now + CUSTOMER_SESSION_SECONDS * 1000), null);
   assert.ok(listCustomers().some((row) => row.email === "private@example.test"));
   assert.doesNotMatch(JSON.stringify(getDatabase().prepare("SELECT * FROM customers").all()), /private|example\.test/);
+});
+
+const spice = "hid-ws-spb9", handle = "hardware-srz23-cabinet-handle";
+const edit = (from: string, to: string) => { const csv = currentPriceListCsv(); assert.ok(csv.includes(from), from); return csv.replace(from, to); };
+const upload = (csv: string, cookie = ownerCookie) => uploadList(request("/api/admin/price-list", { csv }, cookie, "PUT"));
+const contact = { name: "Quote Person", email: "quote-person@example.test", phone: "", receive: "pickup", address: "", notes: "", website: "", consent: true };
+function quote(body: Record<string, unknown>, token = "", key: string = randomBytes(16).toString("hex")) {
+  const made = request("/api/quotes", { ...contact, ...body }, token && `${CUSTOMER_COOKIE}=${token}`);
+  made.headers.set("Idempotency-Key", key);
+  return sendQuote(made);
+}
+const savedQuote = (reference: string) => getInquiry((getDatabase().prepare("SELECT id FROM inquiries WHERE reference=?").get(reference) as { id: string }).id)!;
+
+test("the starting price list is valid and covers every product", () => {
+  const products = readSourceCatalog().products;
+  const { rows, problems } = readPriceList(startingPriceList, new Set(products.map(({ id }) => id)));
+  assert.deepEqual(problems, []);
+  assert.equal(new Set(rows.map((row) => row.productId)).size, products.length);
+  // Prices and stock may only be filled in on rows marked as samples until the store supplies real ones.
+  assert.ok(rows.every((row) => row.sample || (row.listCents === null && row.stock === null)));
+  const items = getShopItems();
+  assert.equal(new Set(items.map(({ id }) => id)).size, items.length);
+  assert.deepEqual(parseCsv('a,"b ""c"", d"\r\n"line\nbreak",\n'), [["a", 'b "c", d'], ["line\nbreak", ""]]);
+});
+
+test("uploading a price list changes the shop, and a mistake changes nothing", async () => {
+  assert.equal((await upload(currentPriceListCsv(), "")).status, 401);
+  assert.equal((await downloadList(request("/api/admin/price-list", undefined, "", "GET"))).status, 401);
+  const before = currentPriceListCsv();
+  for (const [from, to, message] of [
+    [",336.62,", ",free,", /Row 12 needs a price/], [",336.62,", ",0,", /needs a price/], [",336.62,", ",3.999,", /needs a price/],
+    [",in stock,", ",maybe,", /under stock/], [",in stock,,", ",in stock,2 weeks,", /wait time/], ["HID-WS-B15,", "HID-WS-B12,", /repeats the code/],
+    ["cabinets-white-shaker,HID-WS-B12", "cabinets-whte-shaker,HID-WS-B12", /does not have/], ["product,code", "product,cod", /column names too: code/], ["drawer:1 door:1", "drawers", /drawing/],
+  ] as [string, string, RegExp][]) {
+    const response = await upload(edit(from, to));
+    assert.equal(response.status, 422, to);
+    assert.match((await response.json()).error, message);
+  }
+  assert.equal(currentPriceListCsv(), before);
+  // As Excel saves it: a mark at the start, Windows line ends, and a price written with a dollar sign.
+  const excel = `\uFEFF${edit(`${handle},SRZ23,,,,,,,,,,,`, `${handle},SRZ23,,,,,,,,"$1,012.50",Order Only,6 weeks,`).replaceAll("\n", "\r\n")}`;
+  assert.equal((await upload(excel)).status, 200);
+  const item = getShopItems(10).find(({ id }) => id === handle)!;
+  assert.deepEqual([item.price?.listCents, item.price?.priceCents, item.stock, item.wait], [101250, 91125, "order-only", "6 weeks"]);
+  const download = await downloadList(request("/api/admin/price-list", undefined, ownerCookie, "GET"));
+  const text = new TextDecoder("utf-8", { ignoreBOM: true }).decode(await download.arrayBuffer());
+  assert.equal(text, excel);
+  assert.equal(priceListSummary().withoutPrice, 126);
+  assert.equal((await upload(before)).status, 200);
+  assert.equal(getShopItems().find(({ id }) => id === handle)!.price, null);
+});
+
+test("a discount level sets the price of everyone on it, and one account can differ", async () => {
+  const contractor = await register("contractor"), dealer = await register("dealer"), custom = await register("custom");
+  const level = (body: unknown, cookie = ownerCookie) => putLevel(request("/api/admin/levels", body, cookie, "PUT"));
+  assert.equal((await level({ name: "Contractor", percent: 10 }, `${CUSTOMER_COOKIE}=${dealer.token}`)).status, 401);
+  assert.equal((await level({ name: "Contractor", percent: 10 })).status, 200);
+  assert.equal((await level({ name: "Dealer", percent: 20 })).status, 200);
+  assert.equal((await level({ name: "dealer", percent: 5 })).status, 409);
+  assert.equal((await level({ name: "Too much", percent: 91 })).status, 422);
+  const [ten, twenty] = listLevels();
+  const assign = (id: string, body: unknown, cookie = ownerCookie) => setDiscount(request(`/api/admin/customers/${id}`, body, cookie, "PATCH"), { params: Promise.resolve({ id }) });
+  assert.equal((await assign(contractor.id, { levelId: ten.id })).status, 200);
+  assert.equal((await assign(dealer.id, { levelId: twenty.id })).status, 200);
+  assert.equal((await assign(custom.id, { discountPercent: 33 })).status, 200);
+  assert.equal((await assign(contractor.id, { levelId: twenty.id }, `${CUSTOMER_COOKIE}=${contractor.token}`)).status, 401);
+  const cartOf = async (token: string) => (await readCart(request("/api/cart", { ids: [spice, handle, "gone"] }, token && `${CUSTOMER_COOKIE}=${token}`))).json();
+  const priceIn = async (token: string) => (await cartOf(token)).items.find((item: { id: string }) => item.id === spice).price.priceCents;
+  assert.deepEqual(await Promise.all(["", contractor.token, dealer.token, custom.token].map(priceIn)), [33662, 30296, 26930, 22554]);
+  assert.equal((await cartOf(dealer.token)).items.length, 2);
+  saveLevel({ id: twenty.id, name: "Dealer", percent: 25 }, ownerId);
+  assert.deepEqual(await Promise.all([contractor.token, dealer.token, custom.token].map(priceIn)), [30296, 25247, 22554]);
+  assert.throws(() => deleteLevel(twenty.id, ownerId), /still use this level/);
+  assert.equal((await assign(dealer.id, { discountPercent: 0 })).status, 200);
+  assert.equal(await priceIn(dealer.token), 33662);
+  assert.equal((await removeLevel(request("/api/admin/levels", { id: twenty.id }, ownerCookie, "DELETE"))).status, 200);
+});
+
+test("a quote is priced on the server, saved once, and cannot be bent by the browser", async () => {
+  const customer = await register("quoting");
+  await discount(customer.id, 20);
+  const items = { [spice]: 3, [handle]: 2 };
+  assert.equal((await quote({ items, shownTotalCents: 1 }, customer.token)).status, 409);
+  assert.equal((await quote({ items, shownTotalCents: 80790 })).status, 409, "a visitor cannot claim a customer's price");
+  assert.equal((await quote({ items, shownTotalCents: 80790, discountPercent: 90 }, customer.token)).status, 422);
+  assert.equal((await quote({ items: { gone: 1 }, shownTotalCents: 0 })).status, 409);
+  for (const bad of [{ items: {} }, { items: { [spice]: 0 } }, { items: { [spice]: 1.5 } }, { items, email: "nope" }, { items, consent: false }, { items, receive: "delivery" }]) assert.equal((await quote({ shownTotalCents: 80790, ...bad }, customer.token)).status, 422, JSON.stringify(bad));
+  const key = randomBytes(16).toString("hex");
+  const first = await quote({ items, shownTotalCents: 80790 }, customer.token, key);
+  assert.equal(first.status, 201);
+  const { reference } = await first.json();
+  const again = await quote({ items, shownTotalCents: 80790 }, customer.token, key);
+  assert.equal(again.status, 200);
+  assert.equal((await again.json()).reference, reference);
+  const saved = savedQuote(reference);
+  assert.deepEqual(saved.order!.lines.map(({ id, quantity, price }) => [id, quantity, price?.priceCents ?? null]), [[spice, 3, 26930], [handle, 2, null]]);
+  assert.equal(saved.order!.discountPercent, 20);
+  assert.deepEqual(saved.items.map(({ id, quantity }) => [id, quantity]).sort(), [[handle, 2], [spice, 3]]);
+  // A later price change must not alter a quote that was already sent.
+  await upload(edit(",336.62,", ",400.00,"));
+  assert.equal(savedQuote(reference).order!.lines[0].price!.listCents, 33662);
+  await upload(edit(",400.00,", ",336.62,"));
+  const trapped = await quote({ items, shownTotalCents: 0, website: "spam" });
+  assert.equal((await trapped.json()).reference, "HID-RECEIVED");
+});
+
+test("the order team and the customer each get one email, and tests never reach a customer", async () => {
+  const customer = await register("mailing");
+  await discount(customer.id, 20);
+  const mail = async (site: string) => {
+    const messages: StaffEmail[] = [];
+    const environment = { NOTIFICATION_PROVIDER: "cloudflare", NOTIFICATION_FROM: "alerts@example.test", NOTIFICATION_EMAIL: "orders@example.test", APP_ORIGIN: site, EMAIL: { send: async (message: StaffEmail) => { messages.push(message); } } };
+    await runWithNotificationEnvironment(environment, () => processNotificationOutbox({ now: () => Date.now() + 1000 }));
+    return messages;
+  };
+  await mail(origin);
+  const send = async () => (await (await quote({ items: { [spice]: 3, [handle]: 2 }, shownTotalCents: 80790, notes: "PRIVATE NOTE", receive: "delivery", address: "1 Private Road" }, customer.token)).json()).reference as string;
+  const reference = await send();
+  const live = await mail("https://store.example.test");
+  assert.deepEqual(live.map(({ to }) => to), ["orders@example.test", contact.email]);
+  for (const { subject, text } of live) {
+    assert.ok(subject.includes(reference));
+    for (const part of ["3 x White Shaker Pull-Out Spice Base 9\" (HID-WS-SPB9)", "$269.30 each (regular price $336.62), $807.90 together", "Order only, usually 2 to 3 weeks", "2 x SRZ23 Cabinet Handle (SRZ23)", "Price requested", "Regular price: $1,009.86", "Discount (20%): -$201.96", "Total before tax and delivery: $807.90", "Not in this total: 1 product"]) assert.ok(text.includes(part), `${part}\n${text}`);
+    assert.doesNotMatch(text, /PRIVATE NOTE|Private Road|quote-person|Quote Person/);
+  }
+  assert.equal(savedQuote(reference).confirmationState, "sent");
+  assert.equal((await mail("https://store.example.test")).length, 0);
+  await send();
+  assert.deepEqual((await mail(origin)).map(({ to }) => to), ["orders@example.test", "orders@example.test"]);
 });

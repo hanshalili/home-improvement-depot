@@ -1,3 +1,5 @@
+import type { Offer } from './shop';
+
 export interface Product {
   id: string;
   slug: string;
@@ -29,7 +31,7 @@ export interface Catalog {
 }
 
 /** The part of a product that listing pages send to the browser. */
-export type ProductSummary = Pick<Product, 'id' | 'slug' | 'name' | 'category' | 'categoryName' | 'style' | 'images'> & { color?: string };
+export type ProductSummary = Pick<Product, 'id' | 'slug' | 'name' | 'category' | 'categoryName' | 'style' | 'images'> & { color?: string; offer?: Offer };
 
 export interface ProjectDetails {
   room?: string;

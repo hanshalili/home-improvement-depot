@@ -7,7 +7,7 @@ import type { MenuItem } from '@/lib/menu';
 import { AccountIcon, ArrowIcon, CartIcon, CloseIcon, SearchIcon } from './icons';
 import { ProductNav } from './product-nav';
 import { useQuote } from './quote-provider';
-import { useCartCount } from './use-cart';
+import { openCart, useCartCount } from './use-cart';
 
 function SearchForm({ onDone }: { onDone: () => void }) {
   const router = useRouter();
@@ -46,7 +46,9 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { signedIn:
   if (pathname.startsWith('/admin')) return null;
   const close = () => setOpen(false);
   const count = shop ? cartCount : listCount;
-  const basket = shop ? { href: '/cart', label: 'My cart' } : { href: '/quote', label: 'My list' };
+  const basketLabel = shop ? 'My cart' : 'My list';
+  const basketName = `${basketLabel}, ${count} ${count === 1 ? 'item' : 'items'}`;
+  const basket = <><CartIcon/><span className="header-label">{basketLabel}</span>{count > 0 && <span className="header-count">{count}</span>}</>;
   const account = shop?.signedIn ? 'My account' : 'Sign in';
   return <header ref={header} className="site-header">
     <div className="header-top">
@@ -55,7 +57,8 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { signedIn:
       <Link href="/quote?type=appointment" className="button button-primary header-cta">Free design &amp; quote</Link>
       <div className="header-links">
         {shop && <Link href="/account" onClick={close}><AccountIcon/><span className="header-label">{account}</span></Link>}
-        <Link href={basket.href} aria-label={`${basket.label}, ${count} ${count === 1 ? 'item' : 'items'}`} onClick={close}><CartIcon/><span className="header-label">{basket.label}</span>{count > 0 && <span className="header-count">{count}</span>}</Link>
+        {/* The cart page already shows the whole cart, so there the button is an ordinary link. */}
+        {shop && pathname !== '/cart' ? <button type="button" aria-label={basketName} aria-haspopup="dialog" onClick={() => { close(); openCart(); }}>{basket}</button> : <Link href={shop ? '/cart' : '/quote'} aria-label={basketName} onClick={close}>{basket}</Link>}
       </div>
       <button ref={trigger} type="button" className="menu-toggle icon-button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <CloseIcon/> : <span className="menu-lines"><span/><span/><span/></span>}</button>
     </div>

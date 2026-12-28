@@ -1,4 +1,4 @@
-import type { FrontRow, ShopItem } from '@/lib/shop';
+import type { CabinetSize, FrontRow } from '@/lib/shop';
 import { inches } from '@/lib/shop';
 
 const TOE_KICK = 4.5;
@@ -20,25 +20,25 @@ function rows(front: FrontRow[], height: number) {
 }
 
 /** Our own front-view drawing, made from the item's size, so every size has a picture. */
-export function CabinetDrawing({ item, labels = false }: { item: Pick<ShopItem, 'name' | 'width' | 'height' | 'group' | 'front'>; labels?: boolean }) {
-  const { width, height } = item;
-  const body = item.group === 'Wall' ? height : height - TOE_KICK;
+export function CabinetDrawing({ name, size: cabinet, labels = false }: { name: string; size: CabinetSize; labels?: boolean }) {
+  const { width, height, group } = cabinet;
+  const body = group === 'Wall' ? height : height - TOE_KICK;
   // One scale for a whole group, so a 12-inch cabinet looks narrower than a 36-inch one.
-  const frame = item.group === 'Tall' ? 96 : 42;
+  const frame = group === 'Tall' ? 96 : 42;
   const left = (frame - width) / 2;
   const top = (frame - height) / 2;
   const text = frame / 17;
-  return <svg className="cabinet-drawing" viewBox={labels ? `${-frame * .12} ${-frame * .06} ${frame * 1.24} ${frame * 1.2}` : `0 0 ${frame} ${frame}`} role="img" aria-label={`Front drawing of ${item.name}`} strokeWidth={frame / 220} stroke="currentColor" fill="none">
-    {item.group !== 'Wall' && <rect x={left + 1} y={top + body} width={width - 2} height={TOE_KICK} fill="#d8d6d1"/>}
+  return <svg className="cabinet-drawing" viewBox={labels ? `${-frame * .12} ${-frame * .06} ${frame * 1.24} ${frame * 1.2}` : `0 0 ${frame} ${frame}`} role="img" aria-label={`Front drawing of ${name}`} strokeWidth={frame / 220} stroke="currentColor" fill="none">
+    {group !== 'Wall' && <rect x={left + 1} y={top + body} width={width - 2} height={TOE_KICK} fill="#d8d6d1"/>}
     <rect x={left} y={top} width={width} height={body} fill="#eceae6"/>
-    {rows(item.front, body).map(({ kind, count, top: rowTop, size }, row) => Array.from({ length: count }, (_, index) => {
+    {rows(cabinet.front, body).map(({ kind, count, top: rowTop, size }, row) => Array.from({ length: count }, (_, index) => {
       const front = (width - GAP * (count + 1)) / count;
       const x = left + GAP + index * (front + GAP);
       const y = top + rowTop;
       const rail = Math.min(2, size / 4, front / 4);
       const door = kind.endsWith('door');
       const handle = count > 1 && index === 0 ? x + front - rail / 2 : x + rail / 2;
-      const handleTop = item.group === 'Wall' || kind === 'tall-door' && row > 0 && item.group === 'Tall' ? y + (item.group === 'Wall' ? size - 6 : 4) : y + 2;
+      const handleTop = group === 'Wall' || kind === 'tall-door' && row > 0 && group === 'Tall' ? y + (group === 'Wall' ? size - 6 : 4) : y + 2;
       return <g key={`${row}-${index}`}>
         <rect x={x} y={y} width={front} height={size} fill="#fbfaf8"/>
         <rect x={x + rail} y={y + rail} width={front - rail * 2} height={size - rail * 2} fill="#f3f1ed"/>

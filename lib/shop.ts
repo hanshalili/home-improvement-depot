@@ -1,31 +1,55 @@
 /** Shared by the server, which decides prices, and the browser, which only shows them. */
 export const SHOP_GROUPS = ['Base', 'Wall', 'Tall'] as const;
 export type ShopGroup = (typeof SHOP_GROUPS)[number];
-export type FrontRow = [kind: string, count: number];
+export const FRONT_KINDS = ['drawer', 'deep-drawer', 'panel', 'door', 'tall-door'] as const;
+export type FrontRow = [kind: (typeof FRONT_KINDS)[number], count: number];
+export const STOCK_LABELS = { 'in-stock': 'In stock', 'order-only': 'Order only' } as const;
+export type Stock = keyof typeof STOCK_LABELS;
 export interface Price { listCents: number; priceCents: number; saveCents: number; percent: number }
+/** Inches. */
+export interface CabinetSize { group: ShopGroup; width: number; height: number; depth: number; front: FrontRow[] }
 export interface ShopItem {
-  sku: string; slug: string; name: string; group: ShopGroup;
-  /** Inches. */
-  width: number; height: number; depth: number;
-  front: FrontRow[]; details: string[]; image: string; lineName: string; price: Price;
+  id: string; code: string | null; name: string; option: string; productId: string; productName: string; category: string; categoryName: string;
+  href: string; image: string; size: CabinetSize | null; details: string[];
+  stock: Stock | null; wait: string; sample: boolean;
+  /** Null means the store has not set a price, so the customer asks for one. */
+  price: Price | null;
 }
+/** What a product card shows. `id` is null when the customer has to choose a size first. */
+export interface Offer { id: string | null; price: Price | null; from: boolean; stocks: Stock[]; wait: string }
+export interface CartLine { item: ShopItem; quantity: number }
 
 export function priceFor(listCents: number, discountPercent: number): Price {
   const priceCents = Math.round(listCents * (100 - discountPercent) / 100);
   return { listCents, priceCents, saveCents: listCents - priceCents, percent: discountPercent };
 }
 
+export function offerOf(items: ShopItem[]): Offer {
+  const priced = items.filter((item) => item.price).sort((left, right) => left.price!.priceCents - right.price!.priceCents);
+  return {
+    id: items.length === 1 ? items[0].id : null,
+    price: priced[0]?.price ?? null,
+    from: items.length > 1,
+    stocks: [...new Set(items.map((item) => item.stock).filter((stock) => stock !== null))],
+    wait: items.length === 1 ? items[0].wait : '',
+  };
+}
+
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 export function formatMoney(cents: number): string { return currency.format(cents / 100); }
 
 const FRACTIONS: Record<string, string> = { '0.25': '-1/4', '0.5': '-1/2', '0.75': '-3/4' };
-export function inches(value: number): string { return `${Math.floor(value)}${FRACTIONS[String(value % 1)] || ''}"`; }
-export function sizeOf(item: Pick<ShopItem, 'width' | 'height' | 'depth'>): string {
-  return `${inches(item.width)}W x ${inches(item.depth)}D x ${inches(item.height)}H`;
+export function inches(value: number): string {
+  const fraction = FRACTIONS[String(value % 1)];
+  return fraction ? `${Math.floor(value)}${fraction}"` : `${value}"`;
+}
+export function sizeOf(size: Pick<CabinetSize, 'width' | 'height' | 'depth'>): string {
+  return `${inches(size.width)}W x ${inches(size.depth)}D x ${inches(size.height)}H`;
 }
 
-export function cartTotals(lines: { price: Price; quantity: number }[]) {
-  const listCents = lines.reduce((sum, { price, quantity }) => sum + price.listCents * quantity, 0);
-  const totalCents = lines.reduce((sum, { price, quantity }) => sum + price.priceCents * quantity, 0);
-  return { listCents, totalCents, saveCents: listCents - totalCents };
+/** Items without a price are counted, never guessed, so the total covers only the priced ones. */
+export function cartTotals(lines: { price: Price | null; quantity: number }[]) {
+  const listCents = lines.reduce((sum, { price, quantity }) => sum + (price?.listCents ?? 0) * quantity, 0);
+  const totalCents = lines.reduce((sum, { price, quantity }) => sum + (price?.priceCents ?? 0) * quantity, 0);
+  return { listCents, totalCents, saveCents: listCents - totalCents, unpriced: lines.filter(({ price }) => !price).length };
 }

@@ -87,7 +87,7 @@ test("real workerd SQLite DO supports schema4, rollback/CAS, encrypted records a
       assert.equal(response.status, 200, await response.clone().text());
       const result = await response.json() as { versions: number[]; columns: string[]; changed: number; replayed: number; rolledBack: boolean; count: number; encrypted: boolean; restored: { name: string; email: string }; binary: number[]; scoped: boolean };
       const name = index === 0 ? "alpha" : "bravo";
-      assert.deepEqual(result.versions, [1, 2, 3, 4, 5]);
+      assert.deepEqual(result.versions, [1, 2, 3, 4, 5, 6]);
       assert.ok(result.columns.includes("checkout_parameters_encrypted"));
       assert.equal(result.changed, 1);
       assert.equal(result.replayed, 0);
