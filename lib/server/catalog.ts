@@ -11,12 +11,22 @@ export function getVisibilityMap(): Record<string, boolean> {
 
 export function isProductPublished(id: string): boolean { return getVisibilityMap()[id] !== false; }
 
-export function readSourceCatalog(): Catalog {
+/** The products as they came from the store's old website, before any change made in the dashboard. */
+export function readOriginalCatalog(): Catalog {
   if (process.env.CATALOG_PATH) {
     const file = resolve(/* turbopackIgnore: true */ process.env.CATALOG_PATH);
     return JSON.parse(readFileSync(/* turbopackIgnore: true */ file,"utf8")) as Catalog;
   }
   return sourceCatalog as Catalog;
+}
+
+/** Every product, with the names, descriptions and photos the store saved in the dashboard. */
+export function readSourceCatalog(): Catalog {
+  const catalog = readOriginalCatalog();
+  const rows = getDatabase().prepare("SELECT product_id,name,description,images FROM product_edits").all() as {product_id:string;name:string;description:string;images:string}[];
+  if (!rows.length) return catalog;
+  const edits = new Map(rows.map(({ product_id, name, description, images }) => [product_id, { name, description, images: JSON.parse(images) as string[] }]));
+  return { ...catalog, products: catalog.products.map((product) => ({ ...product, ...edits.get(product.id) })) };
 }
 
 export function readPublishedProducts(): Product[] {

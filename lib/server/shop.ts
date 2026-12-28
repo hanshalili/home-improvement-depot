@@ -3,7 +3,7 @@ import type { ShopItem } from "../shop";
 import { measuresFor, readRequestedId, takesRequestedSize, withRequestedSize } from "../requested-size";
 import { readPublishedProducts } from "./catalog";
 import { ApiError } from "./errors";
-import { codeId, getPriceRows } from "./price-list";
+import { codeId, getPriceRows, showsHiddenSizes } from "./price-list";
 import type { PriceRow } from "./price-list";
 import { runtimeConfiguration } from "./runtime-config";
 
@@ -20,17 +20,18 @@ export function requireShop(): void {
 export function getShopItems(discountPercent = 0): ShopItem[] {
   if (!shopEnabled()) return [];
   const priceRows = getPriceRows();
-  const rowsByProduct = Map.groupBy(priceRows, (row) => row.productId);
+  const showHidden = showsHiddenSizes();
+  const rowsByProduct = Map.groupBy(priceRows.filter(({ hidden }) => showHidden || !hidden), (row) => row.productId);
   // Vendors use one code for the same cabinet in every color, so a shared code also needs its product.
   const uses = new Map<string, number>();
   for (const { option, code } of priceRows) if (option) uses.set(codeId(code), (uses.get(codeId(code)) || 0) + 1);
   return readPublishedProducts().flatMap((product) => {
     const rows: Partial<PriceRow>[] = rowsByProduct.get(product.id) ?? [{}];
-    return rows.map(({ code, option = "", size = null, details = [], listCents, stock = null, wait = "", sample = false }) => {
+    return rows.map(({ code, option = "", size = null, details = [], listCents, stock = null, wait = "", sample = false, hidden = false }) => {
       const own = option && codeId(code!);
       const id = !own ? product.id : uses.get(own)! > 1 ? `${product.id}.${own}` : own;
       return {
-        id, code: code || null, option, size, details, stock, wait, sample,
+        id, code: code || null, option, size, details, stock, wait, sample, hidden,
         name: option ? `${product.name} ${option}` : product.name,
         productId: product.id, productName: product.name, category: product.category, categoryName: product.categoryName,
         href: `/products/${product.slug}${option ? `?size=${id}` : ''}`,

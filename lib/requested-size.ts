@@ -38,5 +38,5 @@ export function withRequestedSize(item: ShopItem, measures: Measures): ShopItem 
   const id = requestedId(item.id, measures);
   if (id === item.id) return item;
   const size: ItemSize = { width: null, length: null, height: null, depth: null, ...measures, cabinet: null };
-  return { ...item, id, name: `${item.name}, requested size ${sizeOf(size)}`, href: `${item.href}?size=${id}`, size, details: [], price: null, stock: null, wait: '', sample: false };
+  return { ...item, id, name: `${item.name}, requested size ${sizeOf(size)}`, href: `${item.href}?size=${id}`, size, details: [], price: null, stock: null, wait: '', sample: false, hidden: false };
 }

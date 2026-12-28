@@ -1,6 +1,6 @@
 // The price list a new website starts with, as spreadsheet text. Blank cells are facts the store has not given yet.
 // Rows marked "yes" under sample are made up for testing. The store replaces this list under Price list in its dashboard.
-const startingPriceList = `product,code,option,type,width,length,height,depth,details,drawing,price,stock,wait,sample
+const startingPriceList = `product,code,option,type,width,length,height,depth,details,drawing,price,stock,wait,sample,show
 cabinets-gray-shaker,,,,,,,,,,,,,
 cabinets-light-gray-shaker,,,,,,,,,,,,,
 cabinets-white-shaker,,,,,,,,,,,,,
