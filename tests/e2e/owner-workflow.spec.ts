@@ -15,8 +15,9 @@ test("a customer request persists and the signed-in owner can manage it", async 
   const product = catalog.products[0];
   const name = `Presentation Test ${testInfo.project.name} ${Date.now()}`;
   const message = `Owner presentation integration test: planning a kitchen with ${product.name}.`;
+  const savesProducts = process.env.SHOP_PREVIEW !== "true" && process.env.SHOP_MODE !== "quotes";
   await page.goto(`/products/${product.slug}`);
-  await page.getByRole("button", { name: `Add ${product.name} to quote selection`, exact: true }).click();
+  if (savesProducts) await page.getByRole("button", { name: `Add ${product.name} to quote selection`, exact: true }).click();
   await page.goto("/quote");
   await page.getByLabel("Your name").fill(name);
   await page.getByLabel("Email address").fill("presentation@example.com");
@@ -36,7 +37,7 @@ test("a customer request persists and the signed-in owner can manage it", async 
   await page.getByLabel("Search inquiries").fill(reference);
   await page.getByRole("button").filter({ hasText: reference }).click();
   await expect(page.getByText(message, { exact: true })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Inquiry detail" }).getByText(product.name, { exact: true })).toBeVisible();
+  if (savesProducts) await expect(page.getByRole("region", { name: "Inquiry detail" }).getByText(product.name, { exact: true })).toBeVisible();
   await page.getByLabel("Project status").selectOption("contacted");
   await expect(page.getByRole("status")).toContainText(/saved|updated/i);
   await page.reload();

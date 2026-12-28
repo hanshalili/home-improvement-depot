@@ -9,7 +9,7 @@ import { closeDatabases, getDatabase } from "../../lib/server/db";
 import { ApiError } from "../../lib/server/errors";
 import { authenticateOwner, createSession, getSessionOwner, upsertOwner } from "../../lib/server/auth";
 import { getVisibilityMap, readPublishedProducts } from "../../lib/server/catalog";
-import { listInquiries, saveInquiry, validateInquiry } from "../../lib/server/inquiries";
+import {getInquiry, listInquiries, saveInquiry, validateInquiry } from "../../lib/server/inquiries";
 import { assertSameOrigin, consumeRateLimit, readJson, requestBucket } from "../../lib/server/security";
 import { processNotificationOutbox } from "../../lib/server/outbox";
 import { configureOwner } from "../../lib/server/setup";
@@ -54,6 +54,19 @@ before(()=>{
   upsertOwner(email,password);
 });
 after(()=>{closeDatabases();rmSync(temporary,{recursive:true,force:true});});
+
+test("quantities and project details are stored privately and shown to the owner",async()=>{
+  const project={room:"Kitchen",size:"10 x 12 feet",timeline:"Just planning"};
+  const before=(getDatabase().prepare("SELECT COUNT(*) AS count FROM inquiries").get() as {count:number}).count;
+  const saved=saveInquiry({...base,productIds:["cabinet-white","cabinet-oak"],quantities:{"cabinet-white":12,"not-selected":4},project},randomUUID());
+  const detail=getInquiry(saved.id)!;
+  assert.deepEqual(Object.fromEntries(detail.items.map((item)=>[item.id,item.quantity])),{"cabinet-white":12,"cabinet-oak":1});
+  assert.deepEqual(detail.project,project);
+  assert.ok(!JSON.stringify(getDatabase().prepare("SELECT * FROM inquiries WHERE id=?").get(saved.id)).includes("10 x 12 feet"));
+  for(const quantity of [0,-1,1.5,1000]) assert.throws(()=>saveInquiry({...base,quantities:{"cabinet-white":quantity}},randomUUID()),(error)=>error instanceof ApiError&&error.status===422);
+  getDatabase().prepare("DELETE FROM inquiries WHERE id=?").run(saved.id);
+  assert.equal((getDatabase().prepare("SELECT COUNT(*) AS count FROM inquiries").get() as {count:number}).count,before);
+});
 
 test("customer requests persist atomically, encrypt contact data, and replay without duplicate notifications",async()=>{
   const key=randomUUID();

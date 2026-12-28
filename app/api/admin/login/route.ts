@@ -1,3 +1,4 @@
+import { runtimeConfiguration } from "@/lib/server/runtime-config";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authenticateOwner, createSession, SESSION_COOKIE, SESSION_DURATION_SECONDS } from "@/lib/server/auth";
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     clearRateLimit(bucket);
     clearRateLimit(accountBucket);
     const response = NextResponse.json({owner},{headers:{"Cache-Control":"no-store"}});
-    response.cookies.set(SESSION_COOKIE,token,{httpOnly:true,secure:process.env.NODE_ENV === "production",sameSite:"strict",path:"/",maxAge:SESSION_DURATION_SECONDS});
+    response.cookies.set(SESSION_COOKIE,token,{httpOnly:true,secure: runtimeConfiguration().secure,sameSite:"strict",path:"/",maxAge:SESSION_DURATION_SECONDS});
     return response;
   } catch (error) { return errorResponse(error); }
 }

@@ -3,7 +3,9 @@ import type { Database } from "./db";
 import { getDatabase, transaction } from "./db";
 import { ApiError } from "./errors";
 import { getNotificationForInquiry, getNotificationQueueStats, MAX_NOTIFICATION_ATTEMPTS, MAX_MANUAL_NOTIFICATION_RETRIES, NOTIFICATION_RETRY_WINDOW_MS, type NotificationDetails, type NotificationQueueStats } from "./notification-state";
-import { notificationsConfigured, notificationFailureDiagnostic, sendStaffAlert } from "./notification-transport";
+import { notificationsConfigured, notificationFailureDiagnostic, sendCustomerConfirmation, sendStaffAlert } from "./notification-transport";
+import { decryptPrivateData } from "./privacy";
+import { orderText, type QuoteOrder } from "../quote";
 
 const LEASE_MS = 10 * 60 * 1000;
 
@@ -19,32 +21,35 @@ export interface DeliverySummary {
   queue: NotificationQueueStats;
 }
 
+/** Staff alerts and customer confirmations wait in separate tables and are delivered the same way. */
+const QUEUES = ["notification_outbox","customer_outbox"] as const;
+type Queue = typeof QUEUES[number];
 interface ClaimedNotification { id:string; inquiry_id:string; attempts:number; claimToken:string }
 export interface OutboxOptions { now?:()=>number; fetch?:typeof globalThis.fetch; batchSize?:number }
 
 /** Convert expired leases to retryable failures or visible, terminal dead letters. */
-function recoverExpiredClaims(db: Database, now: number): number {
-  const stale = db.prepare(`UPDATE notification_outbox
+function recoverExpiredClaims(db: Database, now: number, queue: Queue = "notification_outbox"): number {
+  const stale = db.prepare(`UPDATE ${queue}
     SET state=CASE WHEN attempts>=? THEN 'dead-letter' ELSE 'failed' END,
         next_attempt_at=?,lease_token=NULL,lease_expires_at=NULL,
         last_error=CASE WHEN attempts>=? THEN 'The final delivery attempt expired. An owner must review and retry.' ELSE 'A delivery worker stopped before completion. Retrying safely.' END
     WHERE state='sending' AND COALESCE(lease_expires_at,next_attempt_at)<=?`).run(MAX_NOTIFICATION_ATTEMPTS,now,MAX_NOTIFICATION_ATTEMPTS,now);
-  const exhausted = db.prepare(`UPDATE notification_outbox
+  const exhausted = db.prepare(`UPDATE ${queue}
     SET state='dead-letter',lease_token=NULL,lease_expires_at=NULL,
         last_error='Automatic delivery attempts exhausted. An owner must review and retry.'
     WHERE state IN ('pending','failed') AND attempts>=?`).run(MAX_NOTIFICATION_ATTEMPTS);
   return Number(stale.changes) + Number(exhausted.changes);
 }
 
-function claimNext(now: number): ClaimedNotification | null {
+function claimNext(queue: Queue, now: number): ClaimedNotification | null {
   return transaction((db) => {
-    recoverExpiredClaims(db,now);
-    const candidate = db.prepare(`SELECT id,inquiry_id,attempts FROM notification_outbox
+    recoverExpiredClaims(db,now,queue);
+    const candidate = db.prepare(`SELECT id,inquiry_id,attempts FROM ${queue}
       WHERE state IN ('pending','failed') AND attempts<? AND next_attempt_at<=?
       ORDER BY created_at,id LIMIT 1`).get(MAX_NOTIFICATION_ATTEMPTS,now) as Omit<ClaimedNotification,"claimToken"> | undefined;
     if (!candidate) return null;
     const claimToken = randomUUID();
-    db.prepare(`UPDATE notification_outbox SET state='sending',attempts=attempts+1,total_attempts=total_attempts+1,
+    db.prepare(`UPDATE ${queue} SET state='sending',attempts=attempts+1,total_attempts=total_attempts+1,
       next_attempt_at=?,lease_token=?,lease_expires_at=? WHERE id=?`).run(now+LEASE_MS,claimToken,now+LEASE_MS,candidate.id);
     return {...candidate,attempts:candidate.attempts+1,claimToken};
   });
@@ -54,27 +59,30 @@ export async function processNotificationOutbox(options: OutboxOptions = {}): Pr
   const clock = options.now || Date.now;
   const send = options.fetch || globalThis.fetch;
   const db = getDatabase();
-  const recovered = transaction((connection) => recoverExpiredClaims(connection,clock()));
+  const recovered = transaction((connection) => QUEUES.reduce((sum,queue) => sum+recoverExpiredClaims(connection,clock(),queue),0));
   const configured = notificationsConfigured();
   let sent = 0, failed = 0, staleCompletions = 0;
   const batchSize = Math.max(1,Math.min(20,Math.trunc(options.batchSize || 20)));
 
-  if (configured) for (let index=0; index<batchSize; index++) {
-    const row = claimNext(clock());
+  if (configured) for (const queue of QUEUES) for (let index=0; index<batchSize; index++) {
+    const row = claimNext(queue,clock());
     if (!row) break;
     try {
-      const inquiry = db.prepare("SELECT reference,type FROM inquiries WHERE id=?").get(row.inquiry_id) as {reference:string;type:string} | undefined;
+      const inquiry = db.prepare("SELECT reference,type,encrypted_payload FROM inquiries WHERE id=?").get(row.inquiry_id) as {reference:string;type:string;encrypted_payload:string} | undefined;
       if (!inquiry) throw new Error("missing-inquiry");
-      await sendStaffAlert({id:row.id,reference:inquiry.reference,type:inquiry.type},send);
+      const {email,order} = decryptPrivateData<{email:string;order?:QuoteOrder}>(inquiry.encrypted_payload);
+      const notice = {id:row.id,reference:inquiry.reference,type:inquiry.type,order:order && orderText(order)};
+      if (queue === "customer_outbox") await sendCustomerConfirmation({...notice,to:email},send);
+      else await sendStaffAlert(notice,send);
       // The provider key survives retries. Only this unexpired claim may publish a result.
-      const completed = db.prepare(`UPDATE notification_outbox SET state='sent',sent_at=?,last_error=NULL,
+      const completed = db.prepare(`UPDATE ${queue} SET state='sent',sent_at=?,last_error=NULL,
         lease_token=NULL,lease_expires_at=NULL WHERE id=? AND state='sending' AND lease_token=? AND lease_expires_at>?`).run(clock(),row.id,row.claimToken,clock());
       if (completed.changes === 1) sent++;
       else staleCompletions++;
     } catch (error) {
       const now = clock();
       const exhausted = row.attempts >= MAX_NOTIFICATION_ATTEMPTS;
-      const completed = db.prepare(`UPDATE notification_outbox SET state=?,next_attempt_at=?,last_error=?,
+      const completed = db.prepare(`UPDATE ${queue} SET state=?,next_attempt_at=?,last_error=?,
         lease_token=NULL,lease_expires_at=NULL WHERE id=? AND state='sending' AND lease_token=? AND lease_expires_at>?`).run(
         exhausted ? "dead-letter" : "failed",now+Math.min(NOTIFICATION_RETRY_WINDOW_MS,60_000*2**(row.attempts-1)),
         exhausted ? `${notificationFailureDiagnostic(error)} Automatic delivery attempts exhausted. An owner must review and retry.` : `${notificationFailureDiagnostic(error)} Another attempt is scheduled.`,

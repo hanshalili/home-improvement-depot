@@ -4,10 +4,14 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { getSiteOrigin, indexingEnabled, privatePath, publicPath } from '@/lib/site';
 import { headers } from 'next/headers';
-import { getProduct, getCategory } from '@/lib/catalog';
 import { routeStructuredData, serializeStructuredData } from '@/lib/seo';
 import { measurementId } from '@/lib/analytics';
+import { CartDrawer } from '@/components/cart-drawer';
 import { AnalyticsConsentControl } from '@/components/analytics-consent';
+import { currentCustomer } from '@/lib/server/customer-session';
+import { accountsEnabled, shopEnabled } from '@/lib/server/shop';
+import { getCatalog, getCategory, getProduct } from '@/lib/catalog';
+import { productMenu, SHOWROOM_MENU } from '@/lib/menu';
 import './globals.css';
 export const dynamic = 'force-dynamic';
 const baseMetadata: Metadata = {
@@ -17,7 +21,7 @@ const baseMetadata: Metadata = {
   openGraph: { type: 'website', locale: 'en_US', siteName: 'Home Improvement Depot' },
   twitter: { card: 'summary_large_image' },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#273825' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#ffffff' };
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders=await headers(); const path=publicPath(requestHeaders.get('x-site-pathname') || '/');
   const index=indexingEnabled()&&!privatePath(path);
@@ -30,6 +34,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const category=path.startsWith('/collections/')?getCategory(path.split('/')[2]):undefined;
   const structured=routeStructuredData(path,getSiteOrigin(),product,category);
   const analyticsId=measurementId(process.env.GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
+  const menu=[...productMenu(getCatalog()),SHOWROOM_MENU];
+  const shop=shopEnabled()?{account:accountsEnabled()?(await currentCustomer()?'My account':'Sign in'):null}:null;
 
-  return <html lang="en" data-scroll-behavior="smooth"><body><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader/>{children}<SiteFooter/><AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth"><body><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader menu={menu} shop={shop}/>{children}<SiteFooter/>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></body></html>;
 }

@@ -1,0 +1,69 @@
+import { priceFor } from "../shop";
+import type { ShopItem } from "../shop";
+import { measuresFor, readRequestedId, takesRequestedSize, withRequestedSize } from "../requested-size";
+import { readPublishedProducts } from "./catalog";
+import { ApiError } from "./errors";
+import { codeId, getPriceRows } from "./price-list";
+import type { PriceRow } from "./price-list";
+import { runtimeConfiguration } from "./runtime-config";
+
+type Environment = Readonly<Record<string, string | undefined>>;
+/**
+ * "preview" is the full test shop with samples and accounts, and refuses to run on any address outside this computer.
+ * "quotes" is what customers get: the cart sends a quote request, samples are never shown, and accounts are off.
+ */
+export function shopMode(environment: Environment = process.env): "preview" | "quotes" | null {
+  if (environment.SHOP_PREVIEW === "true" && runtimeConfiguration(environment).loopback) return "preview";
+  return environment.SHOP_MODE === "quotes" ? "quotes" : null;
+}
+export function shopEnabled(environment?: Environment): boolean { return shopMode(environment) !== null; }
+/** Accounts only carry a discount, so they wait until the store has prices. */
+export function accountsEnabled(environment?: Environment): boolean { return shopMode(environment) === "preview"; }
+
+const notAvailable = () => new ApiError(404, "This page is not available.");
+export function requireShop(): void { if (!shopEnabled()) throw notAvailable(); }
+export function requireAccounts(): void { if (!accountsEnabled()) throw notAvailable(); }
+
+/** A size marked as a sample is left out for customers. A whole product stays, without its sample price and stock. */
+function sellableRows(): PriceRow[] {
+  const rows = getPriceRows();
+  if (shopMode() === "preview") return rows;
+  return rows.filter(({ sample, option }) => !sample || !option).map((row) => row.sample ? { ...row, listCents: null, stock: null, wait: "", sample: false } : row);
+}
+
+/** Every published product can be bought. One that is missing from the price list simply has no price yet. */
+export function getShopItems(discountPercent = 0): ShopItem[] {
+  if (!shopEnabled()) return [];
+  const priceRows = sellableRows();
+  const rowsByProduct = Map.groupBy(priceRows, (row) => row.productId);
+  // Vendors use one code for the same cabinet in every color, so a shared code also needs its product.
+  const uses = new Map<string, number>();
+  for (const { option, code } of priceRows) if (option) uses.set(codeId(code), (uses.get(codeId(code)) || 0) + 1);
+  return readPublishedProducts().flatMap((product) => {
+    const rows: Partial<PriceRow>[] = rowsByProduct.get(product.id) ?? [{}];
+    return rows.map(({ code, option = "", size = null, details = [], listCents, stock = null, wait = "", sample = false }) => {
+      const own = option && codeId(code!);
+      const id = !own ? product.id : uses.get(own)! > 1 ? `${product.id}.${own}` : own;
+      return {
+        id, code: code || null, option, size, details, stock, wait, sample,
+        name: option ? `${product.name} ${option}` : product.name,
+        productId: product.id, productName: product.name, category: product.category, categoryName: product.categoryName,
+        href: `/products/${product.slug}${option ? `?size=${id}` : ''}`,
+        image: product.images[0],
+        price: listCents ? priceFor(listCents, discountPercent) : null,
+      };
+    });
+  });
+}
+
+/** The products behind the ids in a cart. Ids the store cannot sell are left out. */
+export function findShopItems(ids: Iterable<string>, discountPercent = 0): ShopItem[] {
+  const items = new Map(getShopItems(discountPercent).map((item) => [item.id, item]));
+  return [...new Set(ids)].flatMap((id) => {
+    const requested = readRequestedId(id);
+    const item = items.get(requested?.productId ?? id);
+    if (!item || !requested) return item ?? [];
+    const allowed: string[] = measuresFor(item.category);
+    return takesRequestedSize(item) && Object.keys(requested.measures).every((name) => allowed.includes(name)) ? withRequestedSize(item, requested.measures) : [];
+  });
+}

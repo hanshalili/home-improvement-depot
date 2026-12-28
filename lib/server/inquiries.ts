@@ -1,6 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { InquiryInput } from "../types";
+import type { QuoteOrder } from "../quote";
+import { ROOMS, TIMELINES } from "../project-options";
 import { readPublishedProducts } from "./catalog";
 import { getDatabase, transaction } from "./db";
 import { ApiError } from "./errors";
@@ -15,6 +17,12 @@ const inputSchema = z.object({
   message: z.string().trim().min(10,"Tell us a little more about your project (at least 10 characters).").max(5000),
   type: z.enum(["quote","appointment","general"]),
   productIds: z.array(z.string().min(1).max(180)).max(30).default([]).transform((ids) => [...new Set(ids)]),
+  quantities: z.record(z.string().max(180),z.number().int().min(1).max(999)).refine((value) => Object.keys(value).length <= 30,"Choose up to 30 products.").optional(),
+  project: z.object({
+    room: z.enum(ROOMS).optional(),
+    size: z.string().trim().max(200).optional(),
+    timeline: z.enum(TIMELINES).optional(),
+  }).strict().optional(),
   preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date.").refine((value) => {
     const date = new Date(`${value}T12:00:00Z`);
     const today = new Date(); today.setUTCHours(0,0,0,0);
@@ -26,9 +34,12 @@ const inputSchema = z.object({
 
 export type InquiryStatus = "new" | "contacted" | "in-progress" | "completed" | "archived";
 export const inquiryStatuses: InquiryStatus[] = ["new","contacted","in-progress","completed","archived"];
-type PrivatePayload = Pick<InquiryInput,"name"|"email"|"phone"|"message"|"preferredDate"> & {consentAt:string};
+type PrivatePayload = Pick<InquiryInput,"name"|"email"|"phone"|"message"|"preferredDate"|"quantities"|"project"> & {consentAt:string;order?:QuoteOrder};
 type InquiryRow = {id:string;reference:string;type:InquiryInput["type"];status:InquiryStatus;encrypted_payload:string;created_at:number;updated_at:number};
-export type InquiryDetails = Omit<InquiryRow,"encrypted_payload"> & PrivatePayload & {items:{id:string;name:string}[];notificationState:string;notification:NotificationDetails|null};
+export type InquiryDetails = Omit<InquiryRow,"encrypted_payload"> & Omit<PrivatePayload,"quantities"> & {items:{id:string;name:string;quantity:number}[];notificationState:string;notification:NotificationDetails|null;confirmationState:string|null};
+
+/** Contact rules shared by the request form and the cart. */
+export const contactFields = {name:inputSchema.shape.name,email:inputSchema.shape.email,phone:inputSchema.shape.phone,consent:inputSchema.shape.consent,website:inputSchema.shape.website};
 
 export function validateInquiry(input: unknown): z.infer<typeof inputSchema> {
   const parsed = inputSchema.safeParse(input);
@@ -37,29 +48,46 @@ export function validateInquiry(input: unknown): z.infer<typeof inputSchema> {
 }
 
 export function saveInquiry(input: unknown, idempotencyKey: string): {id:string;reference:string;message:string;replayed:boolean} {
-  if (!/^[A-Za-z0-9_-]{16,100}$/.test(idempotencyKey)) throw new ApiError(400,"A valid Idempotency-Key is required. Please reload the form.");
   const data = validateInquiry(input);
-  if (data.website) return {id:randomUUID(),reference:"HID-RECEIVED",message:"Your request has been received.",replayed:false};
   const fingerprint = createHash("sha256").update(JSON.stringify({...data,productIds:[...data.productIds].sort()})).digest("hex");
+  return storeRequest(idempotencyKey,fingerprint,Boolean(data.website),() => {
+    const products = new Map(readPublishedProducts().map((product) => [product.id,product]));
+    if (data.productIds.some((id) => !products.has(id))) throw new ApiError(422,"One of your selected products is no longer available. Refresh your selection.",{productIds:["Remove unavailable products and try again."]});
+    return {
+      type:data.type,
+      payload:{name:data.name,email:data.email,phone:data.phone,message:data.message,preferredDate:data.preferredDate,quantities:data.quantities && Object.fromEntries(data.productIds.map((productId) => [productId,data.quantities![productId] ?? 1])),project:data.project},
+      items:data.productIds.map((id) => ({id,name:products.get(id)!.name})),
+      message:data.type === "appointment" ? "Your design appointment request is saved. Our team will contact you to confirm a time." : "Your request is saved. Our team will contact you to discuss the next steps.",
+    };
+  });
+}
+
+type SavedRequest = {id:string;reference:string;message:string;replayed:boolean};
+interface NewRequest { type:InquiryInput["type"]; payload:Omit<PrivatePayload,"consentAt">; items:{id:string;name:string}[]; message:string; confirmCustomer?:boolean }
+
+/** Saves one request and its emails together. Sending the same request twice returns the first one. */
+export function storeRequest(idempotencyKey: string, fingerprint: string, trapped: boolean, prepare: () => NewRequest): SavedRequest {
+  if (!/^[A-Za-z0-9_-]{16,100}$/.test(idempotencyKey)) throw new ApiError(400,"A valid Idempotency-Key is required. Please reload the form.");
+  // Only programs fill in the hidden field; they get an ordinary-looking answer and nothing is saved.
+  if (trapped) return {id:randomUUID(),reference:"HID-RECEIVED",message:"Your request has been received.",replayed:false};
   return transaction((db) => {
   const existing = db.prepare("SELECT k.body_hash,i.id,i.reference FROM idempotency_keys k JOIN inquiries i ON i.id=k.inquiry_id WHERE k.key=?").get(idempotencyKey) as {body_hash:string;id:string;reference:string} | undefined;
   if (existing) {
     if (existing.body_hash !== fingerprint) throw new ApiError(409,"This submission key was already used for a different request. Start a new request.");
     return {id:existing.id,reference:existing.reference,message:"Your request is saved. Our team will contact you to discuss the next steps.",replayed:true};
   }
-  const products = new Map(readPublishedProducts().map((product) => [product.id,product]));
-  if (data.productIds.some((id) => !products.has(id))) throw new ApiError(422,"One of your selected products is no longer available. Refresh your selection.",{productIds:["Remove unavailable products and try again."]});
+  const {type,payload,items,message,confirmCustomer} = prepare();
   const now = Date.now();
   const id = randomUUID();
   const reference = `HID-${new Date(now).toISOString().slice(0,10).replaceAll("-","")}-${id.slice(0,8).toUpperCase()}`;
-  const privatePayload: PrivatePayload = {name:data.name,email:data.email,phone:data.phone,message:data.message,preferredDate:data.preferredDate,consentAt:new Date(now).toISOString()};
-  const encrypted = encryptPrivateData(privatePayload);
-    db.prepare("INSERT INTO inquiries(id,reference,type,encrypted_payload,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(id,reference,data.type,encrypted,now,now);
-    const insert = db.prepare("INSERT INTO inquiry_items(inquiry_id,product_id,product_name) VALUES(?,?,?)");
-    for (const productId of data.productIds) insert.run(id,productId,products.get(productId)!.name);
-    db.prepare("INSERT INTO idempotency_keys(key,body_hash,inquiry_id,created_at) VALUES(?,?,?,?)").run(idempotencyKey,fingerprint,id,now);
-    db.prepare("INSERT INTO notification_outbox(id,inquiry_id,next_attempt_at,created_at) VALUES(?,?,?,?)").run(randomUUID(),id,now,now);
-  return {id,reference,message:data.type === "appointment" ? "Your design appointment request is saved. Our team will contact you to confirm a time." : "Your request is saved. Our team will contact you to discuss the next steps.",replayed:false};
+  const privatePayload: PrivatePayload = {...payload,consentAt:new Date(now).toISOString()};
+  db.prepare("INSERT INTO inquiries(id,reference,type,encrypted_payload,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(id,reference,type,encryptPrivateData(privatePayload),now,now);
+  const insert = db.prepare("INSERT INTO inquiry_items(inquiry_id,product_id,product_name) VALUES(?,?,?)");
+  for (const item of items) insert.run(id,item.id,item.name);
+  db.prepare("INSERT INTO idempotency_keys(key,body_hash,inquiry_id,created_at) VALUES(?,?,?,?)").run(idempotencyKey,fingerprint,id,now);
+  db.prepare("INSERT INTO notification_outbox(id,inquiry_id,next_attempt_at,created_at) VALUES(?,?,?,?)").run(randomUUID(),id,now,now);
+  if (confirmCustomer) db.prepare("INSERT INTO customer_outbox(id,inquiry_id,next_attempt_at,created_at) VALUES(?,?,?,?)").run(randomUUID(),id,now,now);
+  return {id,reference,message,replayed:false};
   });
 }
 
@@ -71,9 +99,11 @@ export function getInquiry(id: string): InquiryDetails | null {
 function hydrateInquiry(row: InquiryRow): InquiryDetails {
   const {encrypted_payload,...safe} = row;
   const itemRows = getDatabase().prepare("SELECT product_id AS id,product_name AS name FROM inquiry_items WHERE inquiry_id=?").all(row.id) as {id:string;name:string}[];
-  const items = itemRows.map(({id,name}) => ({id,name}));
+  const {quantities,...contact} = decryptPrivateData<PrivatePayload>(encrypted_payload);
+  const items = itemRows.map(({id,name}) => ({id,name,quantity:quantities?.[id] ?? 1}));
   const notification = getNotificationForInquiry(row.id);
-  return {...safe,...decryptPrivateData<PrivatePayload>(encrypted_payload),items,notificationState:notification?.state || "pending",notification};
+  const confirmation = getDatabase().prepare("SELECT state FROM customer_outbox WHERE inquiry_id=?").get(row.id) as {state:string} | undefined;
+  return {...safe,...contact,items,notificationState:notification?.state || "pending",notification,confirmationState:confirmation?.state ?? null};
 }
 
 /**

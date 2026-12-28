@@ -34,15 +34,19 @@ export function upsertOwner(email: string, password: string): Owner {
 }
 
 let dummyHash: string | undefined;
+/** Checks a password in the same time whether or not the account exists. */
+export function passwordMatches(password: string, stored: string | undefined): boolean {
+  dummyHash ||= hashPassword(randomBytes(24).toString("hex"));
+  return verifyPassword(password,stored || dummyHash) && stored !== undefined;
+}
+
 export function authenticateOwner(email: string, password: string): Owner {
   const row = getDatabase().prepare("SELECT id,email,password_hash FROM owners WHERE email=?").get(email.trim().toLowerCase()) as OwnerRecord | undefined;
-  dummyHash ||= hashPassword(randomBytes(24).toString("hex"));
-  const valid = verifyPassword(password,row?.password_hash || dummyHash);
-  if (!row || !valid) throw new ApiError(401,"The email or password is incorrect.");
+  if (!passwordMatches(password,row?.password_hash) || !row) throw new ApiError(401,"The email or password is incorrect.");
   return {id:row.id,email:row.email};
 }
 
-const tokenHash = (token: string): string => createHash("sha256").update(token).digest("hex");
+export const tokenHash = (token: string): string => createHash("sha256").update(token).digest("hex");
 
 export function createSession(ownerId: string, now = Date.now()): string {
   const token = randomBytes(32).toString("base64url");
@@ -59,8 +63,8 @@ export function getSessionOwner(token: string | undefined, now = Date.now()): Ow
   return row ? {id:row.id,email:row.email} : null;
 }
 
-export function tokenFromRequest(request: Request): string | undefined {
-  return request.headers.get("cookie")?.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${SESSION_COOKIE}=`))?.slice(SESSION_COOKIE.length+1);
+export function tokenFromRequest(request: Request, name = SESSION_COOKIE): string | undefined {
+  return request.headers.get("cookie")?.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${name}=`))?.slice(name.length+1);
 }
 
 export function requireOwner(request: Request): Owner {

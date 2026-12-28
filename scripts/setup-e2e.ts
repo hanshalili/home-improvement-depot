@@ -1,8 +1,9 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { configureOwner } from "../lib/server/setup";
 import { saveInquiry } from "../lib/server/inquiries";
 import { readSourceCatalog } from "../lib/server/catalog";
+import { savePriceList } from "../lib/server/price-list";
 import { closeDatabases, getDatabase } from "../lib/server/db";
 
 function main() {
@@ -23,6 +24,8 @@ function main() {
   const notification = db.prepare("SELECT id FROM notification_outbox WHERE inquiry_id=?").get(oldest.id) as { id: string };
   db.prepare("UPDATE notification_outbox SET state='failed',attempts=5,next_attempt_at=0,last_error='Synthetic exhausted notification for browser retry verification.' WHERE id=?").run(notification.id);
   db.prepare("UPDATE notification_outbox SET state='failed',attempts=5,next_attempt_at=0,last_error='Synthetic exhausted notification for mobile retry verification.' WHERE inquiry_id=?").run(mobileRecovery!.id);
+  // Made-up sizes, prices and stock, so the tests cover a full shop whatever the store has supplied.
+  savePriceList(readFileSync("tests/fixtures/price-list.csv", "utf8"), (db.prepare("SELECT id FROM owners LIMIT 1").get() as { id: string }).id);
   if (!process.env.E2E_FIXTURE_PATH) throw new Error("E2E_FIXTURE_PATH is required.");
   const oldestFixture = { id: oldest.id, reference: oldest.reference, name: "Oldest Pagination Regression", notificationId: notification.id };
   writeFileSync(process.env.E2E_FIXTURE_PATH, JSON.stringify({ oldest: oldestFixture, notifications: { desktop: oldestFixture, mobile: mobileRecovery }, seeded: 321 }), { mode: 0o600 });

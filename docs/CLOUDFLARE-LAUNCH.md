@@ -45,3 +45,23 @@ References: [DO pricing](https://developers.cloudflare.com/durable-objects/platf
 Current validation: 140/140 public pages and 110/110 backend tests passed; typecheck/lint passed. Stripe reports zero pending webhook deliveries. The saved owner credentials matched the password hash in the recovered cloud snapshot without making another network request. The deployed source and operating instructions are maintained in this repository.
 
 Staff-alert update: 116 backend tests passed before the final legacy sender-format compatibility regression. See VALIDATION.md for the final count and live receipt evidence. Hosting remains on the Free plan; no paid subscription was added.
+
+## Live since 2026-12-28: the shop with quote requests (version 13)
+
+Customers fill a cart and send it as a quote request. There is no online payment. `SHOP_MODE` in `cloudflare.config.ts` is set to `quotes`, which keeps sample prices, sample stock and customer accounts off. Unconfirmed vendor sizes were never added to the code or the live database.
+
+**To publish a newer version:**
+
+1. `npm run cloudflare:backup`
+2. `npm run cloudflare:build`
+3. Deploy with the command under "Operations and limits"
+4. Send one test quote, check that the alert arrives, then archive it in `/admin`
+
+**To go back to the earlier site:**
+
+1. `node scripts/versions.mjs restore version-5`
+2. `npm run cloudflare:build`, then deploy with the same command
+
+Do not use Cloudflare's own rollback button to reach a version before 13, and do not deploy older code. Version 13 upgraded the database, and earlier builds refuse to open an upgraded one, so every page would fail. The `restore` command keeps the matching database code. This was rehearsed on a copy: requests sent before and after the launch were all still in the dashboard.
+
+Customers see their confirmation and reference number on the page. They do not get an email, because the free Cloudflare email plan only reaches the store's own verified address.

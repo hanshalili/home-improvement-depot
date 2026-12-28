@@ -1,0 +1,80 @@
+'use client';
+import { newRequestKey } from '@/lib/request-key';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { RECEIVE_OPTIONS } from '@/lib/quote';
+import type { Receive } from '@/lib/quote';
+import { cartTotals } from '@/lib/shop';
+import { CartLines, CartMessages, CartTotals } from './cart-lines';
+import { ArrowIcon, CheckIcon } from './icons';
+import styles from './shop.module.css';
+import { clearCart, useCartLines } from './use-cart';
+import type { CartState } from './use-cart';
+
+type Sent = { reference: string; message: string };
+
+function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => void }) {
+  const [receive, setReceive] = useState<Receive>('delivery');
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const [problems, setProblems] = useState<Record<string, string[]>>({});
+  // The same request keeps the same key, so pressing Send again after a lost connection cannot send it twice.
+  const sending = useRef({ body: '', key: '' });
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    const body = JSON.stringify({
+      name: data.name, email: data.email, phone: data.phone, receive, address: data.address || '', notes: data.notes, website: data.website, consent: data.consent === 'on',
+      items: Object.fromEntries(cart.lines.map(({ item, quantity }) => [item.id, quantity])),
+      shownTotalCents: cartTotals(cart.lines.map(({ item, quantity }) => ({ price: item.price, quantity }))).totalCents,
+    });
+    if (sending.current.body !== body) sending.current = { body, key: newRequestKey() };
+    setPending(true); setError(''); setProblems({});
+    try {
+      const response = await fetch('/api/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': sending.current.key }, body });
+      const result = await response.json();
+      if (response.ok) { onSent(result); return; }
+      setError(result.error || 'We could not send your request. Please try again.');
+      setProblems(result.fieldErrors || {});
+      if (response.status === 409) cart.reload();
+    } catch { setError('We could not connect, so your request may not have been sent. Please try again or call (760) 688-4868.'); }
+    finally { setPending(false); }
+  }
+  const problem = (name: string) => problems[name]?.[0] && <span className="field-error" id={`quote-${name}-error`}>{problems[name][0]}</span>;
+  const invalid = (name: string) => problems[name] ? { 'aria-invalid': true, 'aria-describedby': `quote-${name}-error` } : {};
+  const { customer } = cart;
+  return <form className={styles.quoteForm} onSubmit={submit} aria-label="Request a quote">
+    <h2>Request your quote</h2>
+    <p>No payment now. Our team confirms prices, availability and delivery with you first.</p>
+    <div className="form-two-columns">
+      <label className="field"><span>Your name</span><input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={customer?.name} {...invalid('name')}/>{problem('name')}</label>
+      <label className="field"><span>Email address</span><input name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={customer?.email} {...invalid('email')}/>{problem('email')}</label>
+    </div>
+    <label className="field"><span>Phone number <span className="optional">(optional)</span></span><input name="phone" type="tel" autoComplete="tel" maxLength={40} {...invalid('phone')}/>{problem('phone')}</label>
+    <fieldset className={styles.receive}><legend>How would you like to get it?</legend>{Object.entries(RECEIVE_OPTIONS).map(([value, label]) => <label key={value}><input type="radio" name="receive" value={value} checked={receive === value} onChange={() => setReceive(value as Receive)}/>{label}</label>)}</fieldset>
+    {receive === 'delivery' && <label className="field"><span>Delivery address, or city and ZIP code</span><input name="address" autoComplete="street-address" required minLength={5} maxLength={300} {...invalid('address')}/>{problem('address')}</label>}
+    <label className="field"><span>Notes for our team <span className="optional">(optional)</span></span><textarea name="notes" rows={4} maxLength={3000} {...invalid('notes')}/>{problem('notes')}</label>
+    <div className="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
+    <label className="consent-field"><input type="checkbox" name="consent" required/><span>I agree that Home Improvement Depot may use these details to respond to my request. <Link href="/privacy">Read our privacy information.</Link></span></label>
+    {problem('consent')}
+    {error && <div className="form-error" role="alert">{error}</div>}
+    <button className="button button-primary" disabled={pending || !cart.lines.length || cart.loading}>{pending ? 'Sending…' : 'Send quote request'}<ArrowIcon/></button>
+  </form>;
+}
+
+export function CartView({ accounts }: { accounts: boolean }) {
+  const cart = useCartLines();
+  const [sent, setSent] = useState<Sent | null>(null);
+  const done = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (sent) done.current?.focus(); }, [sent]);
+  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>Your quote request is in.</h2><p>{sent.message}</p><div className="request-reference"><span>YOUR REFERENCE</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">Keep shopping <ArrowIcon/></Link><a href="tel:+17606884868" className="text-link">Call the showroom</a></div></div>;
+  if (cart.empty) return <><CartMessages cart={cart}/><div className="empty-state"><h2>Your cart is empty.</h2><Link href="/products" className="button button-primary">Shop all products <ArrowIcon/></Link></div></>;
+  return <><CartMessages cart={cart}/><div className={styles.cart}>
+    <CartLines lines={cart.lines}/>
+    <aside className={`${styles.box} ${styles.totals}`} aria-label="Order summary"><h2>Summary</h2><CartTotals lines={cart.lines} customer={cart.customer}/><p className={styles.small}>Tax and delivery are not included.</p>{accounts && !cart.customer && <p className={styles.small}><Link href="/account">Sign in</Link> to see your own prices.</p>}</aside>
+    {/* The account's name and email fill the form, so it waits for them. */}
+    {cart.lines.length > 0 && <QuoteForm cart={cart} onSent={(result) => { setSent(result); clearCart(); }}/>}
+  </div></>;
+}

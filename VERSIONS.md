@@ -1,0 +1,126 @@
+# Saved versions
+
+Each finished step of the website is saved here under a plain name, so going back is easy. Ask Claude to "go back to version 2", or run the command below.
+
+| Version | What it is |
+| --- | --- |
+| [version-1-live-site](https://github.com/hanshalili/home-improvement-depot/tree/version-1-live-site) | The live website before the shop and the redesign |
+| [version-2-test-shop](https://github.com/hanshalili/home-improvement-depot/tree/version-2-test-shop) | Adds search, filters, faster photos, and a test shop with a cart, accounts, and a discount for each customer |
+| [version-3-black-redesign](https://github.com/hanshalili/home-improvement-depot/tree/version-3-black-redesign) | New header with search, cart and product menus, and a black design with full-screen photos |
+| [version-4-store-colors](https://github.com/hanshalili/home-improvement-depot/tree/version-4-store-colors) | The same new design in the store's own colors: green, peach, rust, and ivory |
+| [version-5-live-site](https://github.com/hanshalili/home-improvement-depot/tree/version-5-live-site) | The website customers saw at thehomeimprovementdepot.com before version 13. Same as version 1, plus a form to change the dashboard sign-in |
+| [version-6-cart-and-quotes](https://github.com/hanshalili/home-improvement-depot/tree/version-6-cart-and-quotes) | Add to cart on every product, a cart that opens on any page, quote requests, stock status, discount levels, and one price list spreadsheet |
+| [version-7-shop-pages](https://github.com/hanshalili/home-improvement-depot/tree/version-7-shop-pages) | Product list with filters for color, size and stock, a list or grid view, simpler product pages, and only the real sizes from our own data |
+| [version-8-clear-header](https://github.com/hanshalili/home-improvement-depot/tree/version-8-clear-header) | The header is clear over the first photo and fills in as you scroll |
+| [version-9-collection-tiles](https://github.com/hanshalili/home-improvement-depot/tree/version-9-collection-tiles) | Home page collections as large photo tiles like the live site, the green H logo everywhere including the browser tab, and one set of brand colors |
+| [version-10-logo-and-photo-boxes](https://github.com/hanshalili/home-improvement-depot/tree/version-10-logo-and-photo-boxes) | A larger logo whose H always stays green, collections as sharp-cornered photo boxes with the big heading, and a preview that always shows matching pages and styling in Safari |
+| [version-11-size-picker](https://github.com/hanshalili/home-improvement-depot/tree/version-11-size-picker) | A size picker on every product page: buttons for listed sizes, or boxes for the size a customer needs, carried into the cart and quote |
+| [version-12-cabinet-kinds](https://github.com/hanshalili/home-improvement-depot/tree/version-12-cabinet-kinds) | Cabinets with many sizes are chosen by type and kind first, then width and height, and price lists can hold the codes vendors use |
+| [version-13-ready-to-launch](https://github.com/hanshalili/home-improvement-depot/tree/version-13-ready-to-launch) | **Live since December 28, 2026.** One calm headline style, sharper photos and matching boxes on every page, full sizes in the cart and quote, and a launch setup for quote requests with no samples |
+
+## Pictures
+
+The main changes in each version. Names, prices and stock shown are samples.
+
+### Version 1
+
+Home page and product page.
+
+<img src="docs/versions/version-1-home-page.jpg" width="49%" alt="Version 1: Home page">
+<img src="docs/versions/version-1-product-page.jpg" width="49%" alt="Version 1: Product page">
+
+### Version 2
+
+Search and filters and test shop.
+
+<img src="docs/versions/version-2-search-and-filters.jpg" width="49%" alt="Version 2: Search and filters">
+<img src="docs/versions/version-2-test-shop.jpg" width="49%" alt="Version 2: Test shop">
+
+### Version 3
+
+Home page and product page.
+
+<img src="docs/versions/version-3-home-page.jpg" width="49%" alt="Version 3: Home page">
+<img src="docs/versions/version-3-product-page.jpg" width="49%" alt="Version 3: Product page">
+
+### Version 4
+
+Home page and product page.
+
+<img src="docs/versions/version-4-home-page.jpg" width="49%" alt="Version 4: Home page">
+<img src="docs/versions/version-4-product-page.jpg" width="49%" alt="Version 4: Product page">
+
+### Version 5
+
+Form to change the dashboard sign-in.
+
+<img src="docs/versions/version-5-change-sign-in.jpg" width="49%" alt="Version 5: Form to change the dashboard sign-in">
+
+### Version 6
+
+Cart that opens on any page and quote request.
+
+<img src="docs/versions/version-6-cart-on-any-page.jpg" width="49%" alt="Version 6: Cart that opens on any page">
+<img src="docs/versions/version-6-quote-request.jpg" width="49%" alt="Version 6: Quote request">
+
+### Version 7
+
+Product list with filters and product page.
+
+<img src="docs/versions/version-7-product-list-filters.jpg" width="49%" alt="Version 7: Product list with filters">
+<img src="docs/versions/version-7-product-page.jpg" width="49%" alt="Version 7: Product page">
+
+### Version 8
+
+Clear header over the photo and header after scrolling.
+
+<img src="docs/versions/version-8-clear-header.jpg" width="49%" alt="Version 8: Clear header over the photo">
+<img src="docs/versions/version-8-header-after-scrolling.jpg" width="49%" alt="Version 8: Header after scrolling">
+
+### Version 9
+
+Home page and collections as photo tiles.
+
+<img src="docs/versions/version-9-home-page.jpg" width="49%" alt="Version 9: Home page">
+<img src="docs/versions/version-9-collection-tiles.jpg" width="49%" alt="Version 9: Collections as photo tiles">
+
+### Version 10
+
+A larger logo with the green H, and collections as square photo boxes.
+
+<img src="docs/versions/version-10-home-page.jpg" width="49%" alt="Version 10: Home page with the larger logo">
+<img src="docs/versions/version-10-collections.jpg" width="49%" alt="Version 10: Collections as square photo boxes">
+
+### Version 11
+
+Choose a listed size with one press, or enter the size you need. The cabinet sizes shown are samples.
+
+<img src="docs/versions/version-11-choose-a-size.jpg" width="49%" alt="Version 11: Size buttons on a sample cabinet">
+<img src="docs/versions/version-11-enter-a-size.jpg" width="49%" alt="Version 11: Entering a countertop size">
+
+### Version 12
+
+Pick the kind of cabinet, then its width and height. The sizes shown are samples.
+
+<img src="docs/versions/version-12-kind-then-size.jpg" width="49%" alt="Version 12: Kind of cabinet, then size">
+
+### Version 13
+
+Home page, product page and cart, on a computer and a phone. Before on the left, after on the right.
+
+<img src="docs/versions/version-13-home-page-before.jpg" width="49%" alt="Version 13: Home page, before">
+<img src="docs/versions/version-13-home-page-after.jpg" width="49%" alt="Version 13: Home page, after">
+<img src="docs/versions/version-13-product-page-before.jpg" width="49%" alt="Version 13: Product page, before">
+<img src="docs/versions/version-13-product-page-after.jpg" width="49%" alt="Version 13: Product page, after">
+<img src="docs/versions/version-13-cart-before.jpg" width="49%" alt="Version 13: Cart, before">
+<img src="docs/versions/version-13-cart-after.jpg" width="49%" alt="Version 13: Cart, after">
+
+## Go back
+
+```sh
+node scripts/versions.mjs restore version-2
+```
+
+This puts that version's pages and code back as a new step. Later versions stay saved, so you can also go forward again. Customer requests, accounts, and settings are stored separately and are not changed.
+
+It only changes the copy it is run in. The live website changes only when someone publishes it.

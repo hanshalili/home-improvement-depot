@@ -84,7 +84,8 @@ export class Store {
     const configured = notificationsConfigured(this.environment);
     const row = this.database.prepare(`SELECT MIN(
       CASE WHEN state='sending' THEN COALESCE(lease_expires_at,next_attempt_at) ELSE next_attempt_at END
-      ) AS due FROM notification_outbox
+      ) AS due FROM (SELECT state,attempts,next_attempt_at,lease_expires_at FROM notification_outbox
+        UNION ALL SELECT state,attempts,next_attempt_at,lease_expires_at FROM customer_outbox)
       WHERE state='sending' OR (?=1 AND state IN ('pending','failed') AND attempts<?)`)
       .get(configured ? 1 : 0, MAX_NOTIFICATION_ATTEMPTS);
     if (row?.due === null || row?.due === undefined) {

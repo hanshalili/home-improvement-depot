@@ -1,3 +1,5 @@
+import type { Offer, SizeChoice } from './shop';
+
 export interface Product {
   id: string;
   slug: string;
@@ -28,6 +30,15 @@ export interface Catalog {
   sourceSite: string;
 }
 
+/** The part of a product that listing pages send to the browser. */
+export type ProductSummary = Pick<Product, 'id' | 'slug' | 'name' | 'category' | 'categoryName' | 'style' | 'images'> & { color?: string; facts: string[]; offer?: Offer; sizes?: SizeChoice[] };
+
+export interface ProjectDetails {
+  room?: string;
+  size?: string;
+  timeline?: string;
+}
+
 export interface InquiryInput {
   name: string;
   email: string;
@@ -35,6 +46,8 @@ export interface InquiryInput {
   message: string;
   type: "quote" | "appointment" | "general";
   productIds: string[];
+  quantities?: Record<string, number>;
+  project?: ProjectDetails;
   preferredDate?: string;
   consent: boolean;
   website?: string;

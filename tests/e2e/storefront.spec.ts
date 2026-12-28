@@ -20,18 +20,18 @@ test("home is readable, loads local photos, and fits the viewport", async ({ pag
   await expect.poll(() => images.first().evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
-  await page.screenshot({ path: `docs/previews/home-${test.info().project.name}.png` });
+  // The README pictures show the public site, so only a run without the test shop updates them.
+  if (process.env.SHOP_PREVIEW !== "true" && process.env.SHOP_MODE !== "quotes") await page.screenshot({ path: `docs/previews/home-${test.info().project.name}.png` });
 });
 
 test("catalog search, collection filters, and empty-state reset work", async ({ page }) => {
   const product = catalog().products[0];
   await page.goto("/products");
   await page.getByRole("searchbox", { name: "Search products" }).fill(product.name);
-  await page.getByLabel("Filter by collection").selectOption(product.category);
   await expect(page.getByRole("link", { name: `View ${product.name}`, exact: true })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search products" }).fill("no-such-material-in-the-catalog");
-  await expect(page.getByRole("heading", { name: "No matches this time." })).toBeVisible();
-  await page.getByRole("button", { name: "Explore all products", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Nothing matches yet." })).toBeVisible();
+  await page.getByRole("button", { name: "Show all products", exact: true }).click();
   await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue("");
   await expect(page.getByRole("link", { name: `View ${product.name}`, exact: true })).toBeVisible();
 });
@@ -45,12 +45,38 @@ test("mobile navigation opens, supports Escape, and navigates", async ({ page, i
   await page.keyboard.press("Escape");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.click();
-  await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: /Collections/ }).click();
-  await expect(page).toHaveURL(/\/products$/);
+  await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Cabinets", exact: true }).click();
+  await expect(page).toHaveURL(/\/collections\/cabinets$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
+test("product menus open by keyboard, close with Escape, and lead to a filtered list", async ({ page, isMobile }) => {
+  test.skip(isMobile, "The product row is replaced by the phone menu");
+  await page.goto("/");
+  const row = page.getByRole("navigation", { name: "Main navigation" });
+  const button = row.getByRole("button", { name: "Cabinets menu" });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(row.getByRole("link", { name: "Slim Shaker" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(row.getByRole("link", { name: "Slim Shaker" })).toBeHidden();
+  await expect(button).toBeFocused();
+  await row.getByRole("link", { name: "Cabinets", exact: true }).hover();
+  await row.getByRole("link", { name: "Slim Shaker" }).click();
+  await expect(page).toHaveURL(/\/collections\/cabinets\?style=Slim\+Shaker$/);
+  await expect(page.getByRole("button", { name: "Remove filter Slim Shaker" })).toBeVisible();
+  await expect(row.getByRole("link", { name: "Slim Shaker" })).toBeHidden();
+});
+
+test("every header and home page link leads to a working page", async ({ page, request }) => {
+  await page.goto("/");
+  const links = await page.locator("header a, main a, footer a").evaluateAll((items) => [...new Set(items.map((item) => item.getAttribute("href")!))]);
+  expect(links.length).toBeGreaterThan(20);
+  for (const link of links.filter((href) => href.startsWith("/"))) expect((await request.get(link)).status(), link).toBe(200);
+});
+
 test("a real product can be selected and selection survives reload", async ({ page }) => {
+  test.skip(process.env.SHOP_PREVIEW === "true" || process.env.SHOP_MODE === "quotes", "The cart replaces the saved list while the shop is on.");
   const product = catalog().products[0];
   await page.goto(`/products/${product.slug}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(product.name);
@@ -92,4 +118,75 @@ test("unknown products return 404 and security headers are applied", async ({ re
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(headers["content-security-policy"]).toMatch(/script-src 'self' 'nonce-/);
+});
+
+test("listing filters stay in the address and survive Back", async ({ page, isMobile }) => {
+  await page.goto("/collections/cabinets");
+  if (isMobile) await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("group", { name: "Color" }).getByRole("checkbox", { name: /^Gray/ }).check();
+  await expect(page.getByText("5 products found")).toBeVisible();
+  await expect(page).toHaveURL(/color=Gray/);
+  await page.getByRole("link", { name: "View Gray Shaker", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gray Shaker");
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Remove filter Gray" })).toBeVisible();
+  await expect(page.getByText("5 products found")).toBeVisible();
+});
+
+test("long lists load in steps", async ({ page }) => {
+  await page.goto("/products");
+  await expect(page.getByRole("main").getByRole("article")).toHaveCount(24);
+  await page.getByRole("button", { name: "Show more" }).click();
+  await expect(page.getByRole("main").getByRole("article")).toHaveCount(48);
+});
+
+test("search works from any page, including the catalog itself", async ({ page }) => {
+  for (const [start, word] of [["/about", "walnut"], ["/products", "espresso"]]) {
+    await page.goto(start);
+    const box = page.getByRole("searchbox", { name: "Search all products" });
+    await box.fill(word);
+    await box.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`q=${word}`));
+    await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue(word);
+    await expect(page.getByRole("main").getByRole("article").first()).toContainText(new RegExp(word, "i"));
+  }
+});
+
+test("the header is clear over the first photo and fills in while scrolling", async ({ page }) => {
+  const fill = () => page.locator(".site-header").evaluate((header) => Number(getComputedStyle(header).getPropertyValue("--solid")));
+  await page.goto("/");
+  expect(await fill()).toBe(0);
+  const logo = page.getByRole("link", { name: "Home Improvement Depot home" }).locator("img");
+  await expect(logo).toHaveCount(2);
+  await expect(logo.first()).toHaveCSS("filter", "none");
+  await expect(logo.last()).toHaveCSS("filter", "brightness(0) invert(1)");
+  await page.evaluate(() => window.scrollTo({ top: 90, behavior: "instant" }));
+  await expect.poll(fill).toBeCloseTo(0.5, 1);
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+  await expect.poll(fill).toBe(1);
+  await expect(logo.last()).toHaveCSS("filter", "none");
+  await page.goto("/products");
+  expect(await fill()).toBe(1);
+});
+
+test("photos are served as small resized copies", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.locator(".photo-panel img").first();
+  await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(/\/media\/w\/\d+\/.+\.webp$/);
+  const response = await page.request.get(await hero.evaluate((image: HTMLImageElement) => image.currentSrc));
+  expect(response.headers()["content-type"]).toBe("image/webp");
+  expect((await response.body()).length).toBeLessThan(400_000);
+});
+
+test("an older saved selection keeps its products and gains quantities", async ({ page }) => {
+  test.skip(process.env.SHOP_PREVIEW === "true" || process.env.SHOP_MODE === "quotes", "The cart replaces the saved list while the shop is on.");
+  const product = catalog().products[0];
+  await page.addInitScript((id) => { if (!localStorage.getItem("hidepot-quote-v2")) localStorage.setItem("hidepot-quote-v1", JSON.stringify([id])); }, product.id);
+  await page.goto("/quote");
+  const quantity = page.getByRole("spinbutton", { name: `Quantity of ${product.name}` });
+  await expect(quantity).toHaveValue("1");
+  await page.getByRole("button", { name: `Increase quantity of ${product.name}` }).click();
+  await quantity.fill("12");
+  await page.reload();
+  await expect(quantity).toHaveValue("12");
 });

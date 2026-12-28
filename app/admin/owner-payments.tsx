@@ -1,5 +1,6 @@
 "use client";
 
+import { newRequestKey } from "@/lib/request-key";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PaymentQuoteSummary, PaymentsConfiguration } from "@/lib/server/payments";
 import styles from "./owner-payments.module.css";
@@ -53,7 +54,7 @@ export default function OwnerPayments({ inquiryId }: { inquiryId: string }) {
       if (amountCents < 50 || amountCents > 99999999) { setError("Enter an amount between $0.50 and $999,999.99."); return; }
       const body = JSON.stringify({ amountCents, purpose: values.get("purpose"), description: String(values.get("description") || "").trim(), expiresInDays: Number(values.get("expiry")) });
       let key = requestKeys.current.get(body);
-      if (!key) { key = crypto.randomUUID(); requestKeys.current.set(body, key); }
+      if (!key) { key = newRequestKey(); requestKeys.current.set(body, key); }
       setPending(true); setError(""); setNotice("");
       try {
         const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body });

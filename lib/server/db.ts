@@ -86,7 +86,7 @@ export function initializeDatabase(db: Database): void {
   atomic(db, () => {
     db.exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)");
     const applied = db.prepare("SELECT version FROM schema_migrations ORDER BY version").all() as {version:number}[];
-    if (applied.some((row, index) => row.version !== index + 1) || (applied.at(-1)?.version || 0) > 4) {
+    if (applied.some((row, index) => row.version !== index + 1) || (applied.at(-1)?.version || 0) > 6) {
       throw new Error("The database schema version is not supported by this application.");
     }
     const version = applied.at(-1)?.version || 0;
@@ -192,6 +192,41 @@ export function initializeDatabase(db: Database): void {
       UPDATE payment_quotes SET checkout_started_at=COALESCE(checkout_claim_at,created_at)
         WHERE stripe_session_id IS NOT NULL OR checkout_claim IS NOT NULL;
       INSERT INTO schema_migrations(version,applied_at) VALUES (4,unixepoch()*1000);`);
+    if (version < 5) db.exec(`
+      CREATE TABLE customers (
+        id TEXT PRIMARY KEY,
+        email_hash TEXT NOT NULL UNIQUE,
+        encrypted_profile TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        discount_percent INTEGER NOT NULL DEFAULT 0 CHECK(discount_percent BETWEEN 0 AND 90),
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX customers_created_idx ON customers(created_at DESC);
+      CREATE TABLE customer_sessions (token_hash TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL);
+      CREATE INDEX customer_sessions_expiry_idx ON customer_sessions(expires_at);
+      INSERT INTO schema_migrations(version,applied_at) VALUES (5,unixepoch()*1000);`);
+    // customers.discount_percent always holds the percentage in use, so older code keeps charging the right price.
+    if (version < 6) db.exec(`
+      CREATE TABLE price_lists (id TEXT PRIMARY KEY, csv TEXT NOT NULL, owner_id TEXT NOT NULL REFERENCES owners(id), created_at INTEGER NOT NULL);
+      CREATE TABLE discount_levels (id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, percent INTEGER NOT NULL CHECK(percent BETWEEN 1 AND 90), created_at INTEGER NOT NULL);
+      ALTER TABLE customers ADD COLUMN level_id TEXT REFERENCES discount_levels(id);
+      CREATE TABLE customer_outbox (
+        id TEXT PRIMARY KEY,
+        inquiry_id TEXT NOT NULL REFERENCES inquiries(id) ON DELETE CASCADE,
+        state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','sending','sent','failed','dead-letter')),
+        attempts INTEGER NOT NULL DEFAULT 0 CHECK(attempts>=0),
+        total_attempts INTEGER NOT NULL DEFAULT 0 CHECK(total_attempts>=0),
+        next_attempt_at INTEGER NOT NULL,
+        lease_token TEXT,
+        lease_expires_at INTEGER,
+        last_error TEXT,
+        created_at INTEGER NOT NULL,
+        sent_at INTEGER
+      );
+      CREATE INDEX customer_outbox_pending_idx ON customer_outbox(state,next_attempt_at);
+      CREATE INDEX customer_outbox_inquiry_idx ON customer_outbox(inquiry_id);
+      INSERT INTO schema_migrations(version,applied_at) VALUES (6,unixepoch()*1000);`);
   });
   initialized.add(db);
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { newRequestKey } from "@/lib/request-key";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -8,15 +9,20 @@ import type { Owner } from "@/lib/server/auth";
 import type { InquiryDetails, InquiryPage, InquiryQuery, InquiryStatus } from "@/lib/server/inquiries";
 import styles from "./workspace.module.css";
 import OwnerPayments from "./owner-payments";
+import OwnerCustomers from "./owner-customers";
+import type { CustomerData } from "./owner-customers";
+import OwnerOrder from "./owner-order";
+import OwnerPriceList from "./owner-price-list";
+import type { PriceListSummary } from "@/lib/server/price-list";
 
 type ProductRow = { id: string; name: string; category: string; published: boolean };
-type WorkspaceProps = { owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean };
+type WorkspaceProps = { owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary } | null };
 const statuses: InquiryStatus[] = ["new", "contacted", "in-progress", "completed", "archived"];
 const statusLabel = (value: string) => value.replaceAll("-", " ");
 
-export default function OwnerWorkspace({ owner, inquiryPage, products, emailConfigured }: WorkspaceProps) {
+export default function OwnerWorkspace({ owner, inquiryPage, products, emailConfigured, shop }: WorkspaceProps) {
   return owner && inquiryPage
-    ? <AuthenticatedWorkspace owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} />
+    ? <AuthenticatedWorkspace owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} shop={shop} />
     : <OwnerSignIn />;
 }
 
@@ -53,11 +59,11 @@ function OwnerSignIn() {
   </div>;
 }
 
-function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured }: { owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean }) {
+function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured, shop }: { owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean; shop: WorkspaceProps["shop"] }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  const [tab, setTab] = useState<"inquiries" | "products">("inquiries");
+  const [tab, setTab] = useState<"inquiries" | "products" | "customers" | "price-list">("inquiries");
   const [search, setSearch] = useState("");
   const [productSearch, setProductSearch] = useState("");
   const [filter, setFilter] = useState("all");
@@ -171,11 +177,12 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured 
       <div className={styles.tabs} role="tablist" aria-label="Owner workspace sections">
         <button role="tab" aria-selected={tab === "inquiries"} onClick={() => setTab("inquiries")}>Inquiries <span>{result.stats.total}</span></button>
         <button role="tab" aria-selected={tab === "products"} onClick={() => setTab("products")}>Products <span>{products.length}</span></button>
+        {shop?.accounts && <button role="tab" aria-selected={tab === "customers"} onClick={() => setTab("customers")}>Customers <span>{shop.accounts.customers.length}</span></button>}{shop && <><button role="tab" aria-selected={tab === "price-list"} onClick={() => setTab("price-list")}>Price list</button></>}
       </div>
-      <div className={styles.filters}>
+      {(tab === "inquiries" || tab === "products") && <div className={styles.filters}>
         <label className={styles.search}>Search<input aria-label={tab === "products" ? "Search products" : "Search inquiries"} value={tab === "products" ? productSearch : search} maxLength={200} onChange={(event) => { if (tab === "products") setProductSearch(event.target.value); else { changeQuery({ q: event.target.value, page: 1 }); } }} placeholder={tab === "products" ? "Name or collection" : "Name, email, or reference"} /></label>
         {tab === "inquiries" && <label className={styles.search}>Status<select aria-label="Filter inquiries by status" value={filter} onChange={(event) => { changeQuery({ status: event.target.value as InquiryStatus | "all", page: 1 }); }}><option value="all">All statuses</option>{statuses.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}</select></label>}
-      </div>
+      </div>}
     </div>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {notice && <p role="status" className={styles.success}>{notice}</p>}
@@ -202,8 +209,9 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured 
             <div className={styles.contacts}><a href={`mailto:${detail.email}`}>{detail.email}</a>{detail.phone && <a href={`tel:${detail.phone.replace(/[^+\d]/g, "")}`}>{detail.phone}</a>}</div>
             <label className={styles.statusField}>Project status<select value={detail.status} disabled={Boolean(busy)} onChange={(event) => void action(`/api/admin/inquiries/${detail.id}`, "PATCH", { status: event.target.value })}>{statuses.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}</select></label>
             <h3>About the project</h3><p className={styles.message}>{detail.message}</p>
+            {detail.project && [["Space", detail.project.room], ["Approximate size", detail.project.size], ["Timeline", detail.project.timeline]].map(([label, value]) => value && <p key={label}><strong>{label}:</strong> {value}</p>)}
             {detail.preferredDate && <p><strong>Requested date:</strong> {detail.preferredDate}<br /><span className={styles.small}>This is a request; contact the customer to confirm availability.</span></p>}
-            <h3>Selected products</h3>{detail.items.length ? <ul className={styles.itemList}>{detail.items.map((item) => <li key={item.id}>{item.name}</li>)}</ul> : <p className={styles.muted}>No products selected.</p>}
+            {detail.order ? <OwnerOrder order={detail.order} confirmation={detail.confirmationState} emailConfigured={emailConfigured} /> : <><h3>Selected products</h3>{detail.items.length ? <ul className={styles.itemList}>{detail.items.map((item) => <li key={item.id}>{item.name}{item.quantity > 1 && <strong> × {item.quantity}</strong>}</li>)}</ul> : <p className={styles.muted}>No products selected.</p>}</>}
             <div className={styles.delivery}>
               <span>Staff email alert</span><strong>{deliveryLabel}</strong>
               {notification && <>
@@ -212,7 +220,7 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured 
                 {notification.nextAttemptAt && emailConfigured && <span>Next eligible attempt: {new Date(notification.nextAttemptAt).toLocaleString("en-US")}</span>}
                 {notification.retryable && <button className={styles.visibility} type="button" aria-label="Retry staff notification" disabled={Boolean(busy)} onClick={async () => {
                   let key = retryKeys.current.get(detail.id);
-                  if (!key) { key = crypto.randomUUID(); retryKeys.current.set(detail.id, key); }
+                  if (!key) { key = newRequestKey(); retryKeys.current.set(detail.id, key); }
                   if (await action(`/api/admin/inquiries/${detail.id}/notification`, "POST", {}, { "Idempotency-Key": key })) retryKeys.current.delete(detail.id);
                 }}>Queue another delivery cycle</button>}
                 {notification.retryable && !emailConfigured && <span>Retrying queues the alert; email delivery still requires a configured service.</span>}
@@ -223,7 +231,7 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured 
           </>}
         </section>
       </div>
-    </> : <section className={styles.panel} aria-label="Catalog visibility">
+    </> : tab === "customers" && shop?.accounts ? <OwnerCustomers customers={shop.accounts.customers} levels={shop.accounts.levels} busy={Boolean(busy)} send={(path, method, body) => action(`/api/admin/${path}`, method, body)} /> : tab === "price-list" && shop ? <OwnerPriceList summary={shop.priceList} busy={Boolean(busy)} save={(csv) => action("/api/admin/price-list", "PUT", { csv })} /> : <section className={styles.panel} aria-label="Catalog visibility">
       <div className={styles.productIntro}><h2>Keep the showroom current.</h2><p className={styles.muted}>Hide a product to remove it from public browsing and new quote requests. Existing inquiry details stay intact. Showing a product does not assert stock availability.</p></div>
       {!matchingProducts.length ? <p className={styles.empty}>No products match your search.</p> : <div className={styles.productTable}><table><thead><tr><th scope="col">Product</th><th scope="col">Collection</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody>{matchingProducts.map((product) => <tr key={product.id}><th scope="row">{product.name}</th><td>{product.category}</td><td><span className={styles.badge} data-status={product.published ? "new" : "archived"}>{product.published ? "Published" : "Hidden"}</span></td><td><button className={styles.visibility} aria-label={`${product.published ? "Hide" : "Publish"} ${product.name}`} disabled={Boolean(busy)} onClick={() => void action(`/api/admin/products/${encodeURIComponent(product.id)}`, "PATCH", { published: !product.published })}>{busy.endsWith(product.id) ? "Saving…" : product.published ? "Hide product" : "Publish product"}</button></td></tr>)}</tbody></table></div>}
     </section>}

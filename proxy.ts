@@ -20,7 +20,7 @@ export function proxy(request: NextRequest) {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    ...(development ? [] : ["upgrade-insecure-requests"]),
+    ...(runtime.secure ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 
   const headers = new Headers(request.headers);
@@ -31,12 +31,13 @@ export function proxy(request: NextRequest) {
   const documentRequest = request.method === "GET" && !request.nextUrl.pathname.startsWith("/api/");
   if (documentRequest && !visitorId(request.cookies.get(VISITOR_COOKIE)?.value)) {
     response.cookies.set(VISITOR_COOKIE, issueVisitorToken(), {
-      httpOnly: true, secure: new URL(runtime.origin).protocol === "https:", sameSite: "lax", path: "/", maxAge: VISITOR_MAX_AGE_SECONDS,
+      httpOnly: true, secure: runtime.secure, sameSite: "lax", path: "/", maxAge: VISITOR_MAX_AGE_SECONDS,
     });
     response.headers.set("Cache-Control", "private, no-store");
   }
   response.headers.set("Content-Security-Policy", policy);
-  if (request.nextUrl.pathname.startsWith("/admin") || request.nextUrl.pathname.startsWith("/api/")) {
+  // Shop pages show prices that belong to one signed-in customer, so nothing may store them.
+  if (/^\/(admin|api|shop|account|cart)(\/|$)/.test(request.nextUrl.pathname)) {
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
@@ -44,5 +45,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|media/|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|media/|robots.txt|sitemap.xml).*)"],
 };
