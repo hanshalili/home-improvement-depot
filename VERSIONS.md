@@ -17,6 +17,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-11-size-picker](https://github.com/hanshalili/home-improvement-depot/tree/version-11-size-picker) | A size picker on every product page: buttons for listed sizes, or boxes for the size a customer needs, carried into the cart and quote |
 | [version-12-cabinet-kinds](https://github.com/hanshalili/home-improvement-depot/tree/version-12-cabinet-kinds) | Cabinets with many sizes are chosen by type and kind first, then width and height, and price lists can hold the codes vendors use |
 | [version-13-ready-to-launch](https://github.com/hanshalili/home-improvement-depot/tree/version-13-ready-to-launch) | **Live since December 28, 2026.** One calm headline style, sharper photos and matching boxes on every page, full sizes in the cart and quote, and a launch setup for quote requests with no samples |
+| [version-14-search-and-storefront](https://github.com/hanshalili/home-improvement-depot/tree/version-14-search-and-storefront) | No orange outline on the search box, and the whole store sign shows in the storefront photo on every screen |
 
 ## Pictures
 
@@ -114,6 +115,13 @@ Home page, product page and cart, on a computer and a phone. Before on the left,
 <img src="docs/versions/version-13-product-page-after.jpg" width="49%" alt="Version 13: Product page, after">
 <img src="docs/versions/version-13-cart-before.jpg" width="49%" alt="Version 13: Cart, before">
 <img src="docs/versions/version-13-cart-after.jpg" width="49%" alt="Version 13: Cart, after">
+
+### Version 14
+
+Before on the left, after on the right.
+
+<img src="docs/versions/version-14-search-and-storefront-before.jpg" width="49%" alt="Version 14: Search box and storefront photo, before">
+<img src="docs/versions/version-14-search-and-storefront-after.jpg" width="49%" alt="Version 14: Search box and storefront photo, after">
 
 ## Go back
 
