@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -15,7 +15,7 @@ import { deleteLevel, listLevels, saveLevel } from "../../lib/server/customers";
 import { getInquiry } from "../../lib/server/inquiries";
 import { runWithNotificationEnvironment, type StaffEmail } from "../../lib/server/notification-transport";
 import { processNotificationOutbox } from "../../lib/server/outbox";
-import { currentPriceListCsv, parseCsv, priceListSummary, readPriceList } from "../../lib/server/price-list";
+import { currentPriceListCsv, parseCsv, priceListSummary, readPriceList, savePriceList } from "../../lib/server/price-list";
 import { readSourceCatalog } from "../../lib/server/catalog";
 import { getShopItems, shopEnabled } from "../../lib/server/shop";
 import { GET as downloadList, PUT as uploadList } from "../../app/api/admin/price-list/route";
@@ -49,6 +49,7 @@ before(() => {
   delete process.env.CATALOG_PATH;
   ownerId = upsertOwner("owner@example.test", randomBytes(24).toString("base64url")).id;
   ownerCookie = `${SESSION_COOKIE}=${createSession(ownerId)}`;
+  savePriceList(readFileSync("tests/fixtures/price-list.csv", "utf8"), ownerId);
 });
 after(() => { closeDatabases(); rmSync(directory, { recursive: true, force: true }); });
 
@@ -132,6 +133,10 @@ test("the starting price list is valid and covers every product", () => {
   assert.equal(new Set(rows.map((row) => row.productId)).size, products.length);
   // Prices and stock may only be filled in on rows marked as samples until the store supplies real ones.
   assert.ok(rows.every((row) => row.sample || (row.listCents === null && row.stock === null)));
+  // Sizes are facts from the store's own website, which gives them for its flooring only.
+  const sized = rows.filter((row) => row.size);
+  assert.equal(sized.length, 16);
+  assert.ok(sized.every((row) => row.productId.startsWith("flooring-") && sizeOf(row.size!) === '9"W x 60"L'));
   const items = getShopItems();
   assert.equal(new Set(items.map(({ id }) => id)).size, items.length);
   assert.deepEqual(parseCsv('a,"b ""c"", d"\r\n"line\nbreak",\n'), [["a", 'b "c", d'], ["line\nbreak", ""]]);
@@ -145,6 +150,7 @@ test("uploading a price list changes the shop, and a mistake changes nothing", a
     [",336.62,", ",free,", /Row 12 needs a price/], [",336.62,", ",0,", /needs a price/], [",336.62,", ",3.999,", /needs a price/],
     [",in stock,", ",maybe,", /under stock/], [",in stock,,", ",in stock,2 weeks,", /wait time/], ["HID-WS-B15,", "HID-WS-B12,", /repeats the code/],
     ["cabinets-white-shaker,HID-WS-B12", "cabinets-whte-shaker,HID-WS-B12", /does not have/], ["product,code", "product,cod", /column names too: code/], ["drawer:1 door:1", "drawers", /drawing/],
+    [`${handle},SRZ23,,,`, `${handle},SRZ23,,Base,`, /needs a type/], [`${handle},SRZ23,,,,`, `${handle},SRZ23,,,wide,`, /measurements in inches/],
   ] as [string, string, RegExp][]) {
     const response = await upload(edit(from, to));
     assert.equal(response.status, 422, to);
@@ -152,7 +158,7 @@ test("uploading a price list changes the shop, and a mistake changes nothing", a
   }
   assert.equal(currentPriceListCsv(), before);
   // As Excel saves it: a mark at the start, Windows line ends, and a price written with a dollar sign.
-  const excel = `\uFEFF${edit(`${handle},SRZ23,,,,,,,,,,,`, `${handle},SRZ23,,,,,,,,"$1,012.50",Order Only,6 weeks,`).replaceAll("\n", "\r\n")}`;
+  const excel = `\uFEFF${edit(`${handle},SRZ23,,,,,,,,,,,,`, `${handle},SRZ23,,,,,,,,,"$1,012.50",Order Only,6 weeks,`).replaceAll("\n", "\r\n")}`;
   assert.equal((await upload(excel)).status, 200);
   const item = getShopItems(10).find(({ id }) => id === handle)!;
   assert.deepEqual([item.price?.listCents, item.price?.priceCents, item.stock, item.wait], [101250, 91125, "order-only", "6 weeks"]);

@@ -7,10 +7,10 @@ import type { Browser, Page } from "@playwright/test";
 test.describe("with the test shop off", () => {
   test.skip(process.env.SHOP_PREVIEW === "true", "The test shop is on in this run.");
   test("nothing from the shop is reachable", async ({ page }) => {
-    for (const path of ["/shop", "/shop/hid-ws-b36", "/cart", "/account"]) expect((await page.goto(path))!.status()).toBe(404);
+    for (const path of ["/cart", "/account"]) expect((await page.goto(path))!.status()).toBe(404);
     await page.goto("/products/cabinets-white-shaker");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator('a[href="/shop"], a[href="/cart"], a[href="/account"]')).toHaveCount(0);
+    await expect(page.locator('a[href="/cart"], a[href="/account"]')).toHaveCount(0);
   });
 });
 
@@ -61,13 +61,13 @@ test("two customers on different discounts each see and send their own prices", 
   await owner.getByRole("button", { name: `Save discount for ${special}` }).click();
   await expect(owner.getByLabel(`Custom percentage for ${special}`)).toHaveValue("33");
 
-  await other.goto("/shop/hid-ws-spb9");
+  await other.goto("/products/cabinets-white-shaker?size=hid-ws-spb9");
   await expect(other.getByRole("main")).toContainText("$225.54");
   await other.context().close();
 
   // The list, with the crossed-out price, then the size's own page.
-  await page.goto("/shop");
-  const row = page.getByRole("listitem").filter({ hasText: "HID-WS-SPB9" });
+  await page.goto("/collections/cabinets?width=9");
+  const row = page.getByRole("article").filter({ hasText: "HID-WS-SPB9" });
   await expect(row).toContainText("$269.30");
   await expect(row.locator("s")).toContainText("$336.62");
   await expect(row).toContainText("You save $67.32 (20% off)");
@@ -129,7 +129,7 @@ test("two customers on different discounts each see and send their own prices", 
   await expect(page.getByText("20% off", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("form", { name: "Sign in" })).toBeVisible();
-  await page.goto("/shop/hid-ws-spb9");
+  await page.goto("/products/cabinets-white-shaker?size=hid-ws-spb9");
   await expect(page.getByRole("main")).toContainText("$336.62");
   await expect(page.getByRole("main")).not.toContainText("You save");
   await owner.context().close();
@@ -152,22 +152,38 @@ test("the cart can be opened, changed and emptied from any page", async ({ page 
   await expect(page.getByRole("button", { name: "My cart, 0 items" })).toBeFocused();
 });
 
-test("choosing a size changes the price, and stock can be filtered", async ({ page }) => {
-  await page.goto("/products");
-  await page.getByLabel("Filter by availability").selectOption("in-stock");
-  await expect(page.locator(".product-card")).toHaveCount(1);
-  await expect(page).toHaveURL(/stock=in-stock/);
+test("sizes can be found by width, height and depth, then chosen on the product page", async ({ page, isMobile }) => {
+  await page.goto("/collections/cabinets");
+  const main = page.getByRole("main");
+  if (isMobile) await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("group", { name: "Width" }).getByLabel('30"').check();
+  await expect(page.getByText("3 products found")).toBeVisible();
+  await page.getByRole("group", { name: "Height" }).getByLabel('15"', { exact: true }).check();
+  await expect(page.getByText("1 product found")).toBeVisible();
+  await expect(page).toHaveURL(/width=30&height=15/);
+  await page.getByRole("button", { name: 'Remove filter Height 15"' }).click();
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await expect(page.getByText("22 products found")).toBeVisible();
+  await page.getByRole("button", { name: "Grid", exact: true }).click();
+  await expect(page).toHaveURL(/view=grid/);
+
   await page.getByRole("link", { name: "Choose a size of White Shaker" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("White Shaker");
-  const main = page.getByRole("main");
-  await expect(main).toContainText("$189.00");
-  await expect(main.getByText("In stock", { exact: true })).toBeVisible();
-  await page.getByLabel("Size", { exact: true }).selectOption("hid-ws-pt1884");
-  await expect(main).toContainText("$649.00");
-  await expect(main.getByText("Order only, usually 2 to 3 weeks")).toBeVisible();
-  await page.goto("/shop");
-  await page.getByRole("button", { name: "Order only", exact: true }).click();
-  await expect(page.getByText("5 products found")).toBeVisible();
+  const box = page.getByRole("complementary", { name: "Buy" });
+  await expect(box).toContainText("$129.00");
+  await box.getByRole("button", { name: "Choose a size" }).click();
+  await page.getByRole("button", { name: "Tall", exact: true }).click();
+  await page.getByRole("radio", { name: /^Pantry Cabinet 18" x 84"/ }).check();
+  await expect(box).toContainText("$649.00");
+  await expect(box).toContainText("Order only, usually 2 to 3 weeks");
+  await expect(main).toContainText("HID-WS-PT1884");
+  await expect(page).toHaveURL(/size=hid-ws-pt1884/);
+  await page.reload();
+  await expect(box).toContainText("$649.00");
+  await main.getByRole("link", { name: "Black Shaker", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Black Shaker");
+  await expect(box).toContainText("Request price");
+  expect(await fits(page)).toBe(true);
 });
 
 test("a product the store stops selling leaves the cart with a message", async ({ page }) => {
@@ -188,7 +204,7 @@ test("the owner's spreadsheet upload changes the shop, and a mistake is explaine
     await owner.getByLabel("New price list (CSV)").setInputFiles({ name: "price-list.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
     await owner.getByRole("button", { name: "Upload price list" }).click();
   };
-  const row = "hardware-srz24-cabinet-handle,SRZ24,,,,,,,,";
+  const row = "hardware-srz24-cabinet-handle,SRZ24,,,,,,,,,";
   expect(original).toContain(row);
   await upload(original.replace(row, `${row}cheap`));
   await expect(owner.getByRole("alert").filter({ hasText: "Nothing was changed. Row" })).toBeVisible();
@@ -214,7 +230,7 @@ for (const route of ["/", "/products/flooring-a001-luxury-vinyl-plank"]) test(`o
   expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.target) }))).toEqual([]);
 });
 
-for (const route of ["/shop", "/shop/hid-ws-b36", "/cart", "/account", "/products/cabinets-white-shaker", "/collections/cabinets"]) {
+for (const route of ["/collections/cabinets?type=Base", "/products/cabinets-white-shaker?size=hid-ws-b36", "/cart", "/account", "/products/cabinets-white-shaker", "/products?view=grid"]) {
   test(`shop accessibility on ${route}`, async ({ page }) => {
     if (route === "/cart") await page.addInitScript(() => localStorage.setItem("hidepot-cart-v2", JSON.stringify({ "hid-ws-b12": 2 })));
     await page.goto(route);

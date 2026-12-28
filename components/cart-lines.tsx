@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { unpricedNote } from '@/lib/quote';
-import { cartTotals, formatMoney } from '@/lib/shop';
+import { cabinetOf, cartTotals, formatMoney } from '@/lib/shop';
 import type { CartLine } from '@/lib/shop';
 import { CabinetDrawing } from './cabinet-drawing';
 import { StockTag } from './price-tag';
@@ -20,8 +20,8 @@ export function CartMessages({ cart }: { cart: CartState }) {
 }
 
 export function CartLines({ lines, onLeave }: { lines: CartLine[]; onLeave?: () => void }) {
-  return <ul className={styles.lines}>{lines.map(({ item, quantity }) => <li key={item.id}>
-    <Link href={item.href} className={styles.picture} tabIndex={-1} aria-hidden="true" onClick={onLeave}>{item.size ? <CabinetDrawing name={item.name} size={item.size}/> : <SiteImage src={item.image} alt="" fill sizes="110px"/>}</Link>
+  return <ul className={styles.lines}>{lines.map(({ item, quantity }) => { const cabinet = cabinetOf(item.size); return <li key={item.id}>
+    <Link href={item.href} className={styles.picture} tabIndex={-1} aria-hidden="true" onClick={onLeave}>{cabinet ? <CabinetDrawing name={item.name} size={cabinet}/> : <SiteImage src={item.image} alt="" fill sizes="110px"/>}</Link>
     <div>
       <h3><Link href={item.href} onClick={onLeave}>{item.name}</Link></h3>
       <p className={styles.unit}>{item.code && `Code ${item.code}`}{item.code && item.price && ' · '}{item.price && `${formatMoney(item.price.priceCents)} each`}</p>
@@ -30,7 +30,7 @@ export function CartLines({ lines, onLeave }: { lines: CartLine[]; onLeave?: () 
       <button type="button" className={styles.remove} aria-label={`Remove ${item.name} from cart`} onClick={() => removeFromCart(item.id)}>Remove</button>
     </div>
     <p className={styles.lineTotal}>{item.price ? <>{item.price.saveCents > 0 && <s><span className="sr-only">Regular price </span>{formatMoney(item.price.listCents * quantity)}</s>}{formatMoney(item.price.priceCents * quantity)}</> : 'Request price'}</p>
-  </li>)}</ul>;
+  </li>; })}</ul>;
 }
 
 export function CartTotals({ lines, customer }: { lines: CartLine[]; customer: CartCustomer | null }) {
@@ -45,6 +45,6 @@ export function CartTotals({ lines, customer }: { lines: CartLine[]; customer: C
       <div className={styles.grand}><dt>Subtotal</dt><dd>{totals.unpriced === lines.length ? 'To be quoted' : formatMoney(totals.totalCents)}</dd></div>
     </dl>
     {totals.unpriced > 0 && <p className={styles.small}>{unpricedNote(totals.unpriced)}</p>}
-    {sampled && <p className={`${styles.small} ${styles.sample}`}>Some sizes, stock and prices here are samples for testing.</p>}
+    {sampled && <p className={`${styles.small} ${styles.sample}`}>Some prices and stock here are samples for testing.</p>}
   </>;
 }

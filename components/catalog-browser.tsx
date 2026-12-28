@@ -3,25 +3,32 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import type { Category, ProductSummary } from '@/lib/types';
-import { filterProducts, PAGE_SIZE, readBrowseState, SORTS, writeBrowseState } from '@/lib/browse';
-import type { BrowseState, Sort } from '@/lib/browse';
-import { STOCK_LABELS } from '@/lib/shop';
-import type { Stock } from '@/lib/shop';
-import { ArrowIcon, SearchIcon, CloseIcon } from './icons';
-import { ProductCard } from './product-card';
+import { facetLabel, findRows, PAGE_SIZE, readBrowseState, readFacets, SORTS, sortRows, toggleFilter, VIEWS, writeBrowseState } from '@/lib/browse';
+import type { BrowseState, Facet, FacetName, Filters, Sort } from '@/lib/browse';
+import { CatalogItem } from './catalog-item';
+import styles from './catalog.module.css';
+import { ArrowIcon, ChevronIcon, CloseIcon, SearchIcon } from './icons';
 
-function options(products: ProductSummary[], category: string, field: 'style' | 'color'): string[] {
-  return [...new Set(products.filter((product) => !category || product.category === category).map((product) => product[field]).filter((value): value is string => Boolean(value)))].sort();
+const SWATCHES: Record<string, string> = { Gray: '#8b8f91', White: '#fff', Black: '#222', Blue: '#1f3a5c', Green: '#5f6e4c', Brown: '#4a3027', 'Wood tones': '#b5834f' };
+
+function FacetGroup({ facet, onToggle }: { facet: Facet; onToggle: (name: FacetName, value: string) => void }) {
+  const measure = facet.bySize && facet.name !== 'type';
+  return <details open className={styles.facet}><summary>{facet.title}<ChevronIcon/></summary>
+    <div role="group" aria-label={facet.title} className={measure ? styles.sizes : `${styles.options} ${facet.name === 'color' ? styles.colors : ''}`}>{facet.options.map(({ value, label, count, checked }) => <label key={value} data-empty={count === 0 && !checked}>
+      <input type="checkbox" checked={checked} onChange={() => onToggle(facet.name, value)}/>
+      {facet.name === 'color' && <span className={styles.swatch} style={{ background: SWATCHES[value] }}/>}
+      <span>{label}</span>{!measure && facet.name !== 'color' && <span className={styles.number}><span className="sr-only">, </span>{count}</span>}
+    </label>)}</div>
+  </details>;
 }
 
-function FilterSelect({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: React.ReactNode }) {
-  return <label className="filter-select"><span className="sr-only">{label}</span><select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>{children}</select></label>;
-}
-
-export function CatalogBrowser({ products, categories, initialCategory = '' }: { products: ProductSummary[]; categories: Pick<Category, 'slug' | 'name'>[]; initialCategory?: string }) {
+export function CatalogBrowser({ products, categories, current = '' }: { products: ProductSummary[]; categories: (Pick<Category, 'slug' | 'name'> & { count: number })[]; current?: string }) {
+  const shop = products.some((product) => product.offer);
+  const defaultView = shop ? 'list' : 'grid';
   const searchParams = useSearchParams();
   const address = searchParams.toString();
-  const [state, setState] = useState<BrowseState>(() => readBrowseState(searchParams, initialCategory));
+  const [state, setState] = useState<BrowseState>(() => readBrowseState(searchParams, defaultView));
+  const [open, setOpen] = useState(false);
   const known = useRef(address);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -30,36 +37,42 @@ export function CatalogBrowser({ products, categories, initialCategory = '' }: {
     if (address === known.current) return;
     known.current = address;
     clearTimeout(timer.current);
-    setState(readBrowseState(new URLSearchParams(address), initialCategory));
-  }, [address, initialCategory]);
+    setState(readBrowseState(new URLSearchParams(address), defaultView));
+  }, [address, defaultView]);
   const change = (update: Partial<BrowseState>) => {
     const next = { ...state, pages: 1, ...update };
     setState(next);
     // Keep the address shareable. Browsers limit how often it may change, so wait for a pause in typing.
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      known.current = writeBrowseState(next, initialCategory);
+      known.current = writeBrowseState(next, defaultView);
       window.history.replaceState(null, '', `${window.location.pathname}${known.current ? `?${known.current}` : ''}`);
     }, 250);
   };
-  const styles = useMemo(() => options(products, state.category, 'style'), [products, state.category]);
-  const colors = useMemo(() => options(products, state.category, 'color'), [products, state.category]);
-  const shop = products.some((product) => product.offer);
-  const filtered = useMemo(() => filterProducts(products, state), [products, state]);
-  const visible = filtered.slice(0, state.pages * PAGE_SIZE);
-  const reset = () => change({ q: '', category: '', style: '', color: '', stock: '', sort: 'featured' });
-  const filtering = Boolean(state.q || state.category || state.style || state.color || state.stock);
-  return <div className="catalog-browser">
-    <div className="catalog-controls">
-      <div className="search-field"><SearchIcon/><input type="search" aria-label="Search products" placeholder="Find a finish, style, or product…" maxLength={200} value={state.q} onChange={(event) => change({ q: event.target.value })}/>{state.q && <button className="icon-button" aria-label="Clear product search" onClick={() => change({ q: '' })}><CloseIcon/></button>}</div>
-      <FilterSelect label="Filter by collection" value={state.category} onChange={(category) => change({ category, style: '', color: '' })}><option value="">All collections</option>{categories.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}</FilterSelect>
-      {styles.length > 0 && <FilterSelect label="Filter by style" value={state.style} onChange={(style) => change({ style })}><option value="">All styles</option>{styles.map((item) => <option key={item} value={item}>{item}</option>)}</FilterSelect>}
-      {colors.length > 0 && <FilterSelect label="Filter by color" value={state.color} onChange={(color) => change({ color })}><option value="">All colors</option>{colors.map((item) => <option key={item} value={item}>{item}</option>)}</FilterSelect>}
-      {shop && <FilterSelect label="Filter by availability" value={state.stock} onChange={(stock) => change({ stock: stock as Stock | '' })}><option value="">Any availability</option>{Object.entries(STOCK_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</FilterSelect>}
-      <FilterSelect label="Sort products" value={state.sort} onChange={(sort) => change({ sort: sort as Sort })}>{Object.entries(SORTS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</FilterSelect>
+  const { q, filters, sort } = state;
+  const facets = useMemo(() => readFacets(products, { q, filters }), [products, q, filters]);
+  const rows = useMemo(() => sortRows(findRows(products, { q, filters }), sort), [products, q, filters, sort]);
+  const visible = rows.slice(0, state.pages * PAGE_SIZE);
+  const chosen = (Object.entries(filters) as [FacetName, string[]][]).flatMap(([name, values]) => values.map((value) => ({ name, value })));
+  const toggle = (name: FacetName, value: string, from: Filters = filters) => change({ filters: toggleFilter(from, name, value) });
+  const reset = () => change({ q: '', filters: {}, sort: 'featured' });
+  const suffix = q.trim() ? `?${new URLSearchParams({ q: q.trim() })}` : '';
+  return <div className={styles.browser}>
+    <aside className={styles.side} aria-label="Filters" data-open={open}>
+      <details open className={styles.facet}><summary>Category<ChevronIcon/></summary><nav aria-label="Categories" className={styles.categories}>{categories.map(({ slug, name, count }) => <Link key={slug} href={`${slug ? `/collections/${slug}` : '/products'}${suffix}`} aria-current={slug === current ? 'page' : undefined}>{name}<span className={styles.number}><span className="sr-only">, </span>{count}</span></Link>)}</nav></details>
+      {facets.map((facet) => <FacetGroup key={facet.name} facet={facet} onToggle={toggle}/>)}
+    </aside>
+    <div className={styles.main}>
+      <div className={styles.search}><SearchIcon/><input type="search" aria-label="Search products" placeholder="Search products" maxLength={200} value={q} onChange={(event) => change({ q: event.target.value })}/>{q && <button type="button" className="icon-button" aria-label="Clear product search" onClick={() => change({ q: '' })}><CloseIcon/></button>}</div>
+      <div className={styles.bar}>
+        <p role="status"><strong>{rows.length}</strong> {rows.length === 1 ? 'product' : 'products'} found</p>
+        <button type="button" className={styles.filterButton} aria-expanded={open} onClick={() => setOpen(!open)}>Filters{chosen.length > 0 && ` (${chosen.length})`}</button>
+        <label className={styles.sort}><span className="sr-only">Sort products</span><select value={sort} onChange={(event) => change({ sort: event.target.value as Sort })}>{Object.entries(SORTS).filter(([value]) => shop || !value.startsWith('price')).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <div className={styles.views} role="group" aria-label="View">{VIEWS.map((view) => <button key={view} type="button" aria-pressed={state.view === view} onClick={() => change({ view, pages: state.pages })}>{view === 'list' ? 'List' : 'Grid'}</button>)}</div>
+      </div>
+      {chosen.length > 0 && <div className={styles.chosen}>{chosen.map(({ name, value }) => <button key={`${name}-${value}`} type="button" aria-label={`Remove filter ${facetLabel(name, value)}`} onClick={() => toggle(name, value)}>{facetLabel(name, value)}<CloseIcon/></button>)}<button type="button" className={styles.clear} onClick={reset}>Clear all</button></div>}
+      {rows.length ? <ul className={state.view === 'list' ? styles.list : styles.grid}>{visible.map((row, index) => <li key={row.key}><CatalogItem row={row} view={state.view} priority={index < 3}/></li>)}</ul> : <div className="empty-state"><h2>Nothing matches yet.</h2><p>Try fewer filters or another word.</p><button type="button" className="button button-primary" onClick={reset}>Show all products</button></div>}
+      {visible.length < rows.length && <div className="catalog-more"><p>Showing {visible.length} of {rows.length}</p><button type="button" className="button button-primary" onClick={() => change({ pages: state.pages + 1 })}>Show more <ArrowIcon/></button></div>}
     </div>
-    <div className="catalog-results-meta"><p aria-live="polite">{filtered.length} {filtered.length === 1 ? 'possibility' : 'possibilities'} for your space</p>{filtering && <button className="text-link" onClick={reset}>Clear filters <CloseIcon/></button>}{!shop && <Link href="/quote" className="catalog-quote-hint">Save your favorites to request a quote ↗</Link>}</div>
-    {filtered.length ? <div className="product-grid">{visible.map((product, index) => <ProductCard key={product.id} product={product} priority={index < 3}/>)}</div> : <div className="empty-state"><p className="eyebrow">A FRESH START</p><h2>No matches this time.</h2><p>Try a different finish, product name, or collection.</p><button className="button button-primary" onClick={reset}>Explore all products</button></div>}
-    {visible.length < filtered.length && <div className="catalog-more"><p>Showing {visible.length} of {filtered.length}</p><button className="button button-primary" onClick={() => change({ pages: state.pages + 1 })}>Show more <ArrowIcon/></button></div>}
   </div>;
 }

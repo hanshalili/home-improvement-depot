@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import startingPriceList from "../../data/starting-price-list";
 import { FRONT_KINDS, SHOP_GROUPS } from "../shop";
-import type { CabinetSize, FrontRow, Stock } from "../shop";
+import type { FrontRow, ItemSize, Stock } from "../shop";
 import { readSourceCatalog } from "./catalog";
 import { getDatabase, transaction } from "./db";
 import { ApiError } from "./errors";
@@ -9,10 +9,10 @@ import { ApiError } from "./errors";
 export const MAX_PRICE_LIST_BYTES = 1_000_000;
 const MAX_ROWS = 5000;
 const SAVED_LISTS = 20;
-const COLUMNS = ["product", "code", "option", "type", "width", "height", "depth", "details", "drawing", "price", "stock", "wait", "sample"] as const;
+const COLUMNS = ["product", "code", "option", "type", "width", "length", "height", "depth", "details", "drawing", "price", "stock", "wait", "sample"] as const;
 type Cells = Record<(typeof COLUMNS)[number], string>;
-export interface PriceRow { productId: string; code: string; option: string; size: CabinetSize | null; details: string[]; listCents: number | null; stock: Stock | null; wait: string; sample: boolean }
-export interface PriceListSummary { rows: number; withoutPrice: number; withoutStock: number; withoutCode: number; samples: number; savedAt: number | null }
+export interface PriceRow { productId: string; code: string; option: string; size: ItemSize | null; details: string[]; listCents: number | null; stock: Stock | null; wait: string; sample: boolean }
+export interface PriceListSummary { rows: number; withoutPrice: number; withoutStock: number; withoutCode: number; withoutSize: number; samples: number; savedAt: number | null }
 
 /** Reads comma-separated text the way Excel and Google Sheets write it, with quoted cells. */
 export function parseCsv(text: string): string[][] {
@@ -34,13 +34,18 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-function readSize(cells: Cells, problem: (text: string) => void): CabinetSize | null {
-  const values = [cells.type, cells.width, cells.height, cells.depth];
-  if (values.every((value) => !value)) return null;
+function readSize(cells: Cells, problem: (text: string) => void): ItemSize | null {
+  const measures = [cells.width, cells.length, cells.height, cells.depth];
+  if (!cells.type && measures.every((value) => !value)) return null;
+  const [width, length, height, depth] = measures.map((value) => value ? Number(value) : null);
+  if ([width, length, height, depth].some((value) => value !== null && !(value > 0 && value <= 300))) {
+    problem("needs measurements in inches, such as 34.5");
+    return null;
+  }
+  if (!cells.type) return { width, length, height, depth, cabinet: null };
   const group = SHOP_GROUPS.find((name) => name.toLowerCase() === cells.type.toLowerCase());
-  const [width, height, depth] = values.slice(1).map(Number);
-  if (!group || [width, height, depth].some((value) => !(value > 0 && value <= 300))) {
-    problem("needs a type (Base, Wall or Tall) with a width, height and depth in inches");
+  if (!group || !width || !height || !depth) {
+    problem("needs a type (Base, Wall or Tall) with a width, height and depth");
     return null;
   }
   const front = cells.drawing.split(/\s+/).filter(Boolean).map((part) => part.split(":"));
@@ -48,7 +53,7 @@ function readSize(cells: Cells, problem: (text: string) => void): CabinetSize | 
     problem('has a drawing the website cannot read. Copy one from a similar row, such as "drawer:1 door:2"');
     return null;
   }
-  return { group, width, height, depth, front: front.length ? front.map(([kind, count]) => [kind, Number(count)] as FrontRow) : [["door", width < 24 ? 1 : 2]] };
+  return { width, length, height, depth, cabinet: { group, front: front.length ? front.map(([kind, count]) => [kind, Number(count)] as FrontRow) : [["door", width < 24 ? 1 : 2]] } };
 }
 
 /** Good rows are returned even when others have problems; saving a list refuses any problem. */
@@ -110,6 +115,7 @@ export function priceListSummary(): PriceListSummary {
     withoutPrice: rows.filter((row) => row.listCents === null).length,
     withoutStock: rows.filter((row) => !row.stock).length,
     withoutCode: rows.filter((row) => !row.code).length,
+    withoutSize: rows.filter((row) => !row.size).length,
     samples: rows.filter((row) => row.sample).length,
     savedAt: currentList()?.created_at ?? null,
   };

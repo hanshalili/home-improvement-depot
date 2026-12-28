@@ -28,11 +28,10 @@ test("catalog search, collection filters, and empty-state reset work", async ({ 
   const product = catalog().products[0];
   await page.goto("/products");
   await page.getByRole("searchbox", { name: "Search products" }).fill(product.name);
-  await page.getByLabel("Filter by collection").selectOption(product.category);
   await expect(page.getByRole("link", { name: `View ${product.name}`, exact: true })).toBeVisible();
   await page.getByRole("searchbox", { name: "Search products" }).fill("no-such-material-in-the-catalog");
-  await expect(page.getByRole("heading", { name: "No matches this time." })).toBeVisible();
-  await page.getByRole("button", { name: "Explore all products", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Nothing matches yet." })).toBeVisible();
+  await page.getByRole("button", { name: "Show all products", exact: true }).click();
   await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue("");
   await expect(page.getByRole("link", { name: `View ${product.name}`, exact: true })).toBeVisible();
 });
@@ -65,7 +64,7 @@ test("product menus open by keyboard, close with Escape, and lead to a filtered 
   await row.getByRole("link", { name: "Cabinets", exact: true }).hover();
   await row.getByRole("link", { name: "Slim Shaker" }).click();
   await expect(page).toHaveURL(/\/collections\/cabinets\?style=Slim\+Shaker$/);
-  await expect(page.getByLabel("Filter by style")).toHaveValue("Slim Shaker");
+  await expect(page.getByRole("button", { name: "Remove filter Slim Shaker" })).toBeVisible();
   await expect(row.getByRole("link", { name: "Slim Shaker" })).toBeHidden();
 });
 
@@ -121,23 +120,24 @@ test("unknown products return 404 and security headers are applied", async ({ re
   expect(headers["content-security-policy"]).toMatch(/script-src 'self' 'nonce-/);
 });
 
-test("listing filters stay in the address and survive Back", async ({ page }) => {
+test("listing filters stay in the address and survive Back", async ({ page, isMobile }) => {
   await page.goto("/collections/cabinets");
-  await page.getByLabel("Filter by color").selectOption("Gray");
-  await expect(page.getByText("5 possibilities for your space")).toBeVisible();
+  if (isMobile) await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByRole("group", { name: "Color" }).getByRole("checkbox", { name: /^Gray/ }).check();
+  await expect(page.getByText("5 products found")).toBeVisible();
   await expect(page).toHaveURL(/color=Gray/);
   await page.getByRole("link", { name: "View Gray Shaker", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gray Shaker");
   await page.goBack();
-  await expect(page.getByLabel("Filter by color")).toHaveValue("Gray");
-  await expect(page.getByText("5 possibilities for your space")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove filter Gray" })).toBeVisible();
+  await expect(page.getByText("5 products found")).toBeVisible();
 });
 
 test("long lists load in steps", async ({ page }) => {
   await page.goto("/products");
-  await expect(page.locator(".product-card")).toHaveCount(24);
+  await expect(page.getByRole("main").getByRole("article")).toHaveCount(24);
   await page.getByRole("button", { name: "Show more" }).click();
-  await expect(page.locator(".product-card")).toHaveCount(48);
+  await expect(page.getByRole("main").getByRole("article")).toHaveCount(48);
 });
 
 test("search works from any page, including the catalog itself", async ({ page }) => {
@@ -148,7 +148,7 @@ test("search works from any page, including the catalog itself", async ({ page }
     await box.press("Enter");
     await expect(page).toHaveURL(new RegExp(`q=${word}`));
     await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue(word);
-    await expect(page.locator(".product-card").first()).toContainText(new RegExp(word, "i"));
+    await expect(page.getByRole("main").getByRole("article").first()).toContainText(new RegExp(word, "i"));
   }
 });
 

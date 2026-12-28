@@ -8,7 +8,8 @@ const COLUMNS = [
   ["product", "The website's name for the product. Do not change it."],
   ["code", "Your product code. Needed for each size."],
   ["option", "The size name customers choose. Add one row for each size."],
-  ["type, width, height, depth", "For cabinets: Base, Wall or Tall, and inches."],
+  ["type", "For cabinets: Base, Wall or Tall."],
+  ["width, length, height, depth", "Inches, for any product. Customers can filter by them."],
   ["details", "Short facts, separated by a semicolon."],
   ["drawing", "For cabinets: what the front looks like, such as drawer:1 door:2."],
   ["price", "Regular price, such as 189.00. Empty shows \"Request price\"."],
@@ -23,7 +24,7 @@ export default function OwnerPriceList({ summary, busy, save }: { summary: Price
     <div className={styles.productIntro}>
       <h2>One spreadsheet for the whole shop.</h2>
       <p className={styles.muted}>Codes, sizes, prices, stock and wait times all come from this list. Download it, change it in Excel or Google Sheets, save it as a CSV file, and upload it here. The shop changes right away, and a file with a mistake is refused without changing anything.</p>
-      <p><strong>{summary.rows} products and sizes.</strong> {summary.withoutPrice} have no price, {summary.withoutStock} have no stock status, {summary.withoutCode} have no code{summary.samples > 0 && `, and ${summary.samples} are samples`}. {summary.savedAt ? `Last uploaded ${new Date(summary.savedAt).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })}.` : "This is the starting list."}</p>
+      <p><strong>{summary.rows} products and sizes.</strong> {summary.withoutPrice} have no price, {summary.withoutStock} have no stock status, {summary.withoutCode} have no code, {summary.withoutSize} have no size{summary.samples > 0 && `, and ${summary.samples} are samples`}. {summary.savedAt ? `Last uploaded ${new Date(summary.savedAt).toLocaleString("en-US", { timeZone: "America/Los_Angeles" })}.` : "This is the starting list."}</p>
       <div className={styles.priceActions}>
         <a className={styles.visibility} href="/api/admin/price-list" download="price-list.csv">Download the price list</a>
         <form onSubmit={async (event) => { event.preventDefault(); const form = event.currentTarget; if (file && await save(await file.text())) { form.reset(); setFile(null); } }}>

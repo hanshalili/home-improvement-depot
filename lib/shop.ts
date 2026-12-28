@@ -6,16 +6,24 @@ export type FrontRow = [kind: (typeof FRONT_KINDS)[number], count: number];
 export const STOCK_LABELS = { 'in-stock': 'In stock', 'order-only': 'Order only' } as const;
 export type Stock = keyof typeof STOCK_LABELS;
 export interface Price { listCents: number; priceCents: number; saveCents: number; percent: number }
-/** Inches. */
+/** Inches. Any product can have the measurements the store knows. */
+export interface ItemSize { width: number | null; length: number | null; height: number | null; depth: number | null; cabinet: { group: ShopGroup; front: FrontRow[] } | null }
+/** A cabinet always has all three, so the website can draw it. */
 export interface CabinetSize { group: ShopGroup; width: number; height: number; depth: number; front: FrontRow[] }
+export function cabinetOf(size: ItemSize | null | undefined): CabinetSize | null {
+  if (!size?.cabinet || !size.width || !size.height || !size.depth) return null;
+  return { width: size.width, height: size.height, depth: size.depth, ...size.cabinet };
+}
 export interface ShopItem {
   id: string; code: string | null; name: string; option: string; productId: string; productName: string; category: string; categoryName: string;
-  href: string; image: string; size: CabinetSize | null; details: string[];
+  href: string; image: string; size: ItemSize | null; details: string[];
   stock: Stock | null; wait: string; sample: boolean;
   /** Null means the store has not set a price, so the customer asks for one. */
   price: Price | null;
 }
-/** What a product card shows. `id` is null when the customer has to choose a size first. */
+/** The part of one size that lists and filters need. */
+export type SizeChoice = Pick<ShopItem, 'id' | 'code' | 'option' | 'size' | 'details' | 'stock' | 'wait' | 'sample' | 'price'>;
+/** What a list shows. `id` is null when the customer has to choose a size first. */
 export interface Offer { id: string | null; price: Price | null; from: boolean; stocks: Stock[]; wait: string }
 export interface CartLine { item: ShopItem; quantity: number }
 
@@ -24,7 +32,7 @@ export function priceFor(listCents: number, discountPercent: number): Price {
   return { listCents, priceCents, saveCents: listCents - priceCents, percent: discountPercent };
 }
 
-export function offerOf(items: ShopItem[]): Offer {
+export function offerOf(items: SizeChoice[]): Offer {
   const priced = items.filter((item) => item.price).sort((left, right) => left.price!.priceCents - right.price!.priceCents);
   return {
     id: items.length === 1 ? items[0].id : null,
@@ -43,8 +51,8 @@ export function inches(value: number): string {
   const fraction = FRACTIONS[String(value % 1)];
   return fraction ? `${Math.floor(value)}${fraction}"` : `${value}"`;
 }
-export function sizeOf(size: Pick<CabinetSize, 'width' | 'height' | 'depth'>): string {
-  return `${inches(size.width)}W x ${inches(size.depth)}D x ${inches(size.height)}H`;
+export function sizeOf({ width, length = null, height, depth }: Omit<ItemSize, 'cabinet' | 'length'> & { length?: number | null }): string {
+  return ([[width, 'W'], [length, 'L'], [depth, 'D'], [height, 'H']] as const).flatMap(([value, side]) => value ? [`${inches(value)}${side}`] : []).join(' x ');
 }
 
 /** Items without a price are counted, never guessed, so the total covers only the priced ones. */

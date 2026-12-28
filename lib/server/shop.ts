@@ -1,5 +1,5 @@
-import { offerOf, priceFor } from "../shop";
-import type { Offer, ShopItem } from "../shop";
+import { priceFor } from "../shop";
+import type { ShopItem } from "../shop";
 import { readPublishedProducts } from "./catalog";
 import { ApiError } from "./errors";
 import { getPriceRows } from "./price-list";
@@ -27,14 +27,10 @@ export function getShopItems(discountPercent = 0): ShopItem[] {
         id, code: code || null, option, size, details, stock, wait, sample,
         name: option ? `${product.name} ${option}` : product.name,
         productId: product.id, productName: product.name, category: product.category, categoryName: product.categoryName,
-        href: size ? `/shop/${id}` : `/products/${product.slug}`,
+        href: `/products/${product.slug}${option ? `?size=${id}` : ''}`,
         image: product.images[0],
         price: listCents ? priceFor(listCents, discountPercent) : null,
       };
     });
   });
-}
-
-export function offersByProduct(items: ShopItem[]): Map<string, Offer> {
-  return new Map([...Map.groupBy(items, (item) => item.productId)].map(([id, choices]) => [id, offerOf(choices)]));
 }
