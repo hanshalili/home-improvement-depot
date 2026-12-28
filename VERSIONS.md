@@ -20,7 +20,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-14-search-and-storefront](https://github.com/hanshalili/home-improvement-depot/tree/version-14-search-and-storefront) | No orange outline on the search box, and the whole store sign shows in the storefront photo on every screen |
 | [version-15-green](https://github.com/hanshalili/home-improvement-depot/tree/version-15-green) | Green instead of orange everywhere, and the opening screen with the location, the italic headline and the scroll line |
 | [version-16-clean-photos](https://github.com/hanshalili/home-improvement-depot/tree/version-16-clean-photos) | No green shadow or tint on the photos, and green menu words over them |
-| [version-17-warm-tint](https://github.com/hanshalili/home-improvement-depot/tree/version-17-warm-tint) | The home page photo has its original tint back with a white menu over it, clearer words on every page, and better flooring descriptions |
+| [version-17-warm-tint](https://github.com/hanshalili/home-improvement-depot/tree/version-17-warm-tint) | The home page photo has a soft neutral tint with a white menu over it, clearer words on every page, and better flooring descriptions |
 
 ## Pictures
 
