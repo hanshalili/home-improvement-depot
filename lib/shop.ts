@@ -1,5 +1,5 @@
 /** Shared by the server, which decides prices, and the browser, which only shows them. */
-export const SHOP_GROUPS = ['Base', 'Wall', 'Tall'] as const;
+export const SHOP_GROUPS = ['Base', 'Wall', 'Tall', 'Vanity'] as const;
 export type ShopGroup = (typeof SHOP_GROUPS)[number];
 export const FRONT_KINDS = ['drawer', 'deep-drawer', 'panel', 'door', 'tall-door'] as const;
 export type FrontRow = [kind: (typeof FRONT_KINDS)[number], count: number];
@@ -8,10 +8,10 @@ export type Stock = keyof typeof STOCK_LABELS;
 export interface Price { listCents: number; priceCents: number; saveCents: number; percent: number }
 /** Inches. Any product can have the measurements the store knows. */
 export interface ItemSize { width: number | null; length: number | null; height: number | null; depth: number | null; cabinet: { group: ShopGroup; front: FrontRow[] } | null }
-/** A cabinet always has all three, so the website can draw it. */
+/** A cabinet the website can draw, because the store said how its front looks. */
 export interface CabinetSize { group: ShopGroup; width: number; height: number; depth: number; front: FrontRow[] }
 export function cabinetOf(size: ItemSize | null | undefined): CabinetSize | null {
-  if (!size?.cabinet || !size.width || !size.height || !size.depth) return null;
+  if (!size?.cabinet?.front.length || !size.width || !size.height || !size.depth) return null;
   return { width: size.width, height: size.height, depth: size.depth, ...size.cabinet };
 }
 export interface ShopItem {
@@ -31,6 +31,9 @@ export function priceFor(listCents: number, discountPercent: number): Price {
   const priceCents = Math.round(listCents * (100 - discountPercent) / 100);
   return { listCents, priceCents, saveCents: listCents - priceCents, percent: discountPercent };
 }
+
+/** "Wall Cabinet 12\" x 30\"" is a "Wall Cabinet", whatever its size. */
+export const kindOf = ({ option }: Pick<ShopItem, 'option'>): string => option.replace(/\s*\d.*$/, '') || option;
 
 export function offerOf(items: SizeChoice[]): Offer {
   const priced = items.filter((item) => item.price).sort((left, right) => left.price!.priceCents - right.price!.priceCents);

@@ -197,7 +197,7 @@ test("a size is chosen like a color and stays with the product up to the cart", 
   await widths.getByRole("radio", { name: '12"' }).check();
   await expect(box).toContainText("$189.00");
   await page.getByRole("group", { name: "Width" }).getByRole("radio", { name: '15"' }).check();
-  await page.getByRole("group", { name: "Kind" }).getByRole("radio", { name: /^Drawer Base/ }).check();
+  await page.getByRole("group", { name: "Kind" }).getByRole("radio", { name: "Drawer Base Cabinet" }).check();
   await expect(box).toContainText("$319.00");
   await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
   await expect(page.getByRole("dialog")).toContainText('White Shaker Drawer Base Cabinet 15"');

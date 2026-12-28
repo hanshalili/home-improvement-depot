@@ -157,6 +157,14 @@ test("uploading a price list changes the shop, and a mistake changes nothing", a
     assert.match((await response.json()).error, message);
   }
   assert.equal(currentPriceListCsv(), before);
+  // Vendors reuse one code in every color, and sell some cabinets as a door and a box with a code each.
+  const shared = 'W0930,"Wall Cabinet 9"" x 30""",Wall,9,,30,12,,,,,,';
+  const vendor = edit("cabinets-gray-shaker,,,,,,,,,,,,,", `cabinets-gray-shaker,${shared}\ncabinets-gray-shaker,GS-B36-F + B36-B,"Base Cabinet 36""",Base,36,,34.5,24,,,,,,`).replace("cabinets-black-shaker,,,,,,,,,,,,,", `cabinets-black-shaker,${shared}`);
+  assert.equal((await upload(vendor)).status, 200);
+  assert.deepEqual(findShopItems(["cabinets-gray-shaker.w0930", "cabinets-black-shaker.w0930", "gs-b36-f-b36-b", "w0930"]).map(({ name, code }) => [name, code]), [
+    ['Gray Shaker Wall Cabinet 9" x 30"', "W0930"], ['Black Shaker Wall Cabinet 9" x 30"', "W0930"], ['Gray Shaker Base Cabinet 36"', "GS-B36-F + B36-B"],
+  ]);
+  assert.equal((await upload(before)).status, 200);
   // As Excel saves it: a mark at the start, Windows line ends, and a price written with a dollar sign.
   const excel = `\uFEFF${edit(`${handle},SRZ23,,,,,,,,,,,,`, `${handle},SRZ23,,,,,,,,,"$1,012.50",Order Only,6 weeks,`).replaceAll("\n", "\r\n")}`;
   assert.equal((await upload(excel)).status, 200);

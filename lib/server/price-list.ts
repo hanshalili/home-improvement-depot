@@ -45,7 +45,7 @@ function readSize(cells: Cells, problem: (text: string) => void): ItemSize | nul
   if (!cells.type) return { width, length, height, depth, cabinet: null };
   const group = SHOP_GROUPS.find((name) => name.toLowerCase() === cells.type.toLowerCase());
   if (!group || !width || !height || !depth) {
-    problem("needs a type (Base, Wall or Tall) with a width, height and depth");
+    problem("needs a type (Base, Wall, Tall or Vanity) with a width, height and depth");
     return null;
   }
   const front = cells.drawing.split(/\s+/).filter(Boolean).map((part) => part.split(":"));
@@ -53,8 +53,11 @@ function readSize(cells: Cells, problem: (text: string) => void): ItemSize | nul
     problem('has a drawing the website cannot read. Copy one from a similar row, such as "drawer:1 door:2"');
     return null;
   }
-  return { width, length, height, depth, cabinet: { group, front: front.length ? front.map(([kind, count]) => [kind, Number(count)] as FrontRow) : [["door", width < 24 ? 1 : 2]] } };
+  return { width, length, height, depth, cabinet: { group, front: front.map(([kind, count]) => [kind, Number(count)] as FrontRow) } };
 }
+
+/** A cabinet sold as a door and a box has both codes, such as "VO-B36-F + B36-B". */
+export const codeId = (code: string): string => code.toLowerCase().replaceAll(" + ", "-");
 
 /** Good rows are returned even when others have problems; saving a list refuses any problem. */
 export function readPriceList(csv: string, productIds: Set<string>): { rows: PriceRow[]; problems: string[] } {
@@ -77,10 +80,10 @@ export function readPriceList(csv: string, productIds: Set<string>): { rows: Pri
     if (cells.product.includes("\uFFFD") || line.some((cell) => cell.includes("\uFFFD"))) problem("has letters that were damaged when saving. Save the file as CSV UTF-8");
     if (!productIds.has(cells.product)) problem(`names a product the website does not have: "${cells.product.slice(0, 80)}"`);
     else if (perProduct.get(cells.product)! > 1 && !(cells.code && cells.option)) problem("needs a code and an option, because this product has several rows");
-    const code = cells.code.toLowerCase();
-    if (code && codes.has(code)) problem(`repeats the code ${cells.code}`);
-    if (cells.option && !/^[a-z0-9-]{1,80}$/.test(code)) problem("needs a code with only letters, numbers and dashes");
-    codes.add(code);
+    const code = codeId(cells.code), key = `${cells.product} ${code}`;
+    if (code && codes.has(key)) problem(`repeats the code ${cells.code}`);
+    if (cells.option && !/^[a-z0-9-]{1,80}$/.test(code)) problem("needs a code with only letters, numbers and dashes, or two such codes joined by " + "");
+    codes.add(key);
     const amount = cells.price.replace(/^\$/, "").replace(/,(?=\d{3}(\D|$))/g, "");
     const listCents = amount ? Math.round(Number(amount) * 100) : null;
     if (listCents !== null && !(/^\d+(\.\d{1,2})?$/.test(amount) && listCents > 0 && listCents <= 100_000_000)) problem('needs a price such as 189.00, or an empty price to show "Request price"');
