@@ -19,6 +19,7 @@ A full-stack showroom for exploring home finishes, planning a project, and payin
 - **Shareable filters, sorting, and search** from every page.
 - **Saved selections with quantities**, plus quote or design-appointment requests with room details.
 - **Photos resized at build time** (`npm run images`), so pages stay light on free hosting.
+- **Private staff email alerts** delivered through Cloudflare to a verified inbox.
 - **Protected owner workspace** for inquiries, product visibility, and approved payment requests.
 - **Stripe hosted Checkout** for fixed-price quotes and deposits, with verified, idempotent webhooks.
 - **Responsive, accessible navigation** with keyboard support and reduced-motion behavior.
@@ -75,7 +76,7 @@ The latest validation passed **110 backend tests** and checked **all 140 public 
 
 ## Deployment and recovery
 
-The live site uses free Cloudflare hosting, managed SSL, and persistent SQLite storage. Domain email forwards into the owner's existing inbox. Free-tier quotas apply; real payment processing has Stripe transaction fees after live activation.
+The live site uses free Cloudflare hosting, managed SSL, and persistent SQLite storage. Domain email forwards into the owner's existing inbox, and staff alerts use free delivery to that verified destination. Free-tier quotas apply; real payment processing has Stripe transaction fees after live activation.
 
 ```sh
 npm run cloudflare:build
@@ -90,5 +91,6 @@ Deployment needs the owner's Cloudflare access and private runtime configuration
 - [Architecture](docs/PROJECT-PLAN.md)
 - [Source media inventory](docs/ASSET-INVENTORY.md)
 - [Stripe integration and test results](docs/STRIPE-TEST-RESULT.md)
+- [Live Stripe activation](docs/STRIPE-LIVE-ACTIVATION.md)
 
 Store branding, photographs, and product facts come from the original store website. Model-identification limitations are documented in the inventory. This repository has no open-source license granting reuse of those assets.

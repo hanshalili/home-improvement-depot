@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { Database } from "./db";
 import { getDatabase, transaction } from "./db";
 import { ApiError } from "./errors";
-import { getInquiry } from "./inquiries";
 import { getNotificationForInquiry, getNotificationQueueStats, MAX_NOTIFICATION_ATTEMPTS, MAX_MANUAL_NOTIFICATION_RETRIES, NOTIFICATION_RETRY_WINDOW_MS, type NotificationDetails, type NotificationQueueStats } from "./notification-state";
+import { notificationsConfigured, notificationFailureDiagnostic, sendStaffAlert } from "./notification-transport";
 
 const LEASE_MS = 10 * 60 * 1000;
 
@@ -55,10 +55,7 @@ export async function processNotificationOutbox(options: OutboxOptions = {}): Pr
   const send = options.fetch || globalThis.fetch;
   const db = getDatabase();
   const recovered = transaction((connection) => recoverExpiredClaims(connection,clock()));
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.NOTIFICATION_FROM;
-  const to = process.env.NOTIFICATION_EMAIL;
-  const configured = Boolean(apiKey && from && to);
+  const configured = notificationsConfigured();
   let sent = 0, failed = 0, staleCompletions = 0;
   const batchSize = Math.max(1,Math.min(20,Math.trunc(options.batchSize || 20)));
 
@@ -66,31 +63,21 @@ export async function processNotificationOutbox(options: OutboxOptions = {}): Pr
     const row = claimNext(clock());
     if (!row) break;
     try {
-      const inquiry = getInquiry(row.inquiry_id);
+      const inquiry = db.prepare("SELECT reference,type FROM inquiries WHERE id=?").get(row.inquiry_id) as {reference:string;type:string} | undefined;
       if (!inquiry) throw new Error("missing-inquiry");
-      const text = [
-        `New ${inquiry.type} request: ${inquiry.reference}`,`Name: ${inquiry.name}`,`Email: ${inquiry.email}`,
-        inquiry.phone ? `Phone: ${inquiry.phone}` : "",inquiry.preferredDate ? `Requested date (not confirmed): ${inquiry.preferredDate}` : "",
-        "Project:",inquiry.message,"","Selected products:",...inquiry.items.map((item) => `- ${item.name}`),"",
-        `Open the owner workspace: ${process.env.APP_ORIGIN || ""}/admin`,
-      ].filter(Boolean).join("\n");
-      const response = await send("https://api.resend.com/emails",{
-        method:"POST",headers:{Authorization:`Bearer ${apiKey}`,"Content-Type":"application/json","Idempotency-Key":row.id},
-        body:JSON.stringify({from,to:[to],subject:`New ${inquiry.type} request · ${inquiry.reference}`,text}),signal:AbortSignal.timeout(20_000),
-      });
-      if (!response.ok) throw new Error("provider-rejected");
+      await sendStaffAlert({id:row.id,reference:inquiry.reference,type:inquiry.type},send);
       // The provider key survives retries. Only this unexpired claim may publish a result.
       const completed = db.prepare(`UPDATE notification_outbox SET state='sent',sent_at=?,last_error=NULL,
         lease_token=NULL,lease_expires_at=NULL WHERE id=? AND state='sending' AND lease_token=? AND lease_expires_at>?`).run(clock(),row.id,row.claimToken,clock());
       if (completed.changes === 1) sent++;
       else staleCompletions++;
-    } catch {
+    } catch (error) {
       const now = clock();
       const exhausted = row.attempts >= MAX_NOTIFICATION_ATTEMPTS;
       const completed = db.prepare(`UPDATE notification_outbox SET state=?,next_attempt_at=?,last_error=?,
         lease_token=NULL,lease_expires_at=NULL WHERE id=? AND state='sending' AND lease_token=? AND lease_expires_at>?`).run(
         exhausted ? "dead-letter" : "failed",now+Math.min(NOTIFICATION_RETRY_WINDOW_MS,60_000*2**(row.attempts-1)),
-        exhausted ? "Automatic delivery attempts exhausted. An owner must review and retry." : "Delivery failed; check provider configuration. Another attempt is scheduled.",
+        exhausted ? `${notificationFailureDiagnostic(error)} Automatic delivery attempts exhausted. An owner must review and retry.` : `${notificationFailureDiagnostic(error)} Another attempt is scheduled.`,
         row.id,row.claimToken,now,
       );
       if (completed.changes === 1) failed++;

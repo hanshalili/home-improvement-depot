@@ -1,6 +1,7 @@
 import { getNotificationQueueStats } from "./notification-state";
 import { getDatabase } from "./db";
 import { runtimeConfiguration } from "./runtime-config";
+import { notificationsConfigured } from "./notification-transport";
 
 export const OVERDUE_NOTIFICATION_MS = 15 * 60 * 1000;
 
@@ -17,7 +18,7 @@ export function getOperationsSnapshot(now = Date.now()): OperationsSnapshot {
   runtimeConfiguration();
   const queue = getNotificationQueueStats(now);
   const overdue = Number((getDatabase().prepare("SELECT COUNT(*) AS count FROM notification_outbox WHERE state IN ('pending','failed') AND attempts<5 AND next_attempt_at<=?").get(now - OVERDUE_NOTIFICATION_MS) as { count: number }).count);
-  const emailConfigured = Boolean(process.env.RESEND_API_KEY && process.env.NOTIFICATION_FROM && process.env.NOTIFICATION_EMAIL);
+  const emailConfigured = notificationsConfigured();
   const issues: string[] = [];
   if (!emailConfigured) issues.push("email_provider_unconfigured");
   if (queue.deadLetter) issues.push("notifications_exhausted");
