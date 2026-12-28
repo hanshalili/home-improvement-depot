@@ -36,6 +36,13 @@ A website for a home improvement showroom in El Centro, California. Customers br
 - **Test version only, on a developer's computer:** a shop with sizes, a cart, customer accounts, and a discount for each customer. Its prices are samples.
 - **Next:** online ordering through Shopify.
 
+## Versions
+
+Every finished step of the website is saved, including newer designs that are not live yet.
+
+- **[See all versions and what changed in each](https://github.com/hanshalili/home-improvement-depot/blob/claude/shop-preview/VERSIONS.md)**
+- [Download any version as a ZIP](https://github.com/hanshalili/home-improvement-depot/tags)
+
 ## Two-minute demo
 
 1. Open the [live site](https://thehomeimprovementdepot.com) and scroll the homepage.
