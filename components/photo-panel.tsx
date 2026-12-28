@@ -7,16 +7,13 @@ const PANEL_SIZES = '(max-width: 800px) 70vh, max(100vw, 165vh)';
 
 interface PhotoPanelProps {
   image: string; alt: string; title: string; text: string; href: string; action: string;
-  /** The first panel on the page carries its main heading and loads first. */
-  first?: boolean;
   /** Keeps the store sign in view on narrow screens. */
   storefront?: boolean;
 }
 
-export function PhotoPanel({ image, alt, title, text, href, action, first, storefront }: PhotoPanelProps) {
-  const Heading = first ? 'h1' : 'h2';
+export function PhotoPanel({ image, alt, title, text, href, action, storefront }: PhotoPanelProps) {
   return <section className={storefront ? 'photo-panel photo-storefront' : 'photo-panel'}>
-    <SiteImage src={image} alt={alt} fill priority={first} sizes={PANEL_SIZES}/>
-    <div className="photo-panel-copy"><Heading>{title}</Heading><p>{text}</p><Link href={href} className={`button ${first ? 'button-primary' : 'button-outline'}`} aria-label={`${action}: ${title}`}>{action} <ArrowIcon/></Link></div>
+    <SiteImage src={image} alt={alt} fill sizes={PANEL_SIZES}/>
+    <div className="photo-panel-copy"><h2>{title}</h2><p>{text}</p><Link href={href} className="button button-outline" aria-label={`${action}: ${title}`}>{action} <ArrowIcon/></Link></div>
   </section>;
 }

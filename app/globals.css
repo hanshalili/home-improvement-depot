@@ -1,13 +1,13 @@
 :root{
-  /* Colors from hidepot.net: forest green, peach, rust, and warm ivory on white. */
-  --green:#273825;--peach:#f5c082;--rust:#bd4000;--rust-dark:#963300;--ivory:#f3f0ea;
+  /* The logo's green on white and warm ivory. */
+  --green:#273825;--green-hover:#3f5a3c;--ivory:#f3f0ea;
   --page:#fff;--panel:var(--ivory);--tile:var(--ivory);--ink:var(--green);--muted:#5a6456;--border:rgba(39,56,37,.24);
   --error:#a32a20;--shade:rgba(21,31,20,.9);--shade-middle:rgba(21,31,20,.58);--shade-light:rgba(21,31,20,.1);
   --page-gutter:clamp(24px,4.5vw,80px);--section-gap:clamp(72px,8vw,128px);--header-height:150px;
   --radius:12px;--radius-panel:20px;--panel-heading:clamp(27px,2.3vw,34px);
   --font-sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--ease:cubic-bezier(.2,.7,.2,1);
 }
-::selection{background:var(--peach);color:var(--green)}
+::selection{background:var(--green);color:#fff}
 /* One headline style everywhere: light and close-set. Pages only choose a size, never a weight. */
 h1,h2,h3,h4{margin:0;font-weight:400;letter-spacing:-.045em;line-height:1.05;text-wrap:balance}
 h3,h4{letter-spacing:-.03em;line-height:1.2}
@@ -18,8 +18,10 @@ em{font-style:normal}
 
 /* Buttons */
 .button{min-height:52px;display:inline-flex;align-items:center;justify-content:space-between;gap:28px;max-width:100%;padding:14px 24px;border:1px solid transparent;border-radius:var(--radius);font-size:15px;font-weight:500;line-height:1.4;text-align:left;transition:background .2s,color .2s,border-color .2s}
-.button-primary{background:var(--rust);color:#fff}
-.button-primary:hover{background:var(--rust-dark)}
+.button-primary{background:var(--green);color:#fff}
+.button-primary:hover{background:var(--green-hover)}
+/* Over a photo, a thin light edge keeps the green button easy to see. */
+.home-hero .button-primary,.is-clear .button-primary{border-color:rgba(255,255,255,.55)}
 .button-outline{border-color:currentColor}
 .button-outline:hover{background:#fff;color:var(--green)}
 
@@ -29,11 +31,11 @@ em{font-style:normal}
 .site-header.is-clear:before{opacity:1;visibility:visible}
 .site-header.is-clear{color:#fff}
 .header-top{height:96px;padding-inline:var(--page-gutter);display:flex;align-items:center;gap:24px}
-/* The logo is one green mark plus its words. Only the words change, to white over a photo. */
-.brand{display:flex;flex-shrink:0}
+/* The whole logo stays green. Over a photo, a soft light behind it keeps it readable. */
+.brand{position:relative;display:flex;flex-shrink:0}
+.brand:before{content:'';position:absolute;inset:-34px -56px -22px -72px;z-index:-1;background:radial-gradient(closest-side,rgba(255,255,255,.82) 35%,rgba(255,255,255,.45) 65%,transparent);pointer-events:none;opacity:0;transition:opacity .25s}
+.is-clear .brand:before{opacity:1}
 .brand img{width:auto;height:84px}
-.brand-words{transition:filter .25s}
-.is-clear .brand-words{filter:brightness(0) invert(1)}
 .header-search{flex:1;min-width:0;height:46px;display:flex;align-items:center;border:1px solid #8b9488;border-radius:12px;background:#fff;transition:background .25s,border-color .25s}
 .header-search:focus-within{border-color:var(--green)}
 .is-clear .header-search:focus-within{border-color:#fff}
@@ -52,11 +54,11 @@ em{font-style:normal}
 .header-links>*+*{border-left:1px solid var(--border)}
 .header-links>:last-child{padding-right:0}
 .header-links svg{width:22px}
-.header-count{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--rust);color:#fff;font-size:12px;font-weight:600;line-height:20px;text-align:center}
+.header-count{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--green);color:#fff;font-size:12px;font-weight:600;line-height:20px;text-align:center}
 .icon-button.menu-toggle{display:none}
 .menu-lines{display:flex;flex-direction:column;gap:7px}
 .menu-lines span{display:block;width:24px;height:1.5px;background:currentColor}
-.product-nav{height:54px;padding-inline:var(--page-gutter);background:rgba(245,192,130,var(--solid,1))}
+.product-nav{height:54px;padding-inline:var(--page-gutter);background:rgba(39,56,37,var(--solid,1));color:#fff}
 .product-nav>ul{height:100%;display:flex;justify-content:space-between;gap:12px;list-style:none;margin:0;padding:0}
 .product-nav>ul>li{position:relative;display:flex;align-items:center}
 .product-nav>ul>li>a{display:flex;align-items:center;height:100%;font-size:14px;font-weight:500;white-space:nowrap}
@@ -80,7 +82,6 @@ em{font-style:normal}
 .photo-storefront>img{object-position:76.5% 35%}
 .photo-panel:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--shade),var(--shade-middle) 30%,var(--shade-light) 65%)}
 .photo-panel-copy{width:100%;padding:0 var(--page-gutter) clamp(48px,8vh,92px)}
-.photo-panel h1{font-size:clamp(46px,7.2vw,112px)}
 .photo-panel-copy p{margin-top:12px;max-width:480px;font-size:18px;line-height:1.5;color:var(--ivory)}
 .photo-panel-copy .button{margin-top:26px}
 
@@ -118,7 +119,8 @@ img{display:block;max-width:100%}
 button,select,input,textarea{border-radius:0}
 button{color:inherit}
 a,button{touch-action:manipulation}
-a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--rust);outline-offset:5px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);outline-offset:5px}
+.is-clear :focus-visible,.product-nav>ul>li>:focus-visible,.home-hero :focus-visible,.photo-panel :focus-visible,.editorial-hero :focus-visible,.site-footer :focus-visible{outline-color:#fff}
 p{margin:0}
 svg{width:24px;height:24px;flex-shrink:0}
 .section{padding-inline:var(--page-gutter)}
@@ -188,7 +190,7 @@ summary::-webkit-details-marker{display:none}
 .quote-help p{font-size:14px;color:var(--muted);margin-bottom:12px}
 .quote-help a{font-size:23px;display:flex;align-items:center;gap:30px;letter-spacing:-.02em}
 .quote-help span{display:block;font-size:14px;color:var(--muted);line-height:1.8;margin-top:15px}
-.notice{border-left:3px solid var(--rust);padding:10px 0 10px 14px;margin-top:20px}
+.notice{border-left:3px solid var(--green);padding:10px 0 10px 14px;margin-top:20px}
 .inquiry-form{background:var(--panel);padding:40px;border-radius:var(--radius-panel)}
 .inquiry-form h2{font-size:var(--panel-heading);margin:22px 0 32px}
 .field{display:block;margin-bottom:22px}
@@ -403,6 +405,21 @@ summary::-webkit-details-marker{display:none}
 .footer-grid>div{min-width:0}
 .footer-grid a{overflow-wrap:anywhere}
 
+/* Home page opening photo */
+.home-hero{position:relative;isolation:isolate;min-height:max(100svh,700px);display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--header-height) + 28px) var(--page-gutter) 0;overflow:hidden;background:var(--green);color:#fff}
+.home-hero>img{object-fit:cover;object-position:center 61%;z-index:-2}
+.home-hero:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,23,13,.2),rgba(14,23,13,.12) 30%,rgba(14,23,13,.3) 50%,rgba(14,23,13,.8)),linear-gradient(90deg,rgba(10,20,10,.45),transparent 80%)}
+.hero-location{display:flex;align-items:center;gap:12px;margin-bottom:22px;letter-spacing:.14em}
+.hero-location:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 1.5px #fff}
+.home-hero h1{font-size:clamp(46px,min(15.3vw,max(60px,7.5vw),15svh),120px);line-height:1;letter-spacing:-.055em}
+.home-hero em{font-family:Georgia,'Times New Roman',serif;font-style:italic;letter-spacing:-.065em}
+.hero-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-top:26px}
+.hero-bottom p{max-width:430px;font-size:17px;line-height:1.65}
+.hero-bottom .button{margin-top:22px}
+.hero-bottom .hero-caption{flex-shrink:0;font-size:12px;line-height:1.8;letter-spacing:.12em;text-align:right;text-transform:uppercase}
+.hero-scroll{display:flex;align-items:center;justify-content:space-between;min-height:76px;margin-top:36px;border-top:1px solid rgba(255,255,255,.4);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.hero-scroll svg{width:24px;transform:rotate(90deg)}
+
 /* Header and panels on tablets and phones */
 @media(max-width:1180px){
   .header-top{gap:16px}
@@ -429,7 +446,8 @@ summary::-webkit-details-marker{display:none}
   .mobile-navigation p{margin:28px 0 0;font-size:14px;line-height:1.7}
 }
 @media(max-width:700px){
-  .photo-panel-copy p{font-size:16px}
+  .hero-bottom .hero-caption{display:none}
+  .hero-bottom p,.photo-panel-copy p{font-size:16px}
 }
 
 .cart-open{overflow:hidden}

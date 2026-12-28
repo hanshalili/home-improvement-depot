@@ -7,7 +7,13 @@ import { getCatalog } from '@/lib/catalog';
 export default function HomePage() {
   const { categories } = getCatalog();
   return <main id="main-content">
-    <PhotoPanel first image="/media/hero-showroom.jpg" alt="Oak cabinets and a marble island in the Home Improvement Depot showroom" title="A space to call your own." text="Cabinets, surfaces, and the finishing touches, in El Centro." href="/products" action="Shop all products"/>
+    <section className="home-hero">
+      <SiteImage src="/media/hero-showroom.jpg" alt="Oak cabinets and a marble island in the Home Improvement Depot showroom" fill priority sizes="(max-width: 800px) 70vh, max(100vw, 165vh)"/>
+      <p className="eyebrow hero-location">El Centro, California</p>
+      <h1>A space to<br/>call <em>your own.</em></h1>
+      <div className="hero-bottom"><div><p>Cabinets, surfaces, and the finishing touches. Bring your next chapter home.</p><Link href="/products" className="button button-primary">Explore the collections <ArrowIcon/></Link></div><p className="hero-caption">Your home. Your vision.<br/>Our starting point.</p></div>
+      <a href="#collections" className="hero-scroll">Scroll to discover <ArrowIcon/></a>
+    </section>
     <section className="section collections-section" aria-labelledby="collections">
       <div className="section-heading"><div><p className="eyebrow">Materials for living</p><h2 id="collections">Every room.<br/>A new possibility.</h2></div><div className="section-heading-aside"><p>From the first idea to the finishing touch. Find the pieces that feel like you.</p><Link href="/products" className="text-link">View all collections <ArrowIcon/></Link></div></div>
       <div className="collection-grid">{categories.map(({ slug, name, image }, index) => <Link key={slug} href={`/collections/${slug}`} className="collection-card">
