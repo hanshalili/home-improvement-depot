@@ -1,53 +1,53 @@
 # Home Improvement Depot
 
-A full-stack showroom for exploring home finishes, planning a project, and paying an owner-approved quote.
+A website for a home improvement showroom in El Centro, California. Customers browse products, save what they like, and ask for a quote. The store manages those requests from a private dashboard.
 
-**[Explore the live website →](https://thehomeimprovementdepot.com)**
+**[Visit the live site](https://thehomeimprovementdepot.com)**
 
-![Home Improvement Depot homepage with its original colored logo and showroom photography](docs/previews/home-desktop.png)
+![Home Improvement Depot homepage showing a showroom kitchen](docs/previews/home-desktop.png)
 
 <details>
-<summary>View the mobile layout</summary>
+<summary>See it on a phone</summary>
 
-<img src="docs/previews/home-mobile.png" width="360" alt="Mobile storefront with responsive navigation and product collections">
+<img src="docs/previews/home-mobile.png" width="320" alt="Homepage on a phone">
 
 </details>
 
-## Features
+## What it does
 
-- **128 product pages** across six collections, with original store photography.
-- **Saved selections** and quote or design-appointment requests.
-- **Private staff email alerts** delivered through Cloudflare to a verified inbox.
-- **Protected owner workspace** for inquiries, product visibility, and approved payment requests.
-- **Stripe hosted Checkout** for fixed-price quotes and deposits, with verified, idempotent webhooks.
-- **Responsive, accessible navigation** with keyboard support and reduced-motion behavior.
-- **Encrypted inquiries and recovery backups**, plus canonical metadata and a 140-page sitemap.
-
-Payments currently use Stripe's **sandbox**. Real charges require the store's verified live merchant account. Appointment requests require staff confirmation.
-
-## Tech stack
-
-| Layer | Tools |
+| For customers | For the store |
 | --- | --- |
-| Interface | Next.js 16, React 19, TypeScript, CSS |
-| Backend | Next.js route handlers, Zod, SQLite |
-| Live hosting | Cloudflare Workers Free, SQLite Durable Objects, vinext/Vite |
-| Payments | Stripe Checkout and signed webhooks |
-| Verification | Node.js tests, real workerd, Playwright, axe |
+| Browse 128 products in six collections | See every request in one private dashboard |
+| Save favorites and request a quote | Get an email alert when a request arrives |
+| Ask for a design appointment | Show or hide products without a developer |
+| Use it easily on a phone or computer | Keep customer details encrypted |
 
-```mermaid
-flowchart LR
-  Visitor[Visitor] --> App[Next.js storefront on Cloudflare]
-  Owner[Authenticated owner] --> App
-  App --> Store[Encrypted SQLite Durable Object]
-  App --> Checkout[Stripe hosted Checkout]
-  Checkout -->|Signed webhook| App
-  Store --> Backup[Encrypted recovery export]
-```
+## How it works
 
-## Run locally
+1. A customer picks products and sends a request.
+2. The site saves it securely and emails the store.
+3. The store signs in, reviews the request, and follows up.
 
-Requires **Node.js 24+** and npm.
+## Where it stands
+
+- **Live:** product pages, quote and appointment requests, the store dashboard, and email alerts.
+- **Test mode only:** card payments for approved quotes, built with Stripe. No real money is charged.
+- **Next:** online ordering through Shopify.
+
+## Two-minute demo
+
+1. Open the [live site](https://thehomeimprovementdepot.com) and scroll the homepage.
+2. Open [the collections](https://thehomeimprovementdepot.com/products), then a product, and add it to your selection.
+3. Open your selection to show the quote request form.
+4. Repeat the first two steps on a phone.
+
+## Built with
+
+Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 117 automated backend tests.
+
+## Run it yourself
+
+You need [Node.js 24 or newer](https://nodejs.org).
 
 ```sh
 git clone https://github.com/hanshalili/home-improvement-depot.git
@@ -57,38 +57,15 @@ npm run setup:admin
 npm run dev
 ```
 
-Open [localhost:3000](http://127.0.0.1:3000). The setup command creates local configuration and saves owner credentials privately; follow its output to sign in at `/admin`. Browsing and inquiries work without external service credentials.
+Open [127.0.0.1:3000](http://127.0.0.1:3000). The setup step tells you where to find your dashboard sign-in for `/admin`.
 
-Optional configuration is documented in [.env.example](.env.example) and [backend setup](docs/BACKEND.md). Use `npm run stripe:connect` to configure local Stripe **test** credentials securely. Never commit credentials, customer databases, or backups.
+To check the code, run `npm run typecheck`, `npm run lint`, and `npm test`.
 
-## Checks
+## More detail
 
-```sh
-npm run typecheck
-npm run lint
-npm test
-npm run cloudflare:build
-```
+- [How the site is hosted, deployed, and backed up](docs/CLOUDFLARE-LAUNCH.md)
+- [How the backend works](docs/BACKEND.md)
+- [What was tested](docs/VALIDATION.md)
+- [Settings you can change](.env.example)
 
-The latest validation passed **110 backend tests** and checked **all 140 public pages** on the live domain. Desktop/phone workflows, accessibility, owner access, payment retries, and encrypted recovery are covered in [validation evidence](docs/VALIDATION.md).
-
-## Deployment and recovery
-
-The live site uses free Cloudflare hosting, managed SSL, and persistent SQLite storage. Domain email forwards into the owner's existing inbox, and staff alerts use free delivery to that verified destination. Free-tier quotas apply; real payment processing has Stripe transaction fees after live activation.
-
-```sh
-npm run cloudflare:build
-npm run cloudflare:backup
-```
-
-Deployment needs the owner's Cloudflare access and private runtime configuration. See the [deployment and recovery guide](docs/CLOUDFLARE-LAUNCH.md) for the exact deploy command, backup keys, limits, and remaining live-payment setup. The standard Next.js/Node workflow remains available with `npm run build` and `npm run start`.
-
-## Project notes
-
-- [Owner walkthrough](docs/OWNER-PRESENTATION.md)
-- [Architecture](docs/PROJECT-PLAN.md)
-- [Source media inventory](docs/ASSET-INVENTORY.md)
-- [Stripe integration and test results](docs/STRIPE-TEST-RESULT.md)
-- [Live Stripe activation](docs/STRIPE-LIVE-ACTIVATION.md)
-
-Store branding, photographs, and product facts come from the original store website. Model-identification limitations are documented in the inventory. This repository has no open-source license granting reuse of those assets.
+Store branding, photos, and product facts belong to the store and are not licensed for reuse.
