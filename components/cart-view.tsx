@@ -12,7 +12,7 @@ export function CartView({ items }: { items: ShopItem[] }) {
   const quantities = useCart();
   const lines = items.filter((item) => item.sku in quantities).map((item) => ({ item, price: item.price, quantity: quantities[item.sku] }));
   const totals = cartTotals(lines);
-  if (!lines.length) return <div className="empty-state"><h2>Your cart is empty.</h2><Link href="/shop" className="button button-dark">Shop cabinets <ArrowIcon/></Link></div>;
+  if (!lines.length) return <div className="empty-state"><h2>Your cart is empty.</h2><Link href="/shop" className="button button-primary">Shop cabinets <ArrowIcon/></Link></div>;
   return <div className={styles.cart}>
     <ul className={styles.lines}>{lines.map(({ item, price, quantity }) => <li key={item.sku}>
       <div className={styles.picture}><CabinetDrawing item={item}/></div>
@@ -25,7 +25,7 @@ export function CartView({ items }: { items: ShopItem[] }) {
         {totals.saveCents > 0 && <div><dt>Your discount ({lines[0].price.percent}%)</dt><dd>−{formatMoney(totals.saveCents)}</dd></div>}
         <div className={styles.grand}><dt>Total</dt><dd>{formatMoney(totals.totalCents)}</dd></div>
       </dl>
-      <button type="button" className="button button-dark" disabled>Checkout is not connected yet</button>
+      <button type="button" className="button button-primary" disabled>Checkout is not connected yet</button>
       <p className={styles.small}>Checkout will open here once the Shopify store is connected. Tax and shipping are not included.</p>
     </aside>
   </div>;

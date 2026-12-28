@@ -46,9 +46,34 @@ test("mobile navigation opens, supports Escape, and navigates", async ({ page, i
   await page.keyboard.press("Escape");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.click();
-  await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: /Collections/ }).click();
-  await expect(page).toHaveURL(/\/products$/);
+  await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Cabinets", exact: true }).click();
+  await expect(page).toHaveURL(/\/collections\/cabinets$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+});
+
+test("product menus open by keyboard, close with Escape, and lead to a filtered list", async ({ page, isMobile }) => {
+  test.skip(isMobile, "The product row is replaced by the phone menu");
+  await page.goto("/");
+  const row = page.getByRole("navigation", { name: "Main navigation" });
+  const button = row.getByRole("button", { name: "Cabinets menu" });
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(row.getByRole("link", { name: "Slim Shaker" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(row.getByRole("link", { name: "Slim Shaker" })).toBeHidden();
+  await expect(button).toBeFocused();
+  await row.getByRole("link", { name: "Cabinets", exact: true }).hover();
+  await row.getByRole("link", { name: "Slim Shaker" }).click();
+  await expect(page).toHaveURL(/\/collections\/cabinets\?style=Slim\+Shaker$/);
+  await expect(page.getByLabel("Filter by style")).toHaveValue("Slim Shaker");
+  await expect(row.getByRole("link", { name: "Slim Shaker" })).toBeHidden();
+});
+
+test("every header and home page link leads to a working page", async ({ page, request }) => {
+  await page.goto("/");
+  const links = await page.locator("header a, main a, footer a").evaluateAll((items) => [...new Set(items.map((item) => item.getAttribute("href")!))]);
+  expect(links.length).toBeGreaterThan(20);
+  for (const link of links.filter((href) => href.startsWith("/"))) expect((await request.get(link)).status(), link).toBe(200);
 });
 
 test("a real product can be selected and selection survives reload", async ({ page }) => {
@@ -114,10 +139,9 @@ test("long lists load in steps", async ({ page }) => {
   await expect(page.locator(".product-card")).toHaveCount(48);
 });
 
-test("search works from any page, including the catalog itself", async ({ page, isMobile }) => {
+test("search works from any page, including the catalog itself", async ({ page }) => {
   for (const [start, word] of [["/about", "walnut"], ["/products", "espresso"]]) {
     await page.goto(start);
-    await page.getByRole("button", { name: isMobile ? "Open navigation menu" : "Search products", exact: true }).click();
     const box = page.getByRole("searchbox", { name: "Search all products" });
     await box.fill(word);
     await box.press("Enter");
@@ -129,7 +153,7 @@ test("search works from any page, including the catalog itself", async ({ page, 
 
 test("photos are served as small resized copies", async ({ page }) => {
   await page.goto("/");
-  const hero = page.locator(".hero-image");
+  const hero = page.locator(".photo-panel img").first();
   await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(/\/media\/w\/\d+\/.+\.webp$/);
   const response = await page.request.get(await hero.evaluate((image: HTMLImageElement) => image.currentSrc));
   expect(response.headers()["content-type"]).toBe("image/webp");

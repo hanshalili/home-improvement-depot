@@ -26,7 +26,7 @@ function AccountForm({ path, title, button, children }: { path: 'login' | 'signu
     setPending(false);
     if (!problem) router.refresh();
   }
-  return <form onSubmit={submit} aria-label={title}><h2>{title}</h2>{children}{error && <div className="form-error" role="alert">{error}</div>}<button className="button button-dark" disabled={pending}>{pending ? 'One moment…' : button}<ArrowIcon/></button></form>;
+  return <form onSubmit={submit} aria-label={title}><h2>{title}</h2>{children}{error && <div className="form-error" role="alert">{error}</div>}<button className="button button-primary" disabled={pending}>{pending ? 'One moment…' : button}<ArrowIcon/></button></form>;
 }
 
 export function AccountForms() {

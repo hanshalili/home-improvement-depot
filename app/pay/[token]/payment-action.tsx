@@ -15,5 +15,5 @@ export function PaymentAction({token}:{token:string}){
       window.location.assign(destination.href);
     }catch(problem){setError(problem instanceof Error?problem.message:"Checkout could not be opened.");setBusy(false);}
   }
-  return <><button className="button button-dark" type="button" disabled={busy} onClick={checkout}>{busy?"Preparing secure checkout…":"Continue to secure checkout →"}</button>{error&&<p className={styles.error} role="alert">{error}</p>}<p className={styles.note}>Card details are entered on Stripe’s hosted page. A return to this website does not confirm payment until the provider verifies it.</p></>;
+  return <><button className="button button-primary" type="button" disabled={busy} onClick={checkout}>{busy?"Preparing secure checkout…":"Continue to secure checkout →"}</button>{error&&<p className={styles.error} role="alert">{error}</p>}<p className={styles.note}>Card details are entered on Stripe’s hosted page. A return to this website does not confirm payment until the provider verifies it.</p></>;
 }

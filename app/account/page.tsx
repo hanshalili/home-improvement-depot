@@ -14,7 +14,7 @@ export default async function AccountPage() {
       <p>{customer.name}, {customer.email}</p>
       <p className={styles.discount}>{customer.discountPercent > 0 ? `${customer.discountPercent}% off` : 'Regular prices'}</p>
       <p>{customer.discountPercent > 0 ? 'The store set this discount for you. It is already in every price you see.' : 'The store has not set a discount for this account.'}</p>
-      <div className="button-row" style={{ marginTop: 30 }}><Link href="/shop" className="button button-dark">Shop cabinets <ArrowIcon/></Link><SignOutButton/></div>
+      <div className="button-row" style={{ marginTop: 30 }}><Link href="/shop" className="button button-primary">Shop cabinets <ArrowIcon/></Link><SignOutButton/></div>
     </div> : <AccountForms/>}</section>
   </main>;
 }

@@ -54,7 +54,7 @@ test("a customer sees the discount the store set, on every page and in the cart"
   await page.getByRole("button", { name: "Next image" }).click();
   await expect(page.getByRole("button", { name: /^View image 2/ })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: /^Add .* to cart$/ }).click();
-  await page.getByRole("link", { name: "Cart, 3 items" }).click();
+  await page.getByRole("link", { name: "My cart, 3 items" }).click();
   const summary = page.getByRole("complementary", { name: "Order summary" });
   await expect(summary).toContainText("$1,009.86");
   await expect(summary).toContainText("$807.90");
