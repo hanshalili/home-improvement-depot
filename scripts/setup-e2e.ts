@@ -1,0 +1,33 @@
+import { writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { configureOwner } from "../lib/server/setup";
+import { saveInquiry } from "../lib/server/inquiries";
+import { readSourceCatalog } from "../lib/server/catalog";
+import { closeDatabases, getDatabase } from "../lib/server/db";
+
+function main() {
+  configureOwner();
+  const catalog = readSourceCatalog();
+  const productIds = catalog.products.slice(0, 1).map((product) => product.id);
+  const createdAt = Date.now() - 1_000_000;
+  const oldest = saveInquiry({ name: "Oldest Pagination Regression", email: "oldest@example.test", message: "Synthetic unresolved project older than three hundred later requests.", type: "quote", productIds, consent: true }, randomUUID());
+  const db = getDatabase();
+  let mobileRecovery: { id: string; reference: string; name: string } | undefined;
+  db.prepare("UPDATE inquiries SET created_at=? WHERE id=?").run(createdAt, oldest.id);
+  for (let index = 0; index < 320; index++) {
+    const name = index === 0 ? "Mobile Notification Recovery" : `Synthetic Pagination Project ${index + 1}`;
+    const item = saveInquiry({ name, email: `project-${index + 1}@example.test`, message: "Synthetic isolated browser test fixture; no notification delivery is configured.", type: index % 10 === 0 ? "appointment" : "quote", productIds: [], consent: true }, randomUUID());
+    db.prepare("UPDATE inquiries SET created_at=?,status=? WHERE id=?").run(createdAt + index + 1, index === 0 ? "new" : "completed", item.id);
+    if (index === 0) mobileRecovery = { id: item.id, reference: item.reference, name };
+  }
+  const notification = db.prepare("SELECT id FROM notification_outbox WHERE inquiry_id=?").get(oldest.id) as { id: string };
+  db.prepare("UPDATE notification_outbox SET state='failed',attempts=5,next_attempt_at=0,last_error='Synthetic exhausted notification for browser retry verification.' WHERE id=?").run(notification.id);
+  db.prepare("UPDATE notification_outbox SET state='failed',attempts=5,next_attempt_at=0,last_error='Synthetic exhausted notification for mobile retry verification.' WHERE inquiry_id=?").run(mobileRecovery!.id);
+  if (!process.env.E2E_FIXTURE_PATH) throw new Error("E2E_FIXTURE_PATH is required.");
+  const oldestFixture = { id: oldest.id, reference: oldest.reference, name: "Oldest Pagination Regression", notificationId: notification.id };
+  writeFileSync(process.env.E2E_FIXTURE_PATH, JSON.stringify({ oldest: oldestFixture, notifications: { desktop: oldestFixture, mobile: mobileRecovery }, seeded: 321 }), { mode: 0o600 });
+  console.log("Prepared isolated browser database with 321 synthetic inquiries and a notification recovery fixture.");
+  closeDatabases();
+}
+
+try { main(); } catch (error) { closeDatabases(); console.error(error instanceof Error ? error.message : "Browser fixture setup failed."); process.exitCode = 1; }

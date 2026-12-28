@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { getSessionOwner, SESSION_COOKIE } from "@/lib/server/auth";
+import { getVisibilityMap, readSourceCatalog } from "@/lib/server/catalog";
+import { queryInquiries } from "@/lib/server/inquiries";
+import OwnerWorkspace from "./workspace";
+import styles from "./workspace.module.css";
+
+export const metadata: Metadata = {title:"Owner workspace | Home Improvement Depot",robots:{index:false,follow:false}};
+export const dynamic = "force-dynamic";
+export default async function AdminPage() {
+  const owner = getSessionOwner((await cookies()).get(SESSION_COOKIE)?.value);
+  const catalog = owner ? readSourceCatalog() : null;
+  const visibility = owner ? getVisibilityMap() : {};
+  return <main id="main-content" className={styles.workspace}>
+    <OwnerWorkspace owner={owner} inquiryPage={owner ? queryInquiries() : null} products={catalog?.products.map((product) => ({id:product.id,name:product.name,category:product.categoryName,published:visibility[product.id] !== false})) || []} emailConfigured={Boolean(process.env.RESEND_API_KEY && process.env.NOTIFICATION_FROM && process.env.NOTIFICATION_EMAIL)} />
+  </main>;
+}

@@ -1,0 +1,15 @@
+'use client';
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import type { Category, Product } from '@/lib/types';
+import { SearchIcon, CloseIcon } from './icons';
+import { ProductCard } from './product-card';
+export function CatalogBrowser({ products, categories, initialCategory = '', initialQuery = '' }: { products: Product[]; categories: Category[]; initialCategory?: string; initialQuery?: string }) {
+  const [query, setQuery] = useState(initialQuery);
+  const [category, setCategory] = useState(initialCategory);
+  const [style, setStyle] = useState('');
+  const styles = useMemo(() => [...new Set(products.filter((product) => !category || product.category === category).map((product) => product.style).filter((value): value is string => Boolean(value)))].sort(), [products, category]);
+  const filtered = useMemo(() => products.filter((product) => (!category || product.category === category) && (!style || product.style === style) && (!query || `${product.name} ${product.categoryName} ${product.style || ''} ${product.description}`.toLowerCase().includes(query.toLowerCase().trim()))), [products, category, style, query]);
+  const reset = () => { setQuery(''); setCategory(''); setStyle(''); };
+  return <div className="catalog-browser"><div className="catalog-controls"><div className="search-field"><SearchIcon/><input type="search" aria-label="Search products" placeholder="Find a finish, style, or product…" value={query} onChange={(event) => setQuery(event.target.value)}/>{query && <button className="icon-button" aria-label="Clear product search" onClick={() => setQuery('')}><CloseIcon/></button>}</div><label className="filter-select"><span className="sr-only">Filter by collection</span><select aria-label="Filter by collection" value={category} onChange={(event) => { setCategory(event.target.value); setStyle(''); }}><option value="">All collections</option>{categories.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>{styles.length > 0 && <label className="filter-select"><span className="sr-only">Filter by style</span><select aria-label="Filter by style" value={style} onChange={(event) => setStyle(event.target.value)}><option value="">All styles</option>{styles.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>}</div><div className="catalog-results-meta"><p aria-live="polite">{filtered.length} {filtered.length === 1 ? 'possibility' : 'possibilities'} for your space</p>{(query || category || style) && <button className="text-link" onClick={reset}>Clear filters <CloseIcon/></button>}<Link href="/quote" className="catalog-quote-hint">Save your favorites to request a quote ↗</Link></div>{filtered.length ? <div className="product-grid">{filtered.map((product, index) => <ProductCard key={product.id} product={product} priority={index < 3}/>)}</div> : <div className="empty-state"><p className="eyebrow">A FRESH START</p><h2>No matches this time.</h2><p>Try a different finish, product name, or collection.</p><button className="button button-dark" onClick={reset}>Explore all products</button></div>}</div>;
+}

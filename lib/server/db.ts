@@ -1,0 +1,165 @@
+import { DatabaseSync } from "node:sqlite";
+import { chmodSync, mkdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+
+const databases = new Map<string, DatabaseSync>();
+const startupPause = new Int32Array(new SharedArrayBuffer(4));
+
+function configureJournalMode(db: DatabaseSync): void {
+  const deadline = Date.now()+5000;
+  for (;;) {
+    try { db.exec("PRAGMA journal_mode=WAL"); return; }
+    catch (error) {
+      const code = typeof error === "object" && error !== null && "errcode" in error ? Number(error.errcode) & 0xff : 0;
+      if ((code !== 5 && code !== 6) || Date.now() >= deadline) throw error;
+      // WAL creation can fail immediately during simultaneous first opens, without
+      // invoking SQLite's busy handler. Retry only this startup configuration step.
+      Atomics.wait(startupPause,0,0,25);
+    }
+  }
+}
+
+export function getDatabase(): DatabaseSync {
+  const filename = resolve(/* turbopackIgnore: true */ process.env.DATABASE_PATH || "storage/hidepot.db");
+  const existing = databases.get(filename);
+  if (existing) return existing;
+  mkdirSync(dirname(filename), { recursive: true, mode: 0o700 });
+  const db = new DatabaseSync(filename);
+  chmodSync(filename, 0o600);
+  try {
+    db.exec("PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;");
+    configureJournalMode(db);
+  } catch (error) { db.close(); throw error; }
+  // The version check happens after acquiring the write lock, including on first startup.
+  // A second process opening the same fresh database sees the first process's committed schema.
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)");
+    const applied = db.prepare("SELECT version FROM schema_migrations ORDER BY version").all() as {version:number}[];
+    if (applied.some((row, index) => row.version !== index + 1) || (applied.at(-1)?.version || 0) > 4) {
+      throw new Error("The database schema version is not supported by this application.");
+    }
+    const version = applied.at(-1)?.version || 0;
+    if (version < 1) db.exec(`
+      CREATE TABLE owners (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL, created_at INTEGER NOT NULL);
+      CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES owners(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL);
+      CREATE INDEX sessions_expiry_idx ON sessions(expires_at);
+      CREATE TABLE inquiries (id TEXT PRIMARY KEY, reference TEXT NOT NULL UNIQUE, type TEXT NOT NULL CHECK(type IN ('quote','appointment','general')), status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','contacted','in-progress','completed','archived')), encrypted_payload TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+      CREATE INDEX inquiries_created_idx ON inquiries(created_at DESC);
+      CREATE INDEX inquiries_status_idx ON inquiries(status,created_at DESC);
+      CREATE TABLE inquiry_items (inquiry_id TEXT NOT NULL REFERENCES inquiries(id) ON DELETE CASCADE, product_id TEXT NOT NULL, product_name TEXT NOT NULL, PRIMARY KEY(inquiry_id,product_id));
+      CREATE TABLE product_visibility (product_id TEXT PRIMARY KEY, published INTEGER NOT NULL CHECK(published IN (0,1)), updated_at INTEGER NOT NULL);
+      CREATE TABLE rate_limits (bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, resets_at INTEGER NOT NULL);
+      CREATE INDEX rate_limits_expiry_idx ON rate_limits(resets_at);
+      CREATE TABLE idempotency_keys (key TEXT PRIMARY KEY, body_hash TEXT NOT NULL, inquiry_id TEXT NOT NULL REFERENCES inquiries(id) ON DELETE CASCADE, created_at INTEGER NOT NULL);
+      CREATE TABLE notification_outbox (id TEXT PRIMARY KEY, inquiry_id TEXT NOT NULL REFERENCES inquiries(id) ON DELETE CASCADE, state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','sending','sent','failed')), attempts INTEGER NOT NULL DEFAULT 0, next_attempt_at INTEGER NOT NULL, last_error TEXT, created_at INTEGER NOT NULL, sent_at INTEGER);
+      CREATE INDEX outbox_pending_idx ON notification_outbox(state,next_attempt_at);
+      CREATE TABLE audit_events (id TEXT PRIMARY KEY, owner_id TEXT REFERENCES owners(id), action TEXT NOT NULL, entity_id TEXT NOT NULL, details TEXT NOT NULL, created_at INTEGER NOT NULL);
+      INSERT INTO schema_migrations(version,applied_at) VALUES (1,unixepoch()*1000);`);
+    if (version < 2) db.exec(`
+      CREATE TABLE notification_outbox_v2 (
+        id TEXT PRIMARY KEY,
+        inquiry_id TEXT NOT NULL REFERENCES inquiries(id) ON DELETE CASCADE,
+        state TEXT NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','sending','sent','failed','dead-letter')),
+        attempts INTEGER NOT NULL DEFAULT 0 CHECK(attempts>=0),
+        total_attempts INTEGER NOT NULL DEFAULT 0 CHECK(total_attempts>=0),
+        retry_cycle INTEGER NOT NULL DEFAULT 0 CHECK(retry_cycle>=0),
+        next_attempt_at INTEGER NOT NULL,
+        lease_token TEXT,
+        lease_expires_at INTEGER,
+        last_error TEXT,
+        created_at INTEGER NOT NULL,
+        sent_at INTEGER
+      );
+      INSERT INTO notification_outbox_v2(id,inquiry_id,state,attempts,total_attempts,retry_cycle,next_attempt_at,lease_token,lease_expires_at,last_error,created_at,sent_at)
+      SELECT id,inquiry_id,
+        CASE WHEN state IN ('pending','failed') AND attempts>=5 THEN 'dead-letter'
+             WHEN state='sending' AND attempts>=5 AND next_attempt_at<=unixepoch()*1000 THEN 'dead-letter'
+             ELSE state END,
+        attempts,attempts,0,next_attempt_at,
+        CASE WHEN state='sending' AND NOT(attempts>=5 AND next_attempt_at<=unixepoch()*1000) THEN lower(hex(randomblob(16))) ELSE NULL END,
+        CASE WHEN state='sending' AND NOT(attempts>=5 AND next_attempt_at<=unixepoch()*1000) THEN next_attempt_at ELSE NULL END,
+        CASE WHEN state IN ('pending','failed','sending') AND attempts>=5 AND (state!='sending' OR next_attempt_at<=unixepoch()*1000)
+          THEN 'Automatic delivery attempts exhausted. An owner must review and retry.' ELSE last_error END,
+        created_at,sent_at
+      FROM notification_outbox;
+      DROP TABLE notification_outbox;
+      ALTER TABLE notification_outbox_v2 RENAME TO notification_outbox;
+      CREATE INDEX outbox_pending_idx ON notification_outbox(state,next_attempt_at);
+      CREATE INDEX outbox_inquiry_idx ON notification_outbox(inquiry_id,created_at DESC,id DESC);
+      CREATE TABLE notification_retry_requests (
+        key TEXT PRIMARY KEY,
+        notification_id TEXT NOT NULL REFERENCES notification_outbox(id) ON DELETE CASCADE,
+        owner_id TEXT NOT NULL REFERENCES owners(id),
+        retry_cycle INTEGER NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE INDEX notification_retry_window_idx ON notification_retry_requests(notification_id,created_at);
+      INSERT INTO schema_migrations(version,applied_at) VALUES (2,unixepoch()*1000);`);
+    if (version < 3) db.exec(`
+      CREATE TABLE payment_quotes (
+        id TEXT PRIMARY KEY,
+        inquiry_id TEXT NOT NULL REFERENCES inquiries(id),
+        owner_id TEXT NOT NULL REFERENCES owners(id),
+        token_hash TEXT NOT NULL UNIQUE,
+        token_encrypted TEXT NOT NULL,
+        amount_cents INTEGER NOT NULL CHECK(amount_cents>=50 AND amount_cents<=99999999),
+        currency TEXT NOT NULL DEFAULT 'usd' CHECK(currency='usd'),
+        purpose TEXT NOT NULL CHECK(purpose IN ('deposit','full')),
+        description TEXT NOT NULL,
+        mode TEXT NOT NULL CHECK(mode IN ('test','live')),
+        status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','checkout','paid','revoked')),
+        expires_at INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        paid_at INTEGER,
+        stripe_session_id TEXT UNIQUE,
+        stripe_payment_id TEXT,
+        session_expires_at INTEGER,
+        checkout_url_encrypted TEXT,
+        checkout_claim TEXT,
+        checkout_claim_at INTEGER
+      );
+      CREATE INDEX payment_quotes_inquiry_idx ON payment_quotes(inquiry_id,created_at DESC,id DESC);
+      CREATE TABLE payment_quote_requests (
+        key TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL REFERENCES owners(id),
+        quote_id TEXT NOT NULL REFERENCES payment_quotes(id),
+        body_hash TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE payment_events (
+        event_id TEXT PRIMARY KEY,
+        payload_hash TEXT NOT NULL,
+        event_type TEXT NOT NULL,
+        quote_id TEXT REFERENCES payment_quotes(id),
+        applied INTEGER NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      INSERT INTO schema_migrations(version,applied_at) VALUES (3,unixepoch()*1000);`);
+    if (version < 4) db.exec(`
+      ALTER TABLE payment_quotes ADD COLUMN checkout_parameters_encrypted TEXT;
+      ALTER TABLE payment_quotes ADD COLUMN checkout_started_at INTEGER;
+      UPDATE payment_quotes SET checkout_started_at=COALESCE(checkout_claim_at,created_at)
+        WHERE stripe_session_id IS NOT NULL OR checkout_claim IS NOT NULL;
+      INSERT INTO schema_migrations(version,applied_at) VALUES (4,unixepoch()*1000);`);
+    db.exec("COMMIT");
+  } catch (error) {
+    try { db.exec("ROLLBACK"); } catch { /* Preserve the original migration error. */ }
+    db.close();
+    throw error;
+  }
+  databases.set(filename, db);
+  return db;
+}
+
+export function transaction<T>(operation: (db: DatabaseSync) => T): T {
+  const db = getDatabase();
+  db.exec("BEGIN IMMEDIATE");
+  try { const result = operation(db); db.exec("COMMIT"); return result; }
+  catch (error) { db.exec("ROLLBACK"); throw error; }
+}
+
+export function closeDatabases(): void {
+  for (const db of databases.values()) db.close();
+  databases.clear();
+}

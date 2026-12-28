@@ -1,0 +1,77 @@
+# Prepared deployment; importing this Blueprint can create paid services.
+# Review current pricing and choose the domain before approving deployment.
+services:
+  - type: web
+    name: home-improvement-depot
+    runtime: docker
+    plan: starter
+    region: oregon
+    numInstances: 1
+    healthCheckPath: /api/health
+    autoDeployTrigger: 'off'
+    disk:
+      name: store-data
+      mountPath: /app/storage
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /app/storage/hidepot.db
+      - key: JOB_STATE_PATH
+        value: /app/storage/job-state.json
+      - key: SCHEDULED_JOBS_ENABLED
+        value: "true"
+      - key: APP_ORIGIN
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: DOMAIN_VERIFIED
+        value: "false"
+      - key: INDEX_SITE
+        value: "false"
+      - key: TRUST_PROXY
+        value: "true"
+      # Verify a proxy-replaced, single-IP header in staging; never trust a client-controlled value.
+      - key: TRUSTED_IP_HEADER
+        sync: false
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+      # First empty-disk startup only: true plus explicit private owner credentials.
+      # Disable bootstrap/remove the password after setup; restarts never rotate owners.
+      - key: BOOTSTRAP_OWNER
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_BASE64
+        sync: false
+      - key: RESEND_API_KEY
+        value: ""
+      - key: NOTIFICATION_FROM
+        value: ""
+      - key: NOTIFICATION_EMAIL
+        value: ""
+      - key: PAYMENTS_ENABLED
+        value: "false"
+      - key: STRIPE_MODE
+        value: test
+      - key: STRIPE_SECRET_KEY
+        value: ""
+      - key: STRIPE_WEBHOOK_SECRET
+        value: ""
+      - key: PAYMENTS_LIVE_APPROVED
+        value: "false"
+      - key: BACKUP_CLOUD_ENABLED
+        value: "false"
+      - key: BACKUP_ENCRYPTION_KEY
+        sync: false
+      - key: BACKUP_S3_ENDPOINT
+        value: ""
+      - key: BACKUP_S3_BUCKET
+        value: ""
+      - key: BACKUP_S3_ACCESS_KEY_ID
+        value: ""
+      - key: BACKUP_S3_SECRET_ACCESS_KEY
+        value: ""
+      - key: GA_MEASUREMENT_ID
+        value: ""

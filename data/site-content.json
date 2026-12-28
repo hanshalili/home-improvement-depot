@@ -1,0 +1,77 @@
+{
+  "business": {
+    "name": "Home Improvement Depot",
+    "shortName": "HID",
+    "address": "3751 S Dogwood Rd",
+    "city": "El Centro",
+    "region": "CA",
+    "postalCode": "92243",
+    "fullAddress": "3751 S Dogwood Rd, El Centro, CA 92243",
+    "phone": "(760) 688-4868",
+    "phoneHref": "tel:+17606884868",
+    "email": "info@hidepot.net",
+    "serviceArea": "Imperial Valley",
+    "hours": null,
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=3751+S+Dogwood+Rd+El+Centro+CA+92243"
+  },
+  "brand": {
+    "logo": "/media/logo.png",
+    "logoInverse": "/media/logo-inverse.png",
+    "originalLogo": "/media/logo-header-original.png",
+    "colors": {
+      "primary": "#273825",
+      "logoGreen": "#203621",
+      "secondary": "#FFBD77",
+      "background": "#F3F0EA",
+      "text": "#273825",
+      "accent": "#ED5829",
+      "sage": "#939C92",
+      "white": "#FFFFFF"
+    }
+  },
+  "heroImages": {
+    "cabinets": "/media/hero-showroom.jpg",
+    "countertops": "/media/nsplsh_18f29063ac44450facacefbe8554e9e8~mv2.jpg",
+    "flooring": "/media/nsplsh_36315466794e4972576d49~mv2.jpg",
+    "hardware": "/media/nsplsh_7204bf4958dd4a7ebbfcd8c85a87d58c~mv2.jpg",
+    "fixtures": "/media/nsplsh_4225e7ce37c24399b50732a3dde7ae0c~mv2.jpg",
+    "outdoor-living": "/media/nsplsh_c49a39daaa2d43a0ab0f7d9c62bb7340~mv2.jpg",
+    "home": "/media/hero-showroom.jpg",
+    "showroom": "/media/hero-showroom.jpg",
+    "kitchen": "/media/nsplsh_b6a5714395ae40fa92745a57868f2840~mv2.jpg",
+    "about": "/media/37bc82_0d9eeed01513448ca9e1154834772beb~mv2.jpg",
+    "design": "/media/nsplsh_a043fc4ca8f242ae860a9b584a813bb5~mv2.jpg",
+    "cabinetRoom": "/media/nsplsh_3b50ccdbc8c746e39d6c85579317ece7~mv2.jpg",
+    "countertopRoom": "/media/nsplsh_f58faaa89451470299ea0298fd2f1de2~mv2.jpg"
+  },
+  "about": {
+    "headline": "Luxury should be for everyone.",
+    "description": "Home Improvement Depot is a home improvement showroom based in El Centro, California, specializing in affordable luxury kitchens, bathrooms, vanities, and home upgrades.",
+    "audience": "Homeowners, families, and property investors in the Imperial Valley surrounding El Centro.",
+    "designServices": "Free design services help you plan your kitchen, bathroom, or home upgrade. The team works with you to create a layout, select materials, and bring your vision to life.",
+    "sourceUrl": "https://www.hidepot.net/about"
+  },
+  "services": [
+    {
+      "title": "Free design guidance",
+      "description": "Plan layouts, materials and finishes with the showroom team."
+    },
+    {
+      "title": "Factory-direct selection",
+      "description": "Explore kitchen, bathroom and home products selected for value."
+    },
+    {
+      "title": "Visit the showroom",
+      "description": "See finishes and materials in person in El Centro."
+    }
+  ],
+  "contentNotes": [
+    "No prices, live inventory, business hours or customer testimonials were invented.",
+    "The source About page contains a placeholder testimonial; it is deliberately excluded.",
+    "Historic grand-opening discount copy is not carried forward without owner confirmation.",
+    "Product descriptions are editorial summaries of source category text; unlisted specifications require showroom confirmation.",
+    "Four uncaptioned basin designs have descriptive page names and needsOwnerReview=true; their manufacturer/model identities require owner confirmation."
+  ],
+  "sourceSite": "https://www.hidepot.net",
+  "collectedAt": "2026-12-27T09:44:39.149146+00:00"
+}

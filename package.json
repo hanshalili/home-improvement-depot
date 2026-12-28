@@ -1,0 +1,44 @@
+{
+  "name": "home-improvement-depot",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "node scripts/start-preview.mjs",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node --import tsx --test tests/backend/*.test.ts",
+    "test:e2e": "node scripts/test-e2e.mjs test",
+    "setup:admin": "node --import tsx scripts/setup-admin.ts",
+    "notifications:process": "node --import tsx scripts/process-outbox.ts",
+    "operations:check": "node --import tsx scripts/check-operations.ts",
+    "db:backup": "node --import tsx scripts/backup-db.ts",
+    "backup:cloud": "node --import tsx scripts/backup-cloud.ts",
+    "backup:restore": "node --import tsx scripts/restore-backup.ts",
+    "stripe:connect": "python3 scripts/stripe-local.py"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stripe": "^23.4.0",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^25.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

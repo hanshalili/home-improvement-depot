@@ -1,0 +1,5 @@
+import type { Metadata } from 'next';
+import { getProducts } from '@/lib/catalog';
+import { InquiryForm } from '@/components/inquiry-form';
+export const metadata: Metadata = { title: 'Your selection & project quote', description: 'Turn your favorite finishes into the beginning of a project. Request a personal quote or a free design appointment.' };
+export default async function QuotePage({ searchParams }: { searchParams: Promise<{ type?: string }> }) { const params = await searchParams; return <main id="main-content" className="page-main"><section className="section page-heading compact-heading"><p className="eyebrow">LET’S MAKE IT YOURS</p><h1>A great place<br/><em>to begin.</em></h1></section><section className="section inquiry-section"><InquiryForm products={getProducts()} defaultType={params.type === 'appointment' ? 'appointment' : params.type === 'general' ? 'general' : 'quote'}/></section></main>; }

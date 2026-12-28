@@ -1,0 +1,5 @@
+import type { MetadataRoute } from 'next';
+import { getCatalog } from '@/lib/catalog';
+import { getSiteOrigin, indexingEnabled } from '@/lib/site';
+export const dynamic = 'force-dynamic';
+export default function sitemap(): MetadataRoute.Sitemap { if(!indexingEnabled())return []; const base = getSiteOrigin(); const { products, categories } = getCatalog(); return ['', '/products', '/about', '/design-services', '/contact', '/privacy', ...categories.map((category) => `/collections/${category.slug}`), ...products.map((product) => `/products/${product.slug}`)].map((path) => ({ url: `${base}${path}`, changeFrequency: 'weekly' as const, priority: path === '' ? 1 : path.startsWith('/products/') ? 0.7 : 0.8 })); }

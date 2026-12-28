@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.local/
+storage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.DS_Store
+__pycache__/
+*.pyc
+data/source-pages/
