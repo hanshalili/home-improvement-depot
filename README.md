@@ -34,6 +34,13 @@ A website for a home improvement showroom in El Centro, California. Customers br
 - **Test mode only:** card payments for approved quotes, built with Stripe. No real money is charged.
 - **Next:** online ordering through Shopify.
 
+## Versions
+
+Every finished step of the website is saved, including newer designs that are not live yet.
+
+- **[See all versions and what changed in each](https://github.com/hanshalili/home-improvement-depot/blob/claude/shop-preview/VERSIONS.md)**
+- [Download any version as a ZIP](https://github.com/hanshalili/home-improvement-depot/tags)
+
 ## Two-minute demo
 
 1. Open the [live site](https://thehomeimprovementdepot.com) and scroll the homepage.
