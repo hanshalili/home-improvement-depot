@@ -201,8 +201,9 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured 
             <div className={styles.contacts}><a href={`mailto:${detail.email}`}>{detail.email}</a>{detail.phone && <a href={`tel:${detail.phone.replace(/[^+\d]/g, "")}`}>{detail.phone}</a>}</div>
             <label className={styles.statusField}>Project status<select value={detail.status} disabled={Boolean(busy)} onChange={(event) => void action(`/api/admin/inquiries/${detail.id}`, "PATCH", { status: event.target.value })}>{statuses.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}</select></label>
             <h3>About the project</h3><p className={styles.message}>{detail.message}</p>
+            {detail.project && [["Space", detail.project.room], ["Approximate size", detail.project.size], ["Timeline", detail.project.timeline]].map(([label, value]) => value && <p key={label}><strong>{label}:</strong> {value}</p>)}
             {detail.preferredDate && <p><strong>Requested date:</strong> {detail.preferredDate}<br /><span className={styles.small}>This is a request; contact the customer to confirm availability.</span></p>}
-            <h3>Selected products</h3>{detail.items.length ? <ul className={styles.itemList}>{detail.items.map((item) => <li key={item.id}>{item.name}</li>)}</ul> : <p className={styles.muted}>No products selected.</p>}
+            <h3>Selected products</h3>{detail.items.length ? <ul className={styles.itemList}>{detail.items.map((item) => <li key={item.id}>{item.name}{item.quantity > 1 && <strong> × {item.quantity}</strong>}</li>)}</ul> : <p className={styles.muted}>No products selected.</p>}
             <div className={styles.delivery}>
               <span>Staff email alert</span><strong>{deliveryLabel}</strong>
               {notification && <>

@@ -6,6 +6,11 @@
     "node": ">=24.0.0"
   },
   "scripts": {
+    "images": "node scripts/build-images.mjs",
+    "predev": "npm run images",
+    "prebuild": "npm run images",
+    "precloudflare:dev": "npm run images",
+    "precloudflare:build": "npm run images",
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "node scripts/start-preview.mjs",
@@ -49,6 +54,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "react-server-dom-webpack": "^19.3.1",
+    "sharp": "^0.35.6",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "vinext": "^1.4.9",

@@ -28,3 +28,4 @@ data/source-pages/
 *.key
 *.p12
 *.pfx
+public/media/w/

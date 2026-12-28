@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { InquiryInput } from "../types";
+import { ROOMS, TIMELINES } from "../project-options";
 import { readPublishedProducts } from "./catalog";
 import { getDatabase, transaction } from "./db";
 import { ApiError } from "./errors";
@@ -15,6 +16,12 @@ const inputSchema = z.object({
   message: z.string().trim().min(10,"Tell us a little more about your project (at least 10 characters).").max(5000),
   type: z.enum(["quote","appointment","general"]),
   productIds: z.array(z.string().min(1).max(180)).max(30).default([]).transform((ids) => [...new Set(ids)]),
+  quantities: z.record(z.string().max(180),z.number().int().min(1).max(999)).refine((value) => Object.keys(value).length <= 30,"Choose up to 30 products.").optional(),
+  project: z.object({
+    room: z.enum(ROOMS).optional(),
+    size: z.string().trim().max(200).optional(),
+    timeline: z.enum(TIMELINES).optional(),
+  }).strict().optional(),
   preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date.").refine((value) => {
     const date = new Date(`${value}T12:00:00Z`);
     const today = new Date(); today.setUTCHours(0,0,0,0);
@@ -26,9 +33,9 @@ const inputSchema = z.object({
 
 export type InquiryStatus = "new" | "contacted" | "in-progress" | "completed" | "archived";
 export const inquiryStatuses: InquiryStatus[] = ["new","contacted","in-progress","completed","archived"];
-type PrivatePayload = Pick<InquiryInput,"name"|"email"|"phone"|"message"|"preferredDate"> & {consentAt:string};
+type PrivatePayload = Pick<InquiryInput,"name"|"email"|"phone"|"message"|"preferredDate"|"quantities"|"project"> & {consentAt:string};
 type InquiryRow = {id:string;reference:string;type:InquiryInput["type"];status:InquiryStatus;encrypted_payload:string;created_at:number;updated_at:number};
-export type InquiryDetails = Omit<InquiryRow,"encrypted_payload"> & PrivatePayload & {items:{id:string;name:string}[];notificationState:string;notification:NotificationDetails|null};
+export type InquiryDetails = Omit<InquiryRow,"encrypted_payload"> & Omit<PrivatePayload,"quantities"> & {items:{id:string;name:string;quantity:number}[];notificationState:string;notification:NotificationDetails|null};
 
 export function validateInquiry(input: unknown): z.infer<typeof inputSchema> {
   const parsed = inputSchema.safeParse(input);
@@ -52,7 +59,7 @@ export function saveInquiry(input: unknown, idempotencyKey: string): {id:string;
   const now = Date.now();
   const id = randomUUID();
   const reference = `HID-${new Date(now).toISOString().slice(0,10).replaceAll("-","")}-${id.slice(0,8).toUpperCase()}`;
-  const privatePayload: PrivatePayload = {name:data.name,email:data.email,phone:data.phone,message:data.message,preferredDate:data.preferredDate,consentAt:new Date(now).toISOString()};
+  const privatePayload: PrivatePayload = {name:data.name,email:data.email,phone:data.phone,message:data.message,preferredDate:data.preferredDate,quantities:data.quantities && Object.fromEntries(data.productIds.map((productId) => [productId,data.quantities![productId] ?? 1])),project:data.project,consentAt:new Date(now).toISOString()};
   const encrypted = encryptPrivateData(privatePayload);
     db.prepare("INSERT INTO inquiries(id,reference,type,encrypted_payload,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(id,reference,data.type,encrypted,now,now);
     const insert = db.prepare("INSERT INTO inquiry_items(inquiry_id,product_id,product_name) VALUES(?,?,?)");
@@ -71,9 +78,10 @@ export function getInquiry(id: string): InquiryDetails | null {
 function hydrateInquiry(row: InquiryRow): InquiryDetails {
   const {encrypted_payload,...safe} = row;
   const itemRows = getDatabase().prepare("SELECT product_id AS id,product_name AS name FROM inquiry_items WHERE inquiry_id=?").all(row.id) as {id:string;name:string}[];
-  const items = itemRows.map(({id,name}) => ({id,name}));
+  const {quantities,...contact} = decryptPrivateData<PrivatePayload>(encrypted_payload);
+  const items = itemRows.map(({id,name}) => ({id,name,quantity:quantities?.[id] ?? 1}));
   const notification = getNotificationForInquiry(row.id);
-  return {...safe,...decryptPrivateData<PrivatePayload>(encrypted_payload),items,notificationState:notification?.state || "pending",notification};
+  return {...safe,...contact,items,notificationState:notification?.state || "pending",notification};
 }
 
 /**

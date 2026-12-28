@@ -93,3 +93,56 @@ test("unknown products return 404 and security headers are applied", async ({ re
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect(headers["content-security-policy"]).toMatch(/script-src 'self' 'nonce-/);
 });
+
+test("listing filters stay in the address and survive Back", async ({ page }) => {
+  await page.goto("/collections/cabinets");
+  await page.getByLabel("Filter by color").selectOption("Gray");
+  await expect(page.getByText("5 possibilities for your space")).toBeVisible();
+  await expect(page).toHaveURL(/color=Gray/);
+  await page.getByRole("link", { name: "View Gray Shaker", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gray Shaker");
+  await page.goBack();
+  await expect(page.getByLabel("Filter by color")).toHaveValue("Gray");
+  await expect(page.getByText("5 possibilities for your space")).toBeVisible();
+});
+
+test("long lists load in steps", async ({ page }) => {
+  await page.goto("/products");
+  await expect(page.locator(".product-card")).toHaveCount(24);
+  await page.getByRole("button", { name: "Show more" }).click();
+  await expect(page.locator(".product-card")).toHaveCount(48);
+});
+
+test("search works from any page, including the catalog itself", async ({ page, isMobile }) => {
+  for (const [start, word] of [["/about", "walnut"], ["/products", "espresso"]]) {
+    await page.goto(start);
+    await page.getByRole("button", { name: isMobile ? "Open navigation menu" : "Search products", exact: true }).click();
+    const box = page.getByRole("searchbox", { name: "Search all products" });
+    await box.fill(word);
+    await box.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`q=${word}`));
+    await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue(word);
+    await expect(page.locator(".product-card").first()).toContainText(new RegExp(word, "i"));
+  }
+});
+
+test("photos are served as small resized copies", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.locator(".hero-image");
+  await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(/\/media\/w\/\d+\/.+\.webp$/);
+  const response = await page.request.get(await hero.evaluate((image: HTMLImageElement) => image.currentSrc));
+  expect(response.headers()["content-type"]).toBe("image/webp");
+  expect((await response.body()).length).toBeLessThan(400_000);
+});
+
+test("an older saved selection keeps its products and gains quantities", async ({ page }) => {
+  const product = catalog().products[0];
+  await page.addInitScript((id) => { if (!localStorage.getItem("hidepot-quote-v2")) localStorage.setItem("hidepot-quote-v1", JSON.stringify([id])); }, product.id);
+  await page.goto("/quote");
+  const quantity = page.getByRole("spinbutton", { name: `Quantity of ${product.name}` });
+  await expect(quantity).toHaveValue("1");
+  await page.getByRole("button", { name: `Increase quantity of ${product.name}` }).click();
+  await quantity.fill("12");
+  await page.reload();
+  await expect(quantity).toHaveValue("12");
+});

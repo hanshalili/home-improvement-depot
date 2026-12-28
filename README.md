@@ -16,7 +16,9 @@ A full-stack showroom for exploring home finishes, planning a project, and payin
 ## Features
 
 - **128 product pages** across six collections, with original store photography.
-- **Saved selections** and quote or design-appointment requests.
+- **Shareable filters, sorting, and search** from every page.
+- **Saved selections with quantities**, plus quote or design-appointment requests with room details.
+- **Photos resized at build time** (`npm run images`), so pages stay light on free hosting.
 - **Protected owner workspace** for inquiries, product visibility, and approved payment requests.
 - **Stripe hosted Checkout** for fixed-price quotes and deposits, with verified, idempotent webhooks.
 - **Responsive, accessible navigation** with keyboard support and reduced-motion behavior.
