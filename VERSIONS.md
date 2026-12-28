@@ -14,6 +14,72 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-8-clear-header](https://github.com/hanshalili/home-improvement-depot/tree/version-8-clear-header) | The header is clear over the first photo and fills in as you scroll |
 | [version-9-collection-tiles](https://github.com/hanshalili/home-improvement-depot/tree/version-9-collection-tiles) | Home page collections as large photo tiles like the live site, the green H logo everywhere including the browser tab, and one set of brand colors |
 
+## Pictures
+
+The main changes in each version. Names, prices and stock shown are samples.
+
+### Version 1
+
+Home page and product page.
+
+<img src="docs/versions/version-1-home-page.jpg" width="49%" alt="Version 1: Home page">
+<img src="docs/versions/version-1-product-page.jpg" width="49%" alt="Version 1: Product page">
+
+### Version 2
+
+Search and filters and test shop.
+
+<img src="docs/versions/version-2-search-and-filters.jpg" width="49%" alt="Version 2: Search and filters">
+<img src="docs/versions/version-2-test-shop.jpg" width="49%" alt="Version 2: Test shop">
+
+### Version 3
+
+Home page and product page.
+
+<img src="docs/versions/version-3-home-page.jpg" width="49%" alt="Version 3: Home page">
+<img src="docs/versions/version-3-product-page.jpg" width="49%" alt="Version 3: Product page">
+
+### Version 4
+
+Home page and product page.
+
+<img src="docs/versions/version-4-home-page.jpg" width="49%" alt="Version 4: Home page">
+<img src="docs/versions/version-4-product-page.jpg" width="49%" alt="Version 4: Product page">
+
+### Version 5
+
+Form to change the dashboard sign-in.
+
+<img src="docs/versions/version-5-change-sign-in.jpg" width="49%" alt="Version 5: Form to change the dashboard sign-in">
+
+### Version 6
+
+Cart that opens on any page and quote request.
+
+<img src="docs/versions/version-6-cart-on-any-page.jpg" width="49%" alt="Version 6: Cart that opens on any page">
+<img src="docs/versions/version-6-quote-request.jpg" width="49%" alt="Version 6: Quote request">
+
+### Version 7
+
+Product list with filters and product page.
+
+<img src="docs/versions/version-7-product-list-filters.jpg" width="49%" alt="Version 7: Product list with filters">
+<img src="docs/versions/version-7-product-page.jpg" width="49%" alt="Version 7: Product page">
+
+### Version 8
+
+Clear header over the photo and header after scrolling.
+
+<img src="docs/versions/version-8-clear-header.jpg" width="49%" alt="Version 8: Clear header over the photo">
+<img src="docs/versions/version-8-header-after-scrolling.jpg" width="49%" alt="Version 8: Header after scrolling">
+
+### Version 9
+
+Home page and collections as photo tiles.
+
+<img src="docs/versions/version-9-home-page.jpg" width="49%" alt="Version 9: Home page">
+<img src="docs/versions/version-9-collection-tiles.jpg" width="49%" alt="Version 9: Collections as photo tiles">
+
 ## Go back
 
 ```sh
