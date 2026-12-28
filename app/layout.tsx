@@ -20,7 +20,7 @@ const baseMetadata: Metadata = {
   openGraph: { type: 'website', locale: 'en_US', siteName: 'Home Improvement Depot' },
   twitter: { card: 'summary_large_image' },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#000000' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#ffffff' };
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders=await headers(); const path=publicPath(requestHeaders.get('x-site-pathname') || '/');
   const index=indexingEnabled()&&!privatePath(path);

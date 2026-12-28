@@ -5,7 +5,7 @@
 .controls>label{max-width:360px;border-bottom:1px solid var(--border)}
 .groups{display:flex;gap:8px}
 .groups button{min-height:44px;padding:0 20px;border:1px solid var(--border);background:transparent;font-size:14px}
-.groups button[aria-pressed=true]{background:#fff;border-color:#fff;color:#000}
+.groups button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 .count{padding-block:26px;font-size:14px;color:var(--muted)}
 .count strong{color:var(--ink)}
 .empty{padding-block:48px;font-size:16px}
@@ -23,8 +23,8 @@
 .summary li::marker,.facts li::marker{color:var(--muted)}
 .price strong{font-size:30px;font-weight:400;letter-spacing:-.02em}
 .price s{margin-left:8px;font-size:16px;color:var(--muted)}
-.price .save{font-size:14px;color:var(--apricot)}
-.badge{display:inline-block;margin-bottom:6px;padding:4px 10px;background:var(--apricot);color:#000;font-size:11px;font-weight:600;line-height:1.6}
+.price .save{font-size:14px;color:var(--rust-dark)}
+.badge{display:inline-block;margin-bottom:6px;padding:4px 10px;background:var(--peach);font-size:11px;font-weight:600;line-height:1.6}
 .add{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 .add>div{margin-top:0;height:56px;align-items:center}
 .add>button{flex:1;justify-content:center;gap:12px;font-size:14px;white-space:nowrap;padding-inline:18px}

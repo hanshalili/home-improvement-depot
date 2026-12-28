@@ -7,6 +7,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-1-live-site](https://github.com/hanshalili/home-improvement-depot/tree/version-1-live-site) | The website customers see today at thehomeimprovementdepot.com |
 | [version-2-test-shop](https://github.com/hanshalili/home-improvement-depot/tree/version-2-test-shop) | Adds search, filters, faster photos, and a test shop with a cart, accounts, and a discount for each customer |
 | [version-3-black-redesign](https://github.com/hanshalili/home-improvement-depot/tree/version-3-black-redesign) | New header with search, cart and product menus, and a black design with full-screen photos |
+| [version-4-store-colors](https://github.com/hanshalili/home-improvement-depot/tree/version-4-store-colors) | The same new design in the store's own colors: green, peach, rust, and ivory |
 
 ## Go back
 

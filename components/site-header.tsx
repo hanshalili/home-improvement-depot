@@ -9,8 +9,6 @@ import { ProductNav } from './product-nav';
 import { useQuote } from './quote-provider';
 import { useCartCount } from './use-cart';
 
-const PHOTO_PAGES = ['/', '/about', '/design-services'];
-
 function SearchForm({ onDone }: { onDone: () => void }) {
   const router = useRouter();
   return <form role="search" className="header-search" action="/products" onSubmit={(event) => {
@@ -25,12 +23,10 @@ function SearchForm({ onDone }: { onDone: () => void }) {
 export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { signedIn: boolean } | null }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const cartCount = useCartCount();
   const listCount = useQuote().ids.length;
-  useEffect(() => { const check = () => setScrolled(window.scrollY > 24); check(); window.addEventListener('scroll', check, { passive: true }); return () => window.removeEventListener('scroll', check); }, []);
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -49,13 +45,12 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { signedIn:
   }, [open]);
   if (pathname.startsWith('/admin')) return null;
   const close = () => setOpen(false);
-  const clear = PHOTO_PAGES.includes(pathname) && !scrolled && !open;
   const count = shop ? cartCount : listCount;
   const basket = shop ? { href: '/cart', label: 'My cart' } : { href: '/quote', label: 'My list' };
   const account = shop?.signedIn ? 'My account' : 'Sign in';
-  return <header ref={header} className={`site-header ${clear ? 'is-clear' : ''}`}>
+  return <header ref={header} className="site-header">
     <div className="header-top">
-      <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-light.png" alt="Home Improvement Depot" width={493} height={261} sizes="100px" priority/></Link>
+      <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-header.png" alt="Home Improvement Depot" width={493} height={261} sizes="100px" priority/></Link>
       <SearchForm onDone={close}/>
       <Link href="/quote?type=appointment" className="button button-primary header-cta">Free design &amp; quote</Link>
       <div className="header-links">
