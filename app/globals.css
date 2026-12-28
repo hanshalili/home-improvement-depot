@@ -27,8 +27,11 @@ em{font-style:normal}
 
 /* Header */
 .site-header{position:fixed;inset:0 0 auto;z-index:100;padding-top:env(safe-area-inset-top);background:rgba(255,255,255,var(--solid,1));color:var(--green);border-bottom:1px solid rgba(39,56,37,calc(var(--solid,1)*.24));transition:color .25s}
-.site-header:before{content:'';position:absolute;inset:0 0 -30px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.42) 75%,transparent);opacity:0;transition:opacity .25s}
+.site-header:before{content:'';position:absolute;inset:0 0 -30px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.56) 78%,transparent);opacity:0;transition:opacity .25s}
 .site-header.is-clear:before{opacity:1}
+/* The home page photo has its own tint, so its header needs no light. */
+body:has(.home-hero) .site-header:before{display:none}
+body:has(.home-hero) .is-clear :is(.product-nav>ul>li>a,.header-links){text-shadow:0 0 3px rgba(255,255,255,.75),0 0 8px rgba(255,255,255,.7),0 0 14px rgba(255,255,255,.5)}
 .header-top{height:96px;padding-inline:var(--page-gutter);display:flex;align-items:center;gap:24px}
 /* Logo, menu and icons are green over photos too, so the photo needs no dark shadow, only a little light. */
 .brand{display:flex;flex-shrink:0}
@@ -132,7 +135,7 @@ svg{width:24px;height:24px;flex-shrink:0}
 .icon-button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;background:transparent}
 .muted{color:var(--muted)}
 .page-main{padding-top:var(--header-height)}
-.hero-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,.28) 45%,transparent 75%),radial-gradient(80% 80% at 0 70%,rgba(0,0,0,.45),transparent);z-index:-1}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.66),rgba(0,0,0,.36) 55%,transparent 90%),radial-gradient(90% 95% at 0 62%,rgba(0,0,0,.5),transparent);z-index:-1}
 .faq-section{border-top:1px solid var(--border);padding-block:var(--section-gap);display:grid;grid-template-columns:1fr 1.1fr;gap:10%}
 .faq-section h2{margin:24px 0}
 .faq-list details{border-top:1px solid var(--border)}
@@ -403,7 +406,7 @@ summary::-webkit-details-marker{display:none}
 /* Home page opening photo */
 .home-hero{position:relative;isolation:isolate;min-height:max(100svh,700px);display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--header-height) + 28px) var(--page-gutter) 0;overflow:hidden;background:var(--green);color:#fff}
 .home-hero>img{object-fit:cover;object-position:center 61%;z-index:-2}
-.home-hero:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,.28) 45%,transparent 72%),radial-gradient(80% 75% at 0 75%,rgba(0,0,0,.4),transparent)}
+.home-hero:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(14,23,13,.2),rgba(14,23,13,.05) 30%,rgba(14,23,13,.18) 50%,rgba(14,23,13,.69)),linear-gradient(90deg,rgba(10,20,10,.3),transparent 80%)}
 .hero-location{display:flex;align-items:center;gap:12px;margin-bottom:22px;letter-spacing:.14em}
 .hero-location:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 1.5px #fff}
 .home-hero h1{font-size:clamp(46px,min(15.3vw,max(60px,7.5vw),15svh),120px);line-height:1;letter-spacing:-.055em}
@@ -442,6 +445,7 @@ summary::-webkit-details-marker{display:none}
 }
 @media(max-width:700px){
   .hero-bottom .hero-caption{display:none}
+  .home-hero:after{background:linear-gradient(0deg,rgba(14,23,13,.78),rgba(14,23,13,.1) 80%),linear-gradient(90deg,rgba(14,23,13,.22),transparent)}
   .hero-bottom p,.photo-panel-copy p{font-size:16px}
 }
 

@@ -20,6 +20,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-14-search-and-storefront](https://github.com/hanshalili/home-improvement-depot/tree/version-14-search-and-storefront) | No orange outline on the search box, and the whole store sign shows in the storefront photo on every screen |
 | [version-15-green](https://github.com/hanshalili/home-improvement-depot/tree/version-15-green) | Green instead of orange everywhere, and the opening screen with the location, the italic headline and the scroll line |
 | [version-16-clean-photos](https://github.com/hanshalili/home-improvement-depot/tree/version-16-clean-photos) | No green shadow or tint on the photos, and green menu words over them |
+| [version-17-warm-tint](https://github.com/hanshalili/home-improvement-depot/tree/version-17-warm-tint) | The home page photo has its original tint back, clearer words over photos, and better flooring descriptions |
 
 ## Pictures
 
@@ -142,6 +143,15 @@ Before on the left, after on the right.
 <img src="docs/versions/version-16-home-page-after.jpg" width="49%" alt="Version 16: Home page, after">
 <img src="docs/versions/version-16-about-page-before.jpg" width="49%" alt="Version 16: About page, before">
 <img src="docs/versions/version-16-about-page-after.jpg" width="49%" alt="Version 16: About page, after">
+
+### Version 17
+
+Before on the left, after on the right.
+
+<img src="docs/versions/version-17-home-page-before.jpg" width="49%" alt="Version 17: Home page, before">
+<img src="docs/versions/version-17-home-page-after.jpg" width="49%" alt="Version 17: Home page, after">
+<img src="docs/versions/version-17-design-page-before.jpg" width="49%" alt="Version 17: Design page, before">
+<img src="docs/versions/version-17-design-page-after.jpg" width="49%" alt="Version 17: Design page, after">
 
 ## Go back
 
