@@ -75,7 +75,23 @@ em{font-style:normal}
 .photo-panel-copy{width:100%;padding:0 var(--page-gutter) clamp(48px,8vh,92px)}
 .photo-panel-copy p{margin-top:12px;max-width:480px;font-size:18px;line-height:1.5;color:var(--ivory)}
 .photo-panel-copy .button{margin-top:26px}
-.photo-pair{display:grid;grid-template-columns:1fr 1fr}
+
+/* Collections on the home page */
+.collections-section{padding-block:clamp(56px,6vw,96px);background:var(--ivory)}
+.collections-section h2{margin-bottom:clamp(26px,3vw,44px)}
+.collection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.collection-card{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;aspect-ratio:1/1.04;padding:28px 26px;overflow:hidden;border-radius:18px;color:#fff}
+.collection-card>img{object-fit:cover;z-index:-2;transition:transform .5s var(--ease)}
+.collection-card:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(21,31,20,.3),transparent 30%,rgba(21,31,20,.8))}
+.collection-card h3{font-size:clamp(22px,2.1vw,34px)}
+.collection-number{position:absolute;left:26px;top:24px;font-size:13px}
+.collection-arrow{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border:1px solid rgba(255,255,255,.7);border-radius:50%;transition:background .2s,color .2s}
+.collection-arrow svg{width:20px}
+.collection-card:hover>img{transform:scale(1.04)}
+.collection-card:hover .collection-arrow{background:#fff;color:var(--green)}
+@media(max-width:1000px){.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:700px){.collection-grid{gap:12px}.collection-card{padding:16px 14px;gap:8px;aspect-ratio:1/1.3}.collection-card h3{font-size:19px}.collection-number{left:14px;top:14px}.collection-arrow{width:34px;height:34px}.collection-arrow svg{width:16px}}
+@media(prefers-reduced-motion:reduce){.collection-card>img{transition:none}}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:var(--header-height)}
@@ -438,8 +454,6 @@ summary::-webkit-details-marker{display:none}
 }
 @media(max-width:700px){
   .photo-panel-copy p{font-size:16px}
-  .photo-pair{grid-template-columns:1fr}
-  .photo-pair .photo-panel{min-height:78svh}
 }
 @media(max-width:550px){
   .page-heading h1,.editorial-hero h1,.prose-page h1,.not-found h1{font-size:40px;line-height:1.08}

@@ -66,7 +66,7 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { signedIn:
   const fill = overPhoto ? solid : 1;
   return <header ref={header} className={`site-header ${fill < .4 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
     <div className="header-top">
-      <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-header.png" alt="Home Improvement Depot" width={493} height={261} sizes="100px" priority/>{PHOTO_PAGES.includes(pathname) && <SiteImage className="brand-light" src="/media/logo-light.png" alt="" width={493} height={261} sizes="100px" priority/>}</Link>
+      <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-on-light.png" alt="Home Improvement Depot" width={513} height={281} sizes="100px" priority/>{PHOTO_PAGES.includes(pathname) && <SiteImage className="brand-light" src="/media/logo-on-dark.png" alt="" width={513} height={281} sizes="100px" priority/>}</Link>
       <SearchForm onDone={close}/>
       <Link href="/quote?type=appointment" className="button button-primary header-cta">Free design &amp; quote</Link>
       <div className="header-links">
