@@ -46,7 +46,7 @@ flowchart LR
 
 ## Run locally
 
-Requires **Node.js 24+** and npm. Repository access is required while this project is private.
+Requires **Node.js 24+** and npm.
 
 ```sh
 git clone https://github.com/hanshalili/home-improvement-depot.git
