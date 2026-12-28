@@ -1,0 +1,18 @@
+# Saved versions
+
+Each finished step of the website is saved here under a plain name, so going back is easy. Ask Claude to "go back to version 2", or run the command below.
+
+| Version | What it is |
+| --- | --- |
+| [version-1-live-site](https://github.com/hanshalili/home-improvement-depot/tree/version-1-live-site) | The website customers see today at thehomeimprovementdepot.com |
+| [version-2-test-shop](https://github.com/hanshalili/home-improvement-depot/tree/version-2-test-shop) | Adds search, filters, faster photos, and a test shop with a cart, accounts, and a discount for each customer |
+
+## Go back
+
+```sh
+node scripts/versions.mjs restore version-2
+```
+
+This puts that version's pages and code back as a new step. Later versions stay saved, so you can also go forward again. Customer requests, accounts, and settings are stored separately and are not changed.
+
+It only changes the copy it is run in. The live website changes only when someone publishes it.
