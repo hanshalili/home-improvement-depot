@@ -3,6 +3,18 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+test.describe("with the test shop off", () => {
+  test.skip(process.env.SHOP_PREVIEW === "true", "The test shop is on in this run.");
+  test("nothing from the shop is reachable", async ({ page }) => {
+    for (const path of ["/shop", "/shop/hid-ws-b36", "/cart", "/account"]) expect((await page.goto(path))!.status()).toBe(404);
+    await page.goto("/products/cabinets-white-shaker");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator('a[href="/shop"], a[href="/cart"], a[href="/account"]')).toHaveCount(0);
+  });
+});
+
+test.describe("with the test shop on", () => {
+test.skip(process.env.SHOP_PREVIEW !== "true", "The test shop is off in this run.");
 test("a customer sees the discount the store set, on every page and in the cart", async ({ page, browser }, testInfo) => {
   const name = `Shop ${testInfo.project.name}`;
   await page.goto("/shop");
@@ -65,3 +77,4 @@ for (const route of ["/shop", "/shop/hid-ws-b36", "/cart", "/account"]) {
     expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.target) }))).toEqual([]);
   });
 }
+});

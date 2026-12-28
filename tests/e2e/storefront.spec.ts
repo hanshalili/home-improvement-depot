@@ -20,7 +20,8 @@ test("home is readable, loads local photos, and fits the viewport", async ({ pag
   await expect.poll(() => images.first().evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
-  await page.screenshot({ path: `docs/previews/home-${test.info().project.name}.png` });
+  // The README pictures show the public site, so only a run without the test shop updates them.
+  if (process.env.SHOP_PREVIEW !== "true") await page.screenshot({ path: `docs/previews/home-${test.info().project.name}.png` });
 });
 
 test("catalog search, collection filters, and empty-state reset work", async ({ page }) => {

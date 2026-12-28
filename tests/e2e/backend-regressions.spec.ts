@@ -73,6 +73,8 @@ test("the owner can find and safely requeue an exhausted notification", async ({
 test("the authenticated owner inbox is accessible and fits desktop and phone widths", async ({ page }) => {
   await signIn(page);
   await expect(page.getByRole("region", { name: "Customer inquiries" })).toHaveAttribute("aria-busy", "false");
+  // Signing in refreshes the page, and the title is replaced a moment after the content.
+  await expect(page).toHaveTitle(/Owner workspace/);
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(results.violations.map((item) => ({ id: item.id, nodes: item.nodes.map((node) => node.target) }))).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

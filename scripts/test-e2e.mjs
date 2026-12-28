@@ -30,7 +30,7 @@ const env = {
   RESEND_API_KEY: "",
   NOTIFICATION_FROM: "",
   NOTIFICATION_EMAIL: "",
-  SHOP_PREVIEW: "true",
+  SHOP_PREVIEW: process.env.SHOP_PREVIEW || "true",
   PAYMENTS_ENABLED: "false",
   PAYMENTS_LIVE_APPROVED: "false",
   STRIPE_MODE: "test",
