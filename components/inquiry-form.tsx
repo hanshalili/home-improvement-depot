@@ -1,4 +1,5 @@
 'use client';
+import { newRequestKey } from '@/lib/request-key';
 import { SiteImage } from '@/components/site-image';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -33,7 +34,7 @@ export function InquiryForm({ products, shop, defaultType = 'quote' }: { product
     const data = new FormData(form);
     const payload: InquiryInput = { name: String(data.get('name') || '').trim(), email: String(data.get('email') || '').trim(), phone: String(data.get('phone') || '').trim(), message: String(data.get('message') || '').trim(), type, productIds: selected.map((product) => product.id), quantities: Object.fromEntries(selected.map((product) => [product.id, quantities[product.id]])), project: type === 'general' ? undefined : { room: String(data.get('room') || '') || undefined, size: String(data.get('size') || '').trim() || undefined, timeline: String(data.get('timeline') || '') || undefined }, preferredDate: type === 'appointment' && data.get('preferredDate') ? String(data.get('preferredDate')) : undefined, consent: data.get('consent') === 'on', website: String(data.get('website') || '') };
     setPending(true); setError(''); setFieldErrors({});
-    if (!idempotency.current) idempotency.current = crypto.randomUUID();
+    if (!idempotency.current) idempotency.current = newRequestKey();
     try {
       const response = await fetch('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotency.current }, body: JSON.stringify(payload) });
       const result = await response.json();

@@ -1,5 +1,6 @@
 "use client";
 
+import { newRequestKey } from "@/lib/request-key";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -219,7 +220,7 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured,
                 {notification.nextAttemptAt && emailConfigured && <span>Next eligible attempt: {new Date(notification.nextAttemptAt).toLocaleString("en-US")}</span>}
                 {notification.retryable && <button className={styles.visibility} type="button" aria-label="Retry staff notification" disabled={Boolean(busy)} onClick={async () => {
                   let key = retryKeys.current.get(detail.id);
-                  if (!key) { key = crypto.randomUUID(); retryKeys.current.set(detail.id, key); }
+                  if (!key) { key = newRequestKey(); retryKeys.current.set(detail.id, key); }
                   if (await action(`/api/admin/inquiries/${detail.id}/notification`, "POST", {}, { "Idempotency-Key": key })) retryKeys.current.delete(detail.id);
                 }}>Queue another delivery cycle</button>}
                 {notification.retryable && !emailConfigured && <span>Retrying queues the alert; email delivery still requires a configured service.</span>}

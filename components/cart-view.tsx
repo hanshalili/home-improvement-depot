@@ -1,4 +1,5 @@
 'use client';
+import { newRequestKey } from '@/lib/request-key';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -29,7 +30,7 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => 
       items: Object.fromEntries(cart.lines.map(({ item, quantity }) => [item.id, quantity])),
       shownTotalCents: cartTotals(cart.lines.map(({ item, quantity }) => ({ price: item.price, quantity }))).totalCents,
     });
-    if (sending.current.body !== body) sending.current = { body, key: crypto.randomUUID() };
+    if (sending.current.body !== body) sending.current = { body, key: newRequestKey() };
     setPending(true); setError(''); setProblems({});
     try {
       const response = await fetch('/api/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': sending.current.key }, body });

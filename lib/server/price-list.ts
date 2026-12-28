@@ -56,7 +56,7 @@ function readSize(cells: Cells, problem: (text: string) => void): ItemSize | nul
   return { width, length, height, depth, cabinet: { group, front: front.map(([kind, count]) => [kind, Number(count)] as FrontRow) } };
 }
 
-/** A cabinet sold as a door and a box has both codes, such as "VO-B36-F + B36-B". */
+/** A cabinet sold as a door and a box has both codes, such as "DOOR-36 + BOX-36". */
 export const codeId = (code: string): string => code.toLowerCase().replaceAll(" + ", "-");
 
 /** Good rows are returned even when others have problems; saving a list refuses any problem. */
