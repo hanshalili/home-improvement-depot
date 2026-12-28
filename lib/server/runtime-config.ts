@@ -1,6 +1,8 @@
 export interface RuntimeConfiguration {
   origin: string;
   loopback: boolean;
+  /** True on HTTPS, which every public address must use. Sign-in cookies then travel only over HTTPS. */
+  secure: boolean;
   trustProxy: boolean;
   trustedIpHeader: string | null;
 }
@@ -30,7 +32,7 @@ export function runtimeConfiguration(environment: Readonly<Record<string, string
   if (production && !/^[a-fA-F0-9]{64}$/.test(environment.DATA_ENCRYPTION_KEY || "")) {
     throw new Error("Production requires a valid DATA_ENCRYPTION_KEY.");
   }
-  return { origin: url.origin, loopback, trustProxy, trustedIpHeader: trustProxy ? header : null };
+  return { origin: url.origin, loopback, secure: url.protocol === "https:", trustProxy, trustedIpHeader: trustProxy ? header : null };
 }
 
 export function assertRuntimeConfiguration(): void { runtimeConfiguration(); }

@@ -156,10 +156,15 @@ test("the header is clear over the first photo and fills in while scrolling", as
   const fill = () => page.locator(".site-header").evaluate((header) => Number(getComputedStyle(header).getPropertyValue("--solid")));
   await page.goto("/");
   expect(await fill()).toBe(0);
-  await page.evaluate(() => window.scrollTo({ top: 120, behavior: "instant" }));
+  const logo = page.getByRole("link", { name: "Home Improvement Depot home" }).locator("img");
+  await expect(logo).toHaveCount(2);
+  await expect(logo.first()).toHaveCSS("filter", "none");
+  await expect(logo.last()).toHaveCSS("filter", "brightness(0) invert(1)");
+  await page.evaluate(() => window.scrollTo({ top: 90, behavior: "instant" }));
   await expect.poll(fill).toBeCloseTo(0.5, 1);
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
   await expect.poll(fill).toBe(1);
+  await expect(logo.last()).toHaveCSS("filter", "none");
   await page.goto("/products");
   expect(await fill()).toBe(1);
 });

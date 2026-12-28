@@ -5,9 +5,9 @@
 import { execFileSync } from "node:child_process";
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
-// These always stay at their newest form: the list, this script, the database upgrades (an older copy
+// These always stay at their newest form: the list and its pictures, this script, the database upgrades (an older copy
 // would refuse to open a newer database), and the ignore list (so generated files never block a return).
-const KEEP = ["VERSIONS.md", "scripts/versions.mjs", "lib/server/db.ts", ".gitignore"];
+const KEEP = ["VERSIONS.md", "docs/versions", "scripts/versions.mjs", "lib/server/db.ts", ".gitignore"];
 
 function fail(message) {
   console.error(message);

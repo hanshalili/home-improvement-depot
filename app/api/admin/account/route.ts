@@ -1,3 +1,4 @@
+import { runtimeConfiguration } from "@/lib/server/runtime-config";
 import { NextResponse } from "next/server";
 import { createSession, requireOwner, SESSION_COOKIE, SESSION_DURATION_SECONDS } from "@/lib/server/auth";
 import { ApiError, errorResponse } from "@/lib/server/errors";
@@ -21,7 +22,7 @@ export async function PATCH(request: Request) {
     clearRateLimit(bucket);
     clearRateLimit(accountBucket);
     const response = NextResponse.json({ owner: updated, message: `Saved. Sign in with ${updated.email} from now on. All other devices were signed out.` }, { headers: { "Cache-Control": "no-store" } });
-    response.cookies.set(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", maxAge: SESSION_DURATION_SECONDS });
+    response.cookies.set(SESSION_COOKIE, token, { httpOnly: true, secure: runtimeConfiguration().secure, sameSite: "strict", path: "/", maxAge: SESSION_DURATION_SECONDS });
     return response;
   } catch (error) { return errorResponse(error); }
 }

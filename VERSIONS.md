@@ -80,6 +80,17 @@ Home page and collections as photo tiles.
 <img src="docs/versions/version-9-home-page.jpg" width="49%" alt="Version 9: Home page">
 <img src="docs/versions/version-9-collection-tiles.jpg" width="49%" alt="Version 9: Collections as photo tiles">
 
+### Version 10
+
+The larger logo with the green H and white words, on the same header as before.
+
+![Home page with the larger green H logo](docs/versions/version-10-home-page.jpg)
+
+The collections as sharp-cornered photo boxes with the big heading.
+
+![Collections section with square photo boxes](docs/versions/version-10-collections.jpg)
+| [version-10-logo-and-photo-boxes](https://github.com/hanshalili/home-improvement-depot/tree/version-10-logo-and-photo-boxes) | A larger logo whose H always stays green, collections as sharp-cornered photo boxes with the big heading, and a preview that always shows matching pages and styling in Safari |
+
 ## Go back
 
 ```sh
