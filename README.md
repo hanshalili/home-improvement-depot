@@ -34,6 +34,7 @@ A website for a home improvement showroom in El Centro, California. Customers br
 - **Live:** product pages, quote and appointment requests, the store dashboard, and email alerts.
 - **Test mode only:** card payments for approved quotes, built with Stripe. No real money is charged.
 - **Test version only, on a developer's computer:** a shop with sizes, a cart, customer accounts, and a discount for each customer. Its prices are samples.
+- **In preview, not live:** a new design, a cart on every product, quotes by cart, and a discount level for each customer.
 - **Next:** online ordering through Shopify.
 
 ## Versions
@@ -52,7 +53,7 @@ Every finished step of the website is saved, including newer designs that are no
 
 ## Built with
 
-Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 121 automated backend tests.
+Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 141 automated backend tests.
 
 ## Run it yourself
 
