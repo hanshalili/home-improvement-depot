@@ -82,6 +82,13 @@ npm run cloudflare:backup
 
 Deployment needs the owner's Cloudflare access and private runtime configuration. See the [deployment and recovery guide](docs/CLOUDFLARE-LAUNCH.md) for the exact deploy command, backup keys, limits, and remaining live-payment setup. The standard Next.js/Node workflow remains available with `npm run build` and `npm run start`.
 
+## Hand it over to the owner
+
+Build and test with your own email, then move every account to the owner. The short [owner handover guide](docs/OWNER-HANDOVER.md) has two parts:
+
+- **For builders:** what to transfer, how to check it, and what to do on handover day.
+- **For owners:** how the site works, everyday tasks, and what to do if something goes wrong.
+
 ## Project notes
 
 - [Owner walkthrough](docs/OWNER-PRESENTATION.md)
