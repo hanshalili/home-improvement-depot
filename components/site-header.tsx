@@ -3,11 +3,16 @@ import { SiteImage } from '@/components/site-image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { MenuItem } from '@/lib/menu';
 import { AccountIcon, ArrowIcon, CartIcon, CloseIcon, SearchIcon } from './icons';
 import { ProductNav } from './product-nav';
 import { useQuote } from './quote-provider';
 import { openCart, useCartCount } from './use-cart';
+
+// These pages open with a full photo, so the header starts clear and fills in over the first part of the scroll.
+const PHOTO_PAGES = ['/', '/about', '/design-services'];
+const SOLID_AFTER = 240;
 
 function SearchForm({ onDone }: { onDone: () => void }) {
   const router = useRouter();
@@ -23,10 +28,18 @@ function SearchForm({ onDone }: { onDone: () => void }) {
 export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { signedIn: boolean } | null }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(0);
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const cartCount = useCartCount();
   const listCount = useQuote().ids.length;
+  const overPhoto = PHOTO_PAGES.includes(pathname) && !open;
+  useEffect(() => {
+    const read = () => setSolid(Math.round(Math.min(Math.max(window.scrollY / SOLID_AFTER, 0), 1) * 50) / 50);
+    read();
+    window.addEventListener('scroll', read, { passive: true });
+    return () => window.removeEventListener('scroll', read);
+  }, [pathname]);
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -50,9 +63,10 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { signedIn:
   const basketName = `${basketLabel}, ${count} ${count === 1 ? 'item' : 'items'}`;
   const basket = <><CartIcon/><span className="header-label">{basketLabel}</span>{count > 0 && <span className="header-count">{count}</span>}</>;
   const account = shop?.signedIn ? 'My account' : 'Sign in';
-  return <header ref={header} className="site-header">
+  const fill = overPhoto ? solid : 1;
+  return <header ref={header} className={`site-header ${fill < .4 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
     <div className="header-top">
-      <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-header.png" alt="Home Improvement Depot" width={493} height={261} sizes="100px" priority/></Link>
+      <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-header.png" alt="Home Improvement Depot" width={493} height={261} sizes="100px" priority/>{PHOTO_PAGES.includes(pathname) && <SiteImage className="brand-light" src="/media/logo-light.png" alt="" width={493} height={261} sizes="100px" priority/>}</Link>
       <SearchForm onDone={close}/>
       <Link href="/quote?type=appointment" className="button button-primary header-cta">Free design &amp; quote</Link>
       <div className="header-links">

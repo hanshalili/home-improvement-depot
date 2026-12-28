@@ -152,6 +152,18 @@ test("search works from any page, including the catalog itself", async ({ page }
   }
 });
 
+test("the header is clear over the first photo and fills in while scrolling", async ({ page }) => {
+  const fill = () => page.locator(".site-header").evaluate((header) => Number(getComputedStyle(header).getPropertyValue("--solid")));
+  await page.goto("/");
+  expect(await fill()).toBe(0);
+  await page.evaluate(() => window.scrollTo({ top: 120, behavior: "instant" }));
+  await expect.poll(fill).toBeCloseTo(0.5, 1);
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+  await expect.poll(fill).toBe(1);
+  await page.goto("/products");
+  expect(await fill()).toBe(1);
+});
+
 test("photos are served as small resized copies", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator(".photo-panel img").first();
