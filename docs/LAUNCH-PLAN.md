@@ -47,3 +47,7 @@ The preferred domain is now thehomeimprovementdepot.com. Cloudflare search confi
 Verified starting base prices: Render service USD7/month plus 1GB disk USD0.25/month; one Zoho Mail Lite mailbox USD12/year; domain USD11.17/year. Combined annualized base cost USD110.17, about USD9.18/month equivalent, before taxes and usage. Managed SSL has no separate certificate purchase. R2/Resend can start within applicable free allowances; usage/billing still needs account approval. No paid service, domain or mailbox has been activated.
 
 Production startup now requires explicit first-owner bootstrap on a fresh disk. Provide BOOTSTRAP_OWNER=true, ADMIN_EMAIL and ADMIN_PASSWORD_BASE64 privately. Existing owners are never rotated on restart. Staging must verify mounted-disk writes and a proxy-replaced single-IP header before customer forms are opened.
+
+## Superseding budget decision
+
+The user chose domain cost only and free hosting/email forwarding. The earlier Render/Zoho paid proposal is on hold. Current implementation and account steps are in [CLOUDFLARE-LAUNCH.md](CLOUDFLARE-LAUNCH.md). Forwarding destination was explicitly confirmed as hansvhalili@gmail.com.

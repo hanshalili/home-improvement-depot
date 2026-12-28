@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { DatabaseSync } from "node:sqlite";
+import type { Database } from "./db";
 import { getDatabase, transaction } from "./db";
 import { ApiError } from "./errors";
 import { getInquiry } from "./inquiries";
@@ -23,7 +23,7 @@ interface ClaimedNotification { id:string; inquiry_id:string; attempts:number; c
 export interface OutboxOptions { now?:()=>number; fetch?:typeof globalThis.fetch; batchSize?:number }
 
 /** Convert expired leases to retryable failures or visible, terminal dead letters. */
-function recoverExpiredClaims(db: DatabaseSync, now: number): number {
+function recoverExpiredClaims(db: Database, now: number): number {
   const stale = db.prepare(`UPDATE notification_outbox
     SET state=CASE WHEN attempts>=? THEN 'dead-letter' ELSE 'failed' END,
         next_attempt_at=?,lease_token=NULL,lease_expires_at=NULL,

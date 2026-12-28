@@ -10,4 +10,10 @@ test-results/
 .DS_Store
 __pycache__/
 *.pyc
+.dev.vars*
+.wrangler/
+.cloudflare/
+.vite/
+.vinext/
+dist/
 data/source-pages/

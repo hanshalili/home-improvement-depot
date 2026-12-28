@@ -7,7 +7,7 @@ import { backup, DatabaseSync } from "node:sqlite";
 import { finished, pipeline } from "node:stream/promises";
 import type { Readable } from "node:stream";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
-import { getDatabase } from "./db";
+import { getNodeDatabase } from "./db";
 
 const MAGIC = Buffer.from("HIDBKP01", "ascii");
 const IV_BYTES = 12;
@@ -150,7 +150,7 @@ export async function backupCloud(options: CloudBackupOptions = {}): Promise<Clo
   const encrypted = join(temporary, "snapshot.hidbackup");
   try {
     await assertNewFile(snapshot);
-    await backup(getDatabase(), snapshot);
+    await backup(getNodeDatabase(), snapshot);
     await chmod(snapshot, 0o600);
     verifyDatabase(snapshot);
     const { bytes } = await encryptBackupFile(snapshot, encrypted, config.encryptionKey.toString("hex"));

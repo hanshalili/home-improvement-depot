@@ -1,17 +1,23 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
+import { randomUUID } from "node:crypto";
 
 test("an owner prepares and revokes a private approved payment without enabling charges", async ({ page, browser }, testInfo) => {
   const credentials = readFileSync(process.env.E2E_CREDENTIALS_PATH || ".local/admin-credentials.txt", "utf8");
-  const fixtures = JSON.parse(readFileSync(process.env.E2E_FIXTURE_PATH!, "utf8"));
+  const fixtures = process.env.E2E_FIXTURE_PATH ? JSON.parse(readFileSync(process.env.E2E_FIXTURE_PATH, "utf8")) : null;
   await page.goto("/admin");
   await page.getByLabel("Email address").fill(/^Email: (.+)$/m.exec(credentials)![1]);
   await page.getByLabel("Password", { exact: true }).fill(/^Password: (.+)$/m.exec(credentials)![1]);
   await page.getByRole("button", { name: /Sign in/ }).click();
   await expect(page.getByRole("heading", { name: "Good projects start here." })).toBeVisible();
-  await page.getByLabel("Search inquiries").fill(fixtures.oldest.reference);
-  await page.getByRole("button").filter({ hasText: fixtures.oldest.reference }).click();
+  const oldest = fixtures?.oldest || await (async () => {
+    const result = await page.request.post("/api/inquiries", { headers: { Origin: process.env.E2E_BASE_URL!, "Idempotency-Key": randomUUID() }, data: { name: "Cloudflare Payment Browser Test", email: "cloudflare-payment@example.invalid", type: "quote", message: "Synthetic Cloudflare payment workflow verification.", productIds: [], consent: true } });
+    expect(result.status()).toBe(201);
+    return result.json();
+  })();
+  await page.getByLabel("Search inquiries").fill(oldest.reference);
+  await page.getByRole("button").filter({ hasText: oldest.reference }).click();
   const payments = page.getByRole("region", { name: "Approved payments" });
   await expect(payments.getByText("Payments disabled", { exact: true })).toBeVisible();
   const description = `Approved kitchen deposit ${testInfo.project.name} ${Date.now()}`;
@@ -38,7 +44,7 @@ test("an owner prepares and revokes a private approved payment without enabling 
     await expect(customerPage.locator('meta[name="referrer"]')).toHaveAttribute("content", "no-referrer");
     const customerAxe = await new AxeBuilder({ page: customerPage }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(customerAxe.violations.map((item) => item.id)).toEqual([]);
-    const privateApi = await customerPage.request.get(`/api/admin/inquiries/${fixtures.oldest.id}/payment`);
+    const privateApi = await customerPage.request.get(`/api/admin/inquiries/${oldest.id}/payment`);
     expect(privateApi.status()).toBe(401);
     const blocked = await customerPage.request.post("/api/payments/checkout", {
       headers: { Origin: process.env.E2E_BASE_URL! },

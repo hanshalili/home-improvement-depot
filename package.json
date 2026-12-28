@@ -19,7 +19,12 @@
     "db:backup": "node --import tsx scripts/backup-db.ts",
     "backup:cloud": "node --import tsx scripts/backup-cloud.ts",
     "backup:restore": "node --import tsx scripts/restore-backup.ts",
-    "stripe:connect": "python3 scripts/stripe-local.py"
+    "stripe:connect": "python3 scripts/stripe-local.py",
+    "cloudflare:dev": "vite",
+    "cloudflare:build": "vite build",
+    "cloudflare:preview": "vite preview",
+    "cloudflare:check": "cf deploy --dry-run --prebuilt --provision=false",
+    "cloudflare:deploy": "cf deploy --prebuilt --provision=false"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
@@ -32,13 +37,21 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@playwright/test": "1.66.1",
     "@types/node": "^25.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@vinext/cloudflare": "^1.5.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.4.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
+    "react-server-dom-webpack": "^19.3.1",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vinext": "^1.4.9",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
   }
 }

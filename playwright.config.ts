@@ -18,7 +18,7 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" } },
   ],
-  webServer: {
+  webServer: process.env.E2E_EXTERNAL === "true" ? undefined : {
     command: isolated ? "npm run start" : "npm run dev",
     url: baseURL,
     reuseExistingServer: !isolated,

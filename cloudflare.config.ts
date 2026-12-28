@@ -1,0 +1,39 @@
+import { bindings, defineConfig, exports } from "cf/config";
+
+// No domain, account, paid service, or provider credential is created by this file.
+// Production APP_ORIGIN must be configured for the actual deployed hostname.
+export default defineConfig((context) => ({
+  worker: {
+    name: "home-improvement-depot",
+    entrypoint: "./cloudflare/worker.ts",
+    compatibilityDate: "2026-12-17",
+    compatibilityFlags: ["nodejs_compat"],
+    workersDev: true,
+    previewUrls: false,
+    assets: { notFoundHandling: "none", runWorkerFirst: ["/api/*", "/admin*", "/pay/*"] },
+    exports: { Store: exports.durableObject({ storage: "sqlite" }) },
+    env: {
+      ASSETS: bindings.assets(),
+      NODE_ENV: bindings.text(context.mode === "development" ? "development" : "production"),
+      APP_ORIGIN: context.mode === "development" ? bindings.text("http://127.0.0.1:5173") : bindings.secret(),
+      SITE_URL: bindings.secret(),
+      DOMAIN_VERIFIED: bindings.secret(),
+      INDEX_SITE: bindings.secret(),
+      GA_MEASUREMENT_ID: bindings.secret(),
+      DATA_ENCRYPTION_KEY: bindings.secret(),
+      BOOTSTRAP_OWNER: bindings.secret(),
+      ADMIN_EMAIL: bindings.secret(),
+      ADMIN_PASSWORD_BASE64: bindings.secret(),
+      TRUST_PROXY: bindings.text("true"),
+      TRUSTED_IP_HEADER: bindings.text("cf-connecting-ip"),
+      PAYMENTS_ENABLED: bindings.secret(),
+      STRIPE_MODE: bindings.text("test"),
+      PAYMENTS_LIVE_APPROVED: bindings.text("false"),
+      STRIPE_SECRET_KEY: bindings.secret(),
+      STRIPE_WEBHOOK_SECRET: bindings.secret(),
+      RESEND_API_KEY: bindings.secret(),
+      NOTIFICATION_FROM: bindings.secret(),
+      NOTIFICATION_EMAIL: bindings.secret(),
+    },
+  },
+}));

@@ -1,7 +1,7 @@
 import { backup } from "node:sqlite";
 import { chmodSync, existsSync, mkdirSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
-import { getDatabase, closeDatabases } from "../lib/server/db";
+import { getNodeDatabase, closeDatabases } from "../lib/server/db";
 
 async function main() {
   if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -14,7 +14,7 @@ async function main() {
   if (existsSync(destination)) throw new Error("Choose a new backup filename; existing backups are never overwritten.");
   mkdirSync(dirname(destination), { recursive: true, mode: 0o700 });
   try {
-    await backup(getDatabase(), destination);
+    await backup(getNodeDatabase(), destination);
     chmodSync(destination, 0o600);
     console.log(`Consistent SQLite snapshot saved: ${destination}`);
     console.log("Retain DATA_ENCRYPTION_KEY separately with your secret backups. A database snapshot alone cannot recover encrypted inquiries.");

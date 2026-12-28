@@ -46,9 +46,12 @@ def main():
     config_dir = ROOT / ".local/stripe-cli/config"
     config_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     environment = {**os.environ, "STRIPE_API_KEY": secret}
+    port = os.environ.get("STRIPE_FORWARD_PORT", "3000")
+    if not port.isdecimal() or not 1024 <= int(port) <= 65535:
+        raise RuntimeError("Choose a valid local development port.")
     command = [str(CLI), "--config", str(config_dir / "config.toml"), "listen",
                "--latest", "--events-from", "@self", "--events", EVENTS,
-               "--forward-to", "http://127.0.0.1:3000/api/payments/webhook"]
+               "--forward-to", "http://127.0.0.1:" + port + "/api/payments/webhook"]
     # Provider output may contain a signing secret; consume it privately, never echo it.
     print("Connecting the test webhook listener…", flush=True)
     child = subprocess.Popen(command, env=environment, stdout=subprocess.PIPE,

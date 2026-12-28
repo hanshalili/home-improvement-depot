@@ -1,39 +1,89 @@
-import { DatabaseSync } from "node:sqlite";
-import { chmodSync, mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { AsyncLocalStorage } from "node:async_hooks";
+import type { DatabaseSync as NativeDatabase, SQLInputValue, SQLOutputValue } from "node:sqlite";
 
-const databases = new Map<string, DatabaseSync>();
-const startupPause = new Int32Array(new SharedArrayBuffer(4));
+export type DatabaseRow = Record<string, SQLOutputValue>;
+export interface DatabaseStatement {
+  get(...bindings: SQLInputValue[]): DatabaseRow | undefined;
+  all(...bindings: SQLInputValue[]): DatabaseRow[];
+  iterate(...bindings: SQLInputValue[]): IterableIterator<DatabaseRow>;
+  run(...bindings: SQLInputValue[]): { changes: number | bigint; lastInsertRowid: number | bigint };
+}
+/** Synchronous SQL boundary shared by the local driver and Durable Object storage. */
+export interface Database {
+  prepare(sql: string): DatabaseStatement;
+  exec(sql: string): void;
+  close(): void;
+  transactionSync?<T>(operation: () => T): T;
+}
 
-function configureJournalMode(db: DatabaseSync): void {
-  const deadline = Date.now()+5000;
+const databaseContext = new AsyncLocalStorage<Database>();
+const databases = new Map<string, NativeDatabase>();
+const initialized = new WeakSet<Database>();
+let startupPause: Int32Array | undefined;
+
+function synchronous<T>(operation: () => T): T {
+  const result = operation();
+  if (result !== null && (typeof result === "object" || typeof result === "function") && "then" in result && typeof result.then === "function") {
+    throw new Error("Database transaction callbacks must complete synchronously.");
+  }
+  return result;
+}
+
+function atomic<T>(db: Database, operation: () => T): T {
+  if (db.transactionSync) return db.transactionSync(() => synchronous(operation));
+  db.exec("BEGIN IMMEDIATE");
+  try { const result = synchronous(operation); db.exec("COMMIT"); return result; }
+  catch (error) {
+    try { db.exec("ROLLBACK"); } catch { /* Preserve the original transaction error. */ }
+    throw error;
+  }
+}
+
+function configureJournalMode(db: NativeDatabase): void {
+  const deadline = Date.now() + 5000;
   for (;;) {
     try { db.exec("PRAGMA journal_mode=WAL"); return; }
     catch (error) {
       const code = typeof error === "object" && error !== null && "errcode" in error ? Number(error.errcode) & 0xff : 0;
       if ((code !== 5 && code !== 6) || Date.now() >= deadline) throw error;
-      // WAL creation can fail immediately during simultaneous first opens, without
-      // invoking SQLite's busy handler. Retry only this startup configuration step.
-      Atomics.wait(startupPause,0,0,25);
+      // Only local startup uses blocking waits; no shared-memory API is used at cloud import.
+      startupPause ||= new Int32Array(new SharedArrayBuffer(4));
+      Atomics.wait(startupPause, 0, 0, 25);
     }
   }
 }
 
-export function getDatabase(): DatabaseSync {
+/** Node-only escape hatch for SQLite's native online-backup API. */
+export function getNodeDatabase(): NativeDatabase {
+  if (databaseContext.getStore()) throw new Error("A native SQLite file is unavailable in a Durable Object database context.");
+  // No node:sqlite import is evaluated when a Cloudflare request supplies its database.
+  const sqlite = process.getBuiltinModule?.("node:sqlite") as typeof import("node:sqlite") | undefined;
+  if (!sqlite?.DatabaseSync) throw new Error("Node SQLite is unavailable. Supply a Durable Object database context before handling requests.");
+  const { chmodSync, mkdirSync } = process.getBuiltinModule("node:fs");
+  const { dirname, resolve } = process.getBuiltinModule("node:path");
   const filename = resolve(/* turbopackIgnore: true */ process.env.DATABASE_PATH || "storage/hidepot.db");
   const existing = databases.get(filename);
   if (existing) return existing;
   mkdirSync(dirname(filename), { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(filename);
+  const db = new sqlite.DatabaseSync(filename);
   chmodSync(filename, 0o600);
   try {
     db.exec("PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;");
     configureJournalMode(db);
+    initializeDatabase(db);
   } catch (error) { db.close(); throw error; }
-  // The version check happens after acquiring the write lock, including on first startup.
-  // A second process opening the same fresh database sees the first process's committed schema.
-  db.exec("BEGIN IMMEDIATE");
-  try {
+  databases.set(filename, db);
+  return db;
+}
+
+export function getDatabase(): Database {
+  return databaseContext.getStore() || getNodeDatabase();
+}
+
+/** Initialize once per adapter. All migration statements and version checks are atomic. */
+export function initializeDatabase(db: Database): void {
+  if (initialized.has(db)) return;
+  atomic(db, () => {
     db.exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)");
     const applied = db.prepare("SELECT version FROM schema_migrations ORDER BY version").all() as {version:number}[];
     if (applied.some((row, index) => row.version !== index + 1) || (applied.at(-1)?.version || 0) > 4) {
@@ -142,21 +192,21 @@ export function getDatabase(): DatabaseSync {
       UPDATE payment_quotes SET checkout_started_at=COALESCE(checkout_claim_at,created_at)
         WHERE stripe_session_id IS NOT NULL OR checkout_claim IS NOT NULL;
       INSERT INTO schema_migrations(version,applied_at) VALUES (4,unixepoch()*1000);`);
-    db.exec("COMMIT");
-  } catch (error) {
-    try { db.exec("ROLLBACK"); } catch { /* Preserve the original migration error. */ }
-    db.close();
-    throw error;
-  }
-  databases.set(filename, db);
-  return db;
+  });
+  initialized.add(db);
 }
 
-export function transaction<T>(operation: (db: DatabaseSync) => T): T {
+/** Scope all work (including awaits) to one object's storage, without a global driver switch. */
+export function runWithDatabase<T>(db: Database, operation: () => T): T {
+  return databaseContext.run(db, () => {
+    initializeDatabase(db);
+    return operation();
+  });
+}
+
+export function transaction<T>(operation: (db: Database) => T): T {
   const db = getDatabase();
-  db.exec("BEGIN IMMEDIATE");
-  try { const result = operation(db); db.exec("COMMIT"); return result; }
-  catch (error) { db.exec("ROLLBACK"); throw error; }
+  return atomic(db, () => operation(db));
 }
 
 export function closeDatabases(): void {

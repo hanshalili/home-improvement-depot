@@ -60,3 +60,7 @@ Create the owner in the production database before inviting staff, configure the
 ## Launch setup
 
 Start with the [owner launch proposal](docs/LAUNCH-PLAN.md), [Stripe integration plan](docs/STRIPE-INTEGRATION-PLAN.md), and [current validation](docs/VALIDATION.md). All89 backend tests and36 production desktop/phone checks pass; two device-specific checks are intentionally skipped. Domain/provider setup remains external and payments stay disabled by default.
+
+## Free Cloudflare deployment
+
+The approved domain-only deployment uses Cloudflare Free with persistent SQLite Durable Objects. See [Cloudflare launch](docs/CLOUDFLARE-LAUNCH.md). The original Next/Node workflow remains available.

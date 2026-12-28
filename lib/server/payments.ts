@@ -157,7 +157,8 @@ export async function processPaymentWebhook(raw:Buffer,signature:string,options:
   const config=providerConfiguration(false);
   const now=options.now??Date.now();
   let event:Stripe.Event;
-  try{event=new Stripe(config.secretKey).webhooks.constructEvent(raw,signature,config.webhookSecret);}
+  // Workers' Stripe build uses WebCrypto, whose signature verification is async.
+  try{event=await new Stripe(config.secretKey).webhooks.constructEventAsync(raw,signature,config.webhookSecret);}
   catch{throw new ApiError(400,"Invalid payment webhook signature.");}
   if(typeof event.id!=="string"||!/^evt_[A-Za-z0-9_-]{1,250}$/.test(event.id)||typeof event.type!=="string"||!event.data?.object)throw new ApiError(400,"Invalid payment event structure.");
   if(event.livemode!==(config.mode==="live"))throw new ApiError(400,"The payment event environment does not match.");

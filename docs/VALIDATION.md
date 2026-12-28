@@ -67,3 +67,7 @@ All saved presentation inquiries use clearly labeled test names and `presentatio
 Final preview refresh: homepage, health endpoint, original hero image and optimized hero image all returned200. Migration to schema4 preserved all four original inquiry IDs; the new consistent snapshot passed SQLite integrity and all four contact payloads decrypted. The standalone output contained1683 files, zero private configuration/database files and zero configured secret literals.
 
 Real Stripe sandbox verification is now complete: USD 1.00 hosted Checkout, actual CLI-forwarded signed webhook HTTP200, persisted paid status and exactly one confirmation audit entry. Paid-quote reuse returns409 and an invalid signature returns400. See [Stripe test result](STRIPE-TEST-RESULT.md). This does not enable live payments.
+
+## Free Cloudflare migration
+
+107 backend checks passed, including actual workerd SQLite and Stripe WebCrypto regressions. Typecheck/lint passed.26 Cloudflare desktop/phone checks passed with2 intentional device skips. Production build and non-provisioning dry run passed; compressed Worker approximately469KiB. A real USD1 sandbox Checkout through the Cloudflare app completed. A locally signed replay of its provider event returned200 and saved paid status after correcting asynchronous WebCrypto verification; paid-quote reuse returned409. Actual Cloudflare account deployment, HTTPS, ingress behavior, email forwarding and cloud PITR rehearsal remain pending. See CLOUDFLARE-LAUNCH.md.
