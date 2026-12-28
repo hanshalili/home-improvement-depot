@@ -2,11 +2,9 @@
 .added button,.small a{text-decoration:underline;text-underline-offset:4px}
 .sample{color:var(--error)}
 .empty{padding-block:48px;font-size:16px}
-.picture{display:block;position:relative;height:200px;background:var(--tile);padding:14px}
+.picture{overflow:hidden;border-radius:var(--radius);display:block;position:relative;height:200px;background:var(--tile);padding:14px}
 .picture svg{width:100%;height:100%}
-.heading h1{font-size:clamp(44px,5vw,76px)}
-.heading{padding-block:44px 32px!important}
-.price strong{font-size:30px;font-weight:400;letter-spacing:-.02em}
+.price strong{font-size:30px;font-weight:400;letter-spacing:-.03em}
 .price s{margin-left:8px;font-size:16px;color:var(--muted)}
 .price .save{font-size:14px;color:var(--rust-dark)}
 .badge{display:inline-block;margin-bottom:6px;padding:4px 10px;background:var(--peach);font-size:11px;font-weight:600;line-height:1.6}
@@ -14,32 +12,32 @@
 .add>div{margin-top:0;height:56px;align-items:center}
 .add>button{flex:1;justify-content:center;gap:12px;font-size:14px;white-space:nowrap;padding-inline:18px}
 .added{flex-basis:100%;min-height:22px;font-size:14px}
-.box{border:1px solid var(--border);background:var(--panel);padding:28px}
+.box{border-radius:var(--radius-panel);background:var(--panel);padding:28px}
 .box .add>button{flex-basis:100%}
 .specs{margin:28px 0 0;font-size:14px}
 .specs>div{display:flex;justify-content:space-between;gap:20px;padding-block:11px;border-top:1px solid var(--border)}
 .specs dt{color:var(--muted)}
 .specs dd{margin:0;text-align:right}
-.cart{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:60px;align-items:start;padding-top:32px}
+.cart{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:60px;align-items:start}
 .lines{list-style:none;margin:0;padding:0}
 .lines>li{display:grid;grid-template-columns:110px 1fr auto;gap:24px;padding-block:24px;border-bottom:1px solid var(--border)}
 .lines .picture{height:120px;padding:8px}
-.lines h3{font-size:20px;letter-spacing:-.02em;line-height:1.3}
+.lines h3{font-size:20px;line-height:1.3}
 .unit{margin-top:6px;font-size:14px;color:var(--muted)}
 .lineTotal{text-align:right;font-size:18px}
 .lineTotal s{display:block;font-size:14px;color:var(--muted)}
 .remove{display:inline-flex;align-items:center;min-height:44px;margin-left:16px;border:0;background:none;font-size:13px;text-decoration:underline;text-underline-offset:4px}
-.totals h2{font-size:26px;margin-bottom:18px}
+.totals h2{font-size:var(--panel-heading);margin-bottom:18px}
 .totals .specs{margin-top:0}
 .totals .grand{font-size:20px}
 .totals .grand dt{color:var(--ink)}
 .small{margin-top:14px;font-size:13px;line-height:1.7;color:var(--muted)}
-.account{display:grid;grid-template-columns:1fr 1fr;gap:60px;padding-top:36px}
-.account h2{font-size:32px;margin-bottom:26px}
-.account form{border:1px solid var(--border);background:var(--panel);padding:34px}
+.account{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.account h2{font-size:var(--panel-heading);margin-bottom:26px}
+.account form{border-radius:var(--radius-panel);background:var(--panel);padding:34px}
 .account form button{width:100%}
-.profile{max-width:620px;padding-top:36px}
-.discount{font-size:clamp(44px,6vw,80px);letter-spacing:-.02em;line-height:1.1}
+.profile{max-width:620px}
+.discount{font-size:clamp(42px,5.4vw,84px);letter-spacing:-.045em;line-height:1.1}
 .picture img{object-fit:contain;padding:8px;mix-blend-mode:multiply}
 .added button{border:0;background:none;padding:4px 0}
 .small.sample{color:var(--error)}
@@ -50,15 +48,15 @@
 .stock[data-stock=in-stock]:before{background:#2f7a35;border-color:#2f7a35}
 .stock[data-stock=order-only]:before{background:var(--peach);border-color:#a8691a}
 .price .request{font-size:22px}
-.smallPrice strong,.smallPrice .request{font-size:18px;font-weight:600}
+.smallPrice strong,.smallPrice .request{font-size:18px;font-weight:500;letter-spacing:-.01em}
 .from{font-size:14px;color:var(--muted)}
 .cart>:nth-child(2){grid-column:2;grid-row:1/span 2;position:sticky;top:calc(var(--header-height) + 24px)}
-.quoteForm{border:1px solid var(--border);background:var(--panel);padding:34px}
-.quoteForm h2{font-size:30px}
+.quoteForm{border-radius:var(--radius-panel);background:var(--panel);padding:34px}
+.quoteForm h2{font-size:var(--panel-heading)}
 .quoteForm h2+p{margin:10px 0 26px;font-size:15px;color:var(--muted)}
 .receive{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 22px;padding:0;border:0}
-.receive legend{margin-bottom:8px;font-size:13px}
-.receive label{display:flex;flex:1;align-items:center;gap:10px;min-height:50px;padding:0 16px;border:1px solid var(--border);background:#fff;font-size:15px}
+.receive legend{margin-bottom:8px;font-size:14px}
+.receive label{border-radius:var(--radius);display:flex;flex:1;align-items:center;gap:10px;min-height:50px;padding:0 16px;border:1px solid var(--border);background:#fff;font-size:15px}
 .receive input{width:18px;height:18px;accent-color:var(--green)}
 .drawer{position:fixed;inset:0 0 0 auto;width:min(480px,100vw);height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:var(--ink)}
 .drawer::backdrop{background:rgba(21,31,20,.55)}
@@ -66,7 +64,7 @@
 @keyframes slide{from{transform:translateX(100%)}}
 .drawerPanel{display:flex;flex-direction:column;height:100%}
 .drawerHead{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;background:var(--peach)}
-.drawerHead h2{font-size:24px}
+.drawerHead h2{font-size:26px}
 .drawerBody{flex:1;overflow-y:auto;padding:0 24px}
 .drawerBody .lines>li{grid-template-columns:80px 1fr auto;gap:16px}
 .drawerBody .picture{height:90px}

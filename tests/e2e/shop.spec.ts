@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import type { Browser, Page } from "@playwright/test";
 
 test.describe("with the test shop off", () => {
-  test.skip(process.env.SHOP_PREVIEW === "true", "The test shop is on in this run.");
+  test.skip(process.env.SHOP_PREVIEW === "true" || process.env.SHOP_MODE === "quotes", "The shop is on in this run.");
   test("nothing from the shop is reachable", async ({ page }) => {
     for (const path of ["/cart", "/account"]) expect((await page.goto(path))!.status()).toBe(404);
     await page.goto("/products/cabinets-white-shaker");
@@ -201,13 +201,20 @@ test("a size is chosen like a color and stays with the product up to the cart", 
   await expect(box).toContainText("$319.00");
   await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
   await expect(page.getByRole("dialog")).toContainText('White Shaker Drawer Base Cabinet 15"');
+  await expect(page.getByRole("dialog")).toContainText('Size: 15"W x 24"D x 34-1/2"H');
   expect(await fits(page)).toBe(true);
 });
 
 test("a product without listed sizes takes the size the customer needs", async ({ page }) => {
   await page.goto("/products/cabinets-gray-shaker");
   const add = page.getByRole("complementary", { name: "Buy" }).getByRole("button", { name: /^Add .* to cart$/ });
+  const box = page.getByRole("complementary", { name: "Buy" });
+  await box.getByRole("button", { name: "Choose a size" }).click();
+  await expect(page.getByLabel("Width")).toBeFocused();
+  await page.getByLabel("Not sure, help me choose").check();
+  await expect(add).toBeEnabled();
   await page.getByLabel("Width").fill("36.3");
+  await expect(page.getByLabel("Not sure, help me choose")).not.toBeChecked();
   await expect(page.getByText("Use a number up to 300")).toBeVisible();
   await expect(add).toBeDisabled();
   await page.getByLabel("Width").fill("36");

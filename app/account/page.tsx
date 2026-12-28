@@ -4,9 +4,12 @@ import { AccountForms, SignOutButton } from '@/components/account-forms';
 import { ArrowIcon } from '@/components/icons';
 import styles from '@/components/shop.module.css';
 import { openShop } from '@/lib/server/customer-session';
+import { accountsEnabled } from '@/lib/server/shop';
+import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = { title: 'Your account' };
 export default async function AccountPage() {
+  if (!accountsEnabled()) notFound();
   const { customer } = await openShop();
   return <main id="main-content" className="page-main">
     <section className={`page-heading section ${styles.heading}`}><h1>Your <em>account.</em></h1></section>

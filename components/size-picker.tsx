@@ -50,20 +50,22 @@ export function SizePicker({ items, chosen, onChoose }: { items: ShopItem[]; cho
   </fieldset>;
 }
 
-/** For products without listed sizes. Reports null while something typed is not a usable size. */
-export function SizeEntry({ category, start, onChange }: { category: string; start: Measures; onChange: (measures: Measures | null) => void }) {
+/** For products without listed sizes. Reports null while something typed is not a usable size. `unsure` is given when the customer has to answer. */
+export function SizeEntry({ category, start, onChange, unsure, onUnsure }: { category: string; start: Measures; onChange: (measures: Measures | null) => void; unsure?: boolean; onUnsure: (unsure: boolean) => void }) {
   const names = measuresFor(category);
   const [text, setText] = useState<Partial<Record<Measure, string>>>(() => Object.fromEntries(Object.entries(start).map(([name, value]) => [name, String(value)])));
   const wrong = (value = '') => value !== '' && !validInches(Number(value));
   function type(name: Measure, value: string) {
     const next = { ...text, [name]: value };
     setText(next);
+    onUnsure(false);
     onChange(names.some((key) => wrong(next[key])) ? null : Object.fromEntries(names.filter((key) => next[key]).map((key) => [key, Number(next[key])])));
   }
   const problem = names.some((name) => wrong(text[name]));
   return <fieldset className={styles.choice}><legend>Size</legend>
-    <p className={styles.code}>Enter the size you need, in inches. Not sure? Leave it blank and we will help you choose.</p>
+    <p className={styles.code}>Enter the size you need, in inches.{unsure === undefined && ' Not sure? Leave it blank and we will help you choose.'}</p>
     <div className={styles.entry}>{names.map((name) => <label key={name}>{LABELS[name]}<span><input inputMode="decimal" autoComplete="off" maxLength={8} value={text[name] ?? ''} aria-invalid={wrong(text[name])} aria-describedby={problem ? 'size-problem' : undefined} onChange={(event) => type(name, event.target.value.trim())}/></span></label>)}</div>
+    {unsure !== undefined && <div className={styles.chips}><label><input type="checkbox" checked={unsure} onChange={(event) => { setText({}); onChange({}); onUnsure(event.target.checked); }}/>Not sure, help me choose</label></div>}
     <p id="size-problem" className={styles.sample} role="status">{problem && `Use a number up to ${MAX_INCHES}, in eighths of an inch, such as 34.5.`}</p>
   </fieldset>;
 }

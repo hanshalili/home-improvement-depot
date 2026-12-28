@@ -31,6 +31,7 @@ const env = {
   NOTIFICATION_FROM: "",
   NOTIFICATION_EMAIL: "",
   SHOP_PREVIEW: process.env.SHOP_PREVIEW || "true",
+  SHOP_MODE: process.env.SHOP_MODE || "",
   PAYMENTS_ENABLED: "false",
   PAYMENTS_LIVE_APPROVED: "false",
   STRIPE_MODE: "test",

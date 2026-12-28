@@ -7,6 +7,7 @@ import { readRequestedId } from '@/lib/requested-size';
 import { ProductView } from '@/components/product-view';
 import type { Finish } from '@/components/product-view';
 import type { Product } from '@/lib/types';
+import photoSizes from '@/data/photo-sizes.json';
 import styles from '@/components/catalog.module.css';
 import { visitorItems } from '@/lib/server/customer-session';
 
@@ -30,6 +31,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const requested = typeof size === 'string' ? readRequestedId(size) : null;
   return <main id="main-content" className="page-main"><div className={`section ${styles.page}`}>
     <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/products">All products</Link><span>/</span><Link href={`/collections/${product.category}`}>{product.categoryName}</Link><span>/</span><span aria-current="page">{name}</span></nav>
-    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={factsOf(product, items?.length === 1 ? items[0].size : null)} items={items} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} startSize={startSize} startMeasures={requested?.productId === id ? requested.measures : undefined}/>
+    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={factsOf(product, items?.length === 1 ? items[0].size : null)} items={items} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photoSizes={Object.fromEntries(images.map((image) => [image, (photoSizes as unknown as Record<string, number[]>)[image]]))} startSize={startSize} startMeasures={requested?.productId === id ? requested.measures : undefined}/>
   </div></main>;
 }

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { CatalogRow, View } from '@/lib/browse';
+import { asksForSize } from '@/lib/requested-size';
 import { cabinetOf, offerOf, sizeOf } from '@/lib/shop';
 import { AddToCart } from './add-to-cart';
 import { CabinetDrawing } from './cabinet-drawing';
@@ -25,7 +26,7 @@ export function CatalogItem({ row: { product, choice }, view, priority = false }
       {list && facts.length > 0 && <ul>{facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>}
     </div>
     <div className={styles.buy}>
-      {offer ? <><PriceTag price={offer.price} from={offer.from} small/><StockSummary stocks={offer.stocks} wait={offer.wait}/>{choice?.sample && <p className={styles.sample}>Sample price</p>}{offer.id ? <AddToCart id={offer.id} name={name} quick={!list}/> : <Link href={href} className="button button-outline" aria-label={`Choose a size of ${name}`}>Choose a size</Link>}</> : <QuoteButton product={product}/>}
+      {offer ? <><PriceTag price={offer.price} from={offer.from} small/><StockSummary stocks={offer.stocks} wait={offer.wait}/>{choice?.sample && <p className={styles.sample}>Sample price</p>}{offer.id && (choice || product.sizes || !asksForSize(product)) ? <AddToCart id={offer.id} name={name} quick={!list}/> : <Link href={href} className="button button-outline" aria-label={`Choose a size of ${name}`}>Choose a size</Link>}</> : <QuoteButton product={product}/>}
     </div>
   </article>;
 }

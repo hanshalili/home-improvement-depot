@@ -21,7 +21,7 @@ test("home is readable, loads local photos, and fits the viewport", async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
   // The README pictures show the public site, so only a run without the test shop updates them.
-  if (process.env.SHOP_PREVIEW !== "true") await page.screenshot({ path: `docs/previews/home-${test.info().project.name}.png` });
+  if (process.env.SHOP_PREVIEW !== "true" && process.env.SHOP_MODE !== "quotes") await page.screenshot({ path: `docs/previews/home-${test.info().project.name}.png` });
 });
 
 test("catalog search, collection filters, and empty-state reset work", async ({ page }) => {
@@ -76,7 +76,7 @@ test("every header and home page link leads to a working page", async ({ page, r
 });
 
 test("a real product can be selected and selection survives reload", async ({ page }) => {
-  test.skip(process.env.SHOP_PREVIEW === "true", "The cart replaces the saved list while the shop is on.");
+  test.skip(process.env.SHOP_PREVIEW === "true" || process.env.SHOP_MODE === "quotes", "The cart replaces the saved list while the shop is on.");
   const product = catalog().products[0];
   await page.goto(`/products/${product.slug}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(product.name);
@@ -179,7 +179,7 @@ test("photos are served as small resized copies", async ({ page }) => {
 });
 
 test("an older saved selection keeps its products and gains quantities", async ({ page }) => {
-  test.skip(process.env.SHOP_PREVIEW === "true", "The cart replaces the saved list while the shop is on.");
+  test.skip(process.env.SHOP_PREVIEW === "true" || process.env.SHOP_MODE === "quotes", "The cart replaces the saved list while the shop is on.");
   const product = catalog().products[0];
   await page.addInitScript((id) => { if (!localStorage.getItem("hidepot-quote-v2")) localStorage.setItem("hidepot-quote-v1", JSON.stringify([id])); }, product.id);
   await page.goto("/quote");

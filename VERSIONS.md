@@ -16,6 +16,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-10-logo-and-photo-boxes](https://github.com/hanshalili/home-improvement-depot/tree/version-10-logo-and-photo-boxes) | A larger logo whose H always stays green, collections as sharp-cornered photo boxes with the big heading, and a preview that always shows matching pages and styling in Safari |
 | [version-11-size-picker](https://github.com/hanshalili/home-improvement-depot/tree/version-11-size-picker) | A size picker on every product page: buttons for listed sizes, or boxes for the size a customer needs, carried into the cart and quote |
 | [version-12-cabinet-kinds](https://github.com/hanshalili/home-improvement-depot/tree/version-12-cabinet-kinds) | Cabinets with many sizes are chosen by type and kind first, then width and height, and price lists can hold the codes vendors use |
+| [version-13-ready-to-launch](https://github.com/hanshalili/home-improvement-depot/tree/version-13-ready-to-launch) | One calm headline style, sharper photos and matching boxes on every page, full sizes in the cart and quote, and a launch setup for quote requests with no samples |
 
 ## Pictures
 
@@ -102,6 +103,17 @@ Choose a listed size with one press, or enter the size you need. The cabinet siz
 Pick the kind of cabinet, then its width and height. The sizes shown are samples.
 
 <img src="docs/versions/version-12-kind-then-size.jpg" width="49%" alt="Version 12: Kind of cabinet, then size">
+
+### Version 13
+
+Home page, product page and cart, on a computer and a phone. Before on the left, after on the right.
+
+<img src="docs/versions/version-13-home-page-before.jpg" width="49%" alt="Version 13: Home page, before">
+<img src="docs/versions/version-13-home-page-after.jpg" width="49%" alt="Version 13: Home page, after">
+<img src="docs/versions/version-13-product-page-before.jpg" width="49%" alt="Version 13: Product page, before">
+<img src="docs/versions/version-13-product-page-after.jpg" width="49%" alt="Version 13: Product page, after">
+<img src="docs/versions/version-13-cart-before.jpg" width="49%" alt="Version 13: Cart, before">
+<img src="docs/versions/version-13-cart-after.jpg" width="49%" alt="Version 13: Cart, after">
 
 ## Go back
 

@@ -14,6 +14,14 @@ export const validInches = (value: number): boolean => value > 0 && value <= MAX
 /** Only a product with a single row and no size of its own takes a typed size. */
 export const takesRequestedSize = (item: ShopItem): boolean => !item.option && !item.size;
 
+/** Cabinets and countertops are made to a size, so the customer gives one or says they are not sure. */
+export const asksForSize = ({ category }: Pick<ShopItem, 'category'>): boolean => category === 'cabinets' || category === 'countertops';
+/** The size to show beside a product in the cart and the quote. A typed size is already part of the name. */
+export function sizeNote(item: Pick<ShopItem, 'id' | 'size' | 'category'>): string {
+  if (item.id.includes('~')) return '';
+  return item.size ? sizeOf(item.size) : asksForSize(item) ? 'Not sure yet' : '';
+}
+
 export function requestedId(productId: string, measures: Measures): string {
   const parts = MEASURES.flatMap((name) => measures[name] ? [`${name[0]}${measures[name]}`] : []);
   return parts.length ? `${productId}~${parts.join('-')}` : productId;

@@ -72,6 +72,11 @@ export function notificationFailureDiagnostic(error: unknown): string {
   return known.has(code) ? `Email provider rejected this attempt (${code}).` : "Delivery failed; check provider configuration.";
 }
 
+/** Cloudflare's free email only reaches the store's own confirmed address, so customers see their confirmation on the page instead. */
+export function customerEmailAvailable(): boolean {
+  return notificationConfiguration().provider !== "cloudflare";
+}
+
 interface Notice {id: string; reference: string; type: string; order?: string}
 
 /** Contact details stay out of staff email; the order itself is included so the team can start on it. */

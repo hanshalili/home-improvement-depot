@@ -64,7 +64,7 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => 
   </form>;
 }
 
-export function CartView() {
+export function CartView({ accounts }: { accounts: boolean }) {
   const cart = useCartLines();
   const [sent, setSent] = useState<Sent | null>(null);
   const done = useRef<HTMLDivElement>(null);
@@ -73,7 +73,7 @@ export function CartView() {
   if (cart.empty) return <><CartMessages cart={cart}/><div className="empty-state"><h2>Your cart is empty.</h2><Link href="/products" className="button button-primary">Shop all products <ArrowIcon/></Link></div></>;
   return <><CartMessages cart={cart}/><div className={styles.cart}>
     <CartLines lines={cart.lines}/>
-    <aside className={`${styles.box} ${styles.totals}`} aria-label="Order summary"><h2>Summary</h2><CartTotals lines={cart.lines} customer={cart.customer}/><p className={styles.small}>Tax and delivery are not included.</p>{!cart.customer && <p className={styles.small}><Link href="/account">Sign in</Link> to see your own prices.</p>}</aside>
+    <aside className={`${styles.box} ${styles.totals}`} aria-label="Order summary"><h2>Summary</h2><CartTotals lines={cart.lines} customer={cart.customer}/><p className={styles.small}>Tax and delivery are not included.</p>{accounts && !cart.customer && <p className={styles.small}><Link href="/account">Sign in</Link> to see your own prices.</p>}</aside>
     {/* The account's name and email fill the form, so it waits for them. */}
     {cart.lines.length > 0 && <QuoteForm cart={cart} onSent={(result) => { setSent(result); clearCart(); }}/>}
   </div></>;

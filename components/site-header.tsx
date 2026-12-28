@@ -24,8 +24,8 @@ function SearchForm({ onDone }: { onDone: () => void }) {
   }}><label className="sr-only" htmlFor="header-search">Search all products</label><input id="header-search" type="search" name="q" maxLength={200} placeholder="What are you looking for?"/><button type="submit" className="icon-button" aria-label="Search"><SearchIcon/></button></form>;
 }
 
-/** `shop` is null while the test shop is off; then the saved list takes the cart's place. */
-export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { signedIn: boolean } | null }) {
+/** `shop` is null while the shop is off; then the saved list takes the cart's place. */
+export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { account: string | null } | null }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(0);
@@ -62,7 +62,6 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { signedIn:
   const basketLabel = shop ? 'My cart' : 'My list';
   const basketName = `${basketLabel}, ${count} ${count === 1 ? 'item' : 'items'}`;
   const basket = <><CartIcon/><span className="header-label">{basketLabel}</span>{count > 0 && <span className="header-count">{count}</span>}</>;
-  const account = shop?.signedIn ? 'My account' : 'Sign in';
   const fill = overPhoto ? solid : 1;
   return <header ref={header} className={`site-header ${fill < .5 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
     <div className="header-top">
@@ -70,7 +69,7 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { signedIn:
       <SearchForm onDone={close}/>
       <Link href="/quote?type=appointment" className="button button-primary header-cta">Free design &amp; quote</Link>
       <div className="header-links">
-        {shop && <Link href="/account" onClick={close}><AccountIcon/><span className="header-label">{account}</span></Link>}
+        {shop?.account && <Link href="/account" onClick={close}><AccountIcon/><span className="header-label">{shop.account}</span></Link>}
         {/* The cart page already shows the whole cart, so there the button is an ordinary link. */}
         {shop && pathname !== '/cart' ? <button type="button" aria-label={basketName} aria-haspopup="dialog" onClick={() => { close(); openCart(); }}>{basket}</button> : <Link href={shop ? '/cart' : '/quote'} aria-label={basketName} onClick={close}>{basket}</Link>}
       </div>

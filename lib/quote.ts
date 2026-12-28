@@ -6,7 +6,7 @@ export const RECEIVE_OPTIONS = { delivery: 'Delivery', pickup: 'Pick up at the s
 export type Receive = keyof typeof RECEIVE_OPTIONS;
 
 /** A copy of what the customer saw, so later price changes never alter a quote that was already sent. */
-export interface QuoteLine { id: string; code: string | null; name: string; quantity: number; price: Price | null; stock: Stock | null; wait: string; sample: boolean }
+export interface QuoteLine { id: string; code: string | null; name: string; size?: string; quantity: number; price: Price | null; stock: Stock | null; wait: string; sample: boolean }
 export interface QuoteOrder { lines: QuoteLine[]; discountPercent: number; discountName: string; receive: Receive; address?: string }
 
 export function availability({ stock, wait }: Pick<ShopItem, 'stock' | 'wait'>): string {
@@ -21,8 +21,9 @@ export function unpricedNote(count: number): string {
 /** Plain text for emails. */
 export function orderText(order: QuoteOrder): string {
   const totals = cartTotals(order.lines);
-  const lines = order.lines.map(({ name, code, quantity, price, sample, ...item }) => [
+  const lines = order.lines.map(({ name, code, size, quantity, price, sample, ...item }) => [
     `${quantity} x ${name}${code ? ` (${code})` : ''}`,
+    ...(size ? [`   Size: ${size}`] : []),
     price ? `   ${formatMoney(price.priceCents)} each${price.saveCents ? ` (regular price ${formatMoney(price.listCents)})` : ''}, ${formatMoney(price.priceCents * quantity)} together${sample ? ' [SAMPLE PRICE]' : ''}` : '   Price requested',
     `   ${availability(item)}`,
   ].join('\n'));

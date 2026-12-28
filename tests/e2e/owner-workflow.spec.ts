@@ -15,7 +15,7 @@ test("a customer request persists and the signed-in owner can manage it", async 
   const product = catalog.products[0];
   const name = `Presentation Test ${testInfo.project.name} ${Date.now()}`;
   const message = `Owner presentation integration test: planning a kitchen with ${product.name}.`;
-  const savesProducts = process.env.SHOP_PREVIEW !== "true";
+  const savesProducts = process.env.SHOP_PREVIEW !== "true" && process.env.SHOP_MODE !== "quotes";
   await page.goto(`/products/${product.slug}`);
   if (savesProducts) await page.getByRole("button", { name: `Add ${product.name} to quote selection`, exact: true }).click();
   await page.goto("/quote");

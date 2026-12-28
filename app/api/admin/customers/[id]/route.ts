@@ -3,7 +3,7 @@ import { requireOwner } from "@/lib/server/auth";
 import { MAX_DISCOUNT_PERCENT, setCustomerDiscount } from "@/lib/server/customers";
 import { ApiError, errorResponse } from "@/lib/server/errors";
 import { assertSameOrigin, readJson } from "@/lib/server/security";
-import { requireShop } from "@/lib/server/shop";
+import { requireAccounts } from "@/lib/server/shop";
 
 const schema = z.union([
   z.object({ discountPercent: z.number().int().min(0).max(MAX_DISCOUNT_PERCENT) }).strict(),
@@ -12,7 +12,7 @@ const schema = z.union([
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    requireShop();
+    requireAccounts();
     assertSameOrigin(request);
     const owner = requireOwner(request);
     const parsed = schema.safeParse(await readJson(request, 1024));

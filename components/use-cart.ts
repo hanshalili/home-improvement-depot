@@ -4,8 +4,8 @@ import { MAX_CART_LINES } from '@/lib/quote';
 import type { CartLine, ShopItem } from '@/lib/shop';
 import { createStoredSelection, without } from '@/lib/stored-selection';
 
-/** Holds only product ids and quantities. Prices always come from the server. */
-const cart = createStoredSelection({ key: 'hidepot-cart-v2', maxItems: MAX_CART_LINES });
+/** Holds only product ids and quantities, starting from the list a visitor saved before the shop had a cart. Prices always come from the server. */
+const cart = createStoredSelection({ key: 'hidepot-cart-v2', legacyKey: 'hidepot-quote-v2', maxItems: MAX_CART_LINES });
 export const setCartQuantity = (id: string, quantity: number) => cart.update({ ...cart.read(), [id]: quantity });
 export const removeFromCart = (id: string) => cart.update(without(cart.read(), id));
 export const clearCart = () => cart.update({});

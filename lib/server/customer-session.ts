@@ -3,10 +3,10 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { CUSTOMER_COOKIE, getSessionCustomer } from "./customers";
-import { getShopItems, shopEnabled } from "./shop";
+import { accountsEnabled, getShopItems, shopEnabled } from "./shop";
 
 /** Read once per page, however many parts of the page ask. */
-export const currentCustomer = cache(async () => getSessionCustomer((await cookies()).get(CUSTOMER_COOKIE)?.value));
+export const currentCustomer = cache(async () => accountsEnabled() ? getSessionCustomer((await cookies()).get(CUSTOMER_COOKIE)?.value) : null);
 
 /** Everything the shop sells at this visitor's prices, or null while the shop is off. */
 export async function visitorItems() {

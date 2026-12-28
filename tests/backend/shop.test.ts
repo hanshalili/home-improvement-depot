@@ -17,7 +17,7 @@ import { runWithNotificationEnvironment, type StaffEmail } from "../../lib/serve
 import { processNotificationOutbox } from "../../lib/server/outbox";
 import { currentPriceListCsv, parseCsv, priceListSummary, readPriceList, savePriceList } from "../../lib/server/price-list";
 import { readSourceCatalog } from "../../lib/server/catalog";
-import { findShopItems, getShopItems, shopEnabled } from "../../lib/server/shop";
+import { accountsEnabled, findShopItems, getShopItems, shopEnabled, shopMode } from "../../lib/server/shop";
 import { GET as downloadList, PUT as uploadList } from "../../app/api/admin/price-list/route";
 import { DELETE as removeLevel, PUT as putLevel } from "../../app/api/admin/levels/route";
 import { POST as readCart } from "../../app/api/cart/route";
@@ -71,6 +71,20 @@ test("sample prices cannot be switched on for a public address", async () => {
     assert.deepEqual(getShopItems(), []);
     assert.equal((await signup(request("/api/account/signup", { name: "Nobody", email: "nobody@example.test", password }))).status, 404);
   } finally { process.env.SHOP_PREVIEW = "true"; }
+});
+
+test("the public shop takes quotes without showing a sample or opening an account", async () => {
+  const live = { SHOP_MODE: "quotes", SHOP_PREVIEW: "true", APP_ORIGIN: "https://thehomeimprovementdepot.com", NODE_ENV: "production", TRUST_PROXY: "true", TRUSTED_IP_HEADER: "cf-connecting-ip", DATA_ENCRYPTION_KEY: "a".repeat(64) };
+  assert.equal(shopMode(live), "quotes");
+  assert.equal(accountsEnabled(live), false);
+  Object.assign(process.env, { SHOP_PREVIEW: "false", SHOP_MODE: "quotes" });
+  try {
+    const items = getShopItems();
+    assert.equal(new Set(items.map(({ productId }) => productId)).size, 128, "every product stays in the shop");
+    assert.deepEqual(items.filter(({ sample, price, stock }) => sample || price || stock), []);
+    assert.deepEqual(items.filter(({ productId }) => productId === "cabinets-white-shaker").map(({ id }) => id), ["cabinets-white-shaker"], "sample sizes are left out");
+    assert.equal((await signup(request("/api/account/signup", { name: "Nobody", email: "nobody@example.test", password }))).status, 404);
+  } finally { process.env.SHOP_PREVIEW = "true"; delete process.env.SHOP_MODE; }
 });
 
 test("each customer gets the discount the store set for them", async () => {

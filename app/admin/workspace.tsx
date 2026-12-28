@@ -16,7 +16,7 @@ import OwnerPriceList from "./owner-price-list";
 import type { PriceListSummary } from "@/lib/server/price-list";
 
 type ProductRow = { id: string; name: string; category: string; published: boolean };
-type WorkspaceProps = { owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: (CustomerData & { priceList: PriceListSummary }) | null };
+type WorkspaceProps = { owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary } | null };
 const statuses: InquiryStatus[] = ["new", "contacted", "in-progress", "completed", "archived"];
 const statusLabel = (value: string) => value.replaceAll("-", " ");
 
@@ -177,7 +177,7 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured,
       <div className={styles.tabs} role="tablist" aria-label="Owner workspace sections">
         <button role="tab" aria-selected={tab === "inquiries"} onClick={() => setTab("inquiries")}>Inquiries <span>{result.stats.total}</span></button>
         <button role="tab" aria-selected={tab === "products"} onClick={() => setTab("products")}>Products <span>{products.length}</span></button>
-        {shop && <><button role="tab" aria-selected={tab === "customers"} onClick={() => setTab("customers")}>Customers <span>{shop.customers.length}</span></button><button role="tab" aria-selected={tab === "price-list"} onClick={() => setTab("price-list")}>Price list</button></>}
+        {shop?.accounts && <button role="tab" aria-selected={tab === "customers"} onClick={() => setTab("customers")}>Customers <span>{shop.accounts.customers.length}</span></button>}{shop && <><button role="tab" aria-selected={tab === "price-list"} onClick={() => setTab("price-list")}>Price list</button></>}
       </div>
       {(tab === "inquiries" || tab === "products") && <div className={styles.filters}>
         <label className={styles.search}>Search<input aria-label={tab === "products" ? "Search products" : "Search inquiries"} value={tab === "products" ? productSearch : search} maxLength={200} onChange={(event) => { if (tab === "products") setProductSearch(event.target.value); else { changeQuery({ q: event.target.value, page: 1 }); } }} placeholder={tab === "products" ? "Name or collection" : "Name, email, or reference"} /></label>
@@ -231,7 +231,7 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured,
           </>}
         </section>
       </div>
-    </> : tab === "customers" && shop ? <OwnerCustomers customers={shop.customers} levels={shop.levels} busy={Boolean(busy)} send={(path, method, body) => action(`/api/admin/${path}`, method, body)} /> : tab === "price-list" && shop ? <OwnerPriceList summary={shop.priceList} busy={Boolean(busy)} save={(csv) => action("/api/admin/price-list", "PUT", { csv })} /> : <section className={styles.panel} aria-label="Catalog visibility">
+    </> : tab === "customers" && shop?.accounts ? <OwnerCustomers customers={shop.accounts.customers} levels={shop.accounts.levels} busy={Boolean(busy)} send={(path, method, body) => action(`/api/admin/${path}`, method, body)} /> : tab === "price-list" && shop ? <OwnerPriceList summary={shop.priceList} busy={Boolean(busy)} save={(csv) => action("/api/admin/price-list", "PUT", { csv })} /> : <section className={styles.panel} aria-label="Catalog visibility">
       <div className={styles.productIntro}><h2>Keep the showroom current.</h2><p className={styles.muted}>Hide a product to remove it from public browsing and new quote requests. Existing inquiry details stay intact. Showing a product does not assert stock availability.</p></div>
       {!matchingProducts.length ? <p className={styles.empty}>No products match your search.</p> : <div className={styles.productTable}><table><thead><tr><th scope="col">Product</th><th scope="col">Collection</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody>{matchingProducts.map((product) => <tr key={product.id}><th scope="row">{product.name}</th><td>{product.category}</td><td><span className={styles.badge} data-status={product.published ? "new" : "archived"}>{product.published ? "Published" : "Hidden"}</span></td><td><button className={styles.visibility} aria-label={`${product.published ? "Hide" : "Publish"} ${product.name}`} disabled={Boolean(busy)} onClick={() => void action(`/api/admin/products/${encodeURIComponent(product.id)}`, "PATCH", { published: !product.published })}>{busy.endsWith(product.id) ? "Saving…" : product.published ? "Hide product" : "Publish product"}</button></td></tr>)}</tbody></table></div>}
     </section>}

@@ -1,6 +1,6 @@
 // Writes web-sized WebP copies of public/media into public/media/w/<width>/.
 // The free Cloudflare plan serves files as they are, so resizing happens at build time.
-import { mkdirSync, readdirSync, statSync, existsSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, statSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import widths from "../data/image-widths.json" with { type: "json" };
@@ -29,4 +29,15 @@ await Promise.all(Array.from({ length: 4 }, async () => {
   }
 }));
 if (failed) process.exit(1);
+
+// The real size of each product photo, so a page never blows up a small one until it looks blurry.
+const { products } = JSON.parse(readFileSync("data/catalog.json", "utf8"));
+const sizes = {};
+for (const image of [...new Set(products.flatMap((product) => product.images))].sort()) {
+  const { width, height } = await sharp(join("public", image)).metadata();
+  sizes[image] = [width, height];
+}
+const list = `${JSON.stringify(sizes, null, 0).replaceAll("],", "],\n")}\n`;
+if (!existsSync("data/photo-sizes.json") || readFileSync("data/photo-sizes.json", "utf8") !== list) writeFileSync("data/photo-sizes.json", list);
+
 console.log(`Images ready: ${files.length} originals, ${written} resized copies written.`);

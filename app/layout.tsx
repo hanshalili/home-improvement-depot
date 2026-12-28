@@ -9,7 +9,7 @@ import { measurementId } from '@/lib/analytics';
 import { CartDrawer } from '@/components/cart-drawer';
 import { AnalyticsConsentControl } from '@/components/analytics-consent';
 import { currentCustomer } from '@/lib/server/customer-session';
-import { shopEnabled } from '@/lib/server/shop';
+import { accountsEnabled, shopEnabled } from '@/lib/server/shop';
 import { getCatalog, getCategory, getProduct } from '@/lib/catalog';
 import { productMenu, SHOWROOM_MENU } from '@/lib/menu';
 import './globals.css';
@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const structured=routeStructuredData(path,getSiteOrigin(),product,category);
   const analyticsId=measurementId(process.env.GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
   const menu=[...productMenu(getCatalog()),SHOWROOM_MENU];
-  const shop=shopEnabled()?{signedIn:Boolean(await currentCustomer())}:null;
+  const shop=shopEnabled()?{account:accountsEnabled()?(await currentCustomer()?'My account':'Sign in'):null}:null;
 
   return <html lang="en" data-scroll-behavior="smooth"><body><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader menu={menu} shop={shop}/>{children}<SiteFooter/>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></body></html>;
 }

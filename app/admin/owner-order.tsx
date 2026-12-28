@@ -13,7 +13,7 @@ export default function OwnerOrder({ order, confirmation, emailConfigured }: { o
     <div className={styles.productTable}><table className={styles.order}>
       <thead><tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Each</th><th scope="col">Total</th></tr></thead>
       <tbody>{order.lines.map((line) => <tr key={line.id}>
-        <th scope="row">{line.name}<span className={styles.small}>{line.code && `${line.code} · `}{availability(line)}{line.sample && " · sample"}</span></th>
+        <th scope="row">{line.name}<span className={styles.small}>{line.size && `Size: ${line.size} · `}{line.code && `${line.code} · `}{availability(line)}{line.sample && " · sample"}</span></th>
         <td>{line.quantity}</td>
         <td>{line.price ? <>{line.price.saveCents > 0 && <s>{formatMoney(line.price.listCents)}</s>} {formatMoney(line.price.priceCents)}</> : "Needs a price"}</td>
         <td>{line.price ? formatMoney(line.price.priceCents * line.quantity) : "—"}</td>
@@ -22,6 +22,6 @@ export default function OwnerOrder({ order, confirmation, emailConfigured }: { o
     {totals.saveCents > 0 && <p>Regular price {formatMoney(totals.listCents)}. {order.discountName || "Customer"} discount {order.discountPercent}%, −{formatMoney(totals.saveCents)}.</p>}
     <p><strong>Total before tax and delivery: {totals.unpriced === order.lines.length ? "to be quoted" : formatMoney(totals.totalCents)}</strong>{totals.unpriced > 0 && totals.unpriced < order.lines.length && `, not counting ${totals.unpriced} without a price`}</p>
     <p><strong>{RECEIVE_OPTIONS[order.receive]}</strong>{order.address && `: ${order.address}`}</p>
-    <p className={styles.small}>Email to the customer: {CONFIRMATIONS[confirmation || ""] || (emailConfigured ? "Waiting to be sent" : "Waiting, because no email service is connected")}</p>
+    <p className={styles.small}>Email to the customer: {confirmation === null ? "Not sent. The customer saw the confirmation on the website" : CONFIRMATIONS[confirmation] || (emailConfigured ? "Waiting to be sent" : "Waiting, because no email service is connected")}</p>
   </section>;
 }

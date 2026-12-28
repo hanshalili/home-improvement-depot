@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { unpricedNote } from '@/lib/quote';
+import { sizeNote } from '@/lib/requested-size';
 import { cabinetOf, cartTotals, formatMoney } from '@/lib/shop';
 import type { CartLine } from '@/lib/shop';
 import { CabinetDrawing } from './cabinet-drawing';
@@ -20,10 +21,11 @@ export function CartMessages({ cart }: { cart: CartState }) {
 }
 
 export function CartLines({ lines, onLeave }: { lines: CartLine[]; onLeave?: () => void }) {
-  return <ul className={styles.lines}>{lines.map(({ item, quantity }) => { const cabinet = cabinetOf(item.size); return <li key={item.id}>
+  return <ul className={styles.lines}>{lines.map(({ item, quantity }) => { const cabinet = cabinetOf(item.size), size = sizeNote(item); return <li key={item.id}>
     <Link href={item.href} className={styles.picture} tabIndex={-1} aria-hidden="true" onClick={onLeave}>{cabinet ? <CabinetDrawing name={item.name} size={cabinet}/> : <SiteImage src={item.image} alt="" fill sizes="110px"/>}</Link>
     <div>
       <h3><Link href={item.href} onClick={onLeave}>{item.name}</Link></h3>
+      {size && <p className={styles.unit}>Size: {size}</p>}
       <p className={styles.unit}>{item.code && `Code ${item.code}`}{item.code && item.price && ' · '}{item.price && `${formatMoney(item.price.priceCents)} each`}</p>
       <StockTag stock={item.stock} wait={item.wait}/>
       <QuantityField name={item.name} value={quantity} onChange={(next) => setCartQuantity(item.id, next)}/>

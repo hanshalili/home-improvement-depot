@@ -3,13 +3,13 @@ import { requireOwner } from "@/lib/server/auth";
 import { deleteLevel, MAX_DISCOUNT_PERCENT, saveLevel } from "@/lib/server/customers";
 import { ApiError, errorResponse } from "@/lib/server/errors";
 import { assertSameOrigin, readJson } from "@/lib/server/security";
-import { requireShop } from "@/lib/server/shop";
+import { requireAccounts } from "@/lib/server/shop";
 
 const schema = z.object({ id: z.uuid().optional(), name: z.string().trim().min(2).max(40), percent: z.number().int().min(1).max(MAX_DISCOUNT_PERCENT) }).strict();
 
 async function change(request: Request, apply: (body: unknown, ownerId: string) => string) {
   try {
-    requireShop();
+    requireAccounts();
     assertSameOrigin(request);
     const owner = requireOwner(request);
     return Response.json({ message: apply(await readJson(request, 1024), owner.id) }, { headers: { "Cache-Control": "no-store" } });

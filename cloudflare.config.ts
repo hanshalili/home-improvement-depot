@@ -18,6 +18,8 @@ export default defineConfig((context) => ({
       NODE_ENV: bindings.text(context.mode === "development" ? "development" : "production"),
       APP_ORIGIN: context.mode === "development" ? bindings.text("http://127.0.0.1:5173") : bindings.secret(),
       SITE_URL: bindings.secret(),
+      // Customers fill a cart and ask for a quote. Remove this line to go back to the simple saved list.
+      SHOP_MODE: bindings.text("quotes"),
       DOMAIN_VERIFIED: bindings.secret(),
       INDEX_SITE: bindings.secret(),
       GA_MEASUREMENT_ID: bindings.secret(),

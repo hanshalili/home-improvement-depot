@@ -2,10 +2,12 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { MAX_CART_LINES } from "../quote";
 import type { QuoteOrder } from "../quote";
+import { sizeNote } from "../requested-size";
 import { cartTotals } from "../shop";
 import type { Customer } from "./customers";
 import { ApiError } from "./errors";
 import { contactFields, storeRequest } from "./inquiries";
+import { customerEmailAvailable } from "./notification-transport";
 import { findShopItems } from "./shop";
 
 const quantities = z.record(z.string().min(1).max(180), z.number().int().min(1).max(999))
@@ -32,7 +34,7 @@ export function requestQuote(input: unknown, idempotencyKey: string, customer: C
       const item = available.get(id);
       if (!item) throw new ApiError(409, "A product in your cart is no longer available. Your cart has been updated, so please check it and send again.");
       const { code, name: itemName, price, stock, wait, sample } = item;
-      return { id, code, name: itemName, quantity, price, stock, wait, sample };
+      return { id, code, name: itemName, size: sizeNote(item), quantity, price, stock, wait, sample };
     });
     if (cartTotals(lines).totalCents !== shownTotalCents) throw new ApiError(409, "Prices changed while your cart was open. Please check the new total and send again.");
     const order: QuoteOrder = { lines, discountPercent: customer?.discountPercent ?? 0, discountName: customer?.levelName ?? "", receive, ...(receive === "delivery" ? { address } : {}) };
@@ -41,7 +43,7 @@ export function requestQuote(input: unknown, idempotencyKey: string, customer: C
       payload: { name, email, phone, message: notes || "No notes were added.", quantities: chosen, order },
       items: lines.map(({ id, name: itemName }) => ({ id, name: itemName })),
       message: "Your quote request is with our team. We will confirm prices, availability and delivery with you before anything is ordered.",
-      confirmCustomer: true,
+      confirmCustomer: customerEmailAvailable(),
     };
   });
 }
