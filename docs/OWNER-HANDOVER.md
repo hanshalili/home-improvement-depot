@@ -1,59 +1,48 @@
 # Owner handover
 
-How to give a finished site to its owner. Part 1 is for the builder. Part 2 is for the owner and needs no technical knowledge.
+How to give the finished site to its owner. Part 1 is for the builder. Part 2 is for the owner and needs no technical knowledge.
 
-*Using an AI assistant? Give it only this file. It links to the longer guides if they are needed.*
+> **Where it stands:** requests, the dashboard and email alerts are live. Online ordering through Shopify is planned and **not live yet**. Steps marked *(Shopify)* apply once it is.
 
 ## Part 1: For the builder
 
-**The rule:** build and test with your own email, but the owner should end up controlling every account. Never hand over by sharing your own password.
-
-### Move each account
+Build and test with your own email, then give the owner control of every account. Never hand over by sharing your password.
 
 | What | How to hand it over | Done when |
 | --- | --- | --- |
-| Hosting and domain settings (Cloudflare) | [Invite the owner](https://developers.cloudflare.com/fundamentals/manage-members/manage/) as Super Administrator. If the account also holds your other projects, deploy to an account of the owner's instead. | The owner signs in with their own email |
-| Domain registration | Confirm who is the registrant, who pays, and when it renews. The registrar may be a separate account. | The owner can renew it |
-| Website sign-in (`/admin`) | See "Owner sign-in" below. | The owner signs in and your test login no longer works |
-| Incoming email | Add the owner's inbox as a [destination address](https://developers.cloudflare.com/email-service/configuration/destination-addresses/). The owner clicks the verification link, then you point the forwarding rule to it. | A test email reaches the owner |
-| New-request alerts | If alerts are set up, change `NOTIFICATION_EMAIL` in the private configuration and redeploy. | A test request alerts the owner |
-| Payments (Stripe) | The business that will receive the money opens or confirms its own Stripe account and enters its own legal and bank details. Agree who that is first. Then replace the test keys and webhook secret. See [payments](PAYMENTS.md). | Stripe shows the right business and bank account |
-| Code (GitHub) | [Transfer the repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository) or agree that you will keep maintaining it. A transfer must be accepted within one day. | You both know who maintains it |
-| Private keys and backups | Put the data key, the backup key and a fresh backup in the owner's password manager. Never use email, chat or GitHub. | The owner can open them |
+| Cloudflare (hosting, domain settings) | [Invite the owner](https://developers.cloudflare.com/fundamentals/manage-members/manage/) as Super Administrator. If the account holds your other projects, use a separate account for the owner. | The owner signs in with their own email |
+| Domain name | Confirm who it is registered to, who pays, and when it renews | The owner can renew it |
+| Dashboard sign-in (`/admin`) | See the warning below | The owner signs in and your login no longer works |
+| Incoming email and alerts | Add the owner's inbox as a [destination address](https://developers.cloudflare.com/email-service/configuration/destination-addresses/) and have them click the verification link. Point the forwarding rule and `NOTIFICATION_EMAIL` to it, then [redeploy](CLOUDFLARE-LAUNCH.md). | A test email and a test request both reach the owner |
+| Store account *(Shopify)* | Add the owner as a user, then [change the store owner](https://help.shopify.com/en/manual/your-account/manage-orgs-and-stores/change-transfer-ownership). They enter their own business, tax and bank details. | Shopify shows the right owner and bank account |
+| Code (GitHub) | [Transfer the repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository), or agree that you will maintain it | You both know who maintains it |
+| Private keys | Put the data key, backup key and a fresh backup in the owner's password manager. Never use email, chat or GitHub. | The owner can open them |
 
-> **Do not change `DATA_ENCRYPTION_KEY` during a handover.** Saved customer requests cannot be read without the original key.
-
-### Owner sign-in
-
-The first deployment creates one owner login from `ADMIN_EMAIL` and `ADMIN_PASSWORD_BASE64`. After that, changing those values does nothing, and there is no "change email" or "reset password" screen. `npm run setup:admin` changes only a local copy, not the live Cloudflare site.
-
-- **New project:** test on a separate copy with your email. Use the owner's email the first time you deploy the real site.
-- **Already live with your email:** a login change has to be built before handover. Do not erase the live database to get around this.
+> **Two warnings**
+>
+> - **Dashboard sign-in:** the live site cannot change the owner's email or password after the first login is created. For a new project, use the owner's email the first time you deploy the real site. If it is already live with yours, a login change must be built first. Do not erase the database to get around this.
+> - **Data key:** never change `DATA_ENCRYPTION_KEY`. Saved customer requests cannot be read without the original.
 
 ### Handover day
 
-1. Make a backup with `npm run cloudflare:backup`.
+1. Back up the site with `npm run cloudflare:backup`.
 2. Work through the table with the owner present.
-3. Archive your test requests in `/admin`.
-4. Send one request from the public site. Check that it appears in `/admin`, and that the alert arrives if alerts are set up.
-5. Let the owner do Part 2 while you watch.
-6. After the owner confirms their access, remove yours, or agree in writing what you keep. Replace any key you no longer need to know, except the data key.
-
-### Reusing this for another store
-
-Change the domain and Worker name in `cloudflare.config.ts`, and the Worker name in `scripts/backup-cloudflare.ts`. Replace the store details in `data/`, `lib/seo.ts`, the footer, and the contact and privacy pages. Use new keys and your own photos and branding. Follow the [deployment guide](CLOUDFLARE-LAUNCH.md) to publish.
+3. Archive your test requests, then send one new request and check that the owner gets it.
+4. *(Shopify)* Place one small real order and refund it.
+5. Let the owner try Part 2 while you watch.
+6. Once their access works, remove yours or agree in writing what you keep.
 
 ## Part 2: For the owner
 
 ### How your site works
 
 1. A customer browses products and sends a request.
-2. The request is saved in your private workspace.
-3. You contact the customer and agree on the work and price.
-4. If you want online payment, you create a payment link and send it to them.
-5. Stripe takes the payment and sends the money to the bank account set up in Stripe.
+2. The site saves it and emails you.
+3. You sign in, contact the customer, and agree on the work and price.
 
-The site never charges anyone by itself, and an appointment is not booked until you confirm it.
+An appointment is not booked until you confirm it.
+
+**What Shopify will add:** customers will be able to order and pay online. You will manage prices, stock, orders and refunds in Shopify. Quote and design requests will stay in your dashboard.
 
 ### Everyday tasks
 
@@ -62,37 +51,29 @@ Go to your website address followed by `/admin` and sign in.
 | I want to | Do this |
 | --- | --- |
 | See new requests | Open **Inquiries** and select a name |
-| Track a job | Change **Project status**: new, contacted, in progress, completed or archived |
-| Hide a product | Open **Products**, find it, and choose **Hide product**. **Publish product** brings it back. |
-| Ask for a payment | Open the request, enter the agreed amount and description, choose **Prepare payment request**, then **Copy link** and send it yourself |
-| Cancel a payment link | Choose **Revoke unused link** before the customer starts paying |
-| Check a payment or give a refund | Sign in to Stripe |
-| Change text, prices or photos | Ask whoever maintains the site |
+| Track a job | Change **Project status** |
+| Hide or show a product | Open **Products**, then choose **Hide product** or **Publish product** |
+| Change text or photos | Ask whoever maintains the site |
 
 Try it once: send yourself a request from the public site, find it in **Inquiries**, then archive it.
 
 ### Your accounts
 
-| Account | What it does |
+| Account | What it is for |
 | --- | --- |
-| Website `/admin` | Requests, products and payment links |
-| Cloudflare | Keeps the site online and forwards your domain email |
+| Website `/admin` | Requests and which products show |
+| Cloudflare | Keeps the site online and forwards your email |
 | Domain registrar | Keeps your web address. **If it is not renewed, the site and email stop.** |
-| Stripe | Card payments, refunds and payouts |
 | GitHub | Stores the website's code |
+| Shopify, once live | Prices, stock, orders, payments and refunds |
 
-### Stay safe
-
-- Use a different password for each account and turn on two-step sign-in for Cloudflare, Stripe, GitHub and your email.
-- Keep the private keys in your password manager. Nobody needs them by email or chat.
-- Send a payment link only to the customer it is for.
-- Ask your maintainer how often backups are made. They are not scheduled automatically in the Cloudflare setup.
+Use a different password for each one and turn on two-step sign-in where it is offered. Nobody needs your passwords or private keys by email or chat.
 
 ### If something goes wrong
 
 | Problem | First step |
 | --- | --- |
 | No alert email | Check `/admin`. Requests are saved there even if the email fails. |
-| Payment looks unpaid | Check Stripe before asking the customer to pay again |
 | Cannot sign in | Contact your maintainer. There is no reset button yet. |
 | Site is down | Check that the domain is renewed, then contact your maintainer |
+| Worried about losing data | Ask your maintainer when the last backup was made. They are not scheduled automatically. |

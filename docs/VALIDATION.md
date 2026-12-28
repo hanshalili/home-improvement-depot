@@ -85,3 +85,9 @@ Real Stripe sandbox verification is now complete: USD 1.00 hosted Checkout, actu
 ## Free Cloudflare migration
 
 107 backend checks passed, including actual workerd SQLite and Stripe WebCrypto regressions. Typecheck/lint passed.26 Cloudflare desktop/phone checks passed with2 intentional device skips. Production build and non-provisioning dry run passed; compressed Worker approximately 469KiB. A real USD 1 sandbox Checkout through the Cloudflare app completed. A locally signed replay of its provider event returned 200 and saved paid status after correcting asynchronous WebCrypto verification; paid-quote reuse returned409. Actual Cloudflare account deployment, HTTPS, ingress behavior, email forwarding and cloud PITR rehearsal remain pending. See CLOUDFLARE-LAUNCH.md.
+
+## Native free staff alerts — 2026-12-28
+
+Cloudflare native staff alerts were deployed on the existing Free plan. The original queued synthetic notice and a new synthetic general inquiry were accepted in one attempt each; repeating the inquiry idempotency key created no second inquiry. Gmail confirmed both inbox receipts. The new alert contained only reference/type/admin URL; customer name, email and project message were absent, and sender authentication passed. Owner operations reported configured=true, status=ok, queued=0, inFlight=0, stalled=0 and deadLetter=0.
+
+No live Stripe account is connected yet. The store owner must complete activation and supply live credentials through the vault; payments remain in test mode.

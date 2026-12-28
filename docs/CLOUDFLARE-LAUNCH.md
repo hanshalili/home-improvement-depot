@@ -20,9 +20,9 @@ Stripe uses the connected Green Key & Company sandbox. A USD 1 sandbox payment f
 
 Live verification found that raw JSON hashes incorrectly rejected equivalent signed webhook retries. Deduplication now checks authenticated event ID, event type and associated Checkout resource. Raw hashes remain for audit. Retries cannot repeat the confirmation or substitute another resource. Tests cover changed serialization/delivery counters, invalid signatures, reused IDs and exactly one confirmation.
 
-Real charges remain disabled: STRIPE_MODE=test and PAYMENTS_LIVE_APPROVED=false. Before accepting customer money, the store owner must connect and verify the correct live merchant account and supply live keys plus a live webhook secret. Do not use the sandbox merchant as the store's live identity.
+Real charges remain disabled: STRIPE_MODE=test and PAYMENTS_LIVE_APPROVED=false. These values are private runtime bindings so switching modes needs no client-side key or source change. Before accepting customer money, the store owner must connect and verify the correct live merchant account and supply live keys plus a live webhook secret. Do not use the sandbox merchant as the store's live identity.
 
-Owner inquiries work in the dashboard. Staff notification emails remain queued until an outbound sending provider is configured; receiving-domain forwarding does not send application alerts.
+Owner inquiries work in the dashboard. Staff alerts now use the native Cloudflare email binding on the Free plan, restricted by the application to the existing verified staff recipient in a private runtime secret. Messages contain the inquiry reference/type and protected admin link, not customer contact or project details. Existing queued alerts and a new synthetic inquiry were accepted on their first attempts; Gmail inbox receipt and sender authentication passed. The queue reports healthy with no pending/stalled/dead-letter alerts. Bounded retries remain; native provider timeouts can cause duplicate alerts, so exactly-once inbox delivery is not promised.
 
 ## Recovery and private configuration
 
@@ -43,3 +43,5 @@ Runtime secrets are in the ignored private `.local/launch/cloudflare-secrets.jso
 References: [DO pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/), [recovery](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/#pitr-point-in-time-recovery-api), and [email routing](https://developers.cloudflare.com/email-service/routing/).
 
 Current validation: 140/140 public pages and 110/110 backend tests passed; typecheck/lint passed. Stripe reports zero pending webhook deliveries. The saved owner credentials matched the password hash in the recovered cloud snapshot without making another network request. The deployed source and operating instructions are maintained in this repository.
+
+Staff-alert update: 116 backend tests passed before the final legacy sender-format compatibility regression. See VALIDATION.md for the final count and live receipt evidence. Hosting remains on the Free plan; no paid subscription was added.
