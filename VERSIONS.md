@@ -8,7 +8,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-2-test-shop](https://github.com/hanshalili/home-improvement-depot/tree/version-2-test-shop) | Adds search, filters, faster photos, and a test shop with a cart, accounts, and a discount for each customer |
 | [version-3-black-redesign](https://github.com/hanshalili/home-improvement-depot/tree/version-3-black-redesign) | New header with search, cart and product menus, and a black design with full-screen photos |
 | [version-4-store-colors](https://github.com/hanshalili/home-improvement-depot/tree/version-4-store-colors) | The same new design in the store's own colors: green, peach, rust, and ivory |
-| [version-5-live-site](https://github.com/hanshalili/home-improvement-depot/tree/version-5-live-site) | The website customers see at thehomeimprovementdepot.com since December 28, 2026. Same as version 1, plus a form to change the dashboard sign-in |
+| [version-5-live-site](https://github.com/hanshalili/home-improvement-depot/tree/version-5-live-site) | The website customers saw at thehomeimprovementdepot.com before version 13. Same as version 1, plus a form to change the dashboard sign-in |
 | [version-6-cart-and-quotes](https://github.com/hanshalili/home-improvement-depot/tree/version-6-cart-and-quotes) | Add to cart on every product, a cart that opens on any page, quote requests, stock status, discount levels, and one price list spreadsheet |
 | [version-7-shop-pages](https://github.com/hanshalili/home-improvement-depot/tree/version-7-shop-pages) | Product list with filters for color, size and stock, a list or grid view, simpler product pages, and only the real sizes from our own data |
 | [version-8-clear-header](https://github.com/hanshalili/home-improvement-depot/tree/version-8-clear-header) | The header is clear over the first photo and fills in as you scroll |
@@ -16,7 +16,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-10-logo-and-photo-boxes](https://github.com/hanshalili/home-improvement-depot/tree/version-10-logo-and-photo-boxes) | A larger logo whose H always stays green, collections as sharp-cornered photo boxes with the big heading, and a preview that always shows matching pages and styling in Safari |
 | [version-11-size-picker](https://github.com/hanshalili/home-improvement-depot/tree/version-11-size-picker) | A size picker on every product page: buttons for listed sizes, or boxes for the size a customer needs, carried into the cart and quote |
 | [version-12-cabinet-kinds](https://github.com/hanshalili/home-improvement-depot/tree/version-12-cabinet-kinds) | Cabinets with many sizes are chosen by type and kind first, then width and height, and price lists can hold the codes vendors use |
-| [version-13-ready-to-launch](https://github.com/hanshalili/home-improvement-depot/tree/version-13-ready-to-launch) | One calm headline style, sharper photos and matching boxes on every page, full sizes in the cart and quote, and a launch setup for quote requests with no samples |
+| [version-13-ready-to-launch](https://github.com/hanshalili/home-improvement-depot/tree/version-13-ready-to-launch) | **Live since December 28, 2026.** One calm headline style, sharper photos and matching boxes on every page, full sizes in the cart and quote, and a launch setup for quote requests with no samples |
 
 ## Pictures
 
