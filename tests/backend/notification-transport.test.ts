@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { after, beforeEach, test } from "node:test";
+import { randomBytes, randomUUID } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { closeDatabases, getDatabase } from "../../lib/server/db";
+import { saveInquiry } from "../../lib/server/inquiries";
+import { processNotificationOutbox } from "../../lib/server/outbox";
+import { getOperationsSnapshot } from "../../lib/server/operations";
+import { notificationConfiguration, notificationsConfigured, runWithNotificationEnvironment, sendStaffAlert, type NotificationEnvironment, type StaffEmail } from "../../lib/server/notification-transport";
+
+const directory = mkdtempSync(join(tmpdir(), "hid-email-"));
+let fixture = 0;
+beforeEach(() => {
+  closeDatabases();
+  process.env.DATABASE_PATH = join(directory, `${++fixture}.db`);
+  process.env.DATA_ENCRYPTION_KEY = randomBytes(32).toString("hex");
+  process.env.CATALOG_PATH = join(directory, "catalog.json");
+  process.env.APP_ORIGIN = "http://127.0.0.1:3000";
+  writeFileSync(process.env.CATALOG_PATH, JSON.stringify({products:[],categories:[]}));
+});
+after(() => {closeDatabases();rmSync(directory,{recursive:true,force:true});});
+
+function environment(send: (message:StaffEmail)=>Promise<unknown> = async()=>({messageId:"synthetic"})): NotificationEnvironment {
+  return {NOTIFICATION_PROVIDER:"cloudflare",NOTIFICATION_FROM:"alerts@example.test",NOTIFICATION_EMAIL:"verified@example.test",APP_ORIGIN:"https://store.example.test",EMAIL:{send}};
+}
+function inquiry() {
+  return saveInquiry({name:"PRIVATE CUSTOMER NAME",email:"private-customer@example.test",message:"Private customer project information.",type:"quote",productIds:[],consent:true},randomUUID());
+}
+
+test("Cloudflare requires an actual binding, valid sender/recipient/origin, and never silently uses Resend", async()=>{
+  for(const config of [{...environment(),EMAIL:undefined},{...environment(),NOTIFICATION_EMAIL:"bad\r\nInjected: value"},{...environment(),NOTIFICATION_FROM:"missing"},{...environment(),APP_ORIGIN:"https://store.example.test/unsafe"},{...environment(),NOTIFICATION_PROVIDER:"unknown"}]){
+    assert.equal(notificationsConfigured(config),false);
+  }
+  const saved=inquiry();
+  await runWithNotificationEnvironment({...environment(),EMAIL:undefined},async()=>{
+    const result=await processNotificationOutbox();
+    assert.equal(result.configured,false);
+    assert.equal(getOperationsSnapshot().emailConfigured,false);
+  });
+  assert.equal(getDatabase().prepare("SELECT attempts FROM notification_outbox WHERE inquiry_id=?").get(saved.id)?.attempts,0);
+});
+
+test("Cloudflare staff alerts omit customer data and mark provider acceptance using existing leases",async()=>{
+  const saved=inquiry();const messages:StaffEmail[]=[];
+  const env=environment(async(message)=>{messages.push(message);return {messageId:"accepted"};});
+  await runWithNotificationEnvironment(env,async()=>{
+    const result=await processNotificationOutbox({now:()=>Date.now()+1000});
+    assert.equal(result.sent,1);assert.equal(result.configured,true);
+    assert.equal(getOperationsSnapshot().emailConfigured,true);
+    assert.equal((await processNotificationOutbox()).sent,0);
+  });
+  assert.equal(messages.length,1);
+  assert.equal(messages[0].to,env.NOTIFICATION_EMAIL);
+  assert.ok(messages[0].text.includes(saved.reference));
+  assert.ok(messages[0].text.includes("https://store.example.test/admin"));
+  assert.doesNotMatch(JSON.stringify(messages),/PRIVATE CUSTOMER|private-customer|Private customer project/);
+  assert.equal(messages[0].headers["Message-ID"],undefined,"Cloudflare owns this header; overriding it rejects delivery");
+  assert.ok(messages[0].headers["X-Notification-ID"]);
+});
+
+test("native provider failures preserve bounded retries and only allowlisted diagnostic codes",async()=>{
+  const saved=inquiry();let now=Date.now()+1000;const ids:string[]=[];
+  const env=environment(async(message)=>{ids.push(message.headers["X-Notification-ID"]);throw Object.assign(new Error("private-recipient@example.test token=secret"),{code:"E_RECIPIENT_NOT_ALLOWED"});});
+  await runWithNotificationEnvironment(env,async()=>{
+    for(let attempt=1;attempt<=5;attempt++){
+      assert.equal((await processNotificationOutbox({now:()=>now})).failed,1);
+      const row=getDatabase().prepare("SELECT next_attempt_at,last_error,state FROM notification_outbox WHERE inquiry_id=?").get(saved.id)!;
+      assert.match(String(row.last_error),/E_RECIPIENT_NOT_ALLOWED/);
+      assert.doesNotMatch(String(row.last_error),/private-recipient|token=secret/);
+      now=Number(row.next_attempt_at)+1;
+      if(attempt===5)assert.equal(row.state,"dead-letter");
+    }
+    assert.equal((await processNotificationOutbox({now:()=>now})).failed,0);
+  });
+  assert.equal(new Set(ids).size,1);
+});
+
+test("Resend Node adapter keeps provider idempotency while minimizing alert contents",async()=>{
+  const env:NotificationEnvironment={NOTIFICATION_FROM:"alerts@example.test",NOTIFICATION_EMAIL:"verified@example.test",APP_ORIGIN:"http://127.0.0.1:3000",RESEND_API_KEY:"synthetic-not-real"};
+  let calls=0;
+  await runWithNotificationEnvironment(env,()=>sendStaffAlert({id:"stable-id",reference:"HID-SYNTHETIC",type:"appointment"},async(_url,options)=>{
+    calls++;assert.equal(new Headers(options?.headers).get("Idempotency-Key"),"stable-id");
+    const data=JSON.parse(String(options?.body));assert.deepEqual(data.to,[env.NOTIFICATION_EMAIL]);assert.ok(data.text.includes("/admin"));
+    return new Response("{}",{status:200});
+  }));
+  assert.equal(calls,1);
+});
+
+test("concurrent native email contexts cannot cross-wire private recipients",async()=>{
+  const seen:string[]=[];
+  await Promise.all(["first","second"].map((name)=>runWithNotificationEnvironment({...environment(async(message)=>{await Promise.resolve();seen.push(message.to);}),NOTIFICATION_EMAIL:`${name}@example.test`},async()=>{
+    await Promise.resolve();assert.equal(notificationConfiguration().environment.NOTIFICATION_EMAIL,`${name}@example.test`);
+    await sendStaffAlert({id:name,reference:"HID-SYNTHETIC",type:"quote"});
+  })));
+  assert.deepEqual(seen.sort(),["first@example.test","second@example.test"]);
+});
+
+test("Resend preserves a single safe display-name sender while Cloudflare stays bare-mailbox only",async()=>{
+  const env:NotificationEnvironment={NOTIFICATION_PROVIDER:"resend",NOTIFICATION_EMAIL:"verified@example.test",APP_ORIGIN:"https://store.example.test",RESEND_API_KEY:"synthetic-only"};
+  for(const sender of ["Home Improvement Depot <alerts@example.test>",'"Home Improvement Depot, Inc." <alerts@example.test>']){
+    assert.equal(notificationsConfigured({...env,NOTIFICATION_FROM:sender}),true);
+    assert.equal(notificationsConfigured({...environment(),NOTIFICATION_FROM:sender}),false);
+    await runWithNotificationEnvironment({...env,NOTIFICATION_FROM:sender},()=>sendStaffAlert({id:"single-sender",reference:"HID-SYNTHETIC",type:"quote"},async(_url,options)=>{
+      assert.equal(JSON.parse(String(options?.body)).from,sender);
+      return new Response("{}",{status:200});
+    }));
+  }
+  for(const sender of ["Store <alerts@example.test>\r\nBcc: outsider@example.test","Store\nName <alerts@example.test>","alerts@example.test\n","alerts@example.test\r\n","Store <alerts@example.test>, Other <other@example.test>","Store, Other <alerts@example.test>","Group: alerts@example.test;",'"" <alerts@example.test>',"Store <alerts@example.test> trailing", "<alerts@example.test>"]){
+    assert.equal(notificationsConfigured({...env,NOTIFICATION_FROM:sender}),false,sender);
+  }
+  assert.equal(notificationsConfigured({...env,NOTIFICATION_FROM:"Store <alerts@example.test>",NOTIFICATION_EMAIL:"Staff <verified@example.test>"}),false);
+});

@@ -5,6 +5,7 @@ import { bootstrapOwner } from "../lib/server/bootstrap-owner";
 import { runtimeConfiguration } from "../lib/server/runtime-config";
 import { processNotificationOutbox } from "../lib/server/outbox";
 import { MAX_NOTIFICATION_ATTEMPTS } from "../lib/server/notification-state";
+import { notificationsConfigured, runWithNotificationEnvironment, type CloudflareEmailBinding } from "../lib/server/notification-transport";
 
 interface Assets { fetch(request: Request): Promise<Response> }
 interface Environment {
@@ -17,6 +18,8 @@ interface Environment {
   RESEND_API_KEY?: string;
   NOTIFICATION_FROM?: string;
   NOTIFICATION_EMAIL?: string;
+  NOTIFICATION_PROVIDER?: string;
+  EMAIL?: CloudflareEmailBinding;
   [name: string]: unknown;
 }
 interface StoreStub { fetch(request: Request): Promise<Response> }
@@ -34,19 +37,19 @@ interface StoreState {
 }
 
 /** Keep continuation/pull callbacks in the same object's database context. */
-function scopedResponse(response: Response, database: Database): Response {
+function scopedResponse(response: Response, database: Database, environment: Environment): Response {
   if (!response.body) return response;
   const reader = response.body.getReader();
   const body = new ReadableStream<Uint8Array>({
     pull(controller) {
-      return runWithDatabase(database, async () => {
+      return runWithNotificationEnvironment(environment, () => runWithDatabase(database, async () => {
         try {
           const next = await reader.read();
           if (next.done) controller.close(); else controller.enqueue(next.value);
         } catch (error) { controller.error(error); }
-      });
+      }));
     },
-    cancel(reason) { return runWithDatabase(database, () => reader.cancel(reason)); },
+    cancel(reason) { return runWithNotificationEnvironment(environment, () => runWithDatabase(database, () => reader.cancel(reason))); },
   });
   return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
 }
@@ -78,7 +81,7 @@ export class Store {
   }
 
   private async scheduleNotifications(): Promise<void> {
-    const configured = Boolean(this.environment.RESEND_API_KEY && this.environment.NOTIFICATION_FROM && this.environment.NOTIFICATION_EMAIL);
+    const configured = notificationsConfigured(this.environment);
     const row = this.database.prepare(`SELECT MIN(
       CASE WHEN state='sending' THEN COALESCE(lease_expires_at,next_attempt_at) ELSE next_attempt_at END
       ) AS due FROM notification_outbox
@@ -95,28 +98,28 @@ export class Store {
   }
 
   async fetch(request: Request): Promise<Response> {
-    return runWithDatabase(this.database, async () => {
+    return runWithNotificationEnvironment(this.environment, () => runWithDatabase(this.database, async () => {
       try {
         this.initialize();
         const context = { waitUntil: this.state.waitUntil.bind(this.state) };
         const response = await handler.fetch(request, this.environment, context);
         await this.scheduleNotifications();
-        return scopedResponse(response, this.database);
+        return scopedResponse(response, this.database, this.environment);
       } catch {
         // Log only a diagnostic message, never request bodies, tokens, or secrets.
         console.error("Cloudflare application request failed. Check runtime settings and persistent storage.");
         return Response.json({ message: "The service is temporarily unavailable. Please try again shortly." }, { status: 503, headers: { "Cache-Control": "no-store" } });
       }
-    });
+    }));
   }
 
   async alarm(): Promise<void> {
-    return runWithDatabase(this.database, async () => {
+    return runWithNotificationEnvironment(this.environment, () => runWithDatabase(this.database, async () => {
       this.initialize();
       const result = await processNotificationOutbox({ batchSize: 10 });
       if (result.attentionRequired) console.warn("Staff notification queue requires owner review.");
       await this.scheduleNotifications();
-    });
+    }));
   }
 }
 
