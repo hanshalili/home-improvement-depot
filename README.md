@@ -45,7 +45,7 @@ A website for a home improvement showroom in El Centro, California. Customers br
 
 ## Built with
 
-Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 117 automated backend tests.
+Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 121 automated backend tests.
 
 ## Run it yourself
 
@@ -67,6 +67,7 @@ To check the code, run `npm run typecheck`, `npm run lint`, and `npm test`.
 
 ## More detail
 
+- [How to hand the site over to its owner](docs/OWNER-HANDOVER.md)
 - [How the site is hosted, deployed, and backed up](docs/CLOUDFLARE-LAUNCH.md)
 - [How the backend works](docs/BACKEND.md)
 - [What was tested](docs/VALIDATION.md)
