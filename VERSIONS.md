@@ -4,10 +4,12 @@ Each finished step of the website is saved here under a plain name, so going bac
 
 | Version | What it is |
 | --- | --- |
-| [version-1-live-site](https://github.com/hanshalili/home-improvement-depot/tree/version-1-live-site) | The website customers see today at thehomeimprovementdepot.com |
+| [version-1-live-site](https://github.com/hanshalili/home-improvement-depot/tree/version-1-live-site) | The live website before the shop and the redesign |
 | [version-2-test-shop](https://github.com/hanshalili/home-improvement-depot/tree/version-2-test-shop) | Adds search, filters, faster photos, and a test shop with a cart, accounts, and a discount for each customer |
 | [version-3-black-redesign](https://github.com/hanshalili/home-improvement-depot/tree/version-3-black-redesign) | New header with search, cart and product menus, and a black design with full-screen photos |
 | [version-4-store-colors](https://github.com/hanshalili/home-improvement-depot/tree/version-4-store-colors) | The same new design in the store's own colors: green, peach, rust, and ivory |
+| [version-5-live-site](https://github.com/hanshalili/home-improvement-depot/tree/version-5-live-site) | The website customers see at thehomeimprovementdepot.com since December 28, 2026. Same as version 1, plus a form to change the dashboard sign-in |
+| [version-6-cart-and-quotes](https://github.com/hanshalili/home-improvement-depot/tree/version-6-cart-and-quotes) | Add to cart on every product, a cart that opens on any page, quote requests, stock status, discount levels, and one price list spreadsheet |
 
 ## Go back
 
