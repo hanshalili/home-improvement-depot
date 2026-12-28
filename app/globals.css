@@ -27,13 +27,11 @@ em{font-style:normal}
 
 /* Header */
 .site-header{position:fixed;inset:0 0 auto;z-index:100;padding-top:env(safe-area-inset-top);background:rgba(255,255,255,var(--solid,1));color:var(--green);border-bottom:1px solid rgba(39,56,37,calc(var(--solid,1)*.24));transition:color .25s}
-.site-header:before{content:'';position:absolute;inset:0 0 -30px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.56) 78%,transparent);opacity:0;transition:opacity .25s}
-.site-header.is-clear:before{opacity:1}
-/* The home page photo has its own tint, so its header needs no light. */
-body:has(.home-hero) .site-header:before{display:none}
-body:has(.home-hero) .is-clear :is(.product-nav>ul>li>a,.header-links){text-shadow:0 0 3px rgba(255,255,255,.75),0 0 8px rgba(255,255,255,.7),0 0 14px rgba(255,255,255,.5)}
+.is-clear .header-links,.is-clear .menu-toggle,.is-clear .product-nav>ul>li{color:#fff;text-shadow:0 0 2px rgba(0,0,0,.55),0 1px 4px rgba(0,0,0,.6),0 0 14px rgba(0,0,0,.6)}
+.is-clear .header-links :is(a,button),.is-clear .product-nav>ul>li>a{font-weight:600}
+.is-clear .header-links svg,.is-clear .menu-lines,.is-clear .menu-button svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .header-top{height:96px;padding-inline:var(--page-gutter);display:flex;align-items:center;gap:24px}
-/* Logo, menu and icons are green over photos too, so the photo needs no dark shadow, only a little light. */
+/* The logo stays green over photos. The menu and cart are white there, with a shadow on the words only. */
 .brand{display:flex;flex-shrink:0}
 .brand img{width:auto;height:84px}
 .header-search{flex:1;min-width:0;height:46px;display:flex;align-items:center;border:1px solid #8b9488;border-radius:12px;background:#fff;transition:background .25s,border-color .25s}
@@ -56,7 +54,8 @@ body:has(.home-hero) .is-clear :is(.product-nav>ul>li>a,.header-links){text-shad
 .menu-lines{display:flex;flex-direction:column;gap:7px}
 .menu-lines span{display:block;width:24px;height:1.5px;background:currentColor}
 .product-nav{height:54px;padding-inline:var(--page-gutter);background:var(--green);color:#fff;transition:background .25s,color .25s}
-.is-clear .product-nav{background:transparent;color:var(--green)}
+.is-clear .product-nav{background:transparent}
+.product-menu{text-shadow:none}
 .product-nav>ul{height:100%;display:flex;justify-content:space-between;gap:12px;list-style:none;margin:0;padding:0}
 .product-nav>ul>li{position:relative;display:flex;align-items:center}
 .product-nav>ul>li>a{display:flex;align-items:center;height:100%;font-size:14px;font-weight:500;white-space:nowrap}
@@ -118,7 +117,7 @@ button,select,input,textarea{border-radius:0}
 button{color:inherit}
 a,button{touch-action:manipulation}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--green);outline-offset:5px}
-.site-header:not(.is-clear) .product-nav>ul>li>:focus-visible,.home-hero :focus-visible,.photo-panel :focus-visible,.editorial-hero :focus-visible,.site-footer :focus-visible{outline-color:#fff}
+.product-nav>ul>li>:focus-visible,.is-clear .header-links :focus-visible,.home-hero :focus-visible,.photo-panel :focus-visible,.editorial-hero :focus-visible,.site-footer :focus-visible{outline-color:#fff}
 p{margin:0}
 svg{width:24px;height:24px;flex-shrink:0}
 .section{padding-inline:var(--page-gutter)}
