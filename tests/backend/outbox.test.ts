@@ -227,7 +227,7 @@ test("the v1 migration preserves records and recovers exhausted legacy notificat
   legacy.close();
   process.env.DATABASE_PATH = filename;
   const db = getDatabase();
-  assert.deepEqual(db.prepare("SELECT version FROM schema_migrations ORDER BY version").all().map((value)=>Number(value.version)),[1,2,3,4]);
+  assert.deepEqual(db.prepare("SELECT version FROM schema_migrations ORDER BY version").all().map((value)=>Number(value.version)),[1,2,3,4,5]);
   assert.equal(db.prepare("SELECT encrypted_payload FROM inquiries").get()?.encrypted_payload,"unchanged ciphertext");
   const migrated = db.prepare("SELECT * FROM notification_outbox").get();
   assert.equal(migrated?.state,"dead-letter");
@@ -249,5 +249,5 @@ test("concurrent processes initialize one fresh database without racing migratio
     child.on("exit",(code)=>code===0?resolve():reject(new Error(`Concurrent database startup failed: ${errors}`)));
   })));
   process.env.DATABASE_PATH = filename;
-  assert.equal(getDatabase().prepare("SELECT COUNT(*) AS count FROM schema_migrations").get()?.count,4);
+  assert.equal(getDatabase().prepare("SELECT COUNT(*) AS count FROM schema_migrations").get()?.count,5);
 });

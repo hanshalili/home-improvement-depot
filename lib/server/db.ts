@@ -86,7 +86,7 @@ export function initializeDatabase(db: Database): void {
   atomic(db, () => {
     db.exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)");
     const applied = db.prepare("SELECT version FROM schema_migrations ORDER BY version").all() as {version:number}[];
-    if (applied.some((row, index) => row.version !== index + 1) || (applied.at(-1)?.version || 0) > 4) {
+    if (applied.some((row, index) => row.version !== index + 1) || (applied.at(-1)?.version || 0) > 5) {
       throw new Error("The database schema version is not supported by this application.");
     }
     const version = applied.at(-1)?.version || 0;
@@ -192,6 +192,20 @@ export function initializeDatabase(db: Database): void {
       UPDATE payment_quotes SET checkout_started_at=COALESCE(checkout_claim_at,created_at)
         WHERE stripe_session_id IS NOT NULL OR checkout_claim IS NOT NULL;
       INSERT INTO schema_migrations(version,applied_at) VALUES (4,unixepoch()*1000);`);
+    if (version < 5) db.exec(`
+      CREATE TABLE customers (
+        id TEXT PRIMARY KEY,
+        email_hash TEXT NOT NULL UNIQUE,
+        encrypted_profile TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        discount_percent INTEGER NOT NULL DEFAULT 0 CHECK(discount_percent BETWEEN 0 AND 90),
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX customers_created_idx ON customers(created_at DESC);
+      CREATE TABLE customer_sessions (token_hash TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL);
+      CREATE INDEX customer_sessions_expiry_idx ON customer_sessions(expires_at);
+      INSERT INTO schema_migrations(version,applied_at) VALUES (5,unixepoch()*1000);`);
   });
   initialized.add(db);
 }

@@ -2,7 +2,7 @@ export function getSiteOrigin(): string {
   return new URL(process.env.SITE_URL || process.env.APP_ORIGIN || "http://127.0.0.1:3000").origin;
 }
 
-export const PRIVATE_PATHS = ['/admin', '/api', '/pay', '/quote'];
+export const PRIVATE_PATHS = ['/admin', '/api', '/pay', '/quote', '/shop', '/account', '/cart'];
 export function privatePath(path: string): boolean { return PRIVATE_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`)); }
 export function publicPath(path: string): string {
   const pathname = path.split(/[?#]/)[0];

@@ -7,15 +7,17 @@ import type { Owner } from "@/lib/server/auth";
 import type { InquiryDetails, InquiryPage, InquiryQuery, InquiryStatus } from "@/lib/server/inquiries";
 import styles from "./workspace.module.css";
 import OwnerPayments from "./owner-payments";
+import OwnerCustomers from "./owner-customers";
+import type { Customer } from "@/lib/server/customers";
 
 type ProductRow = { id: string; name: string; category: string; published: boolean };
-type WorkspaceProps = { owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean };
+type WorkspaceProps = { owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; customers: Customer[] | null };
 const statuses: InquiryStatus[] = ["new", "contacted", "in-progress", "completed", "archived"];
 const statusLabel = (value: string) => value.replaceAll("-", " ");
 
-export default function OwnerWorkspace({ owner, inquiryPage, products, emailConfigured }: WorkspaceProps) {
+export default function OwnerWorkspace({ owner, inquiryPage, products, emailConfigured, customers }: WorkspaceProps) {
   return owner && inquiryPage
-    ? <AuthenticatedWorkspace owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} />
+    ? <AuthenticatedWorkspace owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} customers={customers} />
     : <OwnerSignIn />;
 }
 
@@ -52,11 +54,11 @@ function OwnerSignIn() {
   </div>;
 }
 
-function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured }: { owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean }) {
+function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured, customers }: { owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean; customers: Customer[] | null }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  const [tab, setTab] = useState<"inquiries" | "products">("inquiries");
+  const [tab, setTab] = useState<"inquiries" | "products" | "customers">("inquiries");
   const [search, setSearch] = useState("");
   const [productSearch, setProductSearch] = useState("");
   const [filter, setFilter] = useState("all");
@@ -170,11 +172,12 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured 
       <div className={styles.tabs} role="tablist" aria-label="Owner workspace sections">
         <button role="tab" aria-selected={tab === "inquiries"} onClick={() => setTab("inquiries")}>Inquiries <span>{result.stats.total}</span></button>
         <button role="tab" aria-selected={tab === "products"} onClick={() => setTab("products")}>Products <span>{products.length}</span></button>
+        {customers && <button role="tab" aria-selected={tab === "customers"} onClick={() => setTab("customers")}>Customers <span>{customers.length}</span></button>}
       </div>
-      <div className={styles.filters}>
+      {tab !== "customers" && <div className={styles.filters}>
         <label className={styles.search}>Search<input aria-label={tab === "products" ? "Search products" : "Search inquiries"} value={tab === "products" ? productSearch : search} maxLength={200} onChange={(event) => { if (tab === "products") setProductSearch(event.target.value); else { changeQuery({ q: event.target.value, page: 1 }); } }} placeholder={tab === "products" ? "Name or collection" : "Name, email, or reference"} /></label>
         {tab === "inquiries" && <label className={styles.search}>Status<select aria-label="Filter inquiries by status" value={filter} onChange={(event) => { changeQuery({ status: event.target.value as InquiryStatus | "all", page: 1 }); }}><option value="all">All statuses</option>{statuses.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}</select></label>}
-      </div>
+      </div>}
     </div>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {notice && <p role="status" className={styles.success}>{notice}</p>}
@@ -223,7 +226,7 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured 
           </>}
         </section>
       </div>
-    </> : <section className={styles.panel} aria-label="Catalog visibility">
+    </> : tab === "customers" && customers ? <OwnerCustomers customers={customers} busy={busy} save={(id, discountPercent) => void action(`/api/admin/customers/${id}`, "PATCH", { discountPercent })} /> : <section className={styles.panel} aria-label="Catalog visibility">
       <div className={styles.productIntro}><h2>Keep the showroom current.</h2><p className={styles.muted}>Hide a product to remove it from public browsing and new quote requests. Existing inquiry details stay intact. Showing a product does not assert stock availability.</p></div>
       {!matchingProducts.length ? <p className={styles.empty}>No products match your search.</p> : <div className={styles.productTable}><table><thead><tr><th scope="col">Product</th><th scope="col">Collection</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody>{matchingProducts.map((product) => <tr key={product.id}><th scope="row">{product.name}</th><td>{product.category}</td><td><span className={styles.badge} data-status={product.published ? "new" : "archived"}>{product.published ? "Published" : "Hidden"}</span></td><td><button className={styles.visibility} aria-label={`${product.published ? "Hide" : "Publish"} ${product.name}`} disabled={Boolean(busy)} onClick={() => void action(`/api/admin/products/${encodeURIComponent(product.id)}`, "PATCH", { published: !product.published })}>{busy.endsWith(product.id) ? "Saving…" : product.published ? "Hide product" : "Publish product"}</button></td></tr>)}</tbody></table></div>}
     </section>}

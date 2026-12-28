@@ -5,14 +5,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { InquiryInput, Product } from '@/lib/types';
 import { ArrowIcon, CheckIcon, CloseIcon } from './icons';
-import { MAX_QUANTITY, useQuote } from './quote-provider';
+import { useQuote } from './quote-provider';
+import { QuantityField } from './quantity-field';
 import { ROOMS, TIMELINES } from '@/lib/project-options';
 
-function QuantityField({ name, value, onChange }: { name: string; value: number; onChange: (quantity: number) => void }) {
-  // While typing, the box may be empty; the saved quantity only changes on a valid number.
-  const [draft, setDraft] = useState<string | null>(null);
-  return <div className="quantity-field"><button type="button" aria-label={`Decrease quantity of ${name}`} disabled={value <= 1} onClick={() => onChange(value - 1)}>−</button><input type="number" inputMode="numeric" min={1} max={MAX_QUANTITY} aria-label={`Quantity of ${name}`} value={draft ?? value} onChange={(event) => { setDraft(event.target.value); const next = Number(event.target.value); if (Number.isInteger(next) && next >= 1 && next <= MAX_QUANTITY) onChange(next); }} onBlur={() => setDraft(null)}/><button type="button" aria-label={`Increase quantity of ${name}`} disabled={value >= MAX_QUANTITY} onClick={() => onChange(value + 1)}>+</button></div>;
-}
 export function InquiryForm({ products, defaultType = 'quote' }: { products: Product[]; defaultType?: InquiryInput['type'] }) {
   const { ids, quantities, setQuantity, remove, clear } = useQuote();
   const selected = products.filter((product) => ids.includes(product.id));

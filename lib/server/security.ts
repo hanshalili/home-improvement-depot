@@ -24,7 +24,7 @@ export function networkBucket(request: Request, scope: string): string | null {
   return digestIdentity(scope, `network:${address}`);
 }
 
-export function consumeRequestLimits(request: Request, scope: "inquiry" | "owner-login"): string {
+export function consumeRequestLimits(request: Request, scope: "inquiry" | "owner-login" | "customer-login" | "customer-signup"): string {
   const visitorBucket = requestBucket(request, scope);
   const network = networkBucket(request, scope);
   // Network budgets are deliberately higher than per-visitor budgets, so a shared
@@ -34,8 +34,8 @@ export function consumeRequestLimits(request: Request, scope: "inquiry" | "owner
   return visitorBucket;
 }
 
-export function loginAccountBucket(email: string): string {
-  return digestIdentity("owner-account", email.trim().toLowerCase());
+export function loginAccountBucket(email: string, kind: "owner" | "customer" = "owner"): string {
+  return digestIdentity(`${kind}-account`, email.trim().toLowerCase());
 }
 
 export function consumeRateLimit(bucket: string, maximum: number, windowMs: number, now = Date.now()): void {

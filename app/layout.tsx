@@ -8,6 +8,7 @@ import { getProduct, getCategory } from '@/lib/catalog';
 import { routeStructuredData, serializeStructuredData } from '@/lib/seo';
 import { measurementId } from '@/lib/analytics';
 import { AnalyticsConsentControl } from '@/components/analytics-consent';
+import { shopEnabled } from '@/lib/server/shop';
 import './globals.css';
 export const dynamic = 'force-dynamic';
 const baseMetadata: Metadata = {
@@ -31,5 +32,5 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const structured=routeStructuredData(path,getSiteOrigin(),product,category);
   const analyticsId=measurementId(process.env.GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
 
-  return <html lang="en" data-scroll-behavior="smooth"><body><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader/>{children}<SiteFooter/><AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth"><body><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader shop={shopEnabled()}/>{children}<SiteFooter/><AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></body></html>;
 }

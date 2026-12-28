@@ -4,6 +4,8 @@ import { getSessionOwner, SESSION_COOKIE } from "@/lib/server/auth";
 import { getVisibilityMap, readSourceCatalog } from "@/lib/server/catalog";
 import { queryInquiries } from "@/lib/server/inquiries";
 import { notificationsConfigured } from "@/lib/server/notification-transport";
+import { listCustomers } from "@/lib/server/customers";
+import { shopEnabled } from "@/lib/server/shop";
 import OwnerWorkspace from "./workspace";
 import styles from "./workspace.module.css";
 
@@ -14,6 +16,6 @@ export default async function AdminPage() {
   const catalog = owner ? readSourceCatalog() : null;
   const visibility = owner ? getVisibilityMap() : {};
   return <main id="main-content" className={styles.workspace}>
-    <OwnerWorkspace owner={owner} inquiryPage={owner ? queryInquiries() : null} products={catalog?.products.map((product) => ({id:product.id,name:product.name,category:product.categoryName,published:visibility[product.id] !== false})) || []} emailConfigured={notificationsConfigured()} />
+    <OwnerWorkspace owner={owner} customers={owner && shopEnabled() ? listCustomers() : null} inquiryPage={owner ? queryInquiries() : null} products={catalog?.products.map((product) => ({id:product.id,name:product.name,category:product.categoryName,published:visibility[product.id] !== false})) || []} emailConfigured={notificationsConfigured()} />
   </main>;
 }

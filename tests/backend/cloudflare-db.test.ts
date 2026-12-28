@@ -50,7 +50,7 @@ test("Durable Object initialization applies all four migrations once in one tran
   const database = createCloudflareDatabase(engine.api);
   runWithDatabase(database, () => {
     assert.equal(getDatabase(), database);
-    assert.deepEqual(database.prepare("SELECT version FROM schema_migrations ORDER BY version").all().map(row => row.version), [1, 2, 3, 4]);
+    assert.deepEqual(database.prepare("SELECT version FROM schema_migrations ORDER BY version").all().map(row => row.version), [1, 2, 3, 4, 5]);
     assert.ok(database.prepare("PRAGMA table_info(payment_quotes)").all().some(row => row.name === "checkout_parameters_encrypted"));
     assert.ok(database.prepare("PRAGMA table_info(notification_outbox)").all().some(row => row.name === "lease_token"));
   });
@@ -66,11 +66,11 @@ test("migration failure rolls back every schema change and a fresh attempt can r
   assert.equal(engine.raw.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table'").get()?.n, 0);
   engine.failWhen(undefined);
   const database = createCloudflareDatabase(engine.api);
-  assert.equal(database.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get()?.n, 4);
+  assert.equal(database.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get()?.n, 5);
 });
 
 test("unsupported or noncontiguous versions are rejected without modifying stored records", () => {
-  for (const versions of [[1, 3], [1, 2, 3, 4, 5]]) {
+  for (const versions of [[1, 3], [1, 2, 3, 4, 5, 6]]) {
     const engine = storage();
     engine.raw.exec("CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY,applied_at INTEGER NOT NULL)");
     for (const version of versions) engine.raw.prepare("INSERT INTO schema_migrations VALUES(?,0)").run(version);
