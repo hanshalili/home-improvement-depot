@@ -17,7 +17,7 @@ import { runWithNotificationEnvironment, type StaffEmail } from "../../lib/serve
 import { processNotificationOutbox } from "../../lib/server/outbox";
 import { currentPriceListCsv, parseCsv, priceListSummary, readPriceList, savePriceList } from "../../lib/server/price-list";
 import { readSourceCatalog } from "../../lib/server/catalog";
-import { getShopItems, shopEnabled } from "../../lib/server/shop";
+import { findShopItems, getShopItems, shopEnabled } from "../../lib/server/shop";
 import { GET as downloadList, PUT as uploadList } from "../../app/api/admin/price-list/route";
 import { DELETE as removeLevel, PUT as putLevel } from "../../app/api/admin/levels/route";
 import { POST as readCart } from "../../app/api/cart/route";
@@ -222,6 +222,24 @@ test("a quote is priced on the server, saved once, and cannot be bent by the bro
   await upload(edit(",400.00,", ",336.62,"));
   const trapped = await quote({ items, shownTotalCents: 0, website: "spam" });
   assert.equal((await trapped.json()).reference, "HID-RECEIVED");
+});
+
+test("a requested size reaches the quote without a price, and made-up ids are refused", async () => {
+  const plain = "cabinets-gray-shaker";
+  const id = `${plain}~w36-h34.5`;
+  assert.deepEqual(findShopItems([plain, id, id], 20).map((item) => [item.id, item.name, item.price]), [
+    [plain, "Gray Shaker", null], [id, 'Gray Shaker, requested size 36"W x 34-1/2"H', null],
+  ]);
+  // Wrong order, too fine, too large, repeated, unasked for, or for a product that has listed sizes.
+  for (const bad of [`${plain}~h34.5-w36`, `${plain}~w36.3`, `${plain}~w301`, `${plain}~w036`, `${plain}~w36-w36`, `${plain}~w-5`, `${plain}~l20`, `${plain}~`, `${id}~d1`, "hid-ws-b12~w36", "cabinets-white-shaker~w36", "flooring-a001-luxury-vinyl-plank~w9", "gone~w36"]) assert.deepEqual(findShopItems([bad]), [], bad);
+  // A sample price belongs to the product as listed, never to a size the store has not priced.
+  const priced = getShopItems().find((item) => item.price && !item.option && !item.size)!;
+  if (priced) assert.equal(findShopItems([`${priced.id}~${priced.category === "hardware" ? "l" : "w"}5`])[0].price, null);
+  const response = await quote({ items: { [id]: 2 }, shownTotalCents: 0 });
+  assert.equal(response.status, 201);
+  const saved = savedQuote((await response.json() as { reference: string }).reference);
+  assert.equal(saved.order!.lines[0].name, 'Gray Shaker, requested size 36"W x 34-1/2"H');
+  assert.equal(saved.items[0].quantity, 2);
 });
 
 test("the order team and the customer each get one email, and tests never reach a customer", async () => {

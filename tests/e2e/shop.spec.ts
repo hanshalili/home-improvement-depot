@@ -173,7 +173,7 @@ test("sizes can be found by width, height and depth, then chosen on the product 
   await expect(box).toContainText("$129.00");
   await box.getByRole("button", { name: "Choose a size" }).click();
   await page.getByRole("button", { name: "Tall", exact: true }).click();
-  await page.getByRole("radio", { name: /^Pantry Cabinet 18" x 84"/ }).check();
+  await page.getByRole("group", { name: "Height" }).getByRole("radio", { name: '84"' }).check();
   await expect(box).toContainText("$649.00");
   await expect(box).toContainText("Order only, usually 2 to 3 weeks");
   await expect(main).toContainText("HID-WS-PT1884");
@@ -183,6 +183,44 @@ test("sizes can be found by width, height and depth, then chosen on the product 
   await main.getByRole("link", { name: "Black Shaker", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Black Shaker");
   await expect(box).toContainText("Request price");
+  expect(await fits(page)).toBe(true);
+});
+
+test("a size is chosen like a color and stays with the product up to the cart", async ({ page }) => {
+  await page.goto("/products/cabinets-white-shaker");
+  const box = page.getByRole("complementary", { name: "Buy" });
+  const widths = page.getByRole("group", { name: "Width" });
+  await widths.getByRole("radio", { name: '36"' }).check();
+  await expect(box).toContainText("$369.00");
+  await expect(box).toContainText("This size, price and stock status are samples");
+  await expect(page.getByRole("main")).toContainText("HID-WS-B36");
+  await widths.getByRole("radio", { name: '12"' }).check();
+  await expect(box).toContainText("$189.00");
+  await page.getByRole("group", { name: "Width" }).getByRole("radio", { name: '15"' }).check();
+  await page.getByRole("group", { name: "Kind" }).getByRole("radio", { name: /^Drawer Base/ }).check();
+  await expect(box).toContainText("$319.00");
+  await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
+  await expect(page.getByRole("dialog")).toContainText('White Shaker Drawer Base Cabinet 15"');
+  expect(await fits(page)).toBe(true);
+});
+
+test("a product without listed sizes takes the size the customer needs", async ({ page }) => {
+  await page.goto("/products/cabinets-gray-shaker");
+  const add = page.getByRole("complementary", { name: "Buy" }).getByRole("button", { name: /^Add .* to cart$/ });
+  await page.getByLabel("Width").fill("36.3");
+  await expect(page.getByText("Use a number up to 300")).toBeVisible();
+  await expect(add).toBeDisabled();
+  await page.getByLabel("Width").fill("36");
+  await page.getByLabel("Height").fill("34.5");
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(results.violations.map(({ id }) => id)).toEqual([]);
+  await add.click();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer).toContainText('requested size 36"W x 34-1/2"H');
+  await drawer.getByRole("link", { name: /requested size/ }).click();
+  await expect(page.getByLabel("Height")).toHaveValue("34.5");
+  await page.goto("/cart");
+  await expect(page.getByRole("main")).toContainText('requested size 36"W x 34-1/2"H');
   expect(await fits(page)).toBe(true);
 });
 

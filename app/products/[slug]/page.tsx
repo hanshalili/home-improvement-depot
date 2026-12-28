@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getProduct, getProducts } from '@/lib/catalog';
 import { factsOf } from '@/lib/browse';
+import { readRequestedId } from '@/lib/requested-size';
 import { ProductView } from '@/components/product-view';
 import type { Finish } from '@/components/product-view';
 import type { Product } from '@/lib/types';
@@ -26,8 +27,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const { id, slug, name, description, images } = product;
   const items = (await visitorItems())?.filter((item) => item.productId === id) ?? null;
   const startSize = items?.find((item) => item.option && item.id === size)?.id;
+  const requested = typeof size === 'string' ? readRequestedId(size) : null;
   return <main id="main-content" className="page-main"><div className={`section ${styles.page}`}>
     <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/products">All products</Link><span>/</span><Link href={`/collections/${product.category}`}>{product.categoryName}</Link><span>/</span><span aria-current="page">{name}</span></nav>
-    <ProductView key={`${slug} ${startSize}`} product={{ id, slug, name, description, images }} facts={factsOf(product, items?.length === 1 ? items[0].size : null)} items={items} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} startSize={startSize}/>
+    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={factsOf(product, items?.length === 1 ? items[0].size : null)} items={items} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} startSize={startSize} startMeasures={requested?.productId === id ? requested.measures : undefined}/>
   </div></main>;
 }

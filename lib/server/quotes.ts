@@ -6,7 +6,7 @@ import { cartTotals } from "../shop";
 import type { Customer } from "./customers";
 import { ApiError } from "./errors";
 import { contactFields, storeRequest } from "./inquiries";
-import { getShopItems } from "./shop";
+import { findShopItems } from "./shop";
 
 const quantities = z.record(z.string().min(1).max(180), z.number().int().min(1).max(999))
   .refine((value) => Object.keys(value).length > 0, "Your cart is empty.")
@@ -27,7 +27,7 @@ export function requestQuote(input: unknown, idempotencyKey: string, customer: C
   const { items: chosen, shownTotalCents, website, receive, address, notes, name, email, phone } = parsed.data;
   const fingerprint = createHash("sha256").update(JSON.stringify([parsed.data, customer?.id ?? null])).digest("hex");
   return storeRequest(idempotencyKey, fingerprint, Boolean(website), () => {
-    const available = new Map(getShopItems(customer?.discountPercent).map((item) => [item.id, item]));
+    const available = new Map(findShopItems(Object.keys(chosen), customer?.discountPercent).map((item) => [item.id, item]));
     const lines = Object.entries(chosen).map(([id, quantity]) => {
       const item = available.get(id);
       if (!item) throw new ApiError(409, "A product in your cart is no longer available. Your cart has been updated, so please check it and send again.");

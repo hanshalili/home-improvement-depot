@@ -1,5 +1,6 @@
 import { priceFor } from "../shop";
 import type { ShopItem } from "../shop";
+import { measuresFor, readRequestedId, takesRequestedSize, withRequestedSize } from "../requested-size";
 import { readPublishedProducts } from "./catalog";
 import { ApiError } from "./errors";
 import { getPriceRows } from "./price-list";
@@ -32,5 +33,17 @@ export function getShopItems(discountPercent = 0): ShopItem[] {
         price: listCents ? priceFor(listCents, discountPercent) : null,
       };
     });
+  });
+}
+
+/** The products behind the ids in a cart. Ids the store cannot sell are left out. */
+export function findShopItems(ids: Iterable<string>, discountPercent = 0): ShopItem[] {
+  const items = new Map(getShopItems(discountPercent).map((item) => [item.id, item]));
+  return [...new Set(ids)].flatMap((id) => {
+    const requested = readRequestedId(id);
+    const item = items.get(requested?.productId ?? id);
+    if (!item || !requested) return item ?? [];
+    const allowed: string[] = measuresFor(item.category);
+    return takesRequestedSize(item) && Object.keys(requested.measures).every((name) => allowed.includes(name)) ? withRequestedSize(item, requested.measures) : [];
   });
 }

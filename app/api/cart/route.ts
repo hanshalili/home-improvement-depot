@@ -3,7 +3,7 @@ import { MAX_CART_LINES } from "@/lib/quote";
 import { customerOf } from "@/lib/server/customers";
 import { ApiError, errorResponse } from "@/lib/server/errors";
 import { assertSameOrigin, readJson } from "@/lib/server/security";
-import { getShopItems, requireShop } from "@/lib/server/shop";
+import { findShopItems, requireShop } from "@/lib/server/shop";
 
 const schema = z.object({ ids: z.array(z.string().max(180)).max(MAX_CART_LINES) }).strict();
 
@@ -15,9 +15,8 @@ export async function POST(request: Request) {
     const parsed = schema.safeParse(await readJson(request));
     if (!parsed.success) throw new ApiError(422, "This cart could not be read.");
     const customer = customerOf(request);
-    const ids = new Set(parsed.data.ids);
     return Response.json({
-      items: getShopItems(customer?.discountPercent).filter((item) => ids.has(item.id)),
+      items: findShopItems(parsed.data.ids, customer?.discountPercent),
       customer: customer && { name: customer.name, email: customer.email, discountPercent: customer.discountPercent, levelName: customer.levelName },
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) { return errorResponse(error); }

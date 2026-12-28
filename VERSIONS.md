@@ -14,6 +14,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-8-clear-header](https://github.com/hanshalili/home-improvement-depot/tree/version-8-clear-header) | The header is clear over the first photo and fills in as you scroll |
 | [version-9-collection-tiles](https://github.com/hanshalili/home-improvement-depot/tree/version-9-collection-tiles) | Home page collections as large photo tiles like the live site, the green H logo everywhere including the browser tab, and one set of brand colors |
 | [version-10-logo-and-photo-boxes](https://github.com/hanshalili/home-improvement-depot/tree/version-10-logo-and-photo-boxes) | A larger logo whose H always stays green, collections as sharp-cornered photo boxes with the big heading, and a preview that always shows matching pages and styling in Safari |
+| [version-11-size-picker](https://github.com/hanshalili/home-improvement-depot/tree/version-11-size-picker) | A size picker on every product page: buttons for listed sizes, or boxes for the size a customer needs, carried into the cart and quote |
 
 ## Pictures
 
@@ -87,6 +88,13 @@ A larger logo with the green H, and collections as square photo boxes.
 
 <img src="docs/versions/version-10-home-page.jpg" width="49%" alt="Version 10: Home page with the larger logo">
 <img src="docs/versions/version-10-collections.jpg" width="49%" alt="Version 10: Collections as square photo boxes">
+
+### Version 11
+
+Choose a listed size with one press, or enter the size you need. The cabinet sizes shown are samples.
+
+<img src="docs/versions/version-11-choose-a-size.jpg" width="49%" alt="Version 11: Size buttons on a sample cabinet">
+<img src="docs/versions/version-11-enter-a-size.jpg" width="49%" alt="Version 11: Entering a countertop size">
 
 ## Go back
 
