@@ -12,7 +12,7 @@ Build and test with your own email, then give the owner control of every account
 | --- | --- | --- |
 | Cloudflare (hosting, domain settings) | [Invite the owner](https://developers.cloudflare.com/fundamentals/manage-members/manage/) as Super Administrator. If the account holds your other projects, use a separate account for the owner. | The owner signs in with their own email |
 | Domain name | Confirm who it is registered to, who pays, and when it renews | The owner can renew it |
-| Dashboard sign-in (`/admin`) | See the warning below | The owner signs in and your login no longer works |
+| Dashboard sign-in (`/admin`) | Sign in, open **Change sign-in email or password** at the bottom of the page, enter the owner's email, and let the owner type the new password | The owner signs in on their own device and your old login no longer works |
 | Incoming email and alerts | Add the owner's inbox as a [destination address](https://developers.cloudflare.com/email-service/configuration/destination-addresses/) and have them click the verification link. Point the forwarding rule and `NOTIFICATION_EMAIL` to it, then [redeploy](CLOUDFLARE-LAUNCH.md). | A test email and a test request both reach the owner |
 | Store account *(Shopify)* | Add the owner as a user, then [change the store owner](https://help.shopify.com/en/manual/your-account/manage-orgs-and-stores/change-transfer-ownership). They enter their own business, tax and bank details. | Shopify shows the right owner and bank account |
 | Code (GitHub) | [Transfer the repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository), or agree that you will maintain it | You both know who maintains it |
@@ -20,7 +20,7 @@ Build and test with your own email, then give the owner control of every account
 
 > **Two warnings**
 >
-> - **Dashboard sign-in:** the live site cannot change the owner's email or password after the first login is created. For a new project, use the owner's email the first time you deploy the real site. If it is already live with yours, a login change must be built first. Do not erase the database to get around this.
+> - **Dashboard sign-in:** check the new email carefully. There is no password reset by email, so the owner should save the password in a password manager.
 > - **Data key:** never change `DATA_ENCRYPTION_KEY`. Saved customer requests cannot be read without the original.
 
 ### Handover day
@@ -53,6 +53,7 @@ Go to your website address followed by `/admin` and sign in.
 | See new requests | Open **Inquiries** and select a name |
 | Track a job | Change **Project status** |
 | Hide or show a product | Open **Products**, then choose **Hide product** or **Publish product** |
+| Change my sign-in email or password | Open **Change sign-in email or password** at the bottom of the page |
 | Change text or photos | Ask whoever maintains the site |
 
 Try it once: send yourself a request from the public site, find it in **Inquiries**, then archive it.
@@ -74,6 +75,6 @@ Use a different password for each one and turn on two-step sign-in where it is o
 | Problem | First step |
 | --- | --- |
 | No alert email | Check `/admin`. Requests are saved there even if the email fails. |
-| Cannot sign in | Contact your maintainer. There is no reset button yet. |
+| Cannot sign in | Check your password manager, then contact your maintainer. There is no password reset by email. |
 | Site is down | Check that the domain is renewed, then contact your maintainer |
 | Worried about losing data | Ask your maintainer when the last backup was made. They are not scheduled automatically. |

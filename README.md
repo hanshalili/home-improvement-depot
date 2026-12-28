@@ -43,7 +43,7 @@ A website for a home improvement showroom in El Centro, California. Customers br
 
 ## Built with
 
-Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 117 automated backend tests.
+Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 121 automated backend tests.
 
 ## Run it yourself
 
