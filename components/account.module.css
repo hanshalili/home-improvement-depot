@@ -1,0 +1,44 @@
+.menu{position:relative;display:flex}
+.panel{position:absolute;z-index:3;top:calc(100% + 26px);right:0;width:410px;max-height:calc(100dvh - 120px);overflow-y:auto;padding:26px 30px 30px;background:#fff;color:var(--ink);border:1px solid var(--green);border-radius:var(--radius-panel);box-shadow:0 18px 50px rgba(39,56,37,.18);animation:appear .18s var(--ease)}
+@keyframes appear{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}}
+.menu .panel a{display:inline;min-height:0;padding:0;font:inherit;letter-spacing:inherit;white-space:normal}
+.panel button.close{position:absolute;top:22px;right:18px;padding:0;justify-content:center}
+.panel .tabs{margin-right:44px}
+.panel h2{margin-right:44px}
+.tabs{display:flex;gap:26px;margin-bottom:26px;border-bottom:1px solid var(--border)}
+.tabs button,.menu .tabs button{min-height:46px;padding:0;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:500 19px/1.4 var(--font-sans);letter-spacing:-.02em}
+.tabs button[aria-pressed=true],.menu .tabs button[aria-pressed=true]{border-bottom-color:var(--green);color:var(--ink)}
+.forms h2,.sent h2{margin-bottom:18px;font-size:var(--panel-heading);outline:0}
+.panel h2{font-size:27px}
+.forms form>p{margin-bottom:20px;font-size:15px;line-height:1.7;color:var(--muted)}
+.forms form>button,.card>button{width:100%;margin-top:4px}
+.panel form>button{justify-content:space-between;padding:14px 24px;font:500 15px/1.4 var(--font-sans);color:#fff;background:var(--green)}
+.panel form>button:hover{background:var(--green-hover)}
+.input{position:relative}
+.input:has(.show) input{padding-right:84px}
+.input .show,.panel .input .show{position:absolute;inset:4px 4px 4px auto;min-width:64px;min-height:44px;padding:0 12px;justify-content:center;border:0;border-radius:8px;background:none;color:var(--ink);font:500 14px/1.4 var(--font-sans);text-decoration:underline;text-underline-offset:3px}
+.quiet,.panel .quiet{min-height:44px;margin-top:10px;padding:0;border:0;background:none;color:inherit;font:400 14.5px/1.6 var(--font-sans);text-decoration:underline;text-underline-offset:4px}
+.forms form>p.note,.note{margin:16px 0 0;font-size:13.5px;line-height:1.7;color:var(--muted)}
+.note a,.sent a{text-decoration:underline;text-underline-offset:3px}
+.sent p{margin-bottom:14px;font-size:15.5px;line-height:1.7;overflow-wrap:anywhere}
+.menu .panel a.soonButton,.sent a.soonButton{display:inline-flex;min-height:52px;margin-top:8px;padding:14px 24px;color:#fff;text-decoration:none}
+.testMail{margin:20px 0;padding:18px;border:2px dashed var(--error);border-radius:var(--radius);background:#fff}
+.testMail p{margin:0 0 10px;font-size:14px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+.testMail a{text-decoration:underline}
+.card{max-width:520px;padding:34px;border-radius:var(--radius-panel);background:var(--panel)}
+.card>p{margin-bottom:22px;font-size:16px;line-height:1.7}
+.settings{max-width:620px;margin-top:44px}
+.settings h2{margin-bottom:14px;font-size:var(--panel-heading)}
+.setting{border-bottom:1px solid var(--border)}
+.setting summary{display:flex;align-items:center;justify-content:space-between;min-height:58px;font-size:17px;cursor:pointer;list-style:none}
+.setting summary::-webkit-details-marker{display:none}
+.setting summary::after{content:"+";font-size:24px;font-weight:300}
+.setting[open] summary::after{content:"\2212"}
+.setting form{padding:8px 0 30px}
+.setting form>p{margin-bottom:18px;font-size:15px;line-height:1.7}
+.setting form>p[role=status]{margin:16px 0 0}
+.setting form>p[role=status]:empty{display:none}
+/* The words fit beside the icon on most phones. */
+@media(min-width:380px) and (max-width:1000px){.menu[data-words=true]>a>span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}}
+@media(max-width:700px){.card{padding:26px 22px}}

@@ -46,7 +46,7 @@ Current validation: 140/140 public pages and 110/110 backend tests passed; typec
 
 Staff-alert update: 116 backend tests passed before the final legacy sender-format compatibility regression. See VALIDATION.md for the final count and live receipt evidence. Hosting remains on the Free plan; no paid subscription was added.
 
-## Live since 2026-12-28: the shop with quote requests (version 13, updated to version 27 the same day, then version 3.7.0, then 3.19.1, then 3.20.0, then 3.21.0, now version 3.22.0)
+## Live since 2026-12-28: the shop with quote requests (version 13, updated to version 27 the same day, then version 3.7.0, then 3.19.1, then 3.20.0, then 3.21.0, then 3.22.0, then 3.23.0, now version 3.24.0)
 
 Customers fill a cart and send it as a quote request. There is no online payment. `SHOP_MODE` in `cloudflare.config.ts` is set to `quotes`, which keeps sample prices, sample stock and customer accounts off. Unconfirmed vendor sizes were never added to the code or the live database.
 
@@ -57,6 +57,15 @@ Do not use Cloudflare's own rollback button to reach a version before 13, and do
 Customers see their confirmation and reference number on the page. They do not get an email, because the free Cloudflare email plan only reaches the store's own verified address.
 
 **To switch on customer confirmation emails:** turn on the Cloudflare Workers paid plan, check that `CUSTOMER_EMAIL_ADDRESS` is the address customers should reply to, set `CUSTOMER_EMAILS` to `"true"` in `cloudflare.config.ts`, then publish and send one test request to an address outside the store.
+
+**To open customer accounts (Sign in and Register):** they stay hidden until all of this is done. Customer emails come first, because an account only exists after its owner opens an emailed link.
+
+1. Turn on customer emails as above.
+2. In Cloudflare, create a free Turnstile widget for `thehomeimprovementdepot.com`, in "Managed" mode. It gives a site key, which is public, and a secret key, which is not. The secret goes into the Worker's secrets as `TURNSTILE_SECRET_KEY`, never into this repository.
+3. In `cloudflare.config.ts` set `TURNSTILE_SITE_KEY` to the site key, add `TURNSTILE_SECRET_KEY: bindings.secret()`, and set `CUSTOMER_ACCOUNTS` to `"true"`.
+4. Publish, then register once with an address outside the store and open the emailed link.
+
+To close accounts again, set `CUSTOMER_ACCOUNTS` to `"false"` and publish. Nothing is deleted. How accounts are protected: `docs/BACKEND.md`.
 
 ## Publishing without a "page couldn't load" moment
 

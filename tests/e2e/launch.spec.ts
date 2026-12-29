@@ -85,11 +85,11 @@ test("a customer fills a cart and sends a quote request that the store can read"
 
 test("no page shows a sample, a price or an account, and every page passes the accessibility check", async ({ page }) => {
   test.setTimeout(120_000);
-  expect((await page.goto("/account"))!.status()).toBe(404);
+  expect((await page.goto("/account/confirm"))!.status()).toBe(404);
   for (const path of ["/", "/products", "/search?q=sink", "/collections/cabinets", "/collections/countertops", "/collections/flooring", "/collections/hardware", "/collections/fixtures", "/collections/outdoor-living", "/products/cabinets-white-shaker", "/design-services", "/about", "/contact", "/quote", "/cart", "/privacy"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator("body")).not.toContainText(/samples? (price|for testing)|\$\d|In stock|Sign in/);
+    await expect(page.locator("body")).not.toContainText(/samples? (price|for testing)|\$\d|In stock|Create account|Forgot your password/);
     expect(await page.evaluate(fits, page.viewportSize()!.width), `${path} fits the screen`).toBe(true);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(violations.map(({ id, nodes }) => ({ path, id, target: nodes[0].target }))).toEqual([]);
@@ -132,4 +132,29 @@ test("the store renames a product in the dashboard, customers see it, and the or
   await page.goto("/products/cabinets-gray-shaker");
   await expect(page.getByRole("heading", { level: 1, name: "Gray Shaker" })).toBeVisible();
   await owner.context().close();
+});
+
+test("Sign in says accounts are coming soon, with no form to fill in", async ({ page }) => {
+  await page.goto("/products");
+  const link = page.getByRole("banner").getByRole("link", { name: "Sign in" });
+  if (page.viewportSize()!.width > 1000) {
+    await link.click();
+    const panel = page.getByRole("dialog", { name: "Your account" });
+    await expect(panel.getByRole("heading", { name: "Accounts are coming soon" })).toBeFocused();
+    await expect(panel.getByRole("textbox")).toHaveCount(0);
+    // The panel fades in, and a half-faded letter is not what customers read.
+    await panel.evaluate((shown) => Promise.all(shown.getAnimations().map((animation) => animation.finished)));
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    expect((await page.getByRole("search").boundingBox())!.width).toBeLessThanOrEqual(400);
+  } else await link.click();
+  await page.goto("/account");
+  await expect(page.getByRole("main").getByRole("heading", { name: "Accounts are coming soon" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("textbox")).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(fits, page.viewportSize()!.width)).toBe(true);
+  for (const path of ["/api/account/signup", "/api/account/login", "/api/account/password-reset"]) expect((await page.request.post(path, { data: {}, headers: { Origin: new URL(page.url()).origin } })).status()).toBe(404);
+  await page.getByRole("main").getByRole("link", { name: "Shop all products" }).click();
+  await expect(page).toHaveURL(/\/products$/);
 });

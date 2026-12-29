@@ -20,6 +20,8 @@ export default defineConfig((context) => ({
       SITE_URL: bindings.secret(),
       // Customers fill a cart and ask for a quote. Remove this line to go back to the simple saved list.
       SHOP_MODE: bindings.text("quotes"),
+      // Shows the Español switch. Hans asked for it on 2026-12-29; a Spanish speaker at the store has not read the wording yet.
+      SITE_SPANISH: bindings.text("true"),
       DOMAIN_VERIFIED: bindings.secret(),
       INDEX_SITE: bindings.secret(),
       GA_MEASUREMENT_ID: bindings.secret(),
@@ -43,6 +45,10 @@ export default defineConfig((context) => ({
       NOTIFICATION_EMAIL: bindings.secret(),
       // Set to "true" only after the Cloudflare paid plan is on; the free plan cannot email customers.
       CUSTOMER_EMAILS: bindings.text("false"),
+      // Customer accounts stay hidden until this is "true", CUSTOMER_EMAILS is "true" and both Turnstile keys exist.
+      // Steps: docs/CLOUDFLARE-LAUNCH.md. Then also add TURNSTILE_SECRET_KEY: bindings.secret() here.
+      CUSTOMER_ACCOUNTS: bindings.text("false"),
+      TURNSTILE_SITE_KEY: bindings.text(""),
       CUSTOMER_EMAIL_ADDRESS: bindings.text("hello@thehomeimprovementdepot.com"),
     },
   },
