@@ -42,6 +42,7 @@ test("the owner adds a second step, uses a backup code, forgets the password and
   try {
     await password(page, email, original);
     await expect(welcome).toBeVisible();
+    await page.getByRole("tab", { name: "Sign-in & people" }).click();
     await page.getByText("Second sign-in step: off").click();
     const card = page.locator("details", { has: page.locator("summary", { hasText: "Second sign-in step" }) });
     await card.getByLabel("Password").fill(original);
@@ -68,6 +69,7 @@ test("the owner adds a second step, uses a backup code, forgets the password and
     await page.getByLabel("Code").fill(codes[0]);
     await page.getByRole("button", { name: /Sign in/ }).click();
     await expect(welcome).toBeVisible();
+    await page.getByRole("tab", { name: "Sign-in & people" }).click();
     await page.getByText("Second sign-in step: on").click();
     await expect(page.getByText("You have 9 unused backup codes.")).toBeVisible();
     await page.getByRole("button", { name: "Sign out" }).click();
@@ -83,6 +85,7 @@ test("the owner adds a second step, uses a backup code, forgets the password and
     await page.getByLabel("Code").fill(phoneCode(key, 1));
     await page.getByRole("button", { name: /Sign in/ }).click();
     await expect(welcome).toBeVisible();
+    await page.getByRole("tab", { name: "Sign-in & people" }).click();
     await page.getByText("Second sign-in step: on").click();
     await card.getByLabel("Password").fill(next);
     await card.getByLabel("Code from your phone, or a backup code").fill(codes[1]);

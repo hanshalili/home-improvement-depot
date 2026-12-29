@@ -33,6 +33,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-27-product-editing](https://github.com/hanshalili/home-improvement-depot/tree/version-27-product-editing) | **Live since December 28, 2026.** Product editing in the dashboard: change a product's name, description, photos, prices and sizes, show or hide it, put the original back, and upload a spreadsheet that shows its changes first with undo. This adds database version 7, so once it is live, never publish anything older than this version. |
 | [version-28-dashboard-sign-in](https://github.com/hanshalili/home-improvement-depot/tree/version-28-dashboard-sign-in) | Safer dashboard sign-in: a second step with an authenticator app and backup codes, a forgot-password email link, and invitations so other people get their own sign-in. This adds database version 8, so once it is live, never publish anything older than this version. |
 | [version-29-sign-in-review](https://github.com/hanshalili/home-improvement-depot/tree/version-29-sign-in-review) | Fixes from a security review of the new sign-in: an old password reset link stops working after any sign-in change, and inviting people always needs the phone code. Use this version, not version 28, when publishing. |
+| [version-30-dashboard-polish](https://github.com/hanshalili/home-improvement-depot/tree/version-30-dashboard-polish) | Dashboard polish: sign-in settings and people now have their own tab instead of sitting below every request, email notices use plain words, and product sizes are easy to edit on a phone. |
 
 ## Pictures
 
@@ -236,6 +237,12 @@ The new product editor in the owner dashboard, with sample data.
 The dashboard sign-in with "Forgot password?", and the page for choosing a new password.
 
 <img src="docs/versions/version-28-dashboard-sign-in.jpg" width="80%" alt="Version 28: Dashboard sign-in and new password pages">
+
+### Version 30
+
+The new Sign-in & people tab, and one size of a product on a phone. Sample data.
+
+<img src="docs/versions/version-30-dashboard-polish.jpg" width="80%" alt="Version 30: Sign-in and people tab, and a product size on a phone">
 
 ## Go back
 

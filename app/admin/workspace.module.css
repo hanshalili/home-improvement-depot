@@ -11,3 +11,15 @@
 .photos,.sizes{min-width:0;margin:0;padding:0;border:0}.photos legend,.sizes legend{padding:0;font-size:20px}.photos ul{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0;padding:0;list-style:none}.photos li{width:150px;font-size:13px}.photos img{display:block;width:150px;height:150px;object-fit:contain;background:#fff;border:1px solid #d4d6cb}.photos li span{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;align-items:center;min-height:32px}.photos button,.sizeTable button{border:0;background:none;padding:6px 0;color:var(--green);text-decoration:underline;font-size:13px}.addPhoto{display:grid;gap:8px;font-size:14px}
 .sizeTools{display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin:18px 0}.sizeTable{overflow:auto;max-height:620px;margin:18px 0;border:1px solid #d4d6cb;background:#fff}.sizeTable table{border-collapse:collapse;font-size:13px}.sizeTable th{position:sticky;top:0;z-index:1;background:#edf0e6;text-align:left;font-weight:600;padding:10px 8px;white-space:nowrap}.sizeTable td{padding:6px 8px;border-top:1px solid #e3e5dc}.sizeTable input:not([type=checkbox]){width:78px!important}.sizeTable select{width:120px!important}.sizeTable input.wide{width:150px!important}.sizeTable input.wider{width:250px!important}
 .editorActions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:6px}.editorActions .primary{width:auto;margin:0}.changes{margin-top:22px;padding:22px;border:1px solid #9ca68f;background:#fff;font-size:14px;line-height:1.6}.changes h3{margin:0;font-size:18px}.changes h4{margin:18px 0 6px}.changes ul{margin:0 0 18px;padding-left:20px}.copies{margin:16px 0 0;padding:0;list-style:none;max-height:380px;overflow:auto;font-size:14px}.copies li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #d4d6cb}.copies strong{margin-right:10px}
+
+@media(max-width:700px){
+  .sizeTable{max-height:none;overflow:visible;border:0;background:none}
+  .sizeTable table,.sizeTable tbody{display:block;width:100%}
+  .sizeTable thead{display:none}
+  .sizeTable tr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;padding:14px;border:1px solid #d4d6cb;background:#fff}
+  .sizeTable td{display:flex;flex-direction:column;gap:4px;padding:0;border:0;font-size:12px;min-width:0}
+  .sizeTable td[data-label]::before{content:attr(data-label);font-weight:600}
+  .sizeTable td[data-wide]{grid-column:1/-1}
+  .sizeTable input:not([type=checkbox]),.sizeTable select{width:100%!important;min-height:44px;font-size:16px}
+  .sizeTable button{min-height:44px;text-align:left}
+}

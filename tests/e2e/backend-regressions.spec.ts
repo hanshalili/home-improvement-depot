@@ -51,7 +51,7 @@ test("the owner can find and safely requeue an exhausted notification", async ({
   const target = fixture().notifications[testInfo.project.name];
   await signIn(page);
   const before = await (await page.request.get("/api/admin/notifications")).json();
-  await page.getByRole("button", { name: "Show requests needing attention" }).click();
+  await page.getByRole("button", { name: "Show these requests" }).click();
   await page.getByLabel("Search inquiries").fill(target.reference);
   await page.getByRole("button").filter({ hasText: target.reference }).click();
   const detail = page.getByRole("region", { name: "Inquiry detail" });

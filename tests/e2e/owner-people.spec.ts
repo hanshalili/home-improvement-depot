@@ -19,6 +19,7 @@ test("the owner invites a helper, sees their changes and removes them", async ({
   database.exec("DELETE FROM rate_limits"); database.close();
   const helper = { email: `helper-${test.info().project.name}@example.test`, password: `${password}-helper` };
   await signIn(page, email, password);
+  await page.getByRole("tab", { name: "Sign-in & people" }).click();
   await page.getByText("People with access (1)").click();
   const card = page.locator("details", { has: page.locator("summary", { hasText: "People with access" }) });
   await card.getByLabel("Their name").fill("Sample Helper");
@@ -48,6 +49,7 @@ test("the owner invites a helper, sees their changes and removes them", async ({
   await expect(theirs.getByRole("button", { name: `Hide ${name}`, exact: true }).first()).toBeVisible();
 
   await page.reload();
+  await page.getByRole("tab", { name: "Sign-in & people" }).click();
   await page.getByText("People with access (2)").click();
   await expect(card.getByRole("list", { name: "Recent changes" })).toContainText(`Sample Helper changed the visibility of ${name}`);
   await card.getByRole("button", { name: "Remove Sample Helper" }).click();
