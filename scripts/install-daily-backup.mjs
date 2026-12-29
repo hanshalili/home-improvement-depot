@@ -42,7 +42,8 @@ writeFileSync(plist, `<?xml version="1.0" encoding="UTF-8"?>
   <key>WorkingDirectory</key><string>${escape(folder)}</string>
   <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string><key>NODE_NO_WARNINGS</key><string>1</string></dict>
   <key>RunAtLoad</key><true/>
-  <key>StartInterval</key><integer>3600</integer>
+  <!-- Every hour at :20. Unlike StartInterval, a time missed during sleep runs as soon as the Mac wakes. -->
+  <key>StartCalendarInterval</key><dict><key>Minute</key><integer>20</integer></dict>
   <key>ProcessType</key><string>Background</string>
   <key>StandardOutPath</key><string>${escape(join(folder, "backup.log"))}</string>
   <key>StandardErrorPath</key><string>${escape(join(folder, "backup.log"))}</string>
