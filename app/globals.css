@@ -450,6 +450,9 @@ input,select,textarea{scroll-margin-top:calc(var(--header-height) + 48px)}
   .header-links>*+*{border:0}
   .header-links>:last-child{padding-right:11px}
   .header-links .header-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  /* The number sits on the cart itself, so a full cart never pushes the menu button to a second row. */
+  .header-links>:last-child{position:relative}
+  .header-count{position:absolute;top:0;right:1px;min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px}
   .icon-button.menu-toggle{display:flex}
   .search-panel{max-height:calc(var(--seen,100dvh) - 134px)}
   .mobile-navigation:not([hidden]){display:block;height:calc(100dvh - var(--header-height) + 6px);overflow-y:auto;padding:12px var(--page-gutter) max(40px,env(safe-area-inset-bottom));background:#fff}

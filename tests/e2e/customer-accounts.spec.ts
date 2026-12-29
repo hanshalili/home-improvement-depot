@@ -144,11 +144,14 @@ test("the sign in panel closes by keyboard and by pressing elsewhere, and signin
 
 test("the search box leaves room, and the header fits every width in both languages", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "Every width is checked once.");
+  // A full cart shows the widest number, which must not push the menu button to a second row.
+  await page.addInitScript(() => localStorage.setItem("hidepot-cart-v2", JSON.stringify(Object.fromEntries(Array.from({ length: 60 }, (_, line) => [`line-${line}`, 1])))));
   for (const language of ["en", "es"]) {
     await page.context().addCookies([{ name: "hid_lang", value: language, url: process.env.E2E_BASE_URL! }]);
-    for (const width of [320, 360, 390, 430, 768, 1001, 1100, 1280, 1920]) {
+    for (const width of [320, 344, 360, 380, 390, 430, 768, 1001, 1100, 1280, 1920]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/products");
+      await expect(page.locator(".header-count")).toBeVisible();
       expect(await fits(page), `${language} ${width}`).toBe(true);
       const row = await page.locator(".header-top").evaluate((top) => [".brand", ".header-links", ".menu-toggle"].map((part) => top.querySelector(part)!.getBoundingClientRect()).filter(({ width: shown }) => shown).map((box) => Math.round(box.top + box.height / 2)));
       expect(Math.max(...row) - Math.min(...row), `${language} ${width} stays on one line`).toBeLessThan(12);
