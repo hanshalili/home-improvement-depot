@@ -12,11 +12,11 @@ test("a customer fills a cart and sends a quote request that the store can read"
   await expect(box).toContainText("Request price");
   // Nothing to type: a product with no known size goes straight into the cart.
   await expect(page.getByRole("textbox", { name: /^(Width|Height|Depth|Length)$/ })).toHaveCount(0);
-  await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
+  await box.getByRole("button", { name: /^Add to cart: / }).click();
   await expect(page.getByRole("dialog")).toContainText("Gray Shaker");
   await page.goto("/products/countertops-karatagin");
   await expect(page.getByRole("group", { name: "Size" })).toHaveCount(0);
-  await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
+  await box.getByRole("button", { name: /^Add to cart: / }).click();
   await expect(page.getByRole("dialog")).toContainText("Karatagin");
   await page.goto("/cart");
   await expect(page.getByRole("complementary", { name: "Order summary" })).toContainText("To be quoted");

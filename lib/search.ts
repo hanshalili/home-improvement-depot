@@ -9,7 +9,38 @@ export interface SearchItem { slug: string; name: string; model?: string; colors
 export interface SearchTerm { labels: string[]; image: string }
 /** A cabinet code, such as W3030, whatever the color. */
 export interface SearchCode { code: string; option: string; image: string }
-export interface SearchIndex { items: SearchItem[]; terms: SearchTerm[]; codes?: SearchCode[] }
+/** A page of the website that answers a question, such as store hours. `words` are the other things people type for it. */
+export interface SearchPage { label: string; href: string; words: string }
+export interface SearchIndex { items: SearchItem[]; terms: SearchTerm[]; codes?: SearchCode[]; pages?: SearchPage[] }
+const PAGE_IMAGE = '/media/hero-showroom.jpg';
+/** The pages worth finding by search. `policies` is true once the store has written its delivery or returns terms. */
+export function sitePages(shop: boolean, policies: boolean): SearchPage[] {
+  const service = 'delivery deliver shipping ship pickup pick up returns return refund exchange policy';
+  return [
+    { label: 'Store hours and directions', href: '/contact', words: `hours open opening closed close time address directions location map where phone call email contact showroom visit store ${policies ? '' : service}` },
+    ...(policies ? [{ label: 'Delivery and returns', href: '/delivery-returns', words: service }] : []),
+    { label: 'Free design services', href: '/design-services', words: 'design designer kitchen bathroom layout measure measurement plan planning remodel appointment consultation' },
+    { label: 'Request a quote', href: '/quote', words: 'quote price prices pricing estimate cost how much' },
+    ...(shop ? [
+      { label: 'Order by code', href: '/order', words: 'order code codes sku quick fast contractor' },
+      { label: 'Send us your list', href: '/send-list', words: 'list upload spreadsheet takeoff file contractor' },
+      { label: 'Saved orders', href: '/orders', words: 'saved save reorder again history previous job' },
+      { label: 'Report a problem', href: '/report-problem', words: 'problem damaged damage missing wrong broken claim issue' },
+    ] : []),
+    { label: 'Our story', href: '/about', words: 'about story company who' },
+  ];
+}
+const wordsIn = (text: string) => plain(text).split(/[^a-z0-9]+/).filter(Boolean);
+/** Pages where every word that was typed begins one of the page's words. */
+export function findPages(pages: SearchPage[], query: string): SearchPage[] {
+  const typed = searchWords(query);
+  return typed.length ? pages.filter(({ label, words }) => { const own = wordsIn(`${label} ${words}`); return typed.every((part) => own.some((word) => word.startsWith(part))); }) : [];
+}
+/** Cabinet sizes called what was typed, such as "vanity" or "sink base". */
+export function findNamed(codes: SearchCode[], query: string): SearchCode[] {
+  const typed = searchWords(query);
+  return typed.length ? codes.filter(({ option }) => { const own = wordsIn(option); return typed.every((part) => own.some((word) => word.startsWith(part))); }) : [];
+}
 
 /** Fixtures are named by model number only, so this says what each one is. */
 function kindOf({ name, model = name, category }: Searched): string {
@@ -145,14 +176,14 @@ const starts = (word: string, typed: string[]) => typed.filter((part) => plain(w
 const indexWords = new WeakMap<SearchIndex, Vocabulary>();
 /** What was typed with each misspelled or half-typed word replaced by the shop's word, such as "caa" by "cabinet". */
 export function meantQuery(index: SearchIndex, query: string): string {
-  if (!indexWords.has(index)) indexWords.set(index, vocabularyOf([...index.items.map(({ text }) => text), ...index.terms.flatMap(({ labels }) => labels), ...(index.codes ?? []).map(({ option }) => plain(option))]));
+  if (!indexWords.has(index)) indexWords.set(index, vocabularyOf([...index.items.map(({ text }) => text), ...index.terms.flatMap(({ labels }) => labels), ...(index.codes ?? []).map(({ option }) => plain(option)), ...(index.pages ?? []).map(({ label, words }) => `${label} ${words}`)]));
   const words = indexWords.get(index)!;
   return plain(query.trim()).split(/\s+/).map((word) => SMALL_WORDS.has(word) ? word : meant(searchWords(word)[0] ?? word, words) === (searchWords(word)[0] ?? word) ? word : meant(searchWords(word)[0], words)).join(' ');
 }
 
 /** Codes that begin with what was typed, then searches, then sizes named that way, then products. Words are finished and typing mistakes forgiven. */
 export function suggest(index: SearchIndex, typedQuery: string, limit: number): Suggestion[] {
-  const { items, terms, codes = [] } = index;
+  const { items, terms, codes = [], pages = [] } = index;
   if (!searchWords(typedQuery).length) return [];
   const key = codeKey(typedQuery), coded = key.length > 1 && /\d/.test(key) ? codes.filter(({ code }) => codeKey(code).startsWith(key)).map(({ code, option, image }) => ({ label: `${code} ${option}`, image, href: searchHref(code) })) : [];
   const query = meantQuery(index, typedQuery), text = plain(query.trim()), typed = searchWords(query);
@@ -163,9 +194,10 @@ export function suggest(index: SearchIndex, typedQuery: string, limit: number): 
   // Many sinks and faucets share a name, so the model number tells them apart.
   const products = findProducts(items, query).map(({ slug, name, model, image }) => ({ label: model ? `${name} ${model}` : name, image, href: `/products/${slug}` }));
   // "Vanity" or "sink base" finds the cabinet sizes called that.
-  const named = coded.length ? [] : codes.filter(({ option }) => typed.every((part) => plain(option).split(/[^a-z0-9]+/).some((word) => word.startsWith(part)))).map(({ code, option, image }) => ({ label: `${code} ${option}`, image, href: searchHref(code) }));
+  const named = coded.length ? [] : findNamed(codes, query).map(({ code, option, image }) => ({ label: `${code} ${option}`, image, href: searchHref(code) }));
+  const answers = findPages(pages, query).slice(0, 2).map(({ label, href }) => ({ label, image: PAGE_IMAGE, href }));
   const seen = new Set<string>();
-  return [...coded, ...found, ...(found.length || products.length ? named.slice(0, 3) : named), ...products].filter(({ href }) => !seen.has(href) && Boolean(seen.add(href))).slice(0, limit);
+  return [...coded, ...found.slice(0, Math.max(1, limit - answers.length)), ...answers, ...(found.length || products.length ? named.slice(0, 3) : named), ...products].filter(({ href }) => !seen.has(href) && Boolean(seen.add(href))).slice(0, limit);
 }
 /** Splits a suggestion into what was typed and what the store adds, which is shown in bold. */
 export function markTyped(label: string, query: string): { text: string; added: boolean }[] {

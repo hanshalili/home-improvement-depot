@@ -62,3 +62,4 @@
 .dot{width:18px;height:18px;flex:none;border-radius:50%;border:1px solid #939c92}
 .sheet{margin-top:18px;border-top:1px solid var(--border);padding-top:14px}.sheet summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:16px;text-decoration:underline;text-underline-offset:4px}.sheet[open] summary{margin-bottom:8px}
 .confirm{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px}
+.storeText{display:grid;gap:20px;max-width:680px;margin:20px 0 34px}.storeText label{display:grid;gap:8px;font-size:14px}.storeText textarea,.storeText input{width:100%;min-height:44px;padding:10px;border:1px solid #9ca68f;border-radius:var(--radius);background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.5}.storeText small{font-size:13px;color:var(--muted)}

@@ -9,7 +9,7 @@ export async function PUT(request: Request) {
     requireShop();
     assertSameOrigin(request);
     const owner = requireStoreOwner(request);
-    saveStoreSettings(await readJson(request, 4096), owner.id);
+    saveStoreSettings(await readJson(request, 16_384), owner.id);
     return Response.json({ message: "Saved. The website now shows it." }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return errorResponse(error); }
 }

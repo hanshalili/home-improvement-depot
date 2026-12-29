@@ -45,7 +45,7 @@ test("the store adds a product with colors, a photo and a code, customers can bu
   await expect(visitor.getByRole("main")).toContainText(`Code ${code}`);
   await visitor.getByRole("group", { name: "Color" }).getByText("Gray", { exact: true }).click();
   expect((await new AxeBuilder({ page: visitor }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
-  await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
+  await box.getByRole("button", { name: /^Add to cart: / }).click();
   await expect(visitor.getByRole("dialog")).toContainText(name);
   await visitor.goto(`/search?q=${encodeURIComponent(name)}`);
   await expect(visitor.getByRole("link", { name })).toBeVisible();

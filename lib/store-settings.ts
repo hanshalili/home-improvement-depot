@@ -2,8 +2,39 @@ import { english } from './i18n';
 import type { Translate } from './i18n';
 
 /** Facts and promises only the store can give. Nothing is shown to customers until they are filled in. */
-export interface StoreSettings { quoteDays: number | null; holdDays: number | null; textNumber: string | null }
-export const NO_SETTINGS: StoreSettings = { quoteDays: null, holdDays: null, textNumber: null };
+/** What customers ask before they trust a store. Each one is shown only after the store has typed it in. */
+export interface StoreFacts { hours: string | null; delivery: string | null; returns: string | null; reviewUrl: string | null; instagramUrl: string | null; facebookUrl: string | null; yelpUrl: string | null; flooringUnit: string | null; countertopUnit: string | null }
+export interface StoreSettings extends StoreFacts { quoteDays: number | null; holdDays: number | null; textNumber: string | null }
+/** The store's own pages, given by Hans on December 29, 2026. The dashboard can replace any of them; an empty field goes back to these. */
+export const STORE_LINKS = {
+  reviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJHxmpeodn14ARjQb1crYlAJc',
+  instagramUrl: 'https://www.instagram.com/thehomeimprovementdepot/',
+  facebookUrl: 'https://www.facebook.com/people/Home-Improvement-Depot/61592187539383/',
+  yelpUrl: 'https://www.yelp.com/biz/home-improvement-depot-el-centro',
+};
+export const NO_FACTS: StoreFacts = { hours: null, delivery: null, returns: null, ...STORE_LINKS, flooringUnit: null, countertopUnit: null };
+export const NO_SETTINGS: StoreSettings = { quoteDays: null, holdDays: null, textNumber: null, ...NO_FACTS };
+export const factsOf = (settings: StoreSettings): StoreFacts => Object.fromEntries(Object.keys(NO_FACTS).map((key) => [key, settings[key as keyof StoreFacts]])) as unknown as StoreFacts;
+/** Stand-ins nobody could take for real terms. Only the store's own people ever see them. */
+export const EXAMPLE_FACTS: Record<keyof StoreFacts, string> = {
+  hours: 'Mon to Fri, 0:00 to 0:00\nSat, 0:00 to 0:00\nSun, closed',
+  delivery: 'We deliver to [areas]. Delivery costs $000. It usually takes 0 to 0 days.',
+  returns: 'Unopened items can be returned within 00 days with the receipt. [What cannot be returned.]',
+  reviewUrl: '#', instagramUrl: '#', facebookUrl: '#', yelpUrl: '#',
+  flooringUnit: '[box, plank or square foot]', countertopUnit: '[slab or square foot]',
+};
+export const EXAMPLE_LABEL = 'Example. Needs Jimmy’s real info.';
+/** Facts as a page shows them, with the names of the ones that are only examples. */
+export interface ShownFacts extends StoreFacts { examples: (keyof StoreFacts)[] }
+/** The websites each link may point to, so a link can never lead anywhere else. */
+export const LINK_SITES: Record<'reviewUrl' | 'instagramUrl' | 'facebookUrl' | 'yelpUrl', { name: string; hosts: string[] }> = {
+  reviewUrl: { name: 'Google', hosts: ['g.page', 'google.com', 'maps.app.goo.gl', 'goo.gl'] },
+  instagramUrl: { name: 'Instagram', hosts: ['instagram.com'] },
+  facebookUrl: { name: 'Facebook', hosts: ['facebook.com', 'fb.com'] },
+  yelpUrl: { name: 'Yelp', hosts: ['yelp.com'] },
+};
+/** How a product is sold, such as "box" for flooring, or nothing when the store has not said. */
+export const sellingUnit = (category: string, facts: Pick<StoreFacts, 'flooringUnit' | 'countertopUnit'>): string | null => category === 'flooring' ? facts.flooringUnit : category === 'countertops' ? facts.countertopUnit : null;
 export const MAX_QUOTE_DAYS = 10;
 export const MAX_HOLD_DAYS = 180;
 

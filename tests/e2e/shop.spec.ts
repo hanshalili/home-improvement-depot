@@ -104,13 +104,13 @@ test("two customers on different discounts each see and send their own prices", 
   await expect(row).toContainText("You save $67.32 (20% off)");
   await expect(row).toContainText("Order only, usually 2 to 3 weeks");
   await row.getByRole("button", { name: /^Increase quantity/ }).click();
-  await row.getByRole("button", { name: /^Add .* to cart$/ }).click();
+  await row.getByRole("button", { name: /^Add to cart: / }).click();
   const drawer = page.getByRole("dialog", { name: "Your cart" });
   await expect(drawer).toContainText("White Shaker Pull-Out Spice Base 9\" is in your cart.");
   await expect(drawer).toContainText("$538.60");
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
-  await expect(row.getByRole("button", { name: /^Add .* to cart$/ })).toBeFocused();
+  await expect(row.getByRole("button", { name: /^Add to cart: / })).toBeFocused();
   await row.getByRole("heading").getByRole("link").click();
   await page.getByRole("button", { name: "Next image" }).click();
   await expect(page.getByRole("button", { name: /^View image 2/ })).toHaveAttribute("aria-pressed", "true");
@@ -120,7 +120,7 @@ test("two customers on different discounts each see and send their own prices", 
   await expect(page.getByRole("main")).toContainText("Request price");
   await page.getByRole("radio", { name: "Black" }).check();
   await page.getByRole("spinbutton", { name: "Quantity of SRZ23 Cabinet Handle, black" }).fill("10");
-  await page.getByRole("button", { name: "Add SRZ23 Cabinet Handle, black to cart" }).click();
+  await page.getByRole("button", { name: "Add to cart: SRZ23 Cabinet Handle, black" }).click();
   await expect(drawer.getByRole("spinbutton", { name: "Quantity of SRZ23 Cabinet Handle, black" })).toHaveValue("10");
   await drawer.getByRole("button", { name: "Increase quantity of White Shaker Pull-Out Spice Base 9\"" }).click();
   await expect(drawer).toContainText("$807.90");
@@ -172,7 +172,7 @@ test("two customers on different discounts each see and send their own prices", 
 
 test("the cart can be opened, changed and emptied from any page", async ({ page }) => {
   await page.goto("/collections/flooring");
-  const add = page.getByRole("button", { name: "Add A001 Luxury Vinyl Plank to cart" });
+  const add = page.getByRole("button", { name: "Add to cart: A001 Luxury Vinyl Plank" });
   await add.click();
   const drawer = page.getByRole("dialog", { name: "Your cart" });
   await expect(drawer).toContainText("To be quoted");
@@ -234,7 +234,7 @@ test("a size is chosen like a color and stays with the product up to the cart", 
   await page.getByRole("group", { name: "Width" }).getByRole("radio", { name: '15"' }).check();
   await page.getByRole("group", { name: "Kind" }).getByRole("radio", { name: "Drawer Base Cabinet" }).check();
   await expect(box).toContainText("$319.00");
-  await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
+  await box.getByRole("button", { name: /^Add to cart: / }).click();
   await expect(page.getByRole("dialog")).toContainText('White Shaker Drawer Base Cabinet 15"');
   await expect(page.getByRole("dialog")).toContainText('Size: 15"W x 24"D x 34-1/2"H');
   expect(await fits(page)).toBe(true);
@@ -247,7 +247,7 @@ test("no product asks the customer to type a size", async ({ page }) => {
   await expect(page.getByText("Not sure, help me choose")).toHaveCount(0);
   // A product with no known size shows no size section and goes straight into the cart.
   await expect(page.getByRole("group", { name: "Size" })).toHaveCount(0);
-  await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
+  await box.getByRole("button", { name: /^Add to cart: / }).click();
   await expect(page.getByRole("dialog")).toContainText("Gray Shaker");
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(results.violations.map(({ id }) => id)).toEqual([]);
