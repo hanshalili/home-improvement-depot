@@ -133,3 +133,14 @@ test("the store renames a product in the dashboard, customers see it, and the or
   await expect(page.getByRole("heading", { level: 1, name: "Gray Shaker" })).toBeVisible();
   await owner.context().close();
 });
+
+test("without a Sign in button the search box fills the header, with no empty gap", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "Phones give the search box its own row.");
+  await page.goto("/products");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  for (const width of [1001, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const search = (await page.getByRole("search").boundingBox())!, next = (await page.locator(".header-cta").boundingBox())!;
+    expect(next.x - search.x - search.width, `${width}`).toBeLessThan(40);
+  }
+});

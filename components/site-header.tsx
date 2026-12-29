@@ -67,7 +67,7 @@ export function SiteHeader({ menu, shop, facts }: { menu: MenuLink[]; shop: { ac
   const basket = <><CartIcon/><span className="header-label">{basketLabel}</span>{' '}{count > 0 && <span className="header-count">{count}</span>}</>;
   const fill = overPhoto ? solid : 1;
   return <header ref={header} className={`site-header ${fill < .15 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
-    <div className="header-top">
+    <div className="header-top" data-account={Boolean(shop?.account)}>
       <Link href="/" className="brand" aria-label={t('Home Improvement Depot home')} onClick={close}><SiteImage src="/media/logo-mark.png" alt="Home Improvement Depot" width={215} height={281} sizes="66px" priority/><span className="brand-words"/></Link>
       <HeaderSearch onDone={close} onShown={onSearch}/>
       <Link href="/quote?type=appointment" className="button button-primary header-cta">{t('Free design & quote')}</Link>

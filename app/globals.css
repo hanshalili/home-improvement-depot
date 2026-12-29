@@ -33,7 +33,9 @@ em{font-style:normal}
 .brand{display:flex;flex-shrink:0}
 .brand img{width:auto;height:84px}
 .brand-words{height:84px;aspect-ratio:298/281;background:color-mix(in srgb,#203621 calc(clamp(0,(var(--solid,1) - .1)*3,1)*100%),#fff);-webkit-mask:url(/media/logo-words.png) center/contain no-repeat;mask:url(/media/logo-words.png) center/contain no-repeat}
-.header-search{position:relative;z-index:2;flex:0 1 400px;margin-right:auto;min-width:0;height:46px;display:flex;align-items:center;border:1px solid #8b9488;border-radius:12px;background:#fff;transition:background .25s,border-color .25s}
+.header-search{position:relative;z-index:2;flex:1;min-width:0;height:46px;display:flex;align-items:center;border:1px solid #8b9488;border-radius:12px;background:#fff;transition:background .25s,border-color .25s}
+/* Shorter only when Sign in needs the room beside it. */
+@media(min-width:1001px){.header-top[data-account=true] .header-search{flex:0 1 400px;margin-right:auto}}
 .header-search:focus-within{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
 .header-search input:focus-visible{outline:0}
 .header-search input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--green);padding:0 16px;font-size:16px;outline-offset:0}
@@ -439,7 +441,7 @@ input,select,textarea{scroll-margin-top:calc(var(--header-height) + 48px)}
   .header-top{height:auto;padding-block:8px 12px;flex-wrap:wrap;gap:4px 10px}
   .brand{margin-right:auto}
   .brand img,.brand-words{height:64px}
-  .header-search{order:1;flex:1 1 100%;margin:0}
+  .header-search{order:1;flex-basis:100%}
   .header-cta,.product-nav,.header-links .header-language{display:none}
   .header-links a,.header-links button{padding-inline:11px}
   .header-links>*+*{border:0}
