@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
+  // The title, description and canonical link are always in the page head, for people, search engines and link previews.
+  htmlLimitedBots: /.*/,
   output: "standalone",
   outputFileTracingIncludes: {
     "/*": ["./data/catalog.json", "./data/site-content.json"],

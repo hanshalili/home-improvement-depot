@@ -9,7 +9,7 @@ import { createSession, SESSION_COOKIE, upsertOwner } from "../../lib/server/aut
 import { closeDatabases } from "../../lib/server/db";
 import { getInquiry, saveInquiry } from "../../lib/server/inquiries";
 import { getStoreSettings } from "../../lib/server/store-settings";
-import { NO_SETTINGS, promiseText, quoteDueAt, shownNumber, textLink } from "../../lib/store-settings";
+import { factsOf, NO_FACTS, NO_SETTINGS, promiseText, quoteDueAt, sellingUnit, shownNumber, textLink } from "../../lib/store-settings";
 
 const origin = "http://127.0.0.1:3000";
 let directory = "", cookie = "";
@@ -52,4 +52,25 @@ test("nothing is promised until the store says so, and a given promise never mov
   assert.equal(textLink("+17605550100", "Question about B36: "), "sms:+17605550100?&body=Question%20about%20B36%3A%20");
   assert.equal((await save({ quoteDays: null, holdDays: null, textNumber: "" })).status, 200);
   assert.deepEqual(getStoreSettings(), NO_SETTINGS);
+});
+
+test("store facts and links are saved only when they are safe, and are empty until then", async () => {
+  const none = { quoteDays: null, holdDays: null };
+  assert.equal((await save({ ...none, hours: "Mon to Fri, 8 AM to 5 PM\r\nSat, 9 AM to 2 PM  ", delivery: " We deliver in El Centro. ", flooringUnit: "box" })).status, 200);
+  assert.deepEqual([getStoreSettings().hours, getStoreSettings().delivery, getStoreSettings().returns, getStoreSettings().flooringUnit], ["Mon to Fri, 8 AM to 5 PM\nSat, 9 AM to 2 PM", "We deliver in El Centro.", null, "box"]);
+  assert.equal(sellingUnit("flooring", getStoreSettings()), "box");
+  assert.equal(sellingUnit("countertops", getStoreSettings()), null);
+  assert.equal(sellingUnit("cabinets", getStoreSettings()), null);
+  // Each link must be an address on its own service.
+  for (const bad of [{ reviewUrl: "https://example.com/review" }, { reviewUrl: "javascript:alert(1)" }, { instagramUrl: "https://instagram.com.example.org/store" }, { facebookUrl: "https://user:secret@facebook.com/store" }, { yelpUrl: "https://facebook.com/store" }, { instagramUrl: "https://notinstagram.com/store" }]) {
+    const response = await save({ ...none, ...bad });
+    assert.equal(response.status, 422, JSON.stringify(bad));
+    assert.match((await response.json() as { error: string }).error, /^Nothing was changed\. Paste the (Google|Instagram|Facebook|Yelp) link/);
+  }
+  assert.equal((await save({ ...none, reviewUrl: "g.page/r/abc123/review", instagramUrl: "http://www.instagram.com/thestore", facebookUrl: "https://m.facebook.com/thestore", yelpUrl: "https://www.yelp.com/biz/the-store" })).status, 200);
+  assert.deepEqual([getStoreSettings().reviewUrl, getStoreSettings().instagramUrl, getStoreSettings().facebookUrl, getStoreSettings().yelpUrl], ["https://g.page/r/abc123/review", "https://www.instagram.com/thestore", "https://m.facebook.com/thestore", "https://www.yelp.com/biz/the-store"]);
+  assert.equal((await save({ ...none, hours: "x".repeat(401) })).status, 422);
+  assert.equal((await save(none)).status, 200);
+  assert.deepEqual(getStoreSettings(), NO_SETTINGS);
+  assert.deepEqual(factsOf(NO_SETTINGS), NO_FACTS);
 });

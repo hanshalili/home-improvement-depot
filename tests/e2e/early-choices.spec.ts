@@ -11,7 +11,7 @@ async function openSlowly(page: Page, path: string) {
   await page.goto(path, { waitUntil: "commit" });
   return start;
 }
-const addButton = (page: Page) => page.getByRole("complementary", { name: "Buy" }).getByRole("button", { name: /^Add .* to cart$/ });
+const addButton = (page: Page) => page.getByRole("complementary", { name: "Buy" }).getByRole("button", { name: /^Add to cart: / });
 
 test("a listed size tapped while the page is still loading counts", async ({ page }) => {
   test.skip(process.env.SHOP_PREVIEW !== "true", "The test price list has made-up sizes, which only the preview shows.");

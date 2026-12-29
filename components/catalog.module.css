@@ -153,3 +153,4 @@
 }
 @media(prefers-reduced-motion:reduce){.photo img,.facet summary svg{transition:none}}
 .code{margin-top:40px}
+.answers{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 34px;padding:0;list-style:none}

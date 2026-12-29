@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { textNumber } from "../ready";
-import { MAX_HOLD_DAYS, MAX_QUOTE_DAYS, NO_SETTINGS } from "../store-settings";
+import { LINK_SITES, MAX_HOLD_DAYS, MAX_QUOTE_DAYS, NO_SETTINGS } from "../store-settings";
 import type { StoreSettings } from "../store-settings";
 import { getDatabase, transaction } from "./db";
 import { ApiError } from "./errors";
@@ -13,14 +13,31 @@ const mobile = z.string().trim().max(40).nullable().default(null).transform((val
   if (!number) context.addIssue({ code: "custom", message: "Enter the full mobile number with its area code." });
   return number;
 });
-const input = z.object({ quoteDays: wholeDays(MAX_QUOTE_DAYS), holdDays: wholeDays(MAX_HOLD_DAYS), textNumber: mobile }).strict();
+const words = (most: number, name: string) => z.string().max(most, `Use ${most} characters or fewer for ${name}.`).nullable().default(null).transform((value) => value?.replace(/\r/g, "").trim() || null);
+/** Only a secure address on the named service is accepted. */
+const link = (field: keyof typeof LINK_SITES) => z.string().trim().max(300).nullable().default(null).transform((value, context) => {
+  if (!value) return null;
+  const { name, hosts } = LINK_SITES[field];
+  let url: URL | null = null;
+  try { url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`); } catch { url = null; }
+  const host = url?.hostname.toLowerCase().replace(/^www\./, "") ?? "";
+  if (!url || url.username || url.password || url.port || !hosts.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))) { context.addIssue({ code: "custom", message: `Paste the ${name} link, such as https://${hosts[0]}/…` }); return null; }
+  url.protocol = "https:";
+  return url.toString();
+});
+const input = z.object({
+  quoteDays: wholeDays(MAX_QUOTE_DAYS), holdDays: wholeDays(MAX_HOLD_DAYS), textNumber: mobile,
+  hours: words(400, "the hours"), delivery: words(1500, "delivery"), returns: words(1500, "returns"),
+  reviewUrl: link("reviewUrl"), instagramUrl: link("instagramUrl"), facebookUrl: link("facebookUrl"), yelpUrl: link("yelpUrl"),
+  flooringUnit: words(20, "the unit"), countertopUnit: words(20, "the unit"),
+}).strict();
 
 export function getStoreSettings(): StoreSettings {
   const row = getDatabase().prepare("SELECT value FROM shop_settings WHERE key='store'").get() as { value: string } | undefined;
   if (!row) return NO_SETTINGS;
   // An older or newer release may have saved other fields.
   const saved = JSON.parse(row.value) as Partial<StoreSettings>;
-  return { quoteDays: saved.quoteDays ?? null, holdDays: saved.holdDays ?? null, textNumber: saved.textNumber ?? null };
+  return Object.fromEntries(Object.keys(NO_SETTINGS).map((key) => [key, saved[key as keyof StoreSettings] ?? NO_SETTINGS[key as keyof StoreSettings]])) as unknown as StoreSettings;
 }
 
 export function saveStoreSettings(body: unknown, ownerId: string): void {
