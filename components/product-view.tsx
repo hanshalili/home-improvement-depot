@@ -23,10 +23,11 @@ import { ColorPicker, SizePicker } from './size-picker';
 import { useEarlyChoices } from './use-early-choices';
 
 export interface Finish { slug: string; name: string; image: string }
-interface Props { product: Pick<Product, 'id' | 'slug' | 'name' | 'description' | 'images'>; facts: Product['specifications']; items: ShopItem[] | null; stockChecked?: string | null; text?: string | null; finishes: Finish[]; finishLabel: string; photoSizes: PhotoSizes; startSize?: string; startMeasures?: Measures; startColor?: string }
+export interface Series { name: string; thickness: string; slug: string }
+interface Props { product: Pick<Product, 'id' | 'slug' | 'name' | 'description' | 'images'>; facts: Product['specifications']; items: ShopItem[] | null; stockChecked?: string | null; text?: string | null; finishes: Finish[]; series?: Series[]; finishLabel: string; photoSizes: PhotoSizes; startSize?: string; startMeasures?: Measures; startColor?: string }
 
 /** Photo on the left, choices and facts in the middle, and one box to buy from. */
-export function ProductView({ product, facts, items, stockChecked, text, finishes, finishLabel, photoSizes, startSize, startMeasures = {}, startColor }: Props) {
+export function ProductView({ product, facts, items, stockChecked, text, finishes, series = [], finishLabel, photoSizes, startSize, startMeasures = {}, startColor }: Props) {
   const t = useT();
   const [chosenId, setChosenId] = useState(startSize);
   const choices = useRef<HTMLDivElement>(null);
@@ -53,6 +54,7 @@ export function ProductView({ product, facts, items, stockChecked, text, finishe
       <EditButton id={product.id} name={product.name} size={several ? chosen?.option : undefined}/>
       {item?.code && <p className={styles.code}>{t('Code')} {item.code}</p>}
       {product.description && <p className={styles.lead}>{describe(t, product.description)}</p>}
+      {series.length > 1 && <section className={styles.choice} aria-label={t('Series')}><h2>{t('Series')}</h2><div className={styles.series}>{series.map(({ name: letter, thickness, slug }) => <Link key={letter} href={`/products/${slug}`} scroll={false} aria-current={slug === product.slug ? 'page' : undefined}><strong>{letter}</strong><span>{t('{thickness} thickness', { thickness })}</span></Link>)}</div><p className={styles.code}>{t('Every plank is 9" × 60". Each series has its own colors.')}</p></section>}
       {finishes.length > 1 && <section className={styles.choice} aria-label={t(finishLabel)}><h2>{t(finishLabel)}</h2><p className={styles.code}>{product.name}</p><div className={styles.finishes}>{finishes.map((finish) => <Link key={finish.slug} href={`/products/${finish.slug}`} scroll={false} aria-label={finish.name} title={finish.name} aria-current={finish.slug === product.slug ? 'page' : undefined}><SiteImage src={finish.image} alt="" fill sizes="64px"/></Link>)}</div></section>}
       {items && <div ref={choices} className={styles.sizeChoices}>{colors && <ColorPicker colors={colors} chosen={color} onChoose={setColor}/>}{several && <><SizePicker items={items} chosen={chosen} onChoose={choose}/>{items.some(({ hidden }) => hidden) && <p className={styles.sample}>{t('Preview only: customers cannot see these sizes until the store confirms it sells them.')}</p>}</>}</div>}
       {(item?.size || facts.length > 0) && <section className={`${styles.choice} ${styles.details}`} aria-label={t('Details')}><h2>{t('Details')}</h2><dl>{item?.size && <><div><dt>{t('Size')}</dt><dd>{sizeOf(item.size)}</dd></div>{item.details.length > 0 && <div><dt>{t('Includes')}</dt><dd>{item.details.join(', ')}</dd></div>}</>}{facts.map((fact) => <div key={fact.label}><dt>{t(fact.label)}</dt><dd>{t(fact.value)}</dd></div>)}</dl></section>}

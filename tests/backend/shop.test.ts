@@ -423,6 +423,8 @@ test("only flooring is sold by the box", () => {
   assert.equal(floors.length, 17);
   assert.deepEqual([...new Set(floors.map(({ boxSquareFeet }) => boxSquareFeet))].sort(), [22.63, 30.17]);
   assert.equal(floors.find(({ id }) => id === "flooring-a001-luxury-vinyl-plank")?.boxSquareFeet, 30.17);
+  assert.deepEqual(floors.filter(({ id }) => id.startsWith("flooring-a")).map(({ code }) => code), ["A+001", "A+002", "A+003", "A+004", "A+005", "A+006"]);
+  assert.equal(floors.find(({ id }) => id === "flooring-c001-luxury-vinyl-plank")?.code, "C001");
   assert.equal(floors.find(({ id }) => id === "flooring-k003-luxury-vinyl-plank")?.boxSquareFeet, 22.63);
   assert.deepEqual(items.filter(({ category, boxSquareFeet }) => category !== "flooring" && boxSquareFeet !== undefined), []);
 });

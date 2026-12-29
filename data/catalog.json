@@ -596,10 +596,10 @@
     {
       "id": "flooring-a001-luxury-vinyl-plank",
       "slug": "flooring-a001-luxury-vinyl-plank",
-      "name": "A001 Luxury Vinyl Plank",
+      "name": "A+001 Luxury Vinyl Plank",
       "category": "flooring",
       "categoryName": "Flooring",
-      "description": "Luxury vinyl plank flooring, model A001. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
+      "description": "Luxury vinyl plank flooring, model A+001. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
       "images": [
         "/media/flooring-a001-color.jpg",
         "/media/flooring-a001-room.jpg"
@@ -642,10 +642,10 @@
     {
       "id": "flooring-a002-luxury-vinyl-plank",
       "slug": "flooring-a002-luxury-vinyl-plank",
-      "name": "A002 Luxury Vinyl Plank",
+      "name": "A+002 Luxury Vinyl Plank",
       "category": "flooring",
       "categoryName": "Flooring",
-      "description": "Luxury vinyl plank flooring, model A002. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
+      "description": "Luxury vinyl plank flooring, model A+002. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
       "images": [
         "/media/flooring-a002-color.jpg",
         "/media/flooring-a002-room.jpg"
@@ -686,12 +686,58 @@
       "boxSquareFeet": 30.17
     },
     {
-      "id": "flooring-a004-luxury-vinyl-plank",
-      "slug": "flooring-a004-luxury-vinyl-plank",
-      "name": "A004 Luxury Vinyl Plank",
+      "id": "flooring-a003-luxury-vinyl-plank",
+      "slug": "flooring-a003-luxury-vinyl-plank",
+      "name": "A+003 Luxury Vinyl Plank",
       "category": "flooring",
       "categoryName": "Flooring",
-      "description": "Luxury vinyl plank flooring, model A004. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
+      "description": "Luxury vinyl plank flooring, model A+003. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
+      "images": [
+        "/media/flooring-a003-color.jpg",
+        "/media/flooring-a003-room.jpg"
+      ],
+      "specifications": [
+        {
+          "label": "Series",
+          "value": "A+"
+        },
+        {
+          "label": "Plank dimensions",
+          "value": "9\" × 60\""
+        },
+        {
+          "label": "Total thickness",
+          "value": "5.5 mm (4 mm plank + 1.5 mm pad)"
+        },
+        {
+          "label": "Wear layer",
+          "value": "20 mil"
+        },
+        {
+          "label": "Attached pad",
+          "value": "1.5 mm"
+        },
+        {
+          "label": "One box covers",
+          "value": "30.17 sq ft"
+        }
+      ],
+      "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
+      "sourceName": "A003",
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Brown"
+      ],
+      "style": "A+ Series",
+      "boxSquareFeet": 30.17
+    },
+    {
+      "id": "flooring-a004-luxury-vinyl-plank",
+      "slug": "flooring-a004-luxury-vinyl-plank",
+      "name": "A+004 Luxury Vinyl Plank",
+      "category": "flooring",
+      "categoryName": "Flooring",
+      "description": "Luxury vinyl plank flooring, model A+004. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
       "images": [
         "/media/flooring-a004-color.jpg",
         "/media/flooring-a004-room.jpg"
@@ -734,10 +780,10 @@
     {
       "id": "flooring-a005-luxury-vinyl-plank",
       "slug": "flooring-a005-luxury-vinyl-plank",
-      "name": "A005 Luxury Vinyl Plank",
+      "name": "A+005 Luxury Vinyl Plank",
       "category": "flooring",
       "categoryName": "Flooring",
-      "description": "Luxury vinyl plank flooring, model A005. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
+      "description": "Luxury vinyl plank flooring, model A+005. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
       "images": [
         "/media/flooring-a005-color.jpg",
         "/media/flooring-a005-room.jpg"
@@ -778,58 +824,12 @@
       "boxSquareFeet": 30.17
     },
     {
-      "id": "flooring-a003-luxury-vinyl-plank",
-      "slug": "flooring-a003-luxury-vinyl-plank",
-      "name": "A003 Luxury Vinyl Plank",
-      "category": "flooring",
-      "categoryName": "Flooring",
-      "description": "Luxury vinyl plank flooring, model A003. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
-      "images": [
-        "/media/flooring-a003-color.jpg",
-        "/media/flooring-a003-room.jpg"
-      ],
-      "specifications": [
-        {
-          "label": "Series",
-          "value": "A+"
-        },
-        {
-          "label": "Plank dimensions",
-          "value": "9\" × 60\""
-        },
-        {
-          "label": "Total thickness",
-          "value": "5.5 mm (4 mm plank + 1.5 mm pad)"
-        },
-        {
-          "label": "Wear layer",
-          "value": "20 mil"
-        },
-        {
-          "label": "Attached pad",
-          "value": "1.5 mm"
-        },
-        {
-          "label": "One box covers",
-          "value": "30.17 sq ft"
-        }
-      ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
-      "sourceName": "A003",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad",
-      "colors": [
-        "Brown"
-      ],
-      "style": "A+ Series",
-      "boxSquareFeet": 30.17
-    },
-    {
       "id": "flooring-a006-luxury-vinyl-plank",
       "slug": "flooring-a006-luxury-vinyl-plank",
-      "name": "A006 Luxury Vinyl Plank",
+      "name": "A+006 Luxury Vinyl Plank",
       "category": "flooring",
       "categoryName": "Flooring",
-      "description": "Luxury vinyl plank flooring, model A006. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
+      "description": "Luxury vinyl plank flooring, model A+006. Waterproof and resistant to scratches, stains and dents, with a real-wood look.",
       "images": [
         "/media/flooring-a006-color.jpg",
         "/media/flooring-a006-room.jpg"

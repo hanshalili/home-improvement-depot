@@ -576,6 +576,8 @@ const es: Record<string, string> = {
   "1 box covers {area} sq ft": "1 caja cubre {area} pies²",
   "{count} boxes cover {area} sq ft": "{count} cajas cubren {area} pies²",
   "That is more than one order can hold online. Call us at (760) 688-4868 and we will quote it.": "Eso es más de lo que cabe en un pedido en línea. Llámenos al (760) 688-4868 y se lo cotizamos.",
+  "{thickness} thickness": "{thickness} de grosor",
+  "Every plank is 9\" × 60\". Each series has its own colors.": "Cada tablón mide 9\" × 60\". Cada serie tiene sus propios colores.",
   "Plank dimensions": "Medidas del tablón",
   "Plank thickness": "Grosor del tablón",
   "Wear layer": "Capa de desgaste",

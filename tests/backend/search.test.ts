@@ -106,3 +106,12 @@ test("flooring is three series with the store's own numbers", () => {
   }
   assert.equal(floors.length, of("a").length + of("c").length + of("k").length);
 });
+
+test("the A floors are found under their old code and their new one, in search and in an order by code", async () => {
+  const { codeKey } = await import("../../lib/order-list");
+  for (const typed of ["a001", "A001", "A+001", "a+001", "a 001"]) assert.equal(findProducts(items, typed)[0]?.slug, "flooring-a001-luxury-vinyl-plank", typed);
+  assert.equal(findProducts(items, "A+004")[0]?.slug, "flooring-a004-luxury-vinyl-plank");
+  assert.equal(findProducts(items, "c001")[0]?.slug, "flooring-c001-luxury-vinyl-plank");
+  assert.equal(codeKey("A+001"), codeKey("a001"));
+  assert.equal(catalog.products.find(({ id }) => id === "flooring-a001-luxury-vinyl-plank")?.name, "A+001 Luxury Vinyl Plank");
+});

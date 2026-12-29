@@ -74,6 +74,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.26.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.26.1) | Flooring pictures from the store's own sheets: the true color and a room picture for every floor, and C004 added | |
 | [3.27.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.27.0) | Flooring by the box: on a floor's page the customer types the square feet needed and gets whole boxes, rounded up, with the square feet they cover. The cart, the order check, the quote request, its email and the dashboard show the boxes and square feet too | |
 | [3.27.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.27.1) | On a phone with items in the cart, the menu button stays on the top row | |
+| [3.28.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.28.0) | The A floors are now A+001 to A+006, and A001 still works in search and in an order by code. Each floor's page has a Series choice, A+, C or K with its thickness, above that series' own colors, and the square feet typed stay when the series changes | |
 
 ## Pictures
 

@@ -30,16 +30,32 @@ test("a customer types the square feet needed and gets whole boxes, in the cart 
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   await buy.getByRole("button", { name: /^Add to cart: / }).click();
   await expect(page.getByRole("dialog")).toContainText("9 boxes cover 271.53 sq ft");
+  await expect(page.getByRole("dialog")).toContainText("Code A+001");
 
-  // A thicker series has smaller boxes.
-  await page.goto("/products/flooring-k001-luxury-vinyl-plank");
+  // Choosing another series opens that series' own colors, and keeps the square feet typed.
+  await page.goto("/products/flooring-a002-luxury-vinyl-plank");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A+002 Luxury Vinyl Plank");
   await buy.getByLabel("Square feet needed").fill("100");
+  await expect(buy).toContainText("4 boxes cover 120.68 sq ft");
+  const series = page.getByRole("region", { name: "Series" });
+  await expect(series.getByRole("link")).toHaveText(["A+5.5 mm thickness", "C6.5 mm thickness", "K8 mm thickness"]);
+  await expect(series.getByRole("link", { name: /^A\+/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("region", { name: "Color" }).getByRole("link")).toHaveCount(6);
+  await series.getByRole("link", { name: /^K/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("K001 Luxury Vinyl Plank");
+  await expect(page.getByRole("region", { name: "Color" }).getByRole("link")).toHaveCount(5);
+  await expect(buy.getByLabel("Square feet needed")).toHaveValue("100");
   await expect(buy).toContainText("5 boxes cover 113.15 sq ft");
+  // The old code still finds the renamed floor.
+  await page.goto("/search?q=a001");
+  await expect(page.getByRole("main").getByRole("link", { name: /A\+001 Luxury Vinyl Plank/ }).first()).toBeVisible();
+  await page.goto("/search?q=A%2B001");
+  await expect(page.getByRole("main").getByRole("link", { name: /A\+001 Luxury Vinyl Plank/ }).first()).toBeVisible();
 
   await page.goto("/cart");
   const main = page.getByRole("main");
   await expect(main).toContainText("9 boxes cover 271.53 sq ft");
-  await main.getByRole("button", { name: /^Increase quantity of A001/ }).click();
+  await main.getByRole("button", { name: /^Increase quantity of A\+001/ }).click();
   await expect(main).toContainText("10 boxes cover 301.7 sq ft");
   if (testInfo.project.name === "mobile") return;
 
