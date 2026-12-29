@@ -4,7 +4,7 @@ import { assertPerson } from "@/lib/server/bot-check";
 import { confirmSignup, startSignup } from "@/lib/server/customer-accounts";
 import { customerDetails, customerResponse } from "@/lib/server/customer-response";
 import { ApiError, errorResponse } from "@/lib/server/errors";
-import { assertSameOrigin, consumeRequestLimits, readJson } from "@/lib/server/security";
+import { assertSameOrigin, consumeRequestLimits, readJson, senderBucket } from "@/lib/server/security";
 import { requireAccounts } from "@/lib/server/shop";
 import { visitorId, visitorTokenFromRequest } from "@/lib/server/visitor";
 
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     if (!parsed.success) throw new ApiError(422, "Please check the highlighted fields.", z.flattenError(parsed.error).fieldErrors as Record<string, string[]>);
     const { check, ...input } = parsed.data;
     await assertPerson(check, "signup", request);
-    const testEmail = await startSignup(input, visitor(request));
+    const testEmail = await startSignup(input, visitor(request), senderBucket(request));
     return Response.json({ testEmail }, { status: 202, headers: { "Cache-Control": "no-store" } });
   } catch (error) { return errorResponse(error); }
 }

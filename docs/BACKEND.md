@@ -82,3 +82,14 @@ This app needs a persistent volume and access to one consistent database. Do not
 ## Launch additions
 
 See [payments](PAYMENTS.md), the accepted official [Stripe plan](STRIPE-INTEGRATION-PLAN.md), [encrypted off-site backups](BACKUPS.md), [SEO/analytics](SEO-ANALYTICS.md), and the [owner launch proposal](LAUNCH-PLAN.md). New provider features default to disabled. Schema migrations through version4 preserve existing inquiry IDs.
+
+## Customer accounts
+
+Customers can register, confirm their email, sign in and out, choose a new password, change their details and delete the account. Quotes never need an account. Dashboard sign-ins are a separate system with separate tables, cookies and passwords.
+
+- **Real people:** an account exists only after the emailed link is used (24 hours, once). The browser that registered needs only the link; any other browser also needs the password, so nobody can prepare an account under someone else's address. Cloudflare Turnstile checks the register and forgot-password forms. The phone number is optional and not verified.
+- **Passwords:** at least 15 characters and no symbol rules, as NIST SP 800-63B-4 and OWASP advise for a password without a second step. Known leaked passwords are refused through Have I Been Pwned, which receives only 5 characters of a fingerprint. The length is `PASSWORD_MIN` in `lib/password.ts`.
+- **No clues:** registering, signing in and forgot password answer the same whether or not an address has an account.
+- **Limits:** per visitor, per network, per account, and a few account emails an hour to one address. Limits count mostly by who asks, so a stranger cannot easily block a customer. All customer password checks together are capped per minute, which keeps the rest of the site fast.
+- **Test shop:** on a local address no email is sent. The page shows the email instead. A public address can never do this.
+- **Stored:** name, email and phone are encrypted, and passwords and links are hashed. Deleting an account removes it with its discount, trade request and sign-ins. Requests already sent stay with the store, and older encrypted backups still hold the account.

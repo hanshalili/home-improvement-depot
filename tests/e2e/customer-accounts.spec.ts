@@ -61,7 +61,7 @@ test("a customer registers, confirms, signs out, forgets the password and gets b
   await form.getByLabel("Email address").fill(email);
   await form.getByLabel("Password", { exact: true }).fill(password);
   await form.getByRole("button", { name: "Sign in" }).click();
-  await expect(form.getByRole("alert")).toHaveText("The email or password is incorrect.");
+  await expect(form.getByRole("alert")).toContainText("The email or password is incorrect.");
   await form.getByLabel("Password", { exact: true }).fill(next);
   await form.getByRole("button", { name: "Show password" }).click();
   await expect(form.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");

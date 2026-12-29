@@ -68,6 +68,15 @@ Customers see their confirmation and reference number on the page. They do not g
 
 **To switch on customer confirmation emails:** turn on the Cloudflare Workers paid plan, check that `CUSTOMER_EMAIL_ADDRESS` is the address customers should reply to, set `CUSTOMER_EMAILS` to `"true"` in `cloudflare.config.ts`, then publish and send one test request to an address outside the store.
 
+**To open customer accounts (Sign in and Register):** they stay hidden until all of this is done. Customer emails come first, because an account only exists after its owner opens an emailed link.
+
+1. Turn on customer emails as above.
+2. In Cloudflare, create a free Turnstile widget for `thehomeimprovementdepot.com`, in "Managed" mode. It gives a site key, which is public, and a secret key, which is not. The secret goes into the Worker's secrets as `TURNSTILE_SECRET_KEY`, never into this repository.
+3. In `cloudflare.config.ts` set `TURNSTILE_SITE_KEY` to the site key, add `TURNSTILE_SECRET_KEY: bindings.secret()`, and set `CUSTOMER_ACCOUNTS` to `"true"`.
+4. Publish, then register once with an address outside the store and open the emailed link.
+
+To close accounts again, set `CUSTOMER_ACCOUNTS` to `"false"` and publish. Nothing is deleted. How accounts are protected: `docs/BACKEND.md`.
+
 ## Publishing without a "page couldn't load" moment
 
 A page that was opened just before a publish still asks for the script files of the version it came from. Each publish therefore carries the files of earlier versions along for 30 days:

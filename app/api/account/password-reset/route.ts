@@ -3,11 +3,11 @@ import { PASSWORD_MAX } from "@/lib/password";
 import { assertPerson } from "@/lib/server/bot-check";
 import { completeCustomerReset, requestCustomerReset } from "@/lib/server/customer-accounts";
 import { ApiError, errorResponse } from "@/lib/server/errors";
-import { assertSameOrigin, consumeRequestLimits, readJson } from "@/lib/server/security";
+import { assertSameOrigin, consumeRequestLimits, readJson, senderBucket } from "@/lib/server/security";
 import { requireAccounts } from "@/lib/server/shop";
 
 const headers = { "Cache-Control": "no-store" };
-/** Long enough to cover sending the email, so the answer does not reveal whether the address has an account. */
+/** Every answer takes this long, even when the email takes longer, so it does not reveal whether the address has an account. */
 const ANSWER_MS = 2500;
 
 /** Asks for a link. */
@@ -19,7 +19,10 @@ export async function POST(request: Request) {
     const parsed = z.object({ email: z.email().max(254), check: z.string().max(2048).default("") }).strict().safeParse(await readJson(request, 4096));
     if (!parsed.success) throw new ApiError(422, "Enter a valid email address.", { email: ["Enter a valid email address."] });
     await assertPerson(parsed.data.check, "reset", request);
-    const [testEmail] = await Promise.all([requestCustomerReset(parsed.data.email), new Promise((resolve) => setTimeout(resolve, ANSWER_MS))]);
+    const sending = requestCustomerReset(parsed.data.email, senderBucket(request));
+    sending.catch(() => undefined);
+    await new Promise((resolve) => setTimeout(resolve, ANSWER_MS));
+    const testEmail = await Promise.race([sending, Promise.resolve(undefined)]);
     return Response.json({ testEmail }, { status: 202, headers });
   } catch (error) { return errorResponse(error); }
 }

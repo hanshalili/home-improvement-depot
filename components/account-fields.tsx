@@ -6,7 +6,7 @@ import { useT } from './language';
 import styles from './account.module.css';
 
 export interface TestMail { to: string; subject: string; text: string }
-export interface AccountAnswer { ok: boolean; status: number; error: string; fieldErrors: Record<string, string[]>; testEmail?: TestMail; unconfirmed?: boolean }
+export interface AccountAnswer { ok: boolean; status: number; error: string; fieldErrors: Record<string, string[]>; testEmail?: TestMail }
 
 /** Sends one account form. The error is already in the visitor's language. */
 export function useAccountSend() {
@@ -38,7 +38,7 @@ export function Field({ name, label, problems = {}, help, optional, children, ..
   return <div className="field"><label htmlFor={id}>{label}{optional && <> <span className="optional">{t('(optional)')}</span></>}</label>
     <div className={styles.input}><input id={id} name={name} aria-invalid={problem ? true : undefined} aria-describedby={about} {...input}/>{children}</div>
     {help && <span className="field-help" id={`${id}-help`}>{help}</span>}
-    {problem && <span className="field-error" id={`${id}-error`}>{t(problem)}</span>}
+    {problem && <span className="field-error" role="alert" id={`${id}-error`}>{t(problem)}</span>}
   </div>;
 }
 

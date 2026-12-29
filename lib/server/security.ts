@@ -21,8 +21,19 @@ export function networkBucket(request: Request, scope: string): string | null {
   if (!config.trustedIpHeader) return null;
   const address = request.headers.get(config.trustedIpHeader)?.trim().toLowerCase() || "";
   if (!isIP(address)) throw new ApiError(503, "The website's request protection is unavailable. Please try again later.");
-  return digestIdentity(scope, `network:${address}`);
+  return digestIdentity(scope, `network:${networkOf(address)}`);
 }
+
+/** One home or office holds a whole block of IPv6 addresses, so the block counts as one network. */
+export function networkOf(address: string): string {
+  if (!address.includes(":") || address.includes(".")) return address;
+  const [head, tail] = address.split("%")[0].split("::"), start = head ? head.split(":") : [], end = tail ? tail.split(":") : [];
+  const groups = tail === undefined ? start : [...start, ...Array<string>(8 - start.length - end.length).fill("0"), ...end];
+  return groups.slice(0, 4).map((group) => parseInt(group, 16).toString(16)).join(":");
+}
+
+/** Who is asking, for limits that must not let one person use up another person's share. */
+export const senderBucket = (request: Request): string => networkBucket(request, "sender") ?? requestBucket(request, "sender");
 
 export function consumeRequestLimits(request: Request, scope: "inquiry" | "owner-login" | "owner-reset" | "customer-login" | "customer-signup" | "customer-reset" | "customer-link" | "customer-change" | "upload"): string {
   const visitorBucket = requestBucket(request, scope);

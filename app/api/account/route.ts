@@ -5,7 +5,7 @@ import { changeCustomerPassword, changeDetails, deleteCustomer, requestEmailChan
 import { customerDetails, customerResponse } from "@/lib/server/customer-response";
 import { customerOf, CUSTOMER_COOKIE } from "@/lib/server/customers";
 import { ApiError, errorResponse } from "@/lib/server/errors";
-import { assertSameOrigin, consumeRequestLimits, readJson } from "@/lib/server/security";
+import { assertSameOrigin, consumeRequestLimits, readJson, senderBucket } from "@/lib/server/security";
 import { requireAccounts } from "@/lib/server/shop";
 
 const currentPassword = z.string().min(1, "Enter your current password.").max(PASSWORD_MAX);
@@ -32,7 +32,7 @@ export async function PATCH(request: Request) {
     const input = parsed.data;
     let testEmail;
     if (input.change === "details") changeDetails(customer, input);
-    else if (input.change === "email") testEmail = await requestEmailChange(customer, input.email, input.currentPassword);
+    else if (input.change === "email") testEmail = await requestEmailChange(customer, input.email, input.currentPassword, senderBucket(request));
     else await changeCustomerPassword(customer, input.currentPassword, input.password, tokenFromRequest(request, CUSTOMER_COOKIE)!);
     return Response.json({ testEmail }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return errorResponse(error); }

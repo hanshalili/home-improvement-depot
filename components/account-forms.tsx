@@ -12,7 +12,7 @@ import { useT } from './language';
 import { reloadCart } from './use-cart';
 
 export type AccountView = 'signin' | 'register' | 'forgot';
-type Sent = { why: 'register' | 'unconfirmed' | 'forgot'; email: string; mail?: TestMail };
+type Sent = { why: 'register' | 'forgot'; email: string; mail?: TestMail };
 
 export function SubmitButton({ pending, children }: { pending: boolean; children: React.ReactNode }) {
   const t = useT();
@@ -39,7 +39,6 @@ export function AccountForms({ botKey, start = 'signin', focus = false, onDone }
     if (view === 'signin') {
       const answer = await send('POST', '/login', values);
       if (!answer?.ok) return;
-      if (answer.unconfirmed) { setSent({ why: 'unconfirmed', email: values.email, mail: answer.testEmail }); return; }
       reloadCart(); router.refresh(); onDone?.();
       return;
     }
@@ -52,11 +51,10 @@ export function AccountForms({ botKey, start = 'signin', focus = false, onDone }
   if (sent) return <div ref={root} className={styles.sent}>
     <h2 tabIndex={-1}>{t('Check your email')}</h2>
     <p>{sent.why === 'forgot' ? t('If {email} has an account, a link to choose a new password is on its way. It works for 30 minutes.', { email: sent.email })
-      : sent.why === 'unconfirmed' ? t('Your email is not confirmed yet. We sent a new link to {email}. Open it within 24 hours to finish.', { email: sent.email })
       : t('We sent a link to {email}. Open it within 24 hours to finish your account.', { email: sent.email })}</p>
     <p>{t('Nothing there? Look in the spam folder too.')}</p>
     <TestEmail mail={sent.mail}/>
-    <button type="button" className="text-link" onClick={() => show(sent.why === 'register' ? 'register' : 'signin')}>{t('Go back')}</button>
+    <button type="button" className={styles.quiet} onClick={() => show(sent.why === 'register' ? 'register' : 'signin')}>{t('Go back')}</button>
   </div>;
 
   return <div ref={root} className={styles.forms}>
@@ -71,7 +69,7 @@ export function AccountForms({ botKey, start = 'signin', focus = false, onDone }
       {view === 'register' && <Field name="phone" type="tel" label={t('Phone number')} optional autoComplete="tel" maxLength={40} problems={problems}/>}
       {view !== 'forgot' && <PasswordField label={t('Password')} fresh={view === 'register'} problems={problems}/>}
       {view !== 'signin' && <BotCheck ref={check} siteKey={botKey} action={view === 'register' ? 'signup' : 'reset'}/>}
-      {error && <div className="form-error" role="alert">{error}</div>}
+      {error && !Object.keys(problems).length && <div className="form-error" role="alert">{error}</div>}
       <SubmitButton pending={pending}>{view === 'signin' ? t('Sign in') : view === 'register' ? t('Create account') : t('Send me a link')}</SubmitButton>
       {view === 'register' && <p className={styles.note}>{t('We email you a link to confirm it is really you.')} <Link href="/privacy" onClick={onDone}>{t('Read our privacy information.')}</Link></p>}
     </form>

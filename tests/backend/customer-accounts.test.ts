@@ -10,6 +10,7 @@ import { CUSTOMER_COOKIE, getSessionCustomer, listCustomers } from "../../lib/se
 import { completeCustomerReset, completeEmailChange, confirmSignup } from "../../lib/server/customer-accounts";
 import { runWithNotificationEnvironment, sendAccountEmail, type StaffEmail } from "../../lib/server/notification-transport";
 import { assertGoodPassword } from "../../lib/server/password-check";
+import { networkOf } from "../../lib/server/security";
 import { accountsEnabled } from "../../lib/server/shop";
 import { issueVisitorToken, VISITOR_COOKIE } from "../../lib/server/visitor";
 import { DELETE as remove, PATCH as change } from "../../app/api/account/route";
@@ -94,18 +95,19 @@ test("links stop working after their time", async () => {
   await member("late-reset@example.test");
   const reset = (await (await askReset(request("/password-reset", "POST", { email: "late-reset@example.test" }))).json()).testEmail;
   await assert.rejects(completeCustomerReset(tokenIn(reset), `${password} new`, Date.now() + 31 * 60 * 1000), { status: 410 });
-  await assert.rejects(completeEmailChange(tokenIn(reset)), { status: 410 }, "a password link cannot change the email");
+  await assert.rejects(completeEmailChange(tokenIn(reset), null, password), { status: 410 }, "a password link cannot change the email");
 });
 
-test("signing in before confirming sends a fresh link, but only with the right password", async () => {
-  const cookie = visitor(), first = (await (await ask_("slow@example.test", {}, cookie)).json()).testEmail;
-  assert.equal((await login(request("/login", "POST", { email: "slow@example.test", password: "wrong password here" }, cookie))).status, 401);
-  const response = await login(request("/login", "POST", { email: "slow@example.test", password }, cookie));
-  const { unconfirmed, testEmail } = await response.json();
-  assert.equal(unconfirmed, true);
-  assert.equal(response.headers.get("set-cookie"), null);
-  assert.equal((await confirm(request("/signup", "PUT", { token: tokenIn(first) }, cookie))).status, 410);
-  assert.equal((await confirm(request("/signup", "PUT", { token: tokenIn(testEmail) }, cookie))).status, 201);
+test("signing in never tells whether an email has an account, even after trying to register it", async () => {
+  await member("exists@example.test");
+  const guess = `${password} guess`, answers = [];
+  for (const email of ["exists@example.test", "pending@example.test", "neither@example.test"]) {
+    if (!email.startsWith("neither")) await ask_(email, { password: guess });
+    const response = await login(request("/login", "POST", { email, password: guess }));
+    answers.push([response.status, await response.text(), response.headers.get("set-cookie")]);
+  }
+  assert.equal(answers[0][0], 401);
+  assert.deepEqual(answers[1], answers[0]); assert.deepEqual(answers[2], answers[0]);
 });
 
 test("a forgotten password is replaced once and every device is signed out", async () => {
@@ -148,7 +150,11 @@ test("details, password and email can be changed, and lock-out changes need the 
   const { testEmail } = await (await send({ change: "email", currentPassword: next, email: "Moved@example.test" })).json();
   assert.equal(testEmail.to, "moved@example.test");
   assert.equal(me().email, "change@example.test", "the old email stays until the new one is confirmed");
-  const use = () => confirmEmail(request("/email", "PUT", { token: tokenIn(testEmail) }));
+  const use = (cookie = mine.cookie, extra: object = {}) => confirmEmail(request("/email", "PUT", { token: tokenIn(testEmail), ...extra }, cookie));
+  const stranger = await member("stranger@example.test");
+  for (const cookie of [visitor(), stranger.cookie]) assert.equal((await use(cookie)).status, 403, "a stranger's click changes nothing");
+  assert.equal((await use(visitor(), { password: "wrong" })).status, 403);
+  assert.equal(me().email, "change@example.test");
   assert.equal((await use()).status, 200);
   assert.equal((await use()).status, 410);
   assert.equal(me().email, "moved@example.test");
@@ -179,8 +185,30 @@ test("repeated tries and repeated emails are limited", async () => {
   const cookie = visitor();
   const tries = []; for (let index = 0; index < 9; index++) tries.push((await login(request("/login", "POST", { email: "victim@example.test", password: "wrong password here" }, cookie))).status);
   assert.deepEqual([tries[0], tries.at(-1)], [401, 429]);
-  const mails = []; for (let index = 0; index < 6; index++) mails.push((await ask_("flooded@example.test")).status);
-  assert.deepEqual(mails, [202, 202, 202, 202, 202, 429], "one address gets five emails an hour, whoever asks");
+  const ask = (path: "/signup" | "/password-reset", who: string) => path === "/signup" ? ask_("flooded@example.test", {}, who) : askReset(request(path, "POST", { email: "flooded@example.test" }, who));
+  const mails = []; for (let index = 0; index < 5; index++) mails.push((await ask("/signup", cookie)).status);
+  assert.deepEqual(mails, [202, 202, 202, 202, 429]);
+  assert.equal((await ask("/signup", visitor())).status, 202, "a stranger does not use up the customer's share");
+  assert.equal((await ask("/password-reset", cookie)).status, 202, "each kind of email counts by itself");
+});
+
+test("a password reset wins over a change that was already under way", async () => {
+  const { session, cookie } = await member("race@example.test"), reset = (await (await askReset(request("/password-reset", "POST", { email: "race@example.test" }))).json()).testEmail;
+  const usual = globalThis.fetch, safe = `${password} victim`;
+  let first = true;
+  globalThis.fetch = (async (...sent: Parameters<typeof fetch>) => { if (first) { first = false; await completeCustomerReset(tokenIn(reset), safe); } return usual(...sent); }) as typeof fetch;
+  try { assert.equal((await change(request("", "PATCH", { change: "password", currentPassword: password, password: `${password} thief` }, cookie))).status, 409); }
+  finally { globalThis.fetch = usual; }
+  assert.equal(getSessionCustomer(session), null);
+  assert.equal((await login(request("/login", "POST", { email: "race@example.test", password: safe }))).status, 200);
+});
+
+test("addresses from one IPv6 block count as one network", () => {
+  assert.equal(networkOf("2001:db8:1:2:aaaa::1"), networkOf("2001:0db8:1:2:ffff:1:2:3"));
+  assert.notEqual(networkOf("2001:db8:1:2::1"), networkOf("2001:db8:1:3::1"));
+  assert.equal(networkOf("::1"), "0:0:0:0");
+  assert.equal(networkOf("2001:db8::"), "2001:db8:0:0");
+  assert.equal(networkOf("203.0.113.9"), "203.0.113.9");
 });
 
 test("the bot check accepts only a pass for this website and this form", async () => {
