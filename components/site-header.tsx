@@ -5,9 +5,10 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { preload } from 'react-dom';
-import { MORE_LINKS } from '@/lib/menu';
+import { MORE_LINKS, ORDER_LINKS } from '@/lib/menu';
 import type { MenuLink } from '@/lib/menu';
 import { AccountIcon, ArrowIcon, CartIcon, CloseIcon } from './icons';
+import { LanguageSwitch, useT } from './language';
 import { HeaderSearch } from './header-search';
 import { ProductNav } from './product-nav';
 import { useQuote } from './quote-provider';
@@ -19,6 +20,7 @@ const SOLID_AFTER = 110;
 /** `shop` is null while the shop is off; then the saved list takes the cart's place. */
 export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: string | null } | null }) {
   const pathname = usePathname();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(0);
   const header = useRef<HTMLElement>(null);
@@ -54,28 +56,30 @@ export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: 
   preload('/media/logo-words.png', { as: 'image', fetchPriority: 'high' });
   const close = () => setOpen(false);
   const count = shop ? cartCount : listCount;
-  const basketLabel = shop ? 'My cart' : 'My list';
-  const basketName = `${basketLabel}, ${count} ${count === 1 ? 'item' : 'items'}`;
-  const basket = <><CartIcon/><span className="header-label">{basketLabel}</span>{count > 0 && <span className="header-count">{count}</span>}</>;
+  const basketLabel = shop ? t('My cart') : t('My list');
+  const basketName = `${basketLabel} ${count} ${count === 1 ? t('item') : t('items')}`;
+  const basket = <><CartIcon/><span className="header-label">{basketLabel}</span>{' '}{count > 0 && <span className="header-count">{count}</span>}</>;
   const fill = overPhoto ? solid : 1;
   return <header ref={header} className={`site-header ${fill < .15 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
     <div className="header-top">
-      <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-mark.png" alt="Home Improvement Depot" width={215} height={281} sizes="66px" priority/><span className="brand-words"/></Link>
+      <Link href="/" className="brand" aria-label={t('Home Improvement Depot home')} onClick={close}><SiteImage src="/media/logo-mark.png" alt="Home Improvement Depot" width={215} height={281} sizes="66px" priority/><span className="brand-words"/></Link>
       <HeaderSearch onDone={close} onShown={onSearch}/>
-      <Link href="/quote?type=appointment" className="button button-primary header-cta">Free design &amp; quote</Link>
+      <Link href="/quote?type=appointment" className="button button-primary header-cta">{t('Free design & quote')}</Link>
       <div className="header-links">
+        <LanguageSwitch className="header-language"/>
         {shop?.account && <Link href="/account" onClick={close}><AccountIcon/><span className="header-label">{shop.account}</span></Link>}
         {/* The cart page already shows the whole cart, so there the button is an ordinary link. */}
         {shop && pathname !== '/cart' ? <button type="button" aria-label={basketName} aria-haspopup="dialog" onClick={() => { close(); openCart(); }}>{basket}</button> : <Link href={shop ? '/cart' : '/quote'} aria-label={basketName} onClick={close}>{basket}</Link>}
       </div>
-      <button ref={trigger} type="button" className="menu-toggle icon-button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <CloseIcon/> : <span className="menu-lines"><span/><span/><span/></span>}</button>
+      <button ref={trigger} type="button" className="menu-toggle icon-button" aria-label={open ? t('Close navigation menu') : t('Open navigation menu')} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <CloseIcon/> : <span className="menu-lines"><span/><span/><span/></span>}</button>
     </div>
-    <ProductNav links={menu}/>
+    <ProductNav links={menu.map(({ label, href }) => ({ href, label: t(label) }))}/>
     {searching && <div className="search-shade"/>}
-    <nav className="mobile-navigation" id="mobile-navigation" aria-label="Mobile navigation" hidden={!open}>
-      {[...menu, ...MORE_LINKS].map(({ label, href }) => <Link key={href} href={href} onClick={close}>{label}<ArrowIcon/></Link>)}
-      <Link href="/quote?type=appointment" className="button button-primary" onClick={close}>Free design &amp; quote<ArrowIcon/></Link>
-      <p>3751 S Dogwood Rd, El Centro, California</p>
+    <nav className="mobile-navigation" id="mobile-navigation" aria-label={t('Mobile navigation')} hidden={!open}>
+      <LanguageSwitch className="language-switch"/>
+      {[...menu, ...(shop ? ORDER_LINKS : []), ...MORE_LINKS].map(({ label, href }) => <Link key={href} href={href} onClick={close}>{t(label)}<ArrowIcon/></Link>)}
+      <Link href="/quote?type=appointment" className="button button-primary" onClick={close}>{t('Free design & quote')}<ArrowIcon/></Link>
+      <p>{t('3751 S Dogwood Rd, El Centro, California')}</p>
     </nav>
   </header>;
 }

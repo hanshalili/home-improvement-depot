@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/language';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -11,6 +12,7 @@ const SHOWN = 10;
 
 /** Finishes the words while someone types, each with a small photo. Enter opens the page with all of them. */
 export function HeaderSearch({ onDone, onShown }: { onDone: () => void; onShown: (shown: boolean) => void }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const form = useRef<HTMLFormElement>(null);
@@ -76,14 +78,14 @@ export function HeaderSearch({ onDone, onShown }: { onDone: () => void; onShown:
     setOpen(false);
     input.current?.focus();
   }}>
-    <label className="sr-only" htmlFor="header-search">Search all products</label>
-    <input ref={input} id="header-search" type="search" name="q" maxLength={200} autoComplete="off" enterKeyHint="search" placeholder="What are you looking for?" onFocus={() => { load(); setOpen(true); }} onChange={(event) => { load(); setQuery(event.target.value); setOpen(true); }}/>
-    {query && <button type="button" className="icon-button search-clear" aria-label="Clear search" onClick={() => { input.current!.value = ''; setQuery(''); input.current!.focus(); }}><CloseIcon/></button>}
-    <button type="submit" className="icon-button" aria-label="Search"><SearchIcon/></button>
-    <span className="sr-only" role="status">{found && `${found.length} ${found.length === 1 ? 'suggestion' : 'suggestions'}`}</span>
+    <label className="sr-only" htmlFor="header-search">{t('Search all products')}</label>
+    <input ref={input} id="header-search" type="search" name="q" maxLength={200} autoComplete="off" enterKeyHint="search" placeholder={t('What are you looking for?')} onFocus={() => { load(); setOpen(true); }} onChange={(event) => { load(); setQuery(event.target.value); setOpen(true); }}/>
+    {query && <button type="button" className="icon-button search-clear" aria-label={t('Clear search')} onClick={() => { input.current!.value = ''; setQuery(''); input.current!.focus(); }}><CloseIcon/></button>}
+    <button type="submit" className="icon-button" aria-label={t('Search')}><SearchIcon/></button>
+    <span className="sr-only" role="status">{found && `${found.length} ${found.length === 1 ? t('suggestion') : t('suggestions')}`}</span>
     {/* Keeps the box focused on a press, so the list is still there when the press lands. */}
     {found && <div className="search-panel" onPointerDown={(event) => event.pointerType === 'mouse' && event.preventDefault()}>{found.length ?
-      <ul aria-label="Suggestions">{found.map(({ label, image, href }) => <li key={href}><Link href={href} onClick={finish}><span className="search-photo"><SiteImage src={image} alt="" width={46} height={46} sizes="46px"/></span><span>{markTyped(label, text).map(({ text: part, added }, index) => added ? <b key={index}>{part}</b> : part)}</span></Link></li>)}</ul>
-      : <p>Nothing found. Try another word.</p>}</div>}
+      <ul aria-label={t('Suggestions')}>{found.map(({ label, image, href }) => <li key={href}><Link href={href} onClick={finish}><span className="search-photo"><SiteImage src={image} alt="" width={46} height={46} sizes="46px"/></span><span>{markTyped(label, text).map(({ text: part, added }, index) => added ? <b key={index}>{part}</b> : part)}</span></Link></li>)}</ul>
+      : <p>{t('Nothing found. Try another word.')}</p>}</div>}
   </form>;
 }

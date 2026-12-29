@@ -37,6 +37,37 @@ async function createAccount(page: Page, name: string, email: string) {
 }
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
+test("a contractor asks for a trade account and sees their price once it is approved", async ({ page, browser }, testInfo) => {
+  const name = `Contractor ${testInfo.project.name}`;
+  await createAccount(page, name, `contractor-${testInfo.project.name}@example.test`);
+  const form = page.getByRole("form", { name: "Ask for a trade account" });
+  await form.getByLabel("Company name").fill("Valley Kitchens");
+  await form.getByLabel("What you do").selectOption("Contractor");
+  await form.getByLabel("Phone number").fill("760 555 0100");
+  // The page title arrives a moment after the page is refreshed for the new account.
+  await expect(page).toHaveTitle(/Your account/);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await fits(page)).toBe(true);
+  await form.getByRole("button", { name: "Ask for trade prices" }).click();
+  await expect(page.getByRole("main").getByRole("status")).toContainText("We received it for Valley Kitchens.");
+  await expect(page.getByText("Regular prices", { exact: true })).toBeVisible();
+  const owner = await signInOwner(browser);
+  await expect(owner.getByRole("tab", { name: /^Customers/ })).toContainText("waiting");
+  await owner.getByRole("tab", { name: /^Customers/ }).click();
+  const row = owner.getByRole("row").filter({ hasText: name });
+  await expect(row).toContainText("Asks for a trade account: Valley Kitchens · Contractor · 760 555 0100");
+  await expect(row.getByRole("button", { name: /^Approve/ })).toBeDisabled();
+  await row.getByLabel(`Discount for ${name}`).selectOption("custom");
+  await row.getByLabel(`Custom percentage for ${name}`).fill("15");
+  await row.getByRole("button", { name: /^Approve/ }).click();
+  await expect(row).toContainText("Trade account: Valley Kitchens");
+  await owner.context().close();
+  await page.reload();
+  await expect(page.getByText("15% off", { exact: true })).toBeVisible();
+  await expect(page.getByText("Trade account for Valley Kitchens.")).toBeVisible();
+  await expect(form).toHaveCount(0);
+});
+
 test("two customers on different discounts each see and send their own prices", async ({ page, browser }, testInfo) => {
   test.setTimeout(90_000);
   const project = testInfo.project.name;
@@ -113,10 +144,13 @@ test("two customers on different discounts each see and send their own prices", 
   await form.getByLabel(/^Delivery address/).fill("El Centro 92243");
   await form.getByLabel(/^Notes/).fill("Please call before delivery.");
   await form.getByRole("checkbox", { name: /I agree/ }).check();
-  await form.getByRole("button", { name: "Send quote request" }).click();
+  await form.getByRole("button", { name: "Check my order" }).click();
+  const check = page.getByRole("dialog", { name: "Check your order" });
+  for (const text of ["White Shaker Pull-Out Spice Base 9\"", "HID-WS-SPB9", "$807.90", "El Centro 92243", "Please call before delivery."]) await expect(check).toContainText(text);
+  await check.getByRole("button", { name: "Send quote request" }).click();
   await expect(page.getByRole("heading", { name: "Your quote request is in." })).toBeVisible();
   const reference = (await page.getByText(/^HID-\d{8}-[A-F0-9]{8}$/).textContent())!;
-  await expect(page.getByRole("link", { name: "My cart, 0 items" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "My cart 0 items" })).toBeVisible();
 
   await owner.getByRole("tab", { name: /^Inquiries/ }).click();
   await owner.getByLabel("Search inquiries").fill(reference);
@@ -146,11 +180,11 @@ test("the cart can be opened, changed and emptied from any page", async ({ page 
   await add.click();
   await expect(drawer.getByRole("spinbutton")).toHaveValue("2");
   await page.goto("/about");
-  await page.getByRole("button", { name: "My cart, 2 items" }).click();
+  await page.getByRole("button", { name: "My cart 2 items" }).click();
   await drawer.getByRole("button", { name: "Remove A001 Luxury Vinyl Plank from cart" }).click();
   await expect(drawer).toContainText("Your cart is empty.");
   await drawer.getByRole("button", { name: "Close cart" }).click();
-  await expect(page.getByRole("button", { name: "My cart, 0 items" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "My cart 0 items" })).toBeFocused();
 });
 
 test("sizes can be found by width, height and depth, then chosen on the product page", async ({ page, isMobile }) => {
@@ -252,7 +286,7 @@ test("the owner's spreadsheet upload changes the shop, and a mistake is explaine
   await expect(page.getByRole("main")).toContainText("$12.50");
   await expect(page.getByRole("main")).toContainText("In stock");
   await owner.getByRole("button", { name: /^Go back to:/ }).first().click();
-  await expect(owner.getByText(/^\d+ have no price|have no price/)).toContainText("127 have no price");
+  await expect(owner.getByText(/^\d+ have no price|have no price/)).toContainText("129 have no price");
   await page.reload();
   await expect(page.getByRole("main")).toContainText("Request price");
   await owner.context().close();
@@ -312,7 +346,7 @@ test("the owner edits one product, with a photo, and sizes can stay hidden", asy
 for (const route of ["/", "/products/flooring-a001-luxury-vinyl-plank"]) test(`open cart accessibility on ${route}`, async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("hidepot-cart-v2", JSON.stringify({ "hid-ws-b12": 2, "flooring-a001-luxury-vinyl-plank": 1 })));
   await page.goto(route);
-  await page.getByRole("button", { name: "My cart, 3 items" }).click();
+  await page.getByRole("button", { name: "My cart 3 items" }).click();
   await expect(page.getByRole("dialog")).toContainText("$378.00");
   await page.waitForTimeout(400);
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();

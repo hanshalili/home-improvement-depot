@@ -13,6 +13,7 @@ test("real workerd SQLite DO supports schema4, rollback/CAS, encrypted records a
         import { createCloudflareDatabase } from "./lib/server/db-cloudflare";
         import { getDatabase, runWithDatabase, transaction } from "./lib/server/db";
         import { encryptPrivateData, decryptPrivateData } from "./lib/server/privacy";
+        import { attachUploads, readUpload, saveUpload } from "./lib/server/uploads";
         globalThis.Buffer = Buffer;
         export class DatabaseObject {
           constructor(ctx, env) {
@@ -41,7 +42,12 @@ test("real workerd SQLite DO supports schema4, rollback/CAS, encrypted records a
               });
               const stored = db.prepare("SELECT encrypted_payload FROM inquiries WHERE id=?").get(name).encrypted_payload;
               await Promise.resolve();
+              // Larger than Cloudflare allows in one value, so this only works when the file is stored in pieces.
+              const pdf = Buffer.alloc(3_500_000, 7); pdf.write("%PDF-");
+              const file = saveUpload(pdf, "list.pdf");
+              transaction(connection => attachUploads(connection, [file.id], name, Date.now()));
               return Response.json({
+                file: Buffer.from(readUpload(file.id).bytes).equals(pdf),
                 versions: db.prepare("SELECT version FROM schema_migrations ORDER BY version").all().map(row => row.version),
                 columns: db.prepare("PRAGMA table_info(payment_quotes)").all().map(row => row.name),
                 changed, replayed,
@@ -85,10 +91,11 @@ test("real workerd SQLite DO supports schema4, rollback/CAS, encrypted records a
     for (let index = 0; index < responses.length; index++) {
       const response = responses[index];
       assert.equal(response.status, 200, await response.clone().text());
-      const result = await response.json() as { versions: number[]; columns: string[]; changed: number; replayed: number; rolledBack: boolean; count: number; encrypted: boolean; restored: { name: string; email: string }; binary: number[]; scoped: boolean };
+      const result = await response.json() as { file: boolean; versions: number[]; columns: string[]; changed: number; replayed: number; rolledBack: boolean; count: number; encrypted: boolean; restored: { name: string; email: string }; binary: number[]; scoped: boolean };
       const name = index === 0 ? "alpha" : "bravo";
       assert.deepEqual(result.versions, [1, 2, 3, 4, 5, 6, 7, 8]);
       assert.ok(result.columns.includes("checkout_parameters_encrypted"));
+      assert.equal(result.file, true);
       assert.equal(result.changed, 1);
       assert.equal(result.replayed, 0);
       assert.equal(result.rolledBack, true);

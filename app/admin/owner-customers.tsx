@@ -25,6 +25,7 @@ function LevelForm({ level, busy, send }: { level?: DiscountLevel; busy: boolean
 }
 
 function CustomerDiscount({ customer, levels, busy, send }: { customer: Customer; levels: DiscountLevel[]; busy: boolean; send: Send }) {
+  const pending = customer.trade?.status === "pending";
   const [choice, setChoice] = useState(customer.levelId ?? (customer.discountPercent ? "custom" : "regular"));
   return <form className={styles.discount} onSubmit={(event) => {
     event.preventDefault();
@@ -37,7 +38,8 @@ function CustomerDiscount({ customer, levels, busy, send }: { customer: Customer
       <option value="custom">Custom percentage</option>
     </select>
     {choice === "custom" && <PercentInput value={customer.levelId ? undefined : customer.discountPercent || undefined} min={1} label={`Custom percentage for ${customer.name}`} />}
-    <button className={styles.visibility} disabled={busy} aria-label={`Save discount for ${customer.name}`}>Save discount</button>
+    <button className={styles.visibility} disabled={busy || (pending && choice === "regular")} aria-label={pending ? `Approve with this discount: ${customer.name}` : `Save discount for ${customer.name}`}>{pending ? "Approve with this discount" : "Save discount"}</button>
+    {pending && <button type="button" className={styles.visibility} disabled={busy} aria-label={`Decline the trade account for ${customer.name}`} onClick={() => void send(`customers/${customer.id}`, "PATCH", { decline: true })}>Decline</button>}
   </form>;
 }
 
@@ -46,11 +48,11 @@ export default function OwnerCustomers({ customers, levels, busy, send }: Custom
     <div className={styles.productIntro}><h2>Discount levels.</h2><p className={styles.muted}>Give a group of customers the same discount. Changing a level changes the price for everyone on it, the next time they open a page.</p>
       <div className={styles.levels}>{levels.map((level) => <LevelForm key={level.id} level={level} busy={busy} send={send} />)}<LevelForm busy={busy} send={send} /></div>
     </div>
-    <div className={styles.productIntro}><h2>A price for every customer.</h2><p className={styles.muted}>Choose a level, or a custom percentage for one customer. New accounts start at the regular price.</p></div>
+    <div className={styles.productIntro}><h2>A price for every customer.</h2><p className={styles.muted}>Choose a level, or a custom percentage for one customer. New accounts start at the regular price. Someone who asks for a trade account is listed first, and setting their discount approves it.</p></div>
     {!customers.length ? <p className={styles.empty}>No customer accounts yet.</p> : <div className={styles.productTable}><table>
       <thead><tr><th scope="col">Customer</th><th scope="col">Email</th><th scope="col">Joined</th><th scope="col">Discount</th></tr></thead>
       <tbody>{customers.map((customer) => <tr key={customer.id}>
-        <th scope="row">{customer.name}</th><td>{customer.email}</td><td>{new Date(customer.createdAt).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" })}</td>
+        <th scope="row">{customer.name}{customer.trade && <span className={styles.tradeAsk}>{customer.trade.status === "pending" ? "Asks for a trade account: " : customer.trade.status === "approved" ? "Trade account: " : "Trade account declined: "}{[customer.trade.company, customer.trade.kind, customer.trade.phone, customer.trade.license && `License ${customer.trade.license}`].filter(Boolean).join(" · ")}</span>}</th><td>{customer.email}</td><td>{new Date(customer.createdAt).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" })}</td>
         <td><CustomerDiscount key={`${customer.levelId}:${customer.discountPercent}`} customer={customer} levels={levels} busy={busy} send={send} /></td>
       </tr>)}</tbody>
     </table></div>}

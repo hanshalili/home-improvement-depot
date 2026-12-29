@@ -74,8 +74,8 @@ export function removePerson(owner: Owner, id: string, now = Date.now()): void {
 }
 
 const PHRASES: Record<string, string> = {
-  "product.edited": "edited", "product.visibility": "changed the visibility of", "price-list.saved": "saved the price list",
-  "inquiry.status": "changed the status of", "notification.retry": "sent the alert again for",
+  "product.edited": "edited", "product.added": "added the product", "product.removed": "removed the product", "products.sheet": "uploaded a product spreadsheet", "products.sheet-undone": "undid a product spreadsheet upload", "product.visibility": "changed the visibility of", "price-list.saved": "saved the price list", "store.settings": "changed what the store promises customers", "stock.checked": "checked the stock of", "trade.declined": "declined a trade account",
+  "inquiry.status": "changed the status of", "inquiry.ready": "set the pickup or delivery time of", "inquiry.ready-cleared": "removed the pickup or delivery time of", "notification.retry": "sent the alert again for",
   "person.invited": "invited", "person.joined": "joined the dashboard", "person.removed": "removed",
   "owner.login": "changed their own sign-in", "owner.password-reset": "chose a new password by email",
   "owner.second-step.on": "turned on their second sign-in step", "owner.second-step.off": "turned off their second sign-in step",
@@ -92,7 +92,7 @@ export function peopleSummary(now = Date.now()): PeopleSummary {
   const changes = (db.prepare(`SELECT a.id,a.action,a.entity_id,a.details,a.created_at,COALESCE(NULLIF(o.name,''),'Owner') AS who,i.reference FROM audit_events a
     LEFT JOIN owners o ON o.id=a.owner_id LEFT JOIN inquiries i ON i.id=a.entity_id ORDER BY a.created_at DESC,a.rowid DESC LIMIT 50`).all() as { id: string; action: string; entity_id: string; details: string; created_at: number; who: string; reference: string | null }[])
     .map(({ id, action, entity_id, details, created_at, who, reference }) => {
-      const subject = action.startsWith("person.") && action !== "person.joined" ? (JSON.parse(details) as { name?: string }).name : products.get(entity_id) || reference;
+      const subject = (action.startsWith("person.") && action !== "person.joined") || action === "product.removed" ? (JSON.parse(details) as { name?: string }).name : products.get(entity_id) || reference;
       return { id, who, what: [PHRASES[action] || action.replace(/[.-]/g, " "), subject].filter(Boolean).join(" "), at: created_at };
     });
   return { people, waiting, changes };

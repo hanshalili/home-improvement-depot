@@ -26,11 +26,33 @@ test("a customer fills a cart and sends a quote request that the store can read"
   await form.getByLabel("Your name").fill(name);
   await form.getByLabel("Email address").fill("launch@example.test");
   await form.getByText("Pick up at the showroom").click();
+  await form.getByLabel(/^Job name or PO number/).fill("Smith kitchen");
   await form.getByRole("checkbox").check();
-  await form.getByRole("button", { name: "Send quote request" }).click();
+  await form.getByRole("button", { name: "Check my order" }).click();
+  const check = page.getByRole("dialog", { name: "Check your order" });
+  await expect(check).toContainText("2 pieces");
+  await expect(check).toContainText("Gray Shaker has no size yet.");
+  await check.getByRole("checkbox", { name: "Toe kick" }).check();
+  expect((await new AxeBuilder({ page }).include("dialog[open]").analyze()).violations).toEqual([]);
+  // Going back keeps the form and what was ticked, and nothing has been sent.
+  await check.getByRole("button", { name: "Go back and change something" }).click();
+  await expect(check).toHaveCount(0);
+  await expect(form.getByLabel("Your name")).toHaveValue(name);
+  await form.getByRole("button", { name: "Check my order" }).click();
+  await expect(check.getByRole("checkbox", { name: "Toe kick" })).toBeChecked();
+  await check.getByRole("button", { name: "Send quote request" }).click();
   await expect(page.getByRole("heading", { name: "Your quote request is in." })).toBeVisible();
   // The page is much shorter now, and the customer must land on the confirmation, not the footer.
   await expect(page.getByRole("heading", { name: "Your quote request is in." })).toBeInViewport();
+
+  // The order stays on this device under its job name, and one tap fills the cart again.
+  await page.getByRole("link", { name: "See your saved orders" }).click();
+  const saved = page.getByRole("main").locator("li").filter({ has: page.getByRole("heading", { name: "Smith kitchen" }) });
+  await expect(saved).toContainText(/Sent .*, reference HID-/);
+  await expect(saved).toContainText("Karatagin");
+  await saved.getByRole("button", { name: "Order again: Smith kitchen" }).click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await expect(page.getByRole("main").getByLabel(/^Quantity of .*Karatagin/)).toHaveValue("1");
 
   const owner = await (await browser.newContext()).newPage();
   const source = readFileSync(process.env.E2E_CREDENTIALS_PATH!, "utf8");
@@ -44,6 +66,20 @@ test("a customer fills a cart and sends a quote request that the store can read"
   const request = owner.getByRole("region", { name: "Quote request" });
   await expect(request).toContainText("Gray Shaker");
   await expect(request).toContainText("Karatagin");
+  await expect(request).toContainText("Job name or PO number: Smith kitchen");
+  await expect(request).toContainText("Also asked us to quote: Toe kick");
+  // The store sets the pickup time and gets the words to send from its own phone or email.
+  const ready = owner.getByRole("region", { name: "Pickup or delivery time" });
+  await expect(ready.getByLabel("What")).toHaveValue("pickup");
+  await ready.getByLabel("Day").fill(new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10));
+  await ready.getByLabel("From").fill("09:00");
+  await ready.getByLabel("To").fill("12:00");
+  await ready.getByRole("button", { name: "Save" }).click();
+  await expect(ready).toContainText(/is ready\. Pick it up on \w+, \w+ \d+, between 9 AM and 12 PM at 3751 S Dogwood Rd/);
+  await expect(ready.getByRole("link", { name: "Email the customer" })).toHaveAttribute("href", /^mailto:launch@example\.test\?subject=Your%20order%20HID-/);
+  await expect(ready.getByRole("link", { name: "Text the customer" })).toHaveCount(0);
+  expect((await new AxeBuilder({ page: owner }).include("section[aria-label='Pickup or delivery time']").analyze()).violations).toEqual([]);
+  expect(await owner.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await owner.context().close();
 });
 

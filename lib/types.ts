@@ -56,6 +56,8 @@ export interface InquiryInput {
   quantities?: Record<string, number>;
   project?: ProjectDetails;
   preferredDate?: string;
+  /** Photos and PDFs that were uploaded first, by id. */
+  files?: string[];
   consent: boolean;
   website?: string;
 }

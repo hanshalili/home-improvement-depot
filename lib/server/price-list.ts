@@ -195,12 +195,21 @@ export function comparePriceList(csv: string, listId?: string): PriceListChanges
   };
 }
 
+/** The day a product's stock was checked no longer counts once another list says something else about it. */
+function forgetStockChecks(db: Database, csv: string): void {
+  const stockOf = (cells: Cells[]) => new Map([...Map.groupBy(cells, (row) => row.product)].map(([id, rows]) => [id, rows.map(({ code, stock, wait }) => `${code}|${stock}|${wait}`.toLowerCase()).join("\n")]));
+  const before = stockOf(priceListCells()), after = stockOf(priceListCells(csv));
+  const forget = db.prepare("DELETE FROM shop_settings WHERE key=?");
+  for (const [id, stock] of before) if (after.get(id) !== stock) forget.run(`stock-checked:${id}`);
+}
+
 /** For use inside a transaction. Older lists stay saved, so any change can be undone. */
 export function insertPriceList(db: Database, csv: string, ownerId: string, note: string): void {
   const newest = db.prepare(`SELECT created_at FROM price_lists ${newestFirst}`).get() as { created_at: number } | undefined;
   // Never earlier than the last list, so the newest one always wins.
   const now = Math.max(Date.now(), (newest?.created_at ?? 0) + 1);
   const id = randomUUID();
+  forgetStockChecks(db, csv);
   db.prepare("INSERT INTO price_lists(id,csv,owner_id,created_at,note) VALUES(?,?,?,?,?)").run(id, csv, ownerId, now, note);
   db.prepare("DELETE FROM price_lists WHERE id NOT IN (SELECT id FROM price_lists ORDER BY created_at DESC,id DESC LIMIT ?)").run(SAVED_LISTS);
   db.prepare("INSERT INTO audit_events(id,owner_id,action,entity_id,details,created_at) VALUES(?,?,?,?,?,?)").run(randomUUID(), ownerId, "price-list.saved", id, JSON.stringify({ note }), now);

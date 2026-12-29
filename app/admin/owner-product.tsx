@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { EditableProduct, ProductRow } from "@/lib/server/products";
 import { SHOP_GROUPS } from "@/lib/shop";
+import { photoCanvas } from "@/lib/photo-canvas";
+import { ColorChoices } from "./owner-colors";
 import styles from "./workspace.module.css";
 
 const EMPTY: ProductRow = { code: "", option: "", type: "", width: "", length: "", height: "", depth: "", details: "", drawing: "", price: "", stock: "", wait: "", sample: "", show: "" };
@@ -11,22 +13,12 @@ const NUMBER_COLUMNS: [keyof ProductRow, string][] = [["width", "Width"], ["leng
 const PHOTO_EDGE = 1600;
 const isShown = (row: ProductRow) => row.show.toLowerCase() !== "no";
 
-/** Makes a photo from a phone small enough for the website. This also removes the place and time saved inside it. */
-async function shrink(file: File): Promise<string> {
-  const picture = await createImageBitmap(file).catch(() => { throw new Error("This photo could not be read. Try a JPEG or PNG."); });
-  const scale = Math.min(1, PHOTO_EDGE / Math.max(picture.width, picture.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(picture.width * scale);
-  canvas.height = Math.round(picture.height * scale);
-  const context = canvas.getContext("2d")!;
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(picture, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", .86).split(",")[1];
-}
+const shrink = async (file: File): Promise<string> => (await photoCanvas(file, PHOTO_EDGE)).toDataURL("image/jpeg", .86).split(",")[1];
 
 type Save = (body: unknown) => Promise<boolean>;
-function Editor({ product, busy, save, close }: { product: EditableProduct; busy: boolean; save: Save; close: () => void }) {
+function Editor({ product, busy, save, remove, close }: { product: EditableProduct; busy: boolean; save: Save; remove: () => Promise<boolean>; close: () => void }) {
+  const [details, setDetails] = useState({ colors: product.colors, style: product.style });
+  const [removing, setRemoving] = useState(false);
   const [text, setText] = useState({ name: product.name, description: product.description, images: product.images });
   const [published, setPublished] = useState(product.published);
   const [rows, setRows] = useState(() => (product.rows.length ? product.rows : [EMPTY]).map((row, key) => ({ key, row })));
@@ -52,12 +44,14 @@ function Editor({ product, busy, save, close }: { product: EditableProduct; busy
   return <form className={styles.editor} aria-label={`Edit ${product.name}`} onSubmit={async (event) => {
     event.preventDefault();
     const filled = rows.map(({ row }) => row).filter((row) => Object.values(row).some(Boolean));
-    if (await save({ ...text, published, rows: filled.length || product.rows.length ? (filled.length ? filled : [EMPTY]) : [], listId: product.listId })) close();
+    if (await save({ ...text, ...details, published, rows: filled.length || product.rows.length ? (filled.length ? filled : [EMPTY]) : [], listId: product.listId })) close();
   }}>
     <div className={styles.editorTop}><h2>{product.name}</h2><a href={`/products/${product.slug}`} target="_blank" rel="noreferrer">See it in the shop ↗</a></div>
     <div className={styles.editorText}>
       <label>Name<input required minLength={2} maxLength={120} value={text.name} onChange={(event) => setText({ ...text, name: event.target.value })}/></label>
-      <label>Description<textarea required rows={3} maxLength={2000} value={text.description} onChange={(event) => setText({ ...text, description: event.target.value })}/></label>
+      <label>Description<textarea rows={3} maxLength={2000} value={text.description} onChange={(event) => setText({ ...text, description: event.target.value })}/></label>
+      <label>Style (optional)<input maxLength={40} value={details.style} placeholder="Such as Shaker" onChange={(event) => setDetails({ ...details, style: event.target.value })}/></label>
+      <ColorChoices value={details.colors} onChange={(colors) => setDetails({ ...details, colors })}/>
       <label className={styles.check}><input type="checkbox" checked={published} onChange={(event) => setPublished(event.target.checked)}/>Show this product to customers</label>
     </div>
     <fieldset className={styles.photos}><legend>Photos</legend>
@@ -97,11 +91,14 @@ function Editor({ product, busy, save, close }: { product: EditableProduct; busy
       <button className={styles.primary} disabled={busy || adding}>{busy ? "Saving…" : "Save product"}</button>
       <button type="button" className={styles.visibility} onClick={close}>Close without saving</button>
       {JSON.stringify(text) !== JSON.stringify(product.original) && <button type="button" className={styles.visibility} onClick={() => setText(product.original)}>Use the original name, text and photos</button>}
+      {product.added && (removing
+        ? <span className={styles.confirm}>Remove {product.name} and its sizes from the shop? <button type="button" className={styles.visibility} disabled={busy} onClick={async () => { if (await remove()) close(); }}>Yes, remove it</button> <button type="button" className={styles.visibility} onClick={() => setRemoving(false)}>Keep it</button></span>
+        : <button type="button" className={styles.visibility} onClick={() => setRemoving(true)}>Remove this product</button>)}
     </div>
   </form>;
 }
 
-export default function OwnerProduct({ id, busy, save, close }: { id: string; busy: boolean; save: Save; close: () => void }) {
+export default function OwnerProduct({ id, busy, save, remove, close }: { id: string; busy: boolean; save: Save; remove: () => Promise<boolean>; close: () => void }) {
   const [product, setProduct] = useState<EditableProduct | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -113,5 +110,5 @@ export default function OwnerProduct({ id, busy, save, close }: { id: string; bu
   }, [id]);
   if (error) return <div className={styles.editor}><p role="alert" className={styles.error}>{error}</p><button type="button" className={styles.visibility} onClick={close}>Back to all products</button></div>;
   if (!product) return <p className={styles.loading} role="status">Opening the product…</p>;
-  return <Editor product={product} busy={busy} save={save} close={close}/>;
+  return <Editor product={product} busy={busy} save={save} remove={remove} close={close}/>;
 }
