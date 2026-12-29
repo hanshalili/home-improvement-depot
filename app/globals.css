@@ -29,9 +29,10 @@ em{font-style:normal}
 .site-header{position:fixed;inset:0 0 auto;z-index:100;padding-top:env(safe-area-inset-top);background:rgba(255,255,255,var(--solid,1));color:var(--green);border-bottom:1px solid rgba(39,56,37,calc(var(--solid,1)*.24));transition:color .25s}
 .is-clear .header-links,.is-clear .menu-toggle{color:#fff}
 .header-top{height:96px;padding-inline:var(--page-gutter);display:flex;align-items:center;gap:24px}
-/* The logo stays green over photos. The menu and cart are white there. */
+/* The logo's name is white over the home photo and turns green as the header fills in, like the menu and cart. The mark keeps its own colors. */
 .brand{display:flex;flex-shrink:0}
 .brand img{width:auto;height:84px}
+.brand-words{height:84px;aspect-ratio:298/281;background:color-mix(in srgb,#203621 calc(clamp(0,(var(--solid,1) - .1)*3,1)*100%),#fff);-webkit-mask:url(/media/logo-words.png) center/contain no-repeat;mask:url(/media/logo-words.png) center/contain no-repeat}
 .header-search{position:relative;z-index:2;flex:1;min-width:0;height:46px;display:flex;align-items:center;border:1px solid #8b9488;border-radius:12px;background:#fff;transition:background .25s,border-color .25s}
 .header-search:focus-within{border-color:var(--green)}
 .header-search input:focus-visible{outline:0}
@@ -430,7 +431,7 @@ summary::-webkit-details-marker{display:none}
   .site-header{max-height:100dvh}
   .header-top{height:auto;padding-block:8px 12px;flex-wrap:wrap;gap:4px 10px}
   .brand{margin-right:auto}
-  .brand img{height:64px}
+  .brand img,.brand-words{height:64px}
   .header-search{order:1;flex-basis:100%}
   .header-cta,.product-nav{display:none}
   .header-links a,.header-links button{padding-inline:11px}

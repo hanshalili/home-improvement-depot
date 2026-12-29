@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { preload } from 'react-dom';
 import { MORE_LINKS } from '@/lib/menu';
 import type { MenuLink } from '@/lib/menu';
 import { AccountIcon, ArrowIcon, CartIcon, CloseIcon } from './icons';
@@ -50,6 +51,7 @@ export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: 
     return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', handleKey); };
   }, [open]);
   if (pathname.startsWith('/admin')) return null;
+  preload('/media/logo-words.png', { as: 'image', fetchPriority: 'high' });
   const close = () => setOpen(false);
   const count = shop ? cartCount : listCount;
   const basketLabel = shop ? 'My cart' : 'My list';
@@ -58,7 +60,7 @@ export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: 
   const fill = overPhoto ? solid : 1;
   return <header ref={header} className={`site-header ${fill < .15 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
     <div className="header-top">
-      <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-mark.png" alt="Home Improvement Depot" width={215} height={281} sizes="66px" priority/><SiteImage className="brand-words" src="/media/logo-words.png" alt="" width={298} height={281} sizes="92px" priority/></Link>
+      <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-mark.png" alt="Home Improvement Depot" width={215} height={281} sizes="66px" priority/><span className="brand-words"/></Link>
       <HeaderSearch onDone={close} onShown={onSearch}/>
       <Link href="/quote?type=appointment" className="button button-primary header-cta">Free design &amp; quote</Link>
       <div className="header-links">

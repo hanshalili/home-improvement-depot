@@ -28,6 +28,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-22-search-suggestions](https://github.com/hanshalili/home-improvement-depot/tree/version-22-search-suggestions) | The search box finishes the words while you type, in one list with a small photo beside each suggestion. |
 | [version-23-search-dropdown](https://github.com/hanshalili/home-improvement-depot/tree/version-23-search-dropdown) | The search suggestions open in a small window under the search box, with the rest of the page tinted dark. |
 | [version-24-full-test-fixes](https://github.com/hanshalili/home-improvement-depot/tree/version-24-full-test-fixes) | Fixes from a full test: the quote confirmation is shown instead of the footer, short typos are forgiven in search, one-size products no longer show size buttons, and a quantity over 999 becomes 999. |
+| [version-25-white-logo-name](https://github.com/hanshalili/home-improvement-depot/tree/version-25-white-logo-name) | The name beside the logo is white over the home photo and turns green as the header turns white. |
 
 ## Pictures
 
@@ -205,6 +206,13 @@ Before on the left, after on the right.
 
 <img src="docs/versions/version-24-sink-page-before.jpg" width="49%" alt="Version 24: Sink page, before">
 <img src="docs/versions/version-24-sink-page-after.jpg" width="49%" alt="Version 24: Sink page, after">
+
+### Version 25
+
+Before on the left, after on the right. Each picture shows the top of the page, a short scroll, and a longer scroll.
+
+<img src="docs/versions/version-25-logo-name-before.jpg" width="49%" alt="Version 25: Logo name at the top, part way and scrolled, before">
+<img src="docs/versions/version-25-logo-name-after.jpg" width="49%" alt="Version 25: Logo name at the top, part way and scrolled, after">
 
 ## Go back
 

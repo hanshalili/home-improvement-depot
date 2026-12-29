@@ -210,14 +210,16 @@ test("the header is clear over the first photo and fills in while scrolling", as
   await page.goto("/");
   expect(await fill()).toBe(0);
   const logo = page.getByRole("link", { name: "Home Improvement Depot home" }).locator("img");
-  await expect(logo).toHaveCount(2);
-  await expect(logo.first()).toHaveCSS("filter", "none");
-  await expect(logo.last()).toHaveCSS("filter", "none");
+  const words = page.locator(".brand-words");
+  await expect(logo).toHaveCount(1);
+  await expect(logo).toHaveCSS("filter", "none");
+  // The name is white over the photo and turns green with the header.
+  await expect(words).toHaveCSS("background-color", /^(rgb\(255, 255, 255\)|color\(srgb 1 1 1\))$/);
   await page.evaluate(() => window.scrollTo({ top: 55, behavior: "instant" }));
   await expect.poll(fill).toBeCloseTo(0.5, 1);
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
   await expect.poll(fill).toBe(1);
-  await expect(logo.last()).toHaveCSS("filter", "none");
+  await expect(words).toHaveCSS("background-color", /^(rgb\(32, 54, 33\)|color\(srgb 0\.125\d* 0\.211\d* 0\.129\d*\))$/);
   await page.goto("/products");
   expect(await fill()).toBe(1);
 });
