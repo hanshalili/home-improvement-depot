@@ -17,7 +17,7 @@ A website for a home improvement showroom in El Centro, California. Customers br
 
 | For customers | For the store |
 | --- | --- |
-| Browse 128 products in six collections | See every request in one private dashboard |
+| Browse 129 products in six collections | See every request in one private dashboard |
 | Fill a cart, choose sizes, and request a quote | Get an email alert when a request arrives |
 | Ask for a design appointment | Show or hide products without a developer |
 | Search, sort, and filter by collection, style, or color | Keep customer details encrypted |
@@ -31,7 +31,7 @@ A website for a home improvement showroom in El Centro, California. Customers br
 
 ## Where it stands
 
-- **Live:** the new design, product pages, a cart sent as a quote request, appointment requests, the store dashboard, editing products right on the shop pages for the store's team, email alerts, and error tracking: when a page or form breaks for a customer, the store gets an email and a list in the dashboard, without any customer details.
+- **Live:** the new design, product pages, flooring in three series with a calculator that turns square feet into boxes, a cart sent as a quote request, appointment requests, the store dashboard, editing products right on the shop pages for the store's team, email alerts, and error tracking: when a page or form breaks for a customer, the store gets an email and a list in the dashboard, without any customer details.
 - **Test mode only:** card payments for approved quotes, built with Stripe. No real money is charged.
 - **Built, switched off for now:** customer register and sign in. Until the store can email its customers, the Sign in button says accounts are coming soon.
 - **In preview, not live:** prices, stock, and a discount level for each customer. The preview uses sample prices.
@@ -39,7 +39,7 @@ A website for a home improvement showroom in El Centro, California. Customers br
 
 ## Versions
 
-Every finished step of the website is saved, so it is easy to go back. Version 3.25.0 is live.
+Every finished step of the website is saved, so it is easy to go back. Version 3.28.0 is live.
 
 - **[See all versions and what changed in each](VERSIONS.md)**
 - [Download any version as a ZIP](https://github.com/hanshalili/home-improvement-depot/tags)
@@ -53,7 +53,7 @@ Every finished step of the website is saved, so it is easy to go back. Version 3
 
 ## Built with
 
-Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 228 automated backend tests, and GitHub runs them on every change.
+Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 232 automated backend tests, and GitHub runs them on every change.
 
 ## Run it yourself
 
