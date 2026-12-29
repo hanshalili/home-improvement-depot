@@ -78,3 +78,10 @@ Use a different password for each one and turn on two-step sign-in where it is o
 | Cannot sign in | Check your password manager, then contact your maintainer. There is no password reset by email. |
 | Site is down | Check that the domain is renewed, then contact your maintainer |
 | Worried about losing data | Ask your maintainer when the last backup was made. They are not scheduled automatically. |
+
+## Signing in to the dashboard
+
+- **Second step.** At the bottom of `/admin`, open "Second sign-in step", scan the code with an authenticator app and save the ten backup codes. Nothing changes until a code from the phone has been checked. A backup code works once in place of the phone.
+- **Forgot password.** The link on the sign-in page emails a one-time link, valid for 30 minutes, to the owner's sign-in email. On Cloudflare's free email plan that address must be a confirmed destination address, so confirm a new address in Cloudflare before changing the sign-in email to it. The second step still applies after a password change.
+- **Other people.** Under "People with access", the owner makes an invitation link and passes it on. An invited person manages products, prices and requests under their own name, and can be removed at any time. If they forget their password or lose their phone, invite the same email again.
+- **Locked out of everything.** Whoever controls the Cloudflare account can publish the website once with a new recovery value: `OWNER_RECOVERY=$(openssl rand -hex 16) npm run cloudflare:build`, then deploy as usual. This turns off the owner's second step once and signs everyone out. To set a new password at the same time, put `ADMIN_EMAIL` and `ADMIN_PASSWORD_BASE64` in the private secrets file for that publish, then empty the password again. Customer requests are not affected.
