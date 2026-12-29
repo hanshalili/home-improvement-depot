@@ -376,6 +376,7 @@ input,select,textarea{scroll-margin-top:calc(var(--header-height) + 48px)}
   .not-found>p:not(.eyebrow){font-size:13px}
   .site-footer{padding-top:50px}
   .footer-grid{grid-template-columns:1fr 1fr;column-gap:24px;row-gap:35px}
+  .footer-brand{grid-column:1/-1}
   .footer-grid h3{font-size:12px;margin-bottom:16px}
   .footer-bottom{font-size:12px;gap:15px}
   .footer-bottom>div{gap:14px;row-gap:10px}
@@ -460,7 +461,7 @@ input,select,textarea{scroll-margin-top:calc(var(--header-height) + 48px)}
 
 .cart-open{overflow:hidden}
 .inline-link{text-decoration:underline;text-underline-offset:3px}
-.footer-hours,.store-hours{white-space:pre-line;margin:0}.footer-hours{color:inherit;font-size:inherit;line-height:1.7;opacity:.85}
+.footer-hours,.store-hours{white-space:pre-line;margin:0}.footer-hours{color:inherit;font-size:12px;line-height:1.9;margin-bottom:8px}
 .policy-text{white-space:pre-line}
 .example-tag{display:inline-block;margin-left:6px;padding:2px 8px;border:1px dashed currentColor;border-radius:999px;font-size:12px;font-style:normal;line-height:1.5;white-space:normal}
 .example-link{display:block}.example-box{border:1px dashed var(--border);padding:16px}
