@@ -29,3 +29,6 @@ data/source-pages/
 *.p12
 *.pfx
 public/media/w/
+.claude/worktrees/
+.claude/settings.local.json
+CLAUDE.local.md
