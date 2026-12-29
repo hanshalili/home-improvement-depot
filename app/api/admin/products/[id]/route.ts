@@ -22,7 +22,7 @@ export async function PUT(request: Request, context: Context) {
   try {
     requireShop(); assertSameOrigin(request); const owner = requireOwner(request);
     const product = saveProduct((await context.params).id,await readJson(request,MAX_PRICE_LIST_BYTES),owner.id);
-    return Response.json({message:`${product.name} is saved. The shop now shows it.`},PRIVATE);
+    return Response.json({message:`${product.name} is saved. ${product.published ? "The shop now shows it." : "Customers cannot see it."}`,product},PRIVATE);
   } catch (error) { return errorResponse(error); }
 }
 

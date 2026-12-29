@@ -61,3 +61,5 @@ export interface InquiryInput {
   consent: boolean;
   website?: string;
 }
+/** Sent only to a person who is signed in to the dashboard. */
+export interface OwnerViewData { collections: { slug: string; name: string }[]; hidden: { id: string; name: string }[] }

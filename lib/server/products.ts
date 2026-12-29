@@ -106,7 +106,8 @@ export function saveProduct(id: string, input: unknown, ownerId: string): Editab
     if (list) insertPriceList(db, list, ownerId, `Edited ${text.name}`);
     applyChange(db, product, original, { ...text, colors: colors ? tidyColors(colors) : product.colors ?? [], style: style ?? product.style ?? "", published }, ownerId, now);
     // Photos that no product uses are removed after a day, so one that was only just added is never lost.
-    const used = new Set((db.prepare("SELECT images FROM product_edits").all() as { images: string }[]).flatMap(({ images }) => JSON.parse(images) as string[]));
+    // The photos this save replaced stay until the next one, so it can be undone.
+    const used = new Set((db.prepare("SELECT images FROM product_edits").all() as { images: string }[]).flatMap(({ images }) => JSON.parse(images) as string[]).concat(product.images));
     for (const { id: photo } of db.prepare("SELECT id FROM product_photos WHERE created_at<?").all(now - DAY) as { id: string }[]) if (!used.has(`/photos/${photo}`)) db.prepare("DELETE FROM product_photos WHERE id=?").run(photo);
   });
   return getEditableProduct(id);

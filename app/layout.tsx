@@ -15,6 +15,8 @@ import { currentCustomer } from '@/lib/server/customer-session';
 import { accountsEnabled, shopEnabled } from '@/lib/server/shop';
 import { getCatalog, getCategory, getProduct } from '@/lib/catalog';
 import { productMenu } from '@/lib/menu';
+import { OwnerView } from '@/components/owner-view';
+import { ownerView } from '@/lib/server/owner-view';
 import './globals.css';
 export const dynamic = 'force-dynamic';
 const baseMetadata: Metadata = {
@@ -40,6 +42,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale=await currentLocale(); const t=await serverT();
   const menu=productMenu(getCatalog());
   const shop=shopEnabled()?{account:accountsEnabled()?(await currentCustomer()?t('My account'):t('Sign in')):null}:null;
+  const owner=await ownerView();
+  const page=<><SiteHeader menu={menu} shop={shop}/>{children}<SiteFooter shop={Boolean(shop)} text={shop ? getStoreSettings().textNumber : null}/></>;
 
-  return <html lang={locale} data-scroll-behavior="smooth"><body><LanguageProvider locale={locale} words={wordsFor(locale)} offered={spanishEnabled()}><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">{t('Skip to content')}</a><SiteHeader menu={menu} shop={shop}/>{children}<SiteFooter shop={Boolean(shop)} text={shop ? getStoreSettings().textNumber : null}/>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></LanguageProvider></body></html>;
+  return <html lang={locale} data-scroll-behavior="smooth"><body><LanguageProvider locale={locale} words={wordsFor(locale)} offered={spanishEnabled()}><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">{t('Skip to content')}</a>{owner?<OwnerView data={owner}>{page}</OwnerView>:page}{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></LanguageProvider></body></html>;
 }
