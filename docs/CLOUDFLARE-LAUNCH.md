@@ -66,4 +66,4 @@ Do not use Cloudflare's own rollback button to reach a version before 13, and do
 
 Customers see their confirmation and reference number on the page. They do not get an email, because the free Cloudflare email plan only reaches the store's own verified address.
 
-**To switch on customer confirmation emails:** turn on the Cloudflare Workers paid plan, make sure `quotes@thehomeimprovementdepot.com` forwards to the team, set `CUSTOMER_EMAILS` to `"true"` in `cloudflare.config.ts`, then publish and send one test request to an address outside the store.
+**To switch on customer confirmation emails:** turn on the Cloudflare Workers paid plan, check that `CUSTOMER_EMAIL_ADDRESS` is the address customers should reply to, set `CUSTOMER_EMAILS` to `"true"` in `cloudflare.config.ts`, then publish and send one test request to an address outside the store.

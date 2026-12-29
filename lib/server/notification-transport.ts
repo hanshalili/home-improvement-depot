@@ -87,12 +87,22 @@ export function customerEmailAvailable(): boolean {
   return notificationConfiguration().environment.CUSTOMER_EMAILS === "true";
 }
 
-interface Notice {id: string; reference: string; type: string; order?: string}
+interface Notice {id: string; reference: string; type: string; order?: string; products?: string[]}
+
+/** Quote requests stand out in a busy inbox: what was asked for comes first, and never who asked. */
+function staffSubject({reference, type, products = []}: Notice): string {
+  if (type !== "quote") return `New ${type} request · ${reference}`;
+  if (!products.length) return `QUOTE REQUEST · ${reference}`;
+  const first = products[0].replace(/\s+/g, " ").trim();
+  const name = first.length > 60 ? `${first.slice(0, 57).trimEnd()}...` : first;
+  return `QUOTE REQUEST: ${products.length === 1 ? name : `${products.length} products, ${name} + ${products.length - 1} more`} · ${reference}`;
+}
 
 /** Contact details stay out of staff email; the order itself is included so the team can start on it. */
-export function sendStaffAlert({id, reference, type, order}: Notice, send?: typeof fetch): Promise<void> {
+export function sendStaffAlert(notice: Notice, send?: typeof fetch): Promise<void> {
+  const {id, reference, type, order} = notice;
   const {origin, environment} = notificationConfiguration();
-  return deliver(id, environment.NOTIFICATION_EMAIL!, `New ${type} request · ${reference}`,
+  return deliver(id, environment.NOTIFICATION_EMAIL!, staffSubject(notice),
     `A new ${type} request is ready for review.\nReference: ${reference}\n\n${order ? `${order}\n\n` : ""}Sign in to the owner workspace: ${origin}/admin\n\nCustomer contact and project details are available only in the authenticated workspace.`, send);
 }
 

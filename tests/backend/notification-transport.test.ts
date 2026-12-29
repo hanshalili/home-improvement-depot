@@ -135,3 +135,11 @@ test("customer confirmations stay off until switched on, then use the customer a
   await runWithNotificationEnvironment({...live,CUSTOMER_EMAILS:"true",APP_ORIGIN:"http://127.0.0.1:3000"},async()=>{request("quote");await deliver();});
   assert.deepEqual(messages.map(({to})=>to),["verified@example.test","verified@example.test"],"a test site never writes to a customer");
 });
+
+test("quote alerts name the products in the subject and never the customer",async()=>{
+  const seen:string[]=[];
+  await runWithNotificationEnvironment(environment(async({subject})=>{seen.push(subject);}),async()=>{
+    for(const [type,products] of [["quote",["Gray Shaker","Sink","Handle"]],["quote",["Gray\r\nShaker"]],["quote",[]],["quote",["x".repeat(90)]],["general",[]]] as [string,string[]][])await sendStaffAlert({id:"id",reference:"HID-1",type,products});
+  });
+  assert.deepEqual(seen,["QUOTE REQUEST: 3 products, Gray Shaker + 2 more · HID-1","QUOTE REQUEST: Gray Shaker · HID-1","QUOTE REQUEST · HID-1",`QUOTE REQUEST: ${"x".repeat(57)}... · HID-1`,"New general request · HID-1"]);
+});
