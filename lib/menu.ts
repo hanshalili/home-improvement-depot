@@ -7,6 +7,8 @@ export function productMenu({ categories }: Pick<Catalog, 'categories'>): MenuLi
   return [...categories.map(({ slug, name }) => ({ label: name, href: `/collections/${slug}` })), { label: 'Showroom', href: '/contact' }];
 }
 
+export const ORDER_LINK: MenuLink = { label: 'Order by code', href: '/order' };
+
 /** The phone menu has room for the pages that a computer shows in the footer. */
 export const MORE_LINKS: MenuLink[] = [
   { label: 'Free design services', href: '/design-services' },

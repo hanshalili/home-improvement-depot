@@ -1,0 +1,58 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { findByCode, matchOrder, plainCode, readOrderText } from "../../lib/order-list";
+import type { ShopItem } from "../../lib/shop";
+
+const item = (id: string, productId: string, code: string | null, category = "cabinets"): ShopItem => ({ id, productId, code, category, name: id, option: category === "cabinets" ? "Cabinet" : "", productName: productId, categoryName: category, href: `/products/${productId}`, image: "", size: null, details: [], stock: null, wait: "", sample: false, hidden: false, price: null });
+const items = [
+  item("white-b36", "white", "B36"), item("gray-b36", "gray", "B36"), item("white-w3030", "white", "W3030"), item("green-w3030", "green", "SG-W3030-F + W3030-B"),
+  item("white-db", "white", "DB15-3"), item("green-3db15", "green", "SG-3DB15-F + 3DB15-B"), item("white-w3618", "white", "W3618"), item("white-w361824", "white", "W361824"), item("handle", "handle", "SRZ25", "hardware"),
+];
+const read = (text: string, finish = "white") => matchOrder(readOrderText(text), items, finish).map((row) => [row.status, row.item?.id ?? null, row.quantity]);
+
+test("a quantity is read however it is written", () => {
+  for (const text of ["B36 x2", "B36 x 2", "b36 × 2", "2 x B36", "2x B36", "2 B36", "B36 2", "B36, 2", "2, B36", "B36 (2)", "B36: 2", "B36 = 2", "B36 - 2", "B36 qty 2", "B36 2 pcs", "2 ea B36", "B36\t2", "2\tB36", "1. B36 x2", "• B36 x2", "b 36 x2", "B36x2"]) assert.deepEqual(read(text), [["found", "white-b36", 2]], text);
+  assert.deepEqual(read("B36"), [["found", "white-b36", 1]]);
+});
+
+test("a list can be on one line, on many, or copied from a spreadsheet", () => {
+  const expected = [["found", "white-b36", 2], ["found", "white-w3030", 4], ["found", "handle", 20]];
+  assert.deepEqual(read("B36 x2, W3030 x4, SRZ25 x20"), expected);
+  assert.deepEqual(read("Code\tQty\r\nB36\t2\r\n\r\nW3030\t4\r\nSRZ25\t20"), expected);
+  assert.deepEqual(read("Code, Qty\nB36, 2\nW3030; 4\nSRZ25 20"), expected);
+});
+
+test("dashes belong to the code, not the quantity", () => {
+  assert.deepEqual(read("DB15-3"), [["found", "white-db", 1]]);
+  assert.deepEqual(read("DB15-3 x2"), [["found", "white-db", 2]]);
+  const [row] = matchOrder(readOrderText("DB15 3"), items, "white");
+  assert.deepEqual([row.status, row.choices.map(({ item, quantity }) => [item.id, quantity])], ["unclear", [["white-db", 1]]]);
+});
+
+test("a line that can mean two things is asked about, never guessed", () => {
+  const [row] = matchOrder(readOrderText("W3618 24"), items, "white");
+  assert.equal(row.status, "unclear");
+  assert.deepEqual(row.choices.map(({ item, quantity }) => [item.id, quantity]), [["white-w3618", 24], ["white-w361824", 1]]);
+});
+
+test("a cabinet needs a color, and another color is never swapped in", () => {
+  assert.deepEqual(read("B36 x2", ""), [["color", null, 2]]);
+  assert.deepEqual(read("W3030 x2", "green"), [["found", "green-w3030", 2]]);
+  assert.deepEqual(read("SG-W3030 x2", ""), [["found", "green-w3030", 2]]);
+  assert.deepEqual(read("B36", "green"), [["other", null, 1]]);
+  assert.deepEqual(read("SRZ25 x3", ""), [["found", "handle", 3]]);
+});
+
+test("an unknown code is reported with the closest ones", () => {
+  const [typo] = matchOrder(readOrderText("W3003 x5"), items, "white");
+  assert.equal(typo.status, "missing");
+  assert.deepEqual(typo.choices.map(({ item, quantity }) => [item.id, quantity]), [["white-w3030", 5]]);
+  assert.deepEqual(matchOrder(readOrderText("ZZZ999"), items, "white")[0].choices, []);
+  assert.deepEqual(readOrderText("\n  \n"), []);
+});
+
+test("a code finds the cabinet in every color", () => {
+  assert.equal(plainCode("SG-W3030-F + W3030-B"), "W3030");
+  assert.deepEqual(findByCode(items, "w3030").map(({ id }) => id), ["white-w3030", "green-w3030"]);
+  assert.deepEqual(findByCode(items, "white"), []);
+});

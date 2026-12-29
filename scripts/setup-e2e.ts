@@ -25,7 +25,10 @@ function main() {
   db.prepare("UPDATE notification_outbox SET state='failed',attempts=5,next_attempt_at=0,last_error='Synthetic exhausted notification for browser retry verification.' WHERE id=?").run(notification.id);
   db.prepare("UPDATE notification_outbox SET state='failed',attempts=5,next_attempt_at=0,last_error='Synthetic exhausted notification for mobile retry verification.' WHERE inquiry_id=?").run(mobileRecovery!.id);
   // Made-up sizes, prices and stock, so the tests cover a full shop whatever the store has supplied.
-  savePriceList(readFileSync("tests/fixtures/price-list.csv", "utf8"), (db.prepare("SELECT id FROM owners LIMIT 1").get() as { id: string }).id);
+  // Two cabinet colors share their codes, as the store's own price list does.
+  const shared = ["oak", "green"].flatMap((color) => ['B36,"Base Cabinet 36""",Base,36,,34.5,24', 'W2730,"Wall Cabinet 27"" x 30""",Wall,27,,30,12'].map((row) => `cabinets-slim-shaker-${color},${row},,,,,,`));
+  const list = readFileSync("tests/fixtures/price-list.csv", "utf8").replace(/^cabinets-slim-shaker-(oak|green),.*\n/gm, "") + shared.join("\n") + "\n";
+  savePriceList(list, (db.prepare("SELECT id FROM owners LIMIT 1").get() as { id: string }).id);
   if (!process.env.E2E_FIXTURE_PATH) throw new Error("E2E_FIXTURE_PATH is required.");
   const oldestFixture = { id: oldest.id, reference: oldest.reference, name: "Oldest Pagination Regression", notificationId: notification.id };
   writeFileSync(process.env.E2E_FIXTURE_PATH, JSON.stringify({ oldest: oldestFixture, notifications: { desktop: oldestFixture, mobile: mobileRecovery }, seeded: 321 }), { mode: 0o600 });

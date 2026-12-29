@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { preload } from 'react-dom';
-import { MORE_LINKS } from '@/lib/menu';
+import { MORE_LINKS, ORDER_LINK } from '@/lib/menu';
 import type { MenuLink } from '@/lib/menu';
 import { AccountIcon, ArrowIcon, CartIcon, CloseIcon } from './icons';
 import { HeaderSearch } from './header-search';
@@ -73,7 +73,7 @@ export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: 
     <ProductNav links={menu}/>
     {searching && <div className="search-shade"/>}
     <nav className="mobile-navigation" id="mobile-navigation" aria-label="Mobile navigation" hidden={!open}>
-      {[...menu, ...MORE_LINKS].map(({ label, href }) => <Link key={href} href={href} onClick={close}>{label}<ArrowIcon/></Link>)}
+      {[...menu, ...(shop ? [ORDER_LINK] : []), ...MORE_LINKS].map(({ label, href }) => <Link key={href} href={href} onClick={close}>{label}<ArrowIcon/></Link>)}
       <Link href="/quote?type=appointment" className="button button-primary" onClick={close}>Free design &amp; quote<ArrowIcon/></Link>
       <p>3751 S Dogwood Rd, El Centro, California</p>
     </nav>

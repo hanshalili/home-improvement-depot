@@ -1,3 +1,5 @@
+import { codeKey, plainCode } from './order-list';
+import type { ShopItem } from './shop';
 import type { Product } from './types';
 
 type Searched = Pick<Product, 'name' | 'model' | 'category' | 'categoryName' | 'style' | 'colors'>;
@@ -5,7 +7,9 @@ type Searched = Pick<Product, 'name' | 'model' | 'category' | 'categoryName' | '
 export interface SearchItem { slug: string; name: string; model?: string; colors?: string[]; note: string; kind: string; image: string; text: string }
 /** A search worth suggesting, such as "cabinets in white", with a photo of one of its products. */
 export interface SearchTerm { labels: string[]; image: string }
-export interface SearchIndex { items: SearchItem[]; terms: SearchTerm[] }
+/** A cabinet code, such as W3030, whatever the color. */
+export interface SearchCode { code: string; option: string; image: string }
+export interface SearchIndex { items: SearchItem[]; terms: SearchTerm[]; codes?: SearchCode[] }
 
 /** Fixtures are named by model number only, so this says what each one is. */
 function kindOf({ name, model = name, category }: Searched): string {
@@ -79,12 +83,19 @@ export function toSearchIndex(products: Product[]): SearchIndex {
   return { items: products.map(toSearchItem), terms };
 }
 
+/** Each cabinet code once, because most colors share the same codes. */
+export function searchCodes(items: ShopItem[]): SearchCode[] {
+  const codes = new Map<string, SearchCode>();
+  for (const { code, option, image } of items) if (code && option && !codes.has(codeKey(plainCode(code)))) codes.set(codeKey(plainCode(code)), { code: plainCode(code), option, image });
+  return [...codes.values()];
+}
+
 export interface Suggestion { label: string; image: string; href: string }
 export const searchHref = (query: string): string => `/search?q=${encodeURIComponent(query)}`;
 const starts = (word: string, typed: string[]) => typed.filter((part) => plain(word).startsWith(part)).sort((left, right) => right.length - left.length)[0] ?? '';
 
 /** Searches that begin with what was typed, then products. */
-export function suggest({ items, terms }: SearchIndex, query: string, limit: number): Suggestion[] {
+export function suggest({ items, terms, codes = [] }: SearchIndex, query: string, limit: number): Suggestion[] {
   const text = plain(query.trim()), typed = searchWords(query);
   if (!typed.length) return [];
   const found = terms.flatMap(({ labels, image }) => {
@@ -93,7 +104,8 @@ export function suggest({ items, terms }: SearchIndex, query: string, limit: num
   }).sort((left, right) => Number(right.first) - Number(left.first)).map(({ label, image, href }) => ({ label, image, href }));
   // Many sinks and faucets share a name, so the model number tells them apart.
   const products = findProducts(items, query).map(({ slug, name, model, image }) => ({ label: model ? `${name} ${model}` : name, image, href: `/products/${slug}` }));
-  return [...found, ...products].slice(0, limit);
+  const key = codeKey(query), coded = key.length > 1 && /\d/.test(key) ? codes.filter(({ code }) => codeKey(code).startsWith(key)).map(({ code, option, image }) => ({ label: `${code} ${option}`, image, href: searchHref(code) })) : [];
+  return [...coded, ...found, ...products].slice(0, limit);
 }
 /** Splits a suggestion into what was typed and what the store adds, which is shown in bold. */
 export function markTyped(label: string, query: string): { text: string; added: boolean }[] {

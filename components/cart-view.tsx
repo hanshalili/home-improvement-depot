@@ -71,7 +71,7 @@ export function CartView({ accounts }: { accounts: boolean }) {
   const done = useRef<HTMLDivElement>(null);
   useEffect(() => { if (sent) { done.current?.focus({ preventScroll: true }); done.current?.scrollIntoView({ block: 'start' }); } }, [sent]);
   if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>Your quote request is in.</h2><p>{sent.message}</p><div className="request-reference"><span>YOUR REFERENCE</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">Keep shopping <ArrowIcon/></Link><a href="tel:+17606884868" className="text-link">Call the showroom</a></div></div>;
-  if (cart.empty) return <><CartMessages cart={cart}/><div className="empty-state"><h2>Your cart is empty.</h2><Link href="/products" className="button button-primary">Shop all products <ArrowIcon/></Link></div></>;
+  if (cart.empty) return <><CartMessages cart={cart}/><div className="empty-state"><h2>Your cart is empty.</h2><Link href="/products" className="button button-primary">Shop all products <ArrowIcon/></Link><Link href="/order" className="text-link">Order by code <ArrowIcon/></Link></div></>;
   return <><CartMessages cart={cart}/><div className={styles.cart}>
     <CartLines lines={cart.lines}/>
     <aside className={`${styles.box} ${styles.totals}`} aria-label="Order summary"><h2>Summary</h2><CartTotals lines={cart.lines} customer={cart.customer}/><p className={styles.small}>Tax and delivery are not included.</p>{accounts && !cart.customer && <p className={styles.small}><Link href="/account">Sign in</Link> to see your own prices.</p>}</aside>

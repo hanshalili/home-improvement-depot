@@ -152,3 +152,4 @@
   .finishes{flex-wrap:nowrap;overflow-x:auto;margin-inline:-4px;padding:4px}.finishes a{flex:0 0 52px}
 }
 @media(prefers-reduced-motion:reduce){.photo img,.facet summary svg{transition:none}}
+.code{margin-top:40px}

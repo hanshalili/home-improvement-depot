@@ -252,7 +252,7 @@ test("the owner's spreadsheet upload changes the shop, and a mistake is explaine
   await expect(page.getByRole("main")).toContainText("$12.50");
   await expect(page.getByRole("main")).toContainText("In stock");
   await owner.getByRole("button", { name: /^Go back to:/ }).first().click();
-  await expect(owner.getByText(/^\d+ have no price|have no price/)).toContainText("127 have no price");
+  await expect(owner.getByText(/^\d+ have no price|have no price/)).toContainText("129 have no price");
   await page.reload();
   await expect(page.getByRole("main")).toContainText("Request price");
   await owner.context().close();
