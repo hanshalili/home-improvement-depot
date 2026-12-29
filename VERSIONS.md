@@ -58,7 +58,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.16.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.16.0) | Text us and report a problem: an optional text button once the store adds a mobile number, and a page to report damaged or missing pieces with a photo | |
 | [3.17.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.17.0) | Spanish, part 1: a language switch, and the menu, product pages, cart, order by code, send a list, saved orders and report a problem in Spanish. Product names, descriptions and the other pages are still in English | |
 | [3.18.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.18.0) | Spanish, part 2: the home, story, design, contact, privacy, search and quote pages, product descriptions and product facts in Spanish. Product names, codes and measurements stay as they are | |
-| [3.19.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.19.0) | The store can add products by itself: the dashboard adds and removes products, sets their colors and style, and takes one products spreadsheet with a preview and an undo. A product without a photo shows a plain stand-in picture. The Spanish switch is hidden until the wording is checked, and products with unknown stock no longer say so | | |
+| [3.19.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.19.0) | The store can add products by itself: the dashboard adds and removes products, sets their colors and style, and takes one products spreadsheet with a preview and an undo. A product without a photo shows a plain stand-in picture. The Spanish switch is hidden until the wording is checked, and products with unknown stock no longer say so | |
 
 ## Pictures
 
