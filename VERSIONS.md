@@ -23,6 +23,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-17-warm-tint](https://github.com/hanshalili/home-improvement-depot/tree/version-17-warm-tint) | **Live since December 28, 2026.** The home page photo has a soft neutral tint with a white menu over it, clearer words on every page, and better flooring descriptions |
 | [version-18-early-taps](https://github.com/hanshalili/home-improvement-depot/tree/version-18-early-taps) | A size tapped or typed while a product page is still loading now counts. Nothing looks different |
 | [version-19-simple-filters](https://github.com/hanshalili/home-improvement-depot/tree/version-19-simple-filters) | Filters show only colors, sizes and cabinet styles. The header links have no dropdowns. Every product has its real colors, 22 sinks have the maker's size, and handles let the customer pick a color. |
+| [version-20-search](https://github.com/hanshalili/home-improvement-depot/tree/version-20-search) | The search box shows matching products while you type and opens a simple page of photos and names. Everyday words such as sink, faucet and shower now find products. |
 
 ## Pictures
 
@@ -163,6 +164,15 @@ Before on the left, after on the right.
 <img src="docs/versions/version-19-filters-after.jpg" width="49%" alt="Version 19: Filters, after">
 <img src="docs/versions/version-19-product-page-before.jpg" width="49%" alt="Version 19: Product page, before">
 <img src="docs/versions/version-19-product-page-after.jpg" width="49%" alt="Version 19: Product page, after">
+
+### Version 20
+
+Before on the left, after on the right.
+
+<img src="docs/versions/version-20-typing-before.jpg" width="49%" alt="Version 20: Typing in the search box, before">
+<img src="docs/versions/version-20-typing-after.jpg" width="49%" alt="Version 20: Typing in the search box, after">
+<img src="docs/versions/version-20-results-before.jpg" width="49%" alt="Version 20: Search results, before">
+<img src="docs/versions/version-20-results-after.jpg" width="49%" alt="Version 20: Search results, after">
 
 ## Go back
 

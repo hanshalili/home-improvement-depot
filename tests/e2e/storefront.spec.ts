@@ -162,16 +162,30 @@ test("long lists load in steps", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("article")).toHaveCount(48);
 });
 
-test("search works from any page, including the catalog itself", async ({ page }) => {
-  for (const [start, word] of [["/about", "walnut"], ["/products", "espresso"]]) {
-    await page.goto(start);
-    const box = page.getByRole("searchbox", { name: "Search all products" });
-    await box.fill(word);
-    await box.press("Enter");
-    await expect(page).toHaveURL(new RegExp(`q=${word}`));
-    await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue(word);
-    await expect(page.getByRole("main").getByRole("article").first()).toContainText(new RegExp(word, "i"));
-  }
+test("the header search shows products while typing and a simple page of results", async ({ page }) => {
+  await page.goto("/about");
+  const box = page.getByRole("searchbox", { name: "Search all products" });
+  await box.fill("black faucet");
+  const list = page.getByRole("list", { name: "Matching products" });
+  await expect(list.getByRole("link")).toHaveCount(5);
+  await expect(list).toContainText("Black faucet");
+  await box.press("Escape");
+  await expect(list).toBeHidden();
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/search\?q=black%20faucet$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Results for “black faucet”");
+  await expect(list).toBeHidden();
+  await expect(box).toHaveValue("black faucet");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  await box.fill("walnut");
+  await list.getByRole("link", { name: /Midnight Walnut/ }).click();
+  await expect(page).toHaveURL(/\/products\/cabinets-midnight-walnut$/);
+  await expect(box).toHaveValue("");
+  await box.fill("zzzz");
+  await expect(page.getByText("Nothing found. Try another word.")).toBeVisible();
+  await box.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing found for “zzzz”");
+  await expect(page.getByRole("main").getByRole("link")).toHaveCount(6);
 });
 
 test("the header is clear over the first photo and fills in while scrolling", async ({ page }) => {

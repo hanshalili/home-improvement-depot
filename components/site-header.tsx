@@ -1,28 +1,19 @@
 'use client';
 import { SiteImage } from '@/components/site-image';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { MORE_LINKS } from '@/lib/menu';
 import type { MenuLink } from '@/lib/menu';
-import { AccountIcon, ArrowIcon, CartIcon, CloseIcon, SearchIcon } from './icons';
+import { AccountIcon, ArrowIcon, CartIcon, CloseIcon } from './icons';
+import { HeaderSearch } from './header-search';
 import { ProductNav } from './product-nav';
 import { useQuote } from './quote-provider';
 import { openCart, useCartCount } from './use-cart';
 
 // The home page opens with a full photo, so the header starts clear there and fills in over the first part of the scroll.
 const SOLID_AFTER = 180;
-
-function SearchForm({ onDone }: { onDone: () => void }) {
-  const router = useRouter();
-  return <form role="search" className="header-search" action="/products" onSubmit={(event) => {
-    event.preventDefault();
-    const query = String(new FormData(event.currentTarget).get('q') || '').trim();
-    router.push(query ? `/products?q=${encodeURIComponent(query)}` : '/products');
-    onDone();
-  }}><label className="sr-only" htmlFor="header-search">Search all products</label><input id="header-search" type="search" name="q" maxLength={200} placeholder="What are you looking for?"/><button type="submit" className="icon-button" aria-label="Search"><SearchIcon/></button></form>;
-}
 
 /** `shop` is null while the shop is off; then the saved list takes the cart's place. */
 export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: string | null } | null }) {
@@ -66,7 +57,7 @@ export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: 
   return <header ref={header} className={`site-header ${fill < .15 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
     <div className="header-top">
       <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-mark.png" alt="Home Improvement Depot" width={215} height={281} sizes="66px" priority/><SiteImage className="brand-words" src="/media/logo-words.png" alt="" width={298} height={281} sizes="92px" priority/></Link>
-      <SearchForm onDone={close}/>
+      <HeaderSearch onDone={close}/>
       <Link href="/quote?type=appointment" className="button button-primary header-cta">Free design &amp; quote</Link>
       <div className="header-links">
         {shop?.account && <Link href="/account" onClick={close}><AccountIcon/><span className="header-label">{shop.account}</span></Link>}

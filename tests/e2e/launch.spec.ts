@@ -49,7 +49,7 @@ test("a customer fills a cart and sends a quote request that the store can read"
 test("no page shows a sample, a price or an account, and every page passes the accessibility check", async ({ page }) => {
   test.setTimeout(120_000);
   expect((await page.goto("/account"))!.status()).toBe(404);
-  for (const path of ["/", "/products", "/collections/cabinets", "/collections/countertops", "/collections/flooring", "/collections/hardware", "/collections/fixtures", "/collections/outdoor-living", "/products/cabinets-white-shaker", "/design-services", "/about", "/contact", "/quote", "/cart", "/privacy"]) {
+  for (const path of ["/", "/products", "/search?q=sink", "/collections/cabinets", "/collections/countertops", "/collections/flooring", "/collections/hardware", "/collections/fixtures", "/collections/outdoor-living", "/products/cabinets-white-shaker", "/design-services", "/about", "/contact", "/quote", "/cart", "/privacy"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("body")).not.toContainText(/samples? (price|for testing)|\$\d|In stock|Sign in/);

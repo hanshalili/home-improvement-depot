@@ -1,3 +1,4 @@
+import { searchText, searchWords } from './search';
 import { inches, offerOf, sizeOf } from './shop';
 import type { ItemSize, ShopItem, SizeChoice } from './shop';
 import type { Product, ProductSummary } from './types';
@@ -78,11 +79,11 @@ export function toggleFilter(filters: Filters, name: FacetName, value: string): 
   return Object.fromEntries(Object.entries({ ...filters, [name]: next }).filter(([, chosen]) => chosen.length));
 }
 
-const textOf = ({ product, choice }: CatalogRow) => `${product.name} ${product.categoryName} ${product.style || ''} ${product.colors?.join(' ') ?? ''} ${choice ? `${choice.option} ${choice.code} ${choice.details.join(' ')}` : ''}`.toLowerCase();
+const textOf = ({ product, choice }: CatalogRow) => `${searchText(product)} ${choice ? `${choice.option} ${choice.code} ${choice.details.join(' ')}`.toLowerCase() : ''}`;
 
 /** Every word must appear, in any order, so "shaker white" finds "White Shaker". */
 export function findRows(products: ProductSummary[], { q, filters }: Pick<BrowseState, 'q' | 'filters'>): CatalogRow[] {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = searchWords(q);
   const chosen = FACET_NAMES.filter((name) => filters[name]?.length);
   const bySize = chosen.some((name) => FACETS[name].bySize);
   return products.flatMap((product) => {
