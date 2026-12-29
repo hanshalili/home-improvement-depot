@@ -64,6 +64,8 @@ test("the owner changes a price, stock and photo on the product page, and undoes
   await form.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("region", { name: "Owner view" })).toContainText(`${name} is saved.`);
   await expect(page.getByRole("complementary", { name: "Buy" })).toContainText("$31.75");
+  // The page title is swapped while the page refreshes.
+  await expect(page).toHaveTitle(new RegExp(name));
   await clean(page);
   await visitor.reload();
   await expect(visitor.getByRole("complementary", { name: "Buy" })).toContainText("$31.75");
@@ -80,16 +82,18 @@ test("the owner changes a price, stock and photo on the product page, and undoes
 
 test("one size of a cabinet is found and changed, and the rest stay as they were", async ({ page }) => {
   await signIn(page);
-  await page.goto("/products/cabinets-slim-shaker-oak");
-  await page.getByRole("group", { name: "Cabinet type" }).getByRole("button", { name: "Base" }).click();
-  await page.getByRole("main").getByText('Base Cabinet 36"').first().click();
+  await page.goto("/search?q=b36");
+  await page.getByRole("main").getByRole("link", { name: /^Slim Shaker Oak/ }).click();
+  await expect(page).toHaveURL(/\/products\/cabinets-slim-shaker-oak\?size=/);
   await page.getByRole("button", { name: "Edit Slim Shaker Oak", exact: true }).click();
   const form = panel(page, "Edit Slim Shaker Oak");
   // It opens on the size the owner was looking at.
   await expect(form.getByLabel("Find a size")).toHaveValue('Base Cabinet 36"');
   await expect(form.getByLabel(/^Price of /)).toHaveCount(1);
+  const other = page.getByRole("form").getByLabel('Price of Wall Cabinet 27" x 30"');
   await form.getByLabel('Price of Base Cabinet 36"').fill("205");
   await form.getByRole("button", { name: /^Show all/ }).click();
+  await expect(other).toHaveValue("");
   await clean(page);
   await form.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("complementary", { name: "Buy" })).toContainText("$205.00");

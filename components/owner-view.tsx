@@ -20,6 +20,9 @@ export function EditButton({ id, name, size }: Target) {
   return edit && <button type="button" className={styles.edit} aria-label={`Edit ${name}`} onClick={() => edit({ id, name, size })}>Edit</button>;
 }
 
+/** Shows its contents only to a signed-in owner, and hides them while they look at the shop as a customer. Decide on the server, with shopOwner(), whether to send the contents at all. */
+export function OwnerOnly({ children }: { children: ReactNode }) { return useContext(EditContext) && children; }
+
 /** What a save sends. The same facts, sent again, put a product back. */
 const factsOf = ({ name, description, images, published, colors, style, rows }: EditableProduct) => ({ name, description, images, published, colors, style, rows });
 async function call(url: string, method = 'GET', body?: unknown) {

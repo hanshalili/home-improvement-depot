@@ -50,3 +50,4 @@
 .asking{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:12px 24px;background:var(--ivory);font-size:15px}
 .asking p{flex-basis:100%;margin:0}
 .asking button{min-height:44px;padding:0;border:0;background:none;color:var(--green);font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media(max-width:550px){.bar{font-size:14px}.tools{gap:2px 13px}.bar .main{padding-inline:13px}.body{padding:20px}.head,.foot{padding-inline:20px}.measures{grid-template-columns:repeat(2,minmax(0,1fr))}}
