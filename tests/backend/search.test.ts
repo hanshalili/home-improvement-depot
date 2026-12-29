@@ -15,7 +15,7 @@ test("everyday words find products that are named by model number", () => {
   assert.equal(count("shower"), 3);
   assert.equal(count("faucet"), 23);
   assert.equal(count("handles"), 18);
-  assert.equal(count("floor"), 16);
+  assert.equal(count("floor"), 17);
   assert.ok(findProducts(items, "black faucet").every(({ note }) => note.startsWith("Black")));
   assert.equal(count("grey cabinet"), count("gray cabinets"));
   assert.equal(findProducts(items, "sm502")[0].model, "F-SM502-16G");

@@ -84,7 +84,7 @@ test("the public shop takes quotes without showing a sample or opening an accoun
   Object.assign(process.env, { SHOP_PREVIEW: "false", SHOP_MODE: "quotes" });
   try {
     const items = getShopItems();
-    assert.equal(new Set(items.map(({ productId }) => productId)).size, 128, "every product stays in the shop");
+    assert.equal(new Set(items.map(({ productId }) => productId)).size, 129, "every product stays in the shop");
     assert.deepEqual(items.filter(({ sample, price, stock }) => sample || price || stock), []);
     assert.deepEqual(items.filter(({ productId }) => productId === "cabinets-white-shaker").map(({ id }) => id), ["cabinets-white-shaker"], "sample sizes are left out");
     assert.equal((await signup(request("/api/account/signup", { name: "Nobody", email: "nobody@example.test", password }))).status, 404);
@@ -153,7 +153,7 @@ test("the starting price list is valid and covers every product", () => {
   // Flooring sizes come from the store's own website. Cabinet sizes are the standard sizes of the lines it sells.
   const sized = rows.filter((row) => row.size);
   assert.ok(sized.every((row) => row.productId.startsWith("cabinets-") ? row.option && row.size!.cabinet : row.productId.startsWith("flooring-") && sizeOf(row.size!) === '9"W x 60"L'));
-  assert.equal(sized.filter((row) => row.productId.startsWith("flooring-")).length, 16);
+  assert.equal(sized.filter((row) => row.productId.startsWith("flooring-")).length, 17);
   assert.equal(new Set(sized.filter((row) => row.size!.cabinet).map((row) => row.productId)).size, 22);
   const items = getShopItems();
   assert.equal(new Set(items.map(({ id }) => id)).size, items.length);

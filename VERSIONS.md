@@ -71,6 +71,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.25.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.25.1) | A new page now opens at its top, from the header, the phone menu, the home page and the footer. Going back still returns to the place that was left | |
 | [3.25.2](https://github.com/hanshalili/home-improvement-depot/tree/v3.25.2) | A shorter footer on computers: Explore sits beside the logo with its links in two columns under one heading | |
 | [3.26.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.26.0) | Flooring in three series, A+, C and K, each with the store's thickness, a 20 mil wear layer and the square feet one box covers. The flooring page filters by series, and a floor's color choices show its own series | |
+| [3.26.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.26.1) | Flooring pictures from the store's own sheets: the true color and a room picture for every floor, and C004 added | |
 
 ## Pictures
 
