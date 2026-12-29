@@ -43,7 +43,7 @@ test("the owner adds a second step, uses a backup code, forgets the password and
     await password(page, email, original);
     await expect(welcome).toBeVisible();
     await page.getByText("Second sign-in step: off").click();
-    const card = page.locator("details", { hasText: "Second sign-in step" });
+    const card = page.locator("details", { has: page.locator("summary", { hasText: "Second sign-in step" }) });
     await card.getByLabel("Password").fill(original);
     await card.getByRole("button", { name: "Set it up" }).click();
     await expect(card.getByAltText("QR code for your authenticator app")).toBeVisible();

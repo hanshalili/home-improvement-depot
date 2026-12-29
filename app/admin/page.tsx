@@ -7,6 +7,7 @@ import { notificationsConfigured } from "@/lib/server/notification-transport";
 import { listCustomers, listLevels } from "@/lib/server/customers";
 import { priceListSummary } from "@/lib/server/price-list";
 import { accountsEnabled, shopEnabled } from "@/lib/server/shop";
+import { peopleSummary } from "@/lib/server/people";
 import { secondStepStatus } from "@/lib/server/second-step";
 import OwnerWorkspace from "./workspace";
 import styles from "./workspace.module.css";
@@ -18,6 +19,6 @@ export default async function AdminPage() {
   const catalog = owner ? readSourceCatalog() : null;
   const visibility = owner ? getVisibilityMap() : {};
   return <main id="main-content" className={styles.workspace}>
-    <OwnerWorkspace secondStep={owner ? secondStepStatus(owner.id) : { active: false, backupCodesLeft: 0 }} owner={owner} shop={owner && shopEnabled() ? { accounts: accountsEnabled() ? { customers: listCustomers(), levels: listLevels() } : null, priceList: priceListSummary() } : null} inquiryPage={owner ? queryInquiries() : null} products={catalog?.products.map((product) => ({id:product.id,name:product.name,category:product.categoryName,published:visibility[product.id] !== false})) || []} emailConfigured={notificationsConfigured()} />
+    <OwnerWorkspace people={owner?.role === "owner" ? peopleSummary() : null} secondStep={owner ? secondStepStatus(owner.id) : { active: false, backupCodesLeft: 0 }} owner={owner} shop={owner && shopEnabled() ? { accounts: accountsEnabled() && owner.role === "owner" ? { customers: listCustomers(), levels: listLevels() } : null, priceList: priceListSummary() } : null} inquiryPage={owner ? queryInquiries() : null} products={catalog?.products.map((product) => ({id:product.id,name:product.name,category:product.categoryName,published:visibility[product.id] !== false})) || []} emailConfigured={notificationsConfigured()} />
   </main>;
 }

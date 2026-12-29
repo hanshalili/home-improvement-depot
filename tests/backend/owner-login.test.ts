@@ -60,7 +60,7 @@ test("the store owner takes over and every earlier sign-in stops working", async
   const renewed = header.split(";")[0].split("=")[1];
   assert.equal(getSessionOwner(session), null);
   assert.equal(getSessionOwner(elsewhere), null);
-  assert.deepEqual(getSessionOwner(renewed), { id: owner.id, email: store.email });
+  assert.deepEqual(getSessionOwner(renewed), { id: owner.id, email: store.email, role: "owner", name: "" });
   assert.equal(await signIn(builder), 401);
   assert.equal(await signIn({ email: builder.email, password: store.password }), 401);
   assert.equal(await signIn(store), 200);

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { requireOwner } from "@/lib/server/auth";
+import { requireStoreOwner } from "@/lib/server/auth";
 import { deleteLevel, MAX_DISCOUNT_PERCENT, saveLevel } from "@/lib/server/customers";
 import { ApiError, errorResponse } from "@/lib/server/errors";
 import { assertSameOrigin, readJson } from "@/lib/server/security";
@@ -11,7 +11,7 @@ async function change(request: Request, apply: (body: unknown, ownerId: string) 
   try {
     requireAccounts();
     assertSameOrigin(request);
-    const owner = requireOwner(request);
+    const owner = requireStoreOwner(request);
     return Response.json({ message: apply(await readJson(request, 1024), owner.id) }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return errorResponse(error); }
 }

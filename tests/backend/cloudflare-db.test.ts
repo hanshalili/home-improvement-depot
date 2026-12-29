@@ -98,7 +98,7 @@ test("business transactions roll back together and foreign-key constraints remai
   const database = createCloudflareDatabase(engine.api);
   runWithDatabase(database, () => {
     assert.throws(() => transaction(db => {
-      db.prepare("INSERT INTO owners VALUES(?,?,?,?)").run("owner", "owner@example.test", "fixture-hash", 10);
+      db.prepare("INSERT INTO owners(id,email,password_hash,created_at) VALUES(?,?,?,?)").run("owner", "owner@example.test", "fixture-hash", 10);
       db.prepare("INSERT INTO sessions VALUES(?,?,?,?)").run("session", "owner", 100, 10);
       throw new Error("Abort owner operation.");
     }), /Abort owner operation/);

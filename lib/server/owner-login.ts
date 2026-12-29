@@ -17,7 +17,7 @@ export function changeOwnerLogin(owner: Owner, input: z.output<typeof ownerLogin
   if (input.newPassword === input.currentPassword) throw new ApiError(422, "Choose a new password that is different from the current one.");
   const nextHash = hashPassword(input.newPassword);
   transaction((db) => {
-    if (db.prepare("SELECT 1 FROM owners WHERE email=? AND id<>?").get(input.email, owner.id)) throw new ApiError(409, "That email already has an owner sign-in.");
+    if (db.prepare("SELECT 1 FROM owner_invites WHERE email=?").get(input.email) || db.prepare("SELECT 1 FROM owners WHERE email=? AND id<>?").get(input.email, owner.id)) throw new ApiError(409, "That email already has a sign-in or an invitation.");
     // Matching the verified hash stops two simultaneous changes from both succeeding.
     const changed = db.prepare("UPDATE owners SET email=?,password_hash=? WHERE id=? AND password_hash=?").run(input.email, nextHash, owner.id, row.password_hash);
     if (Number(changed.changes) !== 1) throw new ApiError(409, "Your sign-in was just changed somewhere else. Sign in again.");
@@ -25,5 +25,5 @@ export function changeOwnerLogin(owner: Owner, input: z.output<typeof ownerLogin
     db.prepare("INSERT INTO audit_events(id,owner_id,action,entity_id,details,created_at) VALUES(?,?,?,?,?,?)")
       .run(randomUUID(), owner.id, "owner.login", owner.id, JSON.stringify({ emailChanged: input.email !== owner.email }), now);
   });
-  return { id: owner.id, email: input.email };
+  return { ...owner, email: input.email };
 }

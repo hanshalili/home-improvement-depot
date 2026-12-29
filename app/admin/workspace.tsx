@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import OwnerLogin from "./owner-login";
+import OwnerPeople from "./owner-people";
+import type { PeopleSummary } from "@/lib/server/people";
 import OwnerSecondStep from "./owner-second-step";
 import OwnerSignIn from "./owner-sign-in";
 import type { Owner } from "@/lib/server/auth";
@@ -20,17 +22,17 @@ import type { PriceListSummary } from "@/lib/server/price-list";
 
 type ProductRow = { id: string; name: string; category: string; published: boolean };
 type SecondStep = { active: boolean; backupCodesLeft: number };
-type WorkspaceProps = { secondStep: SecondStep; owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary } | null };
+type WorkspaceProps = { people: PeopleSummary | null; secondStep: SecondStep; owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary } | null };
 const statuses: InquiryStatus[] = ["new", "contacted", "in-progress", "completed", "archived"];
 const statusLabel = (value: string) => value.replaceAll("-", " ");
 
-export default function OwnerWorkspace({ secondStep, owner, inquiryPage, products, emailConfigured, shop }: WorkspaceProps) {
+export default function OwnerWorkspace({ people, secondStep, owner, inquiryPage, products, emailConfigured, shop }: WorkspaceProps) {
   return owner && inquiryPage
-    ? <AuthenticatedWorkspace secondStep={secondStep} owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} shop={shop} />
+    ? <AuthenticatedWorkspace people={people} secondStep={secondStep} owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} shop={shop} />
     : <OwnerSignIn />;
 }
 
-function AuthenticatedWorkspace({ secondStep, owner, initialPage, products, emailConfigured, shop }: { secondStep: SecondStep; owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean; shop: WorkspaceProps["shop"] }) {
+function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, products, emailConfigured, shop }: { people: PeopleSummary | null; secondStep: SecondStep; owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean; shop: WorkspaceProps["shop"] }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -208,6 +210,7 @@ function AuthenticatedWorkspace({ secondStep, owner, initialPage, products, emai
       <div className={styles.productIntro}><h2>Keep the showroom current.</h2><p className={styles.muted}>Hide a product to remove it from public browsing and new quote requests. Existing inquiry details stay intact. Showing a product does not assert stock availability.</p></div>
       {!matchingProducts.length ? <p className={styles.empty}>No products match your search.</p> : <div className={styles.productTable}><table><thead><tr><th scope="col">Product</th><th scope="col">Collection</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody>{matchingProducts.map((product) => <tr key={product.id}><th scope="row">{product.name}</th><td>{product.category}</td><td><span className={styles.badge} data-status={product.published ? "new" : "archived"}>{product.published ? "Published" : "Hidden"}</span></td><td>{shop && <button className={styles.visibility} aria-label={`Edit ${product.name}`} onClick={() => { setError(""); setNotice(""); setEditing(product.id); }}>Edit</button>} <button className={styles.visibility} aria-label={`${product.published ? "Hide" : "Publish"} ${product.name}`} disabled={Boolean(busy)} onClick={() => void action(`/api/admin/products/${encodeURIComponent(product.id)}`, "PATCH", { published: !product.published })}>{busy.endsWith(product.id) ? "Saving…" : product.published ? "Hide product" : "Publish product"}</button></td></tr>)}</tbody></table></div>}</>}
     </section>}
+    {people && <OwnerPeople summary={people} />}
     <OwnerSecondStep status={secondStep} />
     <OwnerLogin email={owner.email} />
     <footer className={styles.footer}>Owner workspace · Appointments require confirmation · All saved requests remain searchable</footer>

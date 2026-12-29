@@ -237,6 +237,10 @@ export function initializeDatabase(db: Database): void {
       CREATE TABLE owner_second_steps (owner_id TEXT PRIMARY KEY REFERENCES owners(id) ON DELETE CASCADE, encrypted_secret TEXT NOT NULL, active INTEGER NOT NULL CHECK(active IN (0,1)), last_counter INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
       CREATE TABLE owner_backup_codes (code_hash TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES owners(id) ON DELETE CASCADE, used_at INTEGER);
       CREATE TABLE owner_password_resets (token_hash TEXT PRIMARY KEY, owner_id TEXT NOT NULL REFERENCES owners(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL);
+      ALTER TABLE owners ADD COLUMN role TEXT NOT NULL DEFAULT 'owner' CHECK(role IN ('owner','member'));
+      ALTER TABLE owners ADD COLUMN name TEXT NOT NULL DEFAULT '';
+      ALTER TABLE owners ADD COLUMN removed_at INTEGER;
+      CREATE TABLE owner_invites (id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE COLLATE NOCASE, invited_by TEXT NOT NULL REFERENCES owners(id), expires_at INTEGER NOT NULL);
       INSERT INTO schema_migrations(version,applied_at) VALUES (8,unixepoch()*1000);`);
   });
   initialized.add(db);

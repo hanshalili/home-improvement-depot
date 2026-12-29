@@ -4,14 +4,15 @@ import { useState } from "react";
 import Link from "next/link";
 import styles from "../workspace.module.css";
 
-export default function ResetForm() {
+/** Used by the forgot-password link and by invitations. */
+export default function ResetForm({ path = "/api/admin/password-reset", title = "New password." }: { path?: string; title?: string }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   return <div className={styles.loginWrap}>
     <div className={styles.loginPanel}>
       <p className={styles.eyebrow}>HOME IMPROVEMENT DEPOT</p>
-      <h1>New password.</h1>
+      <h1>{title}</h1>
       {done ? <><p role="status" className={styles.success}>{done}</p><Link className={styles.back} href="/admin">Go to sign in →</Link></> : <form onSubmit={async (event) => {
         event.preventDefault();
         if (pending) return;
@@ -20,10 +21,10 @@ export default function ResetForm() {
         if (form.get("password") !== form.get("repeat")) { setError("The passwords do not match."); return; }
         setPending(true);
         try {
-          const response = await fetch("/api/admin/password-reset", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: window.location.hash.slice(1), password: form.get("password") }) });
+          const response = await fetch(path, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: window.location.hash.slice(1), password: form.get("password") }) });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || "The password could not be saved.");
-          window.history.replaceState(null, "", "/admin/reset");
+          window.history.replaceState(null, "", window.location.pathname);
           setDone(result.message);
         } catch (problem) { setError(problem instanceof Error ? problem.message : "Please try again."); }
         finally { setPending(false); }
