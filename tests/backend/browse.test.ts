@@ -21,7 +21,7 @@ test("search matches every word in any order", () => {
 });
 
 test("products have the colors the store shows, and unclear ones have none", () => {
-  assert.deepEqual(products.filter(({ colors }) => !colors?.length).map(({ name }) => name).sort(), ["F-16G-HWRD33224-BK", "FT-N10167-A9-BN"]);
+  assert.deepEqual(products.filter(({ colors }) => !colors?.length).map(({ id }) => id).sort(), ["fixtures-f-16g-hwrd33224-bk", "fixtures-ft-n10167-a9-bn"]);
   for (const { name, colors } of products) for (const color of colors ?? []) assert.ok(SWATCHES[color], `${name}: ${color}`);
   assert.equal(namesOf("color=Bronze").length, 16, "a product in several colors is found under each");
   assert.ok(namesOf("color=White").includes("Elegant Glacier"), "white with gold veins is found under white");

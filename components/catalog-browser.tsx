@@ -7,7 +7,7 @@ import type { BrowseState, Facet, FacetName, Filters, Sort } from '@/lib/browse'
 import { CatalogItem } from './catalog-item';
 import styles from './catalog.module.css';
 import { SWATCHES } from './swatches';
-import { ArrowIcon, ChevronIcon, CloseIcon, SearchIcon } from './icons';
+import { ArrowIcon, ChevronIcon, CloseIcon } from './icons';
 
 function FacetGroup({ facet, onToggle }: { facet: Facet; onToggle: (name: FacetName, value: string) => void }) {
   return <details open className={styles.facet}><summary>{facet.title}<ChevronIcon/></summary>
@@ -26,6 +26,7 @@ export function CatalogBrowser({ products }: { products: ProductSummary[] }) {
   const address = searchParams.toString();
   const [state, setState] = useState<BrowseState>(() => readBrowseState(searchParams, defaultView));
   const [open, setOpen] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
   const known = useRef(address);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -56,10 +57,10 @@ export function CatalogBrowser({ products }: { products: ProductSummary[] }) {
   return <div className={styles.browser}>
     <aside className={styles.side} aria-label="Filters" data-open={open}>
       {facets.map((facet) => <FacetGroup key={facet.name} facet={facet} onToggle={toggle}/>)}
+      <button type="button" className={`button button-primary ${styles.showResults}`} onClick={() => { setOpen(false); setTimeout(() => bar.current?.scrollIntoView({ block: 'start' }), 50); }}>Show {rows.length} {rows.length === 1 ? 'product' : 'products'}</button>
     </aside>
     <div className={styles.main}>
-      <div className={styles.search}><SearchIcon/><input type="search" aria-label="Search products" placeholder="Search products" maxLength={200} value={q} onChange={(event) => change({ q: event.target.value })}/>{q && <button type="button" className="icon-button" aria-label="Clear product search" onClick={() => change({ q: '' })}><CloseIcon/></button>}</div>
-      <div className={styles.bar}>
+      <div className={styles.bar} ref={bar}>
         <p role="status"><strong>{rows.length}</strong> {rows.length === 1 ? 'product' : 'products'} found</p>
         <button type="button" className={styles.filterButton} aria-expanded={open} onClick={() => setOpen(!open)}>Filters{chosen.length > 0 && ` (${chosen.length})`}</button>
         <label className={styles.sort}><span className="sr-only">Sort products</span><select value={sort} onChange={(event) => change({ sort: event.target.value as Sort })}>{Object.entries(SORTS).filter(([value]) => shop || !value.startsWith('price')).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>

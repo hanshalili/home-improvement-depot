@@ -1,17 +1,17 @@
 import type { Product } from './types';
 
-type Searched = Pick<Product, 'name' | 'category' | 'categoryName' | 'style' | 'colors'>;
+type Searched = Pick<Product, 'name' | 'model' | 'category' | 'categoryName' | 'style' | 'colors'>;
 /** What a search shows: a photo, a name and one short line. */
-export interface SearchItem { slug: string; name: string; note: string; kind: string; image: string; text: string }
+export interface SearchItem { slug: string; name: string; model?: string; colors?: string[]; note: string; kind: string; image: string; text: string }
 /** A search worth suggesting, such as "cabinets in white", with a photo of one of its products. */
 export interface SearchTerm { labels: string[]; image: string }
 export interface SearchIndex { items: SearchItem[]; terms: SearchTerm[] }
 
 /** Fixtures are named by model number only, so this says what each one is. */
-function kindOf({ name, category }: Searched): string {
+function kindOf({ name, model = name, category }: Searched): string {
   if (category !== 'fixtures') return '';
-  if (/^FT-CZ/.test(name)) return 'shower set';
-  return /^(FT|MT)-/.test(name) ? 'faucet' : 'sink';
+  if (/^FT-CZ/.test(model)) return 'shower set';
+  return /^(FT|MT)-/.test(model) ? 'faucet' : 'sink';
 }
 // Other words customers use for the same things.
 const ALSO: Record<string, string> = { sink: 'basin', faucet: 'tap', 'shower set': 'faucet', hardware: 'pull knob', flooring: 'luxury vinyl plank lvp', 'outdoor-living': 'patio furniture', Nickel: 'silver', Chrome: 'silver', 'Stainless steel': 'silver' };
@@ -19,7 +19,7 @@ const ALSO: Record<string, string> = { sink: 'basin', faucet: 'tap', 'shower set
 const plain = (text: string) => text.toLowerCase().replace(/grey/g, 'gray');
 export function searchText(product: Searched): string {
   const kind = kindOf(product), colors = product.colors ?? [];
-  return plain([product.name, product.name.replaceAll('-', ''), product.categoryName, product.style, ...colors, kind, ...[product.category, kind, ...colors].map((word) => ALSO[word])].filter(Boolean).join(' '));
+  return plain([product.name, product.model, (product.model ?? product.name).replaceAll('-', ''), product.categoryName, product.style, ...colors, kind, ...[product.category, kind, ...colors].map((word) => ALSO[word])].filter(Boolean).join(' '));
 }
 const SMALL_WORDS = new Set(['a', 'and', 'for', 'in', 'of', 'the', 'with']);
 /** The words to look for. "Sinks" also finds "sink". */
@@ -47,13 +47,13 @@ export function findProducts(items: SearchItem[], query: string): SearchItem[] {
   const matches = scored.filter(({ score }) => score === best).map(({ item }) => item);
   // "Black cabinets" means the cabinets, not the black cabinet handles.
   const most = Math.max(...matches.map(({ kind }) => hits(kind)));
-  return matches.filter(({ kind }) => hits(kind) === most).sort((left, right) => hits(`${right.name} ${right.note}`) - hits(`${left.name} ${left.note}`));
+  return matches.filter(({ kind }) => hits(kind) === most).sort((left, right) => hits(`${right.name} ${right.note} ${right.model ?? ''}`) - hits(`${left.name} ${left.note} ${left.model ?? ''}`));
 }
 
 export function toSearchItem(product: Product): SearchItem {
   const kind = kindOf(product), [color] = product.colors ?? [];
   const note = kind ? `${product.colors?.length === 1 ? `${color} ` : ''}${kind}` : product.categoryName;
-  return { slug: product.slug, name: product.name, note: note[0].toUpperCase() + note.slice(1), kind: kind || product.categoryName, image: product.images[0], text: searchText(product) };
+  return { slug: product.slug, name: product.name, model: product.model, colors: product.colors, note: note[0].toUpperCase() + note.slice(1), kind: kind || product.categoryName, image: product.images[0], text: searchText(product) };
 }
 
 const NOUNS: Record<string, string> = { cabinets: 'cabinets', countertops: 'countertops', flooring: 'flooring', hardware: 'cabinet handles', 'outdoor-living': 'outdoor furniture', sink: 'sinks', faucet: 'faucets', 'shower set': 'shower sets' };
@@ -91,8 +91,8 @@ export function suggest({ items, terms }: SearchIndex, query: string, limit: num
     const label = labels.find((one) => one.startsWith(text)) ?? labels.find((one) => typed.every((part) => one.split(' ').some((word) => word.startsWith(part))));
     return label ? [{ label, image, href: searchHref(label), first: label.startsWith(text) }] : [];
   }).sort((left, right) => Number(right.first) - Number(left.first)).map(({ label, image, href }) => ({ label, image, href }));
-  // A model number says little by itself.
-  const products = findProducts(items, query).map(({ slug, name, note, kind, image }) => ({ label: /^(F|FT|MT)-/.test(name) && kind ? `${name} ${note.toLowerCase()}` : name, image, href: `/products/${slug}` }));
+  // Many sinks and faucets share a name, so the model number tells them apart.
+  const products = findProducts(items, query).map(({ slug, name, model, image }) => ({ label: model ? `${name} ${model}` : name, image, href: `/products/${slug}` }));
   return [...found, ...products].slice(0, limit);
 }
 /** Splits a suggestion into what was typed and what the store adds, which is shown in bold. */

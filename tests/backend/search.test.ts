@@ -17,7 +17,8 @@ test("everyday words find products that are named by model number", () => {
   assert.equal(count("floor"), 16);
   assert.ok(findProducts(items, "black faucet").every(({ note }) => note.startsWith("Black")));
   assert.equal(count("grey cabinet"), count("gray cabinets"));
-  assert.equal(findProducts(items, "sm502")[0].name, "F-SM502-16G");
+  assert.equal(findProducts(items, "sm502")[0].model, "F-SM502-16G");
+  assert.equal(findProducts(items, "sm502")[0].name, 'Stainless steel sink, 32-1/4" wide');
 });
 
 test("small typing mistakes and extra words still find something", () => {
@@ -47,7 +48,7 @@ test("suggestions finish what was typed, and the added part is marked", () => {
   assert.ok(labels("cabin").every((label) => label.startsWith("cabinet") || label.endsWith("cabinets")), labels("cabin").join());
   assert.deepEqual(labels("cabin").slice(0, 2), ["cabinets", "cabinet handles"]);
   assert.ok(labels("white").includes("white cabinets"));
-  assert.ok(labels("sm502").includes("F-SM502-16G stainless steel sink"));
+  assert.ok(labels("sm502").includes('Stainless steel sink, 32-1/4" wide F-SM502-16G'));
   assert.ok(labels("cabnets").length > 0);
   assert.deepEqual(suggest(index, "  ", 10), []);
   assert.deepEqual(markTyped("cabinet handles", "cabin").map(({ text, added }) => added ? `[${text}]` : text).join(""), "cabin[et][ ][handles]");

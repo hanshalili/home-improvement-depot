@@ -1712,7 +1712,7 @@
     {
       "id": "fixtures-f-sm502-16g",
       "slug": "fixtures-f-sm502-16g",
-      "name": "F-SM502-16G",
+      "name": "Stainless steel sink, 32-1/4\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -1733,12 +1733,13 @@
         "width": 32.25,
         "depth": 18.5,
         "height": 9
-      }
+      },
+      "model": "F-SM502-16G"
     },
     {
       "id": "fixtures-f-sm2318-18g",
       "slug": "fixtures-f-sm2318-18g",
-      "name": "F-SM2318-18G",
+      "name": "Stainless steel sink, 23-3/8\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -1759,12 +1760,13 @@
         "width": 23.375,
         "depth": 17.75,
         "height": 9
-      }
+      },
+      "model": "F-SM2318-18G"
     },
     {
       "id": "fixtures-f-sm60-820d-20g",
       "slug": "fixtures-f-sm60-820d-20g",
-      "name": "F-SM60-820D-20G",
+      "name": "Stainless steel sink",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -1780,12 +1782,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Stainless steel"
-      ]
+      ],
+      "model": "F-SM60-820D-20G"
     },
     {
       "id": "fixtures-f-sm560-820s-20g",
       "slug": "fixtures-f-sm560-820s-20g",
-      "name": "F-SM560-820S-20G",
+      "name": "Stainless steel sink, 33\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -1806,12 +1809,13 @@
         "width": 33,
         "depth": 22,
         "height": 9
-      }
+      },
+      "model": "F-SM560-820S-20G"
     },
     {
       "id": "fixtures-f-ap3322s-rd-16g",
       "slug": "fixtures-f-ap3322s-rd-16g",
-      "name": "F-AP3322S-RD-16G",
+      "name": "Stainless steel sink, 32-7/8\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -1832,12 +1836,13 @@
         "width": 32.875,
         "depth": 22.25,
         "height": 10
-      }
+      },
+      "model": "F-AP3322S-RD-16G"
     },
     {
       "id": "fixtures-f-hwrd3219s-bn",
       "slug": "fixtures-f-hwrd3219s-bn",
-      "name": "F-HWRD3219S-BN",
+      "name": "Stainless steel sink",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -1853,12 +1858,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Stainless steel"
-      ]
+      ],
+      "model": "F-HWRD3219S-BN"
     },
     {
       "id": "fixtures-f-sm2522-20g",
       "slug": "fixtures-f-sm2522-20g",
-      "name": "F-SM2522-20G",
+      "name": "Stainless steel sink, 25\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -1879,12 +1885,13 @@
         "width": 25,
         "depth": 22,
         "height": 8
-      }
+      },
+      "model": "F-SM2522-20G"
     },
     {
       "id": "fixtures-f-sap3522s-rd",
       "slug": "fixtures-f-sap3522s-rd",
-      "name": "F-SAP3522S-RD",
+      "name": "Stainless steel sink, 35-7/8\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -1905,12 +1912,13 @@
         "width": 35.875,
         "depth": 21.25,
         "height": 10
-      }
+      },
+      "model": "F-SAP3522S-RD"
     },
     {
       "id": "fixtures-f-rd3219-18g",
       "slug": "fixtures-f-rd3219-18g",
-      "name": "F-RD3219-18G",
+      "name": "Stainless steel sink, 32\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -1931,12 +1939,13 @@
         "width": 32,
         "depth": 19,
         "height": 10
-      }
+      },
+      "model": "F-RD3219-18G"
     },
     {
       "id": "fixtures-f-sm3018-18g",
       "slug": "fixtures-f-sm3018-18g",
-      "name": "F-SM3018-18G",
+      "name": "Stainless steel sink, 29-7/8\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -1957,12 +1966,13 @@
         "width": 29.875,
         "depth": 18.0625,
         "height": 9
-      }
+      },
+      "model": "F-SM3018-18G"
     },
     {
       "id": "fixtures-f-rd2318-9-16g",
       "slug": "fixtures-f-rd2318-9-16g",
-      "name": "F-RD2318-9-16G",
+      "name": "Stainless steel sink, 23\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -1983,12 +1993,13 @@
         "width": 23,
         "depth": 18,
         "height": 9
-      }
+      },
+      "model": "F-RD2318-9-16G"
     },
     {
       "id": "fixtures-f-16g-rd3322s",
       "slug": "fixtures-f-16g-rd3322s",
-      "name": "F-16G-RD3322S",
+      "name": "Stainless steel sink, 33\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2009,12 +2020,13 @@
         "width": 33,
         "depth": 22,
         "height": 9
-      }
+      },
+      "model": "F-16G-RD3322S"
     },
     {
       "id": "fixtures-f-ac-rd3219s-black-18g",
       "slug": "fixtures-f-ac-rd3219s-black-18g",
-      "name": "F-AC-RD3219S-BLACK-18G",
+      "name": "Black sink, 32\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2035,12 +2047,13 @@
         "width": 32,
         "depth": 19,
         "height": 10
-      }
+      },
+      "model": "F-AC-RD3219S-BLACK-18G"
     },
     {
       "id": "fixtures-f-16g-hwrd33224-bk",
       "slug": "fixtures-f-16g-hwrd33224-bk",
-      "name": "F-16G-HWRD33224-BK",
+      "name": "Sink",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2053,12 +2066,13 @@
           "value": "F-16G-HWRD33224-BK"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "model": "F-16G-HWRD33224-BK"
     },
     {
       "id": "fixtures-f-rd3219s-18g",
       "slug": "fixtures-f-rd3219s-18g",
-      "name": "F-RD3219S-18G",
+      "name": "Stainless steel sink, 32\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2079,12 +2093,13 @@
         "width": 32,
         "depth": 19,
         "height": 10
-      }
+      },
+      "model": "F-RD3219S-18G"
     },
     {
       "id": "fixtures-f-ap3522s-rd-16g",
       "slug": "fixtures-f-ap3522s-rd-16g",
-      "name": "F-AP3522S-RD-16G",
+      "name": "Stainless steel sink, 35-3/8\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2105,12 +2120,13 @@
         "width": 35.375,
         "depth": 22.25,
         "height": 10
-      }
+      },
+      "model": "F-AP3522S-RD-16G"
     },
     {
       "id": "fixtures-f-sm3218-ls-18g",
       "slug": "fixtures-f-sm3218-ls-18g",
-      "name": "F-SM3218-LS-18G",
+      "name": "Stainless steel sink",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2126,12 +2142,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Stainless steel"
-      ]
+      ],
+      "model": "F-SM3218-LS-18G"
     },
     {
       "id": "fixtures-f-ap3322d-rd-16g",
       "slug": "fixtures-f-ap3322d-rd-16g",
-      "name": "F-AP3322D-RD-16G",
+      "name": "Stainless steel sink, 32-7/8\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2152,12 +2169,13 @@
         "width": 32.875,
         "depth": 22.25,
         "height": 10
-      }
+      },
+      "model": "F-AP3322D-RD-16G"
     },
     {
       "id": "fixtures-f-ks3320-s",
       "slug": "fixtures-f-ks3320-s",
-      "name": "F-KS3320-S",
+      "name": "White sink, 33\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2178,12 +2196,13 @@
         "width": 33,
         "depth": 20,
         "height": 8.75
-      }
+      },
+      "model": "F-KS3320-S"
     },
     {
       "id": "fixtures-f-tp5921n",
       "slug": "fixtures-f-tp5921n",
-      "name": "F-TP5921N",
+      "name": "White sink, 19-1/4\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2204,12 +2223,13 @@
         "width": 19.25,
         "depth": 14.75,
         "height": 5.125
-      }
+      },
+      "model": "F-TP5921N"
     },
     {
       "id": "fixtures-f-sk2012-wh",
       "slug": "fixtures-f-sk2012-wh",
-      "name": "F-SK2012-WH",
+      "name": "White sink, 17-3/4\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2230,12 +2250,13 @@
         "width": 17.75,
         "depth": 12.625,
         "height": 7.5
-      }
+      },
+      "model": "F-SK2012-WH"
     },
     {
       "id": "fixtures-f-sk2254-wh",
       "slug": "fixtures-f-sk2254-wh",
-      "name": "F-SK2254-WH",
+      "name": "White sink, 20-7/8\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2256,12 +2277,13 @@
         "width": 20.875,
         "depth": 14.75,
         "height": 8.125
-      }
+      },
+      "model": "F-SK2254-WH"
     },
     {
       "id": "fixtures-f-sk5820e",
       "slug": "fixtures-f-sk5820e",
-      "name": "F-SK5820E",
+      "name": "White sink, 19-5/8\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2282,12 +2304,13 @@
         "width": 19.625,
         "depth": 15.375,
         "height": 6.75
-      }
+      },
+      "model": "F-SK5820E"
     },
     {
       "id": "fixtures-f-ss-1708-wh",
       "slug": "fixtures-f-ss-1708-wh",
-      "name": "F-SS-1708-WH",
+      "name": "White sink, 17-1/8\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2308,12 +2331,13 @@
         "width": 17.125,
         "depth": 14,
         "height": 7.625
-      }
+      },
+      "model": "F-SS-1708-WH"
     },
     {
       "id": "fixtures-f-sfc3219s-wg",
       "slug": "fixtures-f-sfc3219s-wg",
-      "name": "F-SFC3219S-WG",
+      "name": "White sink, 31-7/8\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2334,12 +2358,13 @@
         "width": 31.875,
         "depth": 18.875,
         "height": 10
-      }
+      },
+      "model": "F-SFC3219S-WG"
     },
     {
       "id": "fixtures-f-sk1996",
       "slug": "fixtures-f-sk1996",
-      "name": "F-SK1996",
+      "name": "White sink, 18-1/2\" wide",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2360,12 +2385,13 @@
         "width": 18.5,
         "depth": 14,
         "height": 6.25
-      }
+      },
+      "model": "F-SK1996"
     },
     {
       "id": "fixtures-f-ss-5819-l19-wh-or-bn",
       "slug": "fixtures-f-ss-5819-l19-wh-or-bn",
-      "name": "F-SS-5819(L19)-WH OR BN",
+      "name": "White sink",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2381,12 +2407,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "White"
-      ]
+      ],
+      "model": "F-SS-5819(L19)-WH OR BN"
     },
     {
       "id": "fixtures-ft-id-d3541-bl",
       "slug": "fixtures-ft-id-d3541-bl",
-      "name": "FT-ID-D3541-BL",
+      "name": "Black faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2402,12 +2429,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Black"
-      ]
+      ],
+      "model": "FT-ID-D3541-BL"
     },
     {
       "id": "fixtures-ft-n88518-n1-bl-c",
       "slug": "fixtures-ft-n88518-n1-bl-c",
-      "name": "FT-N88518-N1-BL-C",
+      "name": "Black faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2423,12 +2451,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Black"
-      ]
+      ],
+      "model": "FT-N88518-N1-BL-C"
     },
     {
       "id": "fixtures-ft-n88421-s-bn",
       "slug": "fixtures-ft-n88421-s-bn",
-      "name": "FT-N88421-S-BN",
+      "name": "Nickel faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2444,12 +2473,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Nickel"
-      ]
+      ],
+      "model": "FT-N88421-S-BN"
     },
     {
       "id": "fixtures-ft-n88486-bg-b",
       "slug": "fixtures-ft-n88486-bg-b",
-      "name": "FT-N88486-BG-B",
+      "name": "Gold faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2466,12 +2496,13 @@
       "colors": [
         "Gold"
       ],
-      "family": "N88486"
+      "family": "N88486",
+      "model": "FT-N88486-BG-B"
     },
     {
       "id": "fixtures-ft-n88486-bn-b",
       "slug": "fixtures-ft-n88486-bn-b",
-      "name": "FT-N88486-BN-B",
+      "name": "Nickel faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2488,12 +2519,13 @@
       "colors": [
         "Nickel"
       ],
-      "family": "N88486"
+      "family": "N88486",
+      "model": "FT-N88486-BN-B"
     },
     {
       "id": "fixtures-ft-n88503-s-bn",
       "slug": "fixtures-ft-n88503-s-bn",
-      "name": "FT-N88503-S-BN",
+      "name": "Nickel faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2509,12 +2541,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Nickel"
-      ]
+      ],
+      "model": "FT-N88503-S-BN"
     },
     {
       "id": "fixtures-ft-n2070189-bn-c",
       "slug": "fixtures-ft-n2070189-bn-c",
-      "name": "FT-N2070189-BN-C",
+      "name": "Nickel faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2530,12 +2563,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Nickel"
-      ]
+      ],
+      "model": "FT-N2070189-BN-C"
     },
     {
       "id": "fixtures-ft-b88402-bl-c",
       "slug": "fixtures-ft-b88402-bl-c",
-      "name": "FT-B88402-BL-C",
+      "name": "Black faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2552,12 +2586,13 @@
       "colors": [
         "Black"
       ],
-      "family": "B88402"
+      "family": "B88402",
+      "model": "FT-B88402-BL-C"
     },
     {
       "id": "fixtures-ft-b88402-bn-c",
       "slug": "fixtures-ft-b88402-bn-c",
-      "name": "FT-B88402-BN-C",
+      "name": "Nickel faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2574,12 +2609,13 @@
       "colors": [
         "Nickel"
       ],
-      "family": "B88402"
+      "family": "B88402",
+      "model": "FT-B88402-BN-C"
     },
     {
       "id": "fixtures-ft-n88501-b30bl-c",
       "slug": "fixtures-ft-n88501-b30bl-c",
-      "name": "FT-N88501-B30BL-C",
+      "name": "Black faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2595,12 +2631,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Black"
-      ]
+      ],
+      "model": "FT-N88501-B30BL-C"
     },
     {
       "id": "fixtures-ft-n11520-n2-bg-c",
       "slug": "fixtures-ft-n11520-n2-bg-c",
-      "name": "FT-N11520-N2-BG-C",
+      "name": "Gold faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2617,12 +2654,13 @@
       "colors": [
         "Gold"
       ],
-      "family": "N11520-N2"
+      "family": "N11520-N2",
+      "model": "FT-N11520-N2-BG-C"
     },
     {
       "id": "fixtures-mt-n1l145600-bn-c",
       "slug": "fixtures-mt-n1l145600-bn-c",
-      "name": "MT-N1L145600-BN-C",
+      "name": "Nickel faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2638,12 +2676,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Nickel"
-      ]
+      ],
+      "model": "MT-N1L145600-BN-C"
     },
     {
       "id": "fixtures-ft-n11520-n2-bn-c",
       "slug": "fixtures-ft-n11520-n2-bn-c",
-      "name": "FT-N11520-N2-BN-C",
+      "name": "Nickel faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2660,12 +2699,13 @@
       "colors": [
         "Nickel"
       ],
-      "family": "N11520-N2"
+      "family": "N11520-N2",
+      "model": "FT-N11520-N2-BN-C"
     },
     {
       "id": "fixtures-ft-n10119-bn",
       "slug": "fixtures-ft-n10119-bn",
-      "name": "FT-N10119-BN",
+      "name": "Nickel faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2682,12 +2722,13 @@
       "colors": [
         "Nickel"
       ],
-      "family": "N10119"
+      "family": "N10119",
+      "model": "FT-N10119-BN"
     },
     {
       "id": "fixtures-ft-n1l137400bk-c",
       "slug": "fixtures-ft-n1l137400bk-c",
-      "name": "FT-N1L137400BK-C",
+      "name": "Black faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2703,12 +2744,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Black"
-      ]
+      ],
+      "model": "FT-N1L137400BK-C"
     },
     {
       "id": "fixtures-ft-id-b3541-bl",
       "slug": "fixtures-ft-id-b3541-bl",
-      "name": "FT-ID-B3541-BL",
+      "name": "Black faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2724,12 +2766,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Black"
-      ]
+      ],
+      "model": "FT-ID-B3541-BL"
     },
     {
       "id": "fixtures-ft-n1l145700cp-c",
       "slug": "fixtures-ft-n1l145700cp-c",
-      "name": "FT-N1L145700CP-C",
+      "name": "Chrome faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2745,12 +2788,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Chrome"
-      ]
+      ],
+      "model": "FT-N1L145700CP-C"
     },
     {
       "id": "fixtures-ft-n10119-bl",
       "slug": "fixtures-ft-n10119-bl",
-      "name": "FT-N10119-BL",
+      "name": "Black faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2767,12 +2811,13 @@
       "colors": [
         "Black"
       ],
-      "family": "N10119"
+      "family": "N10119",
+      "model": "FT-N10119-BL"
     },
     {
       "id": "fixtures-ft-n2010001-bn-c",
       "slug": "fixtures-ft-n2010001-bn-c",
-      "name": "FT-N2010001-BN-C",
+      "name": "Nickel faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2788,12 +2833,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Nickel"
-      ]
+      ],
+      "model": "FT-N2010001-BN-C"
     },
     {
       "id": "fixtures-ft-n10167-a9-bn",
       "slug": "fixtures-ft-n10167-a9-bn",
-      "name": "FT-N10167-A9-BN",
+      "name": "Faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2806,12 +2852,13 @@
           "value": "FT-N10167-A9-BN"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "model": "FT-N10167-A9-BN"
     },
     {
       "id": "fixtures-ft-n10119-bg",
       "slug": "fixtures-ft-n10119-bg",
-      "name": "FT-N10119-BG",
+      "name": "Gold faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2828,12 +2875,13 @@
       "colors": [
         "Gold"
       ],
-      "family": "N10119"
+      "family": "N10119",
+      "model": "FT-N10119-BG"
     },
     {
       "id": "fixtures-ft-n10120-b1-bn-c",
       "slug": "fixtures-ft-n10120-b1-bn-c",
-      "name": "FT-N10120-B1-BN-C",
+      "name": "Nickel faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2849,12 +2897,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Nickel"
-      ]
+      ],
+      "model": "FT-N10120-B1-BN-C"
     },
     {
       "id": "fixtures-ft-2070889sp-bn",
       "slug": "fixtures-ft-2070889sp-bn",
-      "name": "FT-2070889SP-BN",
+      "name": "Nickel faucet",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2870,12 +2919,13 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Nickel"
-      ]
+      ],
+      "model": "FT-2070889SP-BN"
     },
     {
       "id": "fixtures-ft-cz612008-bl",
       "slug": "fixtures-ft-cz612008-bl",
-      "name": "FT-CZ612008-BL",
+      "name": "Black shower set",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2892,12 +2942,13 @@
       "colors": [
         "Black"
       ],
-      "family": "CZ612008"
+      "family": "CZ612008",
+      "model": "FT-CZ612008-BL"
     },
     {
       "id": "fixtures-ft-cz612008-bn",
       "slug": "fixtures-ft-cz612008-bn",
-      "name": "FT-CZ612008-BN",
+      "name": "Nickel shower set",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2914,12 +2965,13 @@
       "colors": [
         "Nickel"
       ],
-      "family": "CZ612008"
+      "family": "CZ612008",
+      "model": "FT-CZ612008-BN"
     },
     {
       "id": "fixtures-ft-cz448308-pc",
       "slug": "fixtures-ft-cz448308-pc",
-      "name": "FT-CZ448308-PC",
+      "name": "Chrome shower set",
       "category": "fixtures",
       "categoryName": "Fixtures",
       "description": "Explore kitchen and bathroom fixtures from the Home Improvement Depot showroom collection.",
@@ -2935,7 +2987,8 @@
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "colors": [
         "Chrome"
-      ]
+      ],
+      "model": "FT-CZ448308-PC"
     },
     {
       "id": "outdoor-living-outdoor-set",

@@ -11,6 +11,7 @@ export interface Product {
   images: string[];
   specifications: { label: string; value: string }[];
   /** The colors it comes in. With more than one, the customer picks. */
+  model?: string;
   colors?: string[];
   /** The maker's overall size in inches, for a product that only comes in one. */
   size?: { width: number; depth: number; height: number };

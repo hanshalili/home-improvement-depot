@@ -26,13 +26,14 @@ test("home is readable, loads local photos, and fits the viewport", async ({ pag
 
 test("catalog search, collection filters, and empty-state reset work", async ({ page }) => {
   const product = catalog().products[0];
-  await page.goto("/products");
-  await page.getByRole("searchbox", { name: "Search products" }).fill(product.name);
+  // The only search box is the one in the header. A list can still be opened with words in its address.
+  await page.goto(`/products?q=${encodeURIComponent(product.name)}`);
+  await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: `View ${product.name}`, exact: true })).toBeVisible();
-  await page.getByRole("searchbox", { name: "Search products" }).fill("no-such-material-in-the-catalog");
+  await page.goto("/products?q=no-such-material-in-the-catalog");
   await expect(page.getByRole("heading", { name: "Nothing matches yet." })).toBeVisible();
   await page.getByRole("button", { name: "Show all products", exact: true }).click();
-  await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue("");
+  await expect(page).not.toHaveURL(/q=/);
   await expect(page.getByRole("link", { name: `View ${product.name}`, exact: true })).toBeVisible();
 });
 
@@ -75,7 +76,9 @@ test("every collection can be filtered by color, and sinks by size", async ({ pa
   }
   await page.goto("/collections/fixtures?color=Stainless+steel&width=36");
   await expect(page.getByText("1 product found")).toBeVisible();
-  await expect(page.getByRole("link", { name: "View F-SAP3522S-RD", exact: true })).toBeVisible();
+  // Sinks have plain names, and the model number is shown with them.
+  await expect(page.getByRole("link", { name: 'View Stainless steel sink, 35-7/8" wide', exact: true })).toBeVisible();
+  await expect(page.getByText("F-SAP3522S-RD").first()).toBeVisible();
 });
 
 test("a handle sold in several colors asks for one and keeps it in the cart", async ({ page }) => {
