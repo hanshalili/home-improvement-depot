@@ -55,5 +55,5 @@ export function withRequest(item: ShopItem, measures: Measures, color?: string):
   const chosen = { ...item, id, name: color ? `${item.name}, ${colorOf(item, color)?.toLowerCase()}` : item.name, href: `${item.href.split('?')[0]}?size=${id}` };
   if (!Object.keys(measures).length) return chosen;
   const size: ItemSize = { width: null, length: null, height: null, depth: null, ...measures, cabinet: null };
-  return { ...chosen, name: `${chosen.name}, requested size ${sizeOf(size)}`, size, details: [], price: null, stock: null, wait: '', sample: false };
+  return { ...chosen, name: `${chosen.name}, requested size ${sizeOf(size)}`, size, details: [], price: null, stock: null, wait: '', sample: false, hidden: false };
 }

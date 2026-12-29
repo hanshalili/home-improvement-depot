@@ -212,6 +212,10 @@ summary::-webkit-details-marker{display:none}
 .form-footnote{font-size:12px;color:var(--muted);line-height:1.7;margin-top:18px;max-width:350px}
 .form-error{border:1px solid var(--error);border-radius:var(--radius);color:var(--error);font-size:14px;line-height:1.7;padding:14px;margin:20px 0}
 .honeypot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* A field the browser jumps to must not land under the header. */
+input,select,textarea{scroll-margin-top:calc(var(--header-height) + 48px)}
+/* A phone held sideways is too short for a header that stays put. */
+@media(max-width:1000px) and (max-height:500px){.site-header{position:absolute}}
 .request-success{scroll-margin-top:24px;background:var(--panel);border-radius:var(--radius-panel);padding:60px;max-width:850px;margin-inline:auto}
 .success-icon{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border:1px solid var(--border);border-radius:50%;margin-bottom:30px}
 .request-success h2{margin:24px 0}

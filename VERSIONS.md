@@ -28,7 +28,9 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-22-search-suggestions](https://github.com/hanshalili/home-improvement-depot/tree/version-22-search-suggestions) | The search box finishes the words while you type, in one list with a small photo beside each suggestion. |
 | [version-23-search-dropdown](https://github.com/hanshalili/home-improvement-depot/tree/version-23-search-dropdown) | The search suggestions open in a small window under the search box, with the rest of the page tinted dark. |
 | [version-24-full-test-fixes](https://github.com/hanshalili/home-improvement-depot/tree/version-24-full-test-fixes) | Fixes from a full test: the quote confirmation is shown instead of the footer, short typos are forgiven in search, one-size products no longer show size buttons, and a quantity over 999 becomes 999. |
-| [version-25-white-logo-name](https://github.com/hanshalili/home-improvement-depot/tree/version-25-white-logo-name) | **Live since December 28, 2026.** The name beside the logo is white over the home photo and turns green as the header turns white. |
+| [version-25-white-logo-name](https://github.com/hanshalili/home-improvement-depot/tree/version-25-white-logo-name) | Live on December 28, 2026. The name beside the logo is white over the home photo and turns green as the header turns white. |
+| [version-26-shopper-fixes](https://github.com/hanshalili/home-improvement-depot/tree/version-26-shopper-fixes) | Fixes from shopper tests with Safari's engine: plain names for sinks and faucets with the model number underneath, one search box, a Show products button on phone filters, a searched color already chosen on the product, missing form fields brought into view, and a header that scrolls away on a sideways phone. Also quote alerts that name the products, daily backups and a site-down monitor. Customer confirmation emails stay off. |
+| [version-27-product-editing](https://github.com/hanshalili/home-improvement-depot/tree/version-27-product-editing) | **Live since December 28, 2026.** Product editing in the dashboard: change a product's name, description, photos, prices and sizes, show or hide it, put the original back, and upload a spreadsheet that shows its changes first with undo. This adds database version 7, so once it is live, never publish anything older than this version. |
 
 ## Pictures
 
@@ -213,6 +215,19 @@ Before on the left, after on the right. Each picture shows the top of the page, 
 
 <img src="docs/versions/version-25-logo-name-before.jpg" width="49%" alt="Version 25: Logo name at the top, part way and scrolled, before">
 <img src="docs/versions/version-25-logo-name-after.jpg" width="49%" alt="Version 25: Logo name at the top, part way and scrolled, after">
+
+### Version 26
+
+Before on the left, after on the right.
+
+<img src="docs/versions/version-26-shopper-fixes-before.jpg" width="49%" alt="Version 26: Fixtures list and phone filters, before">
+<img src="docs/versions/version-26-shopper-fixes-after.jpg" width="49%" alt="Version 26: Fixtures list and phone filters, after">
+
+### Version 27
+
+The new product editor in the owner dashboard, with sample data.
+
+<img src="docs/versions/version-27-product-editing.jpg" width="70%" alt="Version 27: Editing a product in the dashboard">
 
 ## Go back
 

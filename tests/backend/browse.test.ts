@@ -21,7 +21,7 @@ test("search matches every word in any order", () => {
 });
 
 test("products have the colors the store shows, and unclear ones have none", () => {
-  assert.deepEqual(products.filter(({ colors }) => !colors?.length).map(({ name }) => name).sort(), ["F-16G-HWRD33224-BK", "FT-N10167-A9-BN"]);
+  assert.deepEqual(products.filter(({ colors }) => !colors?.length).map(({ id }) => id).sort(), ["fixtures-f-16g-hwrd33224-bk", "fixtures-ft-n10167-a9-bn"]);
   for (const { name, colors } of products) for (const color of colors ?? []) assert.ok(SWATCHES[color], `${name}: ${color}`);
   assert.equal(namesOf("color=Bronze").length, 16, "a product in several colors is found under each");
   assert.ok(namesOf("color=White").includes("Elegant Glacier"), "white with gold veins is found under white");
@@ -35,7 +35,7 @@ test("addresses round-trip, with several values for one filter", () => {
 
 const size = (id: string, width: number, height: number, listCents: number | null, stock: ShopItem["stock"]): ShopItem => ({
   id, code: id.toUpperCase(), name: id, option: `Base ${width}`, productId: "a", productName: "", category: "", categoryName: "", href: "", image: "", details: ["1 door"],
-  size: { width, length: null, height, depth: 24, cabinet: { group: "Base", front: [] } }, stock, wait: "", sample: false, price: listCents ? priceFor(listCents, 0) : null,
+  size: { width, length: null, height, depth: 24, cabinet: { group: "Base", front: [] } }, stock, wait: "", sample: false, hidden: false, price: listCents ? priceFor(listCents, 0) : null,
 });
 const [first, second] = catalog.products;
 const sized = summarize([first, second], new Map([

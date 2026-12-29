@@ -5,6 +5,7 @@ export interface StaffEmail {
   to: string;
   subject: string;
   text: string;
+  replyTo?: string;
   headers: Record<string, string>;
 }
 export interface CloudflareEmailBinding {
@@ -16,6 +17,10 @@ export interface NotificationEnvironment {
   NOTIFICATION_EMAIL?: string;
   RESEND_API_KEY?: string;
   APP_ORIGIN?: string;
+  /** "true" once the email plan can reach any customer. */
+  CUSTOMER_EMAILS?: string;
+  /** The address customers see and reply to. */
+  CUSTOMER_EMAIL_ADDRESS?: string;
   EMAIL?: CloudflareEmailBinding;
 }
 const context = new AsyncLocalStorage<NotificationEnvironment>();
@@ -46,6 +51,8 @@ export function notificationConfiguration(environment: NotificationEnvironment =
   NOTIFICATION_EMAIL: process.env.NOTIFICATION_EMAIL,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   APP_ORIGIN: process.env.APP_ORIGIN,
+  CUSTOMER_EMAILS: process.env.CUSTOMER_EMAILS,
+  CUSTOMER_EMAIL_ADDRESS: process.env.CUSTOMER_EMAIL_ADDRESS,
 }) {
   // Resend remains the default for existing Node deployments; never silently switch providers.
   const provider = environment.NOTIFICATION_PROVIDER || "resend";
@@ -72,34 +79,55 @@ export function notificationFailureDiagnostic(error: unknown): string {
   return known.has(code) ? `Email provider rejected this attempt (${code}).` : "Delivery failed; check provider configuration.";
 }
 
-/** Cloudflare's free email only reaches the store's own confirmed address, so customers see their confirmation on the page instead. */
+/**
+ * Off unless switched on: Cloudflare's free email only reaches the store's own confirmed address, so
+ * customers see their confirmation on the page until the paid plan is on.
+ */
 export function customerEmailAvailable(): boolean {
-  return notificationConfiguration().provider !== "cloudflare";
+  return notificationConfiguration().environment.CUSTOMER_EMAILS === "true";
 }
 
-interface Notice {id: string; reference: string; type: string; order?: string}
+interface Notice {id: string; reference: string; type: string; order?: string; products?: string[]}
+
+/** Quote requests stand out in a busy inbox: what was asked for comes first, and never who asked. */
+function staffSubject({reference, type, products = []}: Notice): string {
+  if (type !== "quote") return `New ${type} request · ${reference}`;
+  if (!products.length) return `QUOTE REQUEST · ${reference}`;
+  const first = products[0].replace(/\s+/g, " ").trim();
+  const name = first.length > 60 ? `${first.slice(0, 57).trimEnd()}...` : first;
+  return `QUOTE REQUEST: ${products.length === 1 ? name : `${products.length} products, ${name} + ${products.length - 1} more`} · ${reference}`;
+}
 
 /** Contact details stay out of staff email; the order itself is included so the team can start on it. */
-export function sendStaffAlert({id, reference, type, order}: Notice, send?: typeof fetch): Promise<void> {
+export function sendStaffAlert(notice: Notice, send?: typeof fetch): Promise<void> {
+  const {id, reference, type, order} = notice;
   const {origin, environment} = notificationConfiguration();
-  return deliver(id, environment.NOTIFICATION_EMAIL!, `New ${type} request · ${reference}`,
+  return deliver(id, environment.NOTIFICATION_EMAIL!, staffSubject(notice),
     `A new ${type} request is ready for review.\nReference: ${reference}\n\n${order ? `${order}\n\n` : ""}Sign in to the owner workspace: ${origin}/admin\n\nCustomer contact and project details are available only in the authenticated workspace.`, send);
 }
 
+const CONFIRMATIONS: Record<string, { name: string; next: string }> = {
+  quote: { name: "quote request", next: "This is not a bill or an order. Our team will confirm prices, availability and delivery with you before anything is ordered." },
+  appointment: { name: "design appointment request", next: "Your appointment is not set yet. Our team will contact you to confirm a time." },
+  general: { name: "message", next: "Our team will contact you to discuss the next steps." },
+};
+
 /** The customer's own words are left out, so this form cannot be used to send someone else a message. */
-export function sendCustomerConfirmation({id, reference, order, to}: Notice & {to: string}, send?: typeof fetch): Promise<void> {
+export function sendCustomerConfirmation({id, reference, type, order, to}: Notice & {to: string}, send?: typeof fetch): Promise<void> {
   const {origin, environment} = notificationConfiguration();
   // A test website on this computer never writes to a real customer.
   const testing = Boolean(origin && ["127.0.0.1", "localhost", "[::1]"].includes(new URL(origin).hostname));
-  return deliver(id, testing ? environment.NOTIFICATION_EMAIL! : to, `${testing ? "[Test] " : ""}We received your quote request · ${reference}`,
-    `Thank you. Home Improvement Depot received your quote request.\nReference: ${reference}\n\n${order}\n\nThis is not a bill or an order. Our team will confirm prices, availability and delivery with you before anything is ordered.\n\nQuestions? Call (760) 688-4868 or visit 3751 S Dogwood Rd, El Centro, California.`, send);
+  const {name, next} = CONFIRMATIONS[type] || CONFIRMATIONS.general;
+  return deliver(id, testing ? environment.NOTIFICATION_EMAIL! : to, `${testing ? "[Test] " : ""}We received your ${name} · ${reference}`,
+    `Thank you. Home Improvement Depot received your ${name}.\nReference: ${reference}\n\n${order ? `${order}\n\n` : ""}${next}\n\nQuestions? Reply to this email, call (760) 688-4868 or visit 3751 S Dogwood Rd, El Centro, California.`, send,
+    mailbox(environment.CUSTOMER_EMAIL_ADDRESS) ? environment.CUSTOMER_EMAIL_ADDRESS : undefined);
 }
 
-async function deliver(id: string, to: string, subject: string, text: string, send: typeof fetch = globalThis.fetch): Promise<void> {
+async function deliver(id: string, to: string, subject: string, text: string, send: typeof fetch = globalThis.fetch, address?: string): Promise<void> {
   const {provider, configured, environment} = notificationConfiguration();
   if (!configured) throw new Error("Notification transport is not configured.");
   const message: StaffEmail = {
-    from: environment.NOTIFICATION_FROM!, to, subject, text,
+    from: address || environment.NOTIFICATION_FROM!, to, subject, text, ...(address ? {replyTo: address} : {}),
     // CF owns Message-ID. This stable correlation header does not guarantee provider deduplication.
     headers: {"X-Notification-ID": id, "Auto-Submitted": "auto-generated"},
   };
@@ -113,10 +141,11 @@ async function deliver(id: string, to: string, subject: string, text: string, se
     } finally { if (timeout !== undefined) clearTimeout(timeout); }
     return;
   }
+  const {replyTo, ...resend} = message;
   const response = await send("https://api.resend.com/emails", {
     method: "POST",
     headers: {Authorization: `Bearer ${environment.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": id},
-    body: JSON.stringify({...message, to: [message.to]}), signal: AbortSignal.timeout(20_000),
+    body: JSON.stringify({...resend, to: [to], ...(replyTo ? {reply_to: replyTo} : {})}), signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error("provider-rejected");
 }

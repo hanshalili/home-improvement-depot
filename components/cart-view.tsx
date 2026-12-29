@@ -1,4 +1,5 @@
 'use client';
+import { showMissing } from '@/lib/show-missing';
 import { newRequestKey } from '@/lib/request-key';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -45,7 +46,7 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => 
   const problem = (name: string) => problems[name]?.[0] && <span className="field-error" id={`quote-${name}-error`}>{problems[name][0]}</span>;
   const invalid = (name: string) => problems[name] ? { 'aria-invalid': true, 'aria-describedby': `quote-${name}-error` } : {};
   const { customer } = cart;
-  return <form className={styles.quoteForm} onSubmit={submit} aria-label="Request a quote">
+  return <form className={styles.quoteForm} onSubmit={submit} onInvalidCapture={showMissing} aria-label="Request a quote">
     <h2>Request your quote</h2>
     <p>No payment now. Our team confirms prices, availability and delivery with you first.</p>
     <div className="form-two-columns">

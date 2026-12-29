@@ -18,11 +18,15 @@ import { processNotificationOutbox } from "../../lib/server/outbox";
 import { currentPriceListCsv, parseCsv, priceListSummary, readPriceList, savePriceList } from "../../lib/server/price-list";
 import { readSourceCatalog } from "../../lib/server/catalog";
 import { accountsEnabled, findShopItems, getShopItems, shopEnabled, shopMode } from "../../lib/server/shop";
-import { GET as downloadList, PUT as uploadList } from "../../app/api/admin/price-list/route";
+import { GET as downloadList, PATCH as changeList, POST as compareList, PUT as uploadList } from "../../app/api/admin/price-list/route";
 import { DELETE as removeLevel, PUT as putLevel } from "../../app/api/admin/levels/route";
 import { POST as readCart } from "../../app/api/cart/route";
 import { POST as sendQuote } from "../../app/api/quotes/route";
 import startingPriceList from "../../data/starting-price-list";
+import { GET as openProduct, PUT as putProduct } from "../../app/api/admin/products/[id]/route";
+import { POST as addPhoto } from "../../app/api/admin/photos/route";
+import { GET as seePhoto } from "../../app/photos/[id]/route";
+import type { EditableProduct } from "../../lib/server/products";
 import { issueVisitorToken, VISITOR_COOKIE } from "../../lib/server/visitor";
 import { cartTotals, formatMoney, priceFor, sizeOf } from "../../lib/shop";
 
@@ -192,6 +196,82 @@ test("uploading a price list changes the shop, and a mistake changes nothing", a
   assert.equal(getShopItems().find(({ id }) => id === handle)!.price, null);
 });
 
+const context = (id: string) => ({ params: Promise.resolve({ id }) });
+async function openEditor(id: string): Promise<EditableProduct> { return (await (await openProduct(request(`/api/admin/products/${id}`, undefined, ownerCookie, "GET"), context(id))).json() as { product: EditableProduct }).product; }
+function saveEditor({ id, name, description, images, published, rows, listId }: EditableProduct, cookie = ownerCookie) {
+  return putProduct(request(`/api/admin/products/${id}`, { name, description, images, published, rows, listId }, cookie, "PUT"), context(id));
+}
+const itemOf = (id: string) => getShopItems().find((item) => item.id === id);
+
+test("one product is edited on its own, and a mistake or an older page changes nothing", async () => {
+  const id = handle, first = await openEditor(id);
+  assert.equal((await saveEditor(first, "")).status, 401);
+  assert.equal((await openProduct(request(`/api/admin/products/${id}`, undefined, "", "GET"), context(id))).status, 401);
+  assert.equal((await addPhoto(request("/api/admin/photos", { data: "AAAA" }))).status, 401);
+  const lists = priceListSummary().copies.length;
+  assert.equal((await saveEditor(first)).status, 200);
+  assert.equal(priceListSummary().copies.length, lists, "saving without a change adds no copy");
+
+  assert.equal((await addPhoto(request("/api/admin/photos", { data: Buffer.from("<svg onload=alert(1)>").toString("base64") }, ownerCookie))).status, 422);
+  const jpeg = Buffer.from("ffd8ffe000104a464946", "hex");
+  const { path } = await (await addPhoto(request("/api/admin/photos", { data: jpeg.toString("base64") }, ownerCookie))).json() as { path: string };
+  const photo = await seePhoto(request(path, undefined, "", "GET"), context(path.split("/").at(-1)!));
+  assert.equal(photo.headers.get("content-type"), "image/jpeg");
+  assert.deepEqual(Buffer.from(await photo.arrayBuffer()), jpeg);
+  assert.equal((await seePhoto(request("/photos/x", undefined, "", "GET"), context("x"))).status, 404);
+
+  const edited = { ...first, name: "Slim Handle", description: "A slim handle, in black.", images: [path, ...first.images], rows: [{ ...first.rows[0], price: "14.25", stock: "in stock" }] };
+  for (const [bad, message] of [
+    [{ ...edited, name: " " }, /product name/], [{ ...edited, images: ["https://example.test/x.jpg"] }, /photos could not be found/], [{ ...edited, images: [] }, /at least one photo/],
+    [{ ...edited, rows: [{ ...edited.rows[0], price: "cheap" }] }, /needs a price/], [{ ...edited, rows: [{ ...edited.rows[0], show: "no" }] }, /cannot be hidden here/],
+  ] as [EditableProduct, RegExp][]) {
+    const response = await saveEditor(bad);
+    assert.equal(response.status, 422);
+    assert.match((await response.json()).error, message);
+  }
+  assert.equal(itemOf(id)!.price, null);
+  assert.equal((await saveEditor(edited)).status, 200);
+  const item = itemOf(id)!;
+  assert.deepEqual([item.name, item.image, item.price?.listCents, item.stock], ["Slim Handle", path, 1425, "in-stock"]);
+  assert.match(priceListSummary().copies[0].note, /Edited Slim Handle/);
+  assert.equal((await saveEditor(edited)).status, 409, "an editor opened before the last change cannot overwrite it");
+  // Hidden from customers, then back to exactly how it was.
+  assert.equal((await saveEditor({ ...await openEditor(id), published: false })).status, 200);
+  assert.equal(itemOf(id), undefined);
+  assert.equal((await saveEditor({ ...first, ...first.original, listId: priceListSummary().listId })).status, 200);
+  assert.deepEqual({ ...await openEditor(id), listId: "" }, { ...first, listId: "" });
+  assert.equal(getDatabase().prepare("SELECT COUNT(*) AS n FROM product_edits").get()!.n, 0);
+});
+
+test("an upload is explained first and can be undone, and hidden sizes stay hidden", async () => {
+  const before = currentPriceListCsv(), start = priceListSummary();
+  const patch = (body: unknown, cookie = ownerCookie) => changeList(request("/api/admin/price-list", body, cookie, "PATCH"));
+  const next = edit("189.00,in stock,,yes", "199.00,in stock,,yes,no").replace("sample\n", "sample,show\n").replace(/\ncabinets-white-shaker,HID-WS-B15,.*/, "");
+  const compare = (listId?: string) => compareList(request("/api/admin/price-list", { csv: next, listId }, ownerCookie));
+  assert.equal((await compare("older-list")).status, 409);
+  const { changes } = await (await compare(start.listId)).json();
+  assert.deepEqual(changes, { added: [], removed: ['White Shaker Base Cabinet 15"'], changed: [{ name: 'White Shaker Base Cabinet 12"', changes: ["price: $189.00 to $199.00", "shown to customers: yes to no"] }] });
+  assert.equal(currentPriceListCsv(), before, "comparing changes nothing");
+  assert.equal((await upload(next)).status, 200);
+  assert.equal(itemOf("hid-ws-b12"), undefined);
+  assert.deepEqual(findShopItems(["hid-ws-b12"]), []);
+  assert.equal((await patch({ showHidden: true }, "")).status, 401);
+  assert.equal((await patch({ showHidden: true })).status, 200);
+  assert.equal(itemOf("hid-ws-b12")!.hidden, true);
+  assert.equal((await patch({ showHidden: false })).status, 200);
+  assert.equal(itemOf("hid-ws-b12"), undefined);
+  // When every size is hidden, the product takes the size a customer types, as if none were listed.
+  const rows = (await openEditor("cabinets-white-shaker")).rows.map((row) => ({ ...row, show: "no" }));
+  assert.equal((await saveEditor({ ...await openEditor("cabinets-white-shaker"), rows })).status, 200);
+  assert.equal(getShopItems().filter((item) => item.productId === "cabinets-white-shaker").length, 1);
+  assert.equal(findShopItems(["cabinets-white-shaker~w12"]).length, 1);
+  assert.equal((await patch({ restore: start.listId, listId: start.listId })).status, 409);
+  assert.equal((await patch({ restore: "missing", listId: priceListSummary().listId })).status, 404);
+  assert.equal((await patch({ restore: start.listId, listId: priceListSummary().listId })).status, 200);
+  assert.equal(currentPriceListCsv(), before);
+  assert.match(priceListSummary().copies[0].note, /^Went back to the list from/);
+});
+
 test("a discount level sets the price of everyone on it, and one account can differ", async () => {
   const contractor = await register("contractor"), dealer = await register("dealer"), custom = await register("custom");
   const level = (body: unknown, cookie = ownerCookie) => putLevel(request("/api/admin/levels", body, cookie, "PUT"));
@@ -274,6 +354,7 @@ test("a requested size reaches the quote without a price, and made-up ids are re
 });
 
 test("the order team and the customer each get one email, and tests never reach a customer", async () => {
+  process.env.CUSTOMER_EMAILS = "true";
   const customer = await register("mailing");
   await discount(customer.id, 20);
   const mail = async (site: string) => {
@@ -287,6 +368,7 @@ test("the order team and the customer each get one email, and tests never reach 
   const reference = await send();
   const live = await mail("https://store.example.test");
   assert.deepEqual(live.map(({ to }) => to), ["orders@example.test", contact.email]);
+  assert.match(live[0].subject, /^QUOTE REQUEST: 2 products, .+ \+ 1 more · HID-/);
   for (const { subject, text } of live) {
     assert.ok(subject.includes(reference));
     for (const part of ["3 x White Shaker Pull-Out Spice Base 9\" (HID-WS-SPB9)", "$269.30 each (regular price $336.62), $807.90 together", "Order only, usually 2 to 3 weeks", "2 x SRZ23 Cabinet Handle (SRZ23)", "Price requested", "Regular price: $1,009.86", "Discount (20%): -$201.96", "Total before tax and delivery: $807.90", "Not in this total: 1 product"]) assert.ok(text.includes(part), `${part}\n${text}`);
