@@ -56,7 +56,7 @@ export function SavedOrders() {
           <button type="button" className="button button-primary" aria-label={`${order.reference ? 'Order again' : 'Add to cart'}: ${title}`} onClick={() => again(order)}>{order.reference ? 'Order again' : 'Add to cart'}<ArrowIcon/></button>
           {asking === order.id
             ? <span><button type="button" className="text-link" onClick={() => { setAsking(''); removeOrder(order.id); }}>Yes, remove it</button><button type="button" className="text-link" onClick={() => setAsking('')}>Keep it</button></span>
-            : <button type="button" className="text-link" aria-label={`Remove ${title}`} onClick={() => setAsking(order.id)}>Remove</button>}
+            : <>{order.reference && <Link className="text-link" href={`/report-problem?order=${encodeURIComponent(order.reference)}`} aria-label={`Report a problem with ${title}`}>Report a problem</Link>}<button type="button" className="text-link" aria-label={`Remove ${title}`} onClick={() => setAsking(order.id)}>Remove</button></>}
         </div>
       </li>;
     })}</ul>

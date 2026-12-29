@@ -1,19 +1,26 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { textNumber } from "../ready";
 import { MAX_HOLD_DAYS, MAX_QUOTE_DAYS, NO_SETTINGS } from "../store-settings";
 import type { StoreSettings } from "../store-settings";
 import { getDatabase, transaction } from "./db";
 import { ApiError } from "./errors";
 
 const wholeDays = (max: number) => z.number().int().min(1).max(max, `Use ${max} days or fewer.`).nullable();
-const input = z.object({ quoteDays: wholeDays(MAX_QUOTE_DAYS), holdDays: wholeDays(MAX_HOLD_DAYS) }).strict();
+const mobile = z.string().trim().max(40).nullable().default(null).transform((value, context) => {
+  if (!value) return null;
+  const number = textNumber(value);
+  if (!number) context.addIssue({ code: "custom", message: "Enter the full mobile number with its area code." });
+  return number;
+});
+const input = z.object({ quoteDays: wholeDays(MAX_QUOTE_DAYS), holdDays: wholeDays(MAX_HOLD_DAYS), textNumber: mobile }).strict();
 
 export function getStoreSettings(): StoreSettings {
   const row = getDatabase().prepare("SELECT value FROM shop_settings WHERE key='store'").get() as { value: string } | undefined;
   if (!row) return NO_SETTINGS;
   // An older or newer release may have saved other fields.
   const saved = JSON.parse(row.value) as Partial<StoreSettings>;
-  return { quoteDays: saved.quoteDays ?? null, holdDays: saved.holdDays ?? null };
+  return { quoteDays: saved.quoteDays ?? null, holdDays: saved.holdDays ?? null, textNumber: saved.textNumber ?? null };
 }
 
 export function saveStoreSettings(body: unknown, ownerId: string): void {

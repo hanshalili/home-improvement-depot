@@ -10,6 +10,7 @@ import { AddToCart } from './add-to-cart';
 import { CabinetDrawing } from './cabinet-drawing';
 import styles from './catalog.module.css';
 import { ArrowIcon } from './icons';
+import { textLink } from '@/lib/store-settings';
 import { PriceTag, StockSummary } from './price-tag';
 import { ProductGallery } from './product-gallery';
 import type { PhotoSizes } from './product-gallery';
@@ -19,10 +20,10 @@ import { ColorPicker, SizePicker } from './size-picker';
 import { useEarlyChoices } from './use-early-choices';
 
 export interface Finish { slug: string; name: string; image: string }
-interface Props { product: Pick<Product, 'id' | 'slug' | 'name' | 'description' | 'images'>; facts: Product['specifications']; items: ShopItem[] | null; stockChecked?: string | null; finishes: Finish[]; finishLabel: string; photoSizes: PhotoSizes; startSize?: string; startMeasures?: Measures; startColor?: string }
+interface Props { product: Pick<Product, 'id' | 'slug' | 'name' | 'description' | 'images'>; facts: Product['specifications']; items: ShopItem[] | null; stockChecked?: string | null; text?: string | null; finishes: Finish[]; finishLabel: string; photoSizes: PhotoSizes; startSize?: string; startMeasures?: Measures; startColor?: string }
 
 /** Photo on the left, choices and facts in the middle, and one box to buy from. */
-export function ProductView({ product, facts, items, stockChecked, finishes, finishLabel, photoSizes, startSize, startMeasures = {}, startColor }: Props) {
+export function ProductView({ product, facts, items, stockChecked, text, finishes, finishLabel, photoSizes, startSize, startMeasures = {}, startColor }: Props) {
   const [chosenId, setChosenId] = useState(startSize);
   const choices = useRef<HTMLDivElement>(null);
   useEarlyChoices(choices);
@@ -60,7 +61,7 @@ export function ProductView({ product, facts, items, stockChecked, finishes, fin
         {!offer.price && <p className={styles.code}>Add it to your cart and we will include the price in your quote.</p>}
         {(item ? [item] : items!).some(({ sample }) => sample) && <p className={styles.sample}>{several ? 'This size, price' : 'This price'} and stock status are samples for testing.</p>}
       </>}
-      <div className={styles.help}><Link href="/quote?type=general" className="text-link">Ask a question <ArrowIcon/></Link><Link href="/contact" className="text-link">See it at the showroom <ArrowIcon/></Link></div>
+      <div className={styles.help}>{text && <a href={textLink(text, `Question about ${name}${item?.code ? ` (${item.code})` : ''}: `)} className="text-link">Text us about this <ArrowIcon/></a>}<Link href="/quote?type=general" className="text-link">Ask a question <ArrowIcon/></Link><Link href="/contact" className="text-link">See it at the showroom <ArrowIcon/></Link></div>
     </aside>
   </div>;
 }

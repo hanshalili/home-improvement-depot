@@ -55,6 +55,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.13.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.13.0) | Trade accounts: a business asks for its own prices, and the store approves it by setting the discount | |
 | [3.14.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.14.0) | Quote promise: the store sets how fast it answers and how long prices hold, and late quotes are marked in the dashboard | |
 | [3.15.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.15.0) | Pickup and delivery times: the store sets the day and time on a request and sends the prepared message from its own phone or email | |
+| [3.16.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.16.0) | Text us and report a problem: an optional text button once the store adds a mobile number, and a page to report damaged or missing pieces with a photo | |
 
 ## Pictures
 

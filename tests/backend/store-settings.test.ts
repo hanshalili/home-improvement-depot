@@ -9,7 +9,7 @@ import { createSession, SESSION_COOKIE, upsertOwner } from "../../lib/server/aut
 import { closeDatabases } from "../../lib/server/db";
 import { getInquiry, saveInquiry } from "../../lib/server/inquiries";
 import { getStoreSettings } from "../../lib/server/store-settings";
-import { NO_SETTINGS, promiseText, quoteDueAt } from "../../lib/store-settings";
+import { NO_SETTINGS, promiseText, quoteDueAt, shownNumber, textLink } from "../../lib/store-settings";
 
 const origin = "http://127.0.0.1:3000";
 let directory = "", cookie = "";
@@ -45,4 +45,11 @@ test("nothing is promised until the store says so, and a given promise never mov
   assert.equal((await save({ quoteDays: null, holdDays: 7 })).status, 200);
   assert.equal(promiseText(getStoreSettings()), "Prices in a quote are held for 7 days.");
   assert.deepEqual(getInquiry(sent.id)!.promise, sent.promise);
+  assert.equal((await save({ quoteDays: null, holdDays: null, textNumber: "555-0100" })).status, 422);
+  assert.equal((await save({ quoteDays: null, holdDays: null, textNumber: "(760) 555-0100" })).status, 200);
+  assert.equal(getStoreSettings().textNumber, "+17605550100");
+  assert.equal(shownNumber("+17605550100"), "(760) 555-0100");
+  assert.equal(textLink("+17605550100", "Question about B36: "), "sms:+17605550100?&body=Question%20about%20B36%3A%20");
+  assert.equal((await save({ quoteDays: null, holdDays: null, textNumber: "" })).status, 200);
+  assert.deepEqual(getStoreSettings(), NO_SETTINGS);
 });

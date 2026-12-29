@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { QuoteProvider } from '@/components/quote-provider';
 import { SiteHeader } from '@/components/site-header';
+import { getStoreSettings } from '@/lib/server/store-settings';
 import { SiteFooter } from '@/components/site-footer';
 import { getSiteOrigin, indexingEnabled, privatePath, publicPath } from '@/lib/site';
 import { headers } from 'next/headers';
@@ -37,5 +38,5 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const menu=productMenu(getCatalog());
   const shop=shopEnabled()?{account:accountsEnabled()?(await currentCustomer()?'My account':'Sign in'):null}:null;
 
-  return <html lang="en" data-scroll-behavior="smooth"><body><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader menu={menu} shop={shop}/>{children}<SiteFooter shop={Boolean(shop)}/>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth"><body><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader menu={menu} shop={shop}/>{children}<SiteFooter shop={Boolean(shop)} text={shop ? getStoreSettings().textNumber : null}/>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></body></html>;
 }

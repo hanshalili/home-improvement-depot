@@ -56,3 +56,4 @@
 .readyActions a,.readyActions button{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 .readyActions a,.readyActions button{font-size:15px}
 .ready .message{margin-top:16px}
+.storeFields input.storeWide{width:220px}

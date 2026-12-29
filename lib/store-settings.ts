@@ -1,12 +1,12 @@
 /** Facts and promises only the store can give. Nothing is shown to customers until they are filled in. */
-export interface StoreSettings { quoteDays: number | null; holdDays: number | null }
-export const NO_SETTINGS: StoreSettings = { quoteDays: null, holdDays: null };
+export interface StoreSettings { quoteDays: number | null; holdDays: number | null; textNumber: string | null }
+export const NO_SETTINGS: StoreSettings = { quoteDays: null, holdDays: null, textNumber: null };
 export const MAX_QUOTE_DAYS = 10;
 export const MAX_HOLD_DAYS = 180;
 
 const days = (count: number, kind = '') => `${count} ${kind}${count === 1 ? 'day' : 'days'}`;
 /** What a customer reads before and after asking for a quote, or nothing when the store has promised nothing. */
-export function promiseText({ quoteDays, holdDays }: StoreSettings): string {
+export function promiseText({ quoteDays, holdDays }: Pick<StoreSettings, 'quoteDays' | 'holdDays'>): string {
   return [quoteDays && `We send your quote within ${days(quoteDays, 'business ')}.`, holdDays && `${quoteDays ? 'The prices in it' : 'Prices in a quote'} are held for ${days(holdDays)}.`].filter(Boolean).join(' ');
 }
 
@@ -26,3 +26,8 @@ export function quoteDueAt(sentAt: number, quoteDays: number): number {
   const guess = end + 8 * 3_600_000;
   return guess - (pacific(guess) - end);
 }
+
+/** A link that opens the customer's own messages with the first words filled in. */
+export const textLink = (number: string, words: string) => `sms:${number}?&body=${encodeURIComponent(words)}`;
+/** +17605550100 as (760) 555-0100. */
+export const shownNumber = (number: string) => number.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3');
