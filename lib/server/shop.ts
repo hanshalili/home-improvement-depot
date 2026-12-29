@@ -1,6 +1,6 @@
 import { priceFor } from "../shop";
 import type { ShopItem } from "../shop";
-import { measuresFor, readRequestedId, takesRequestedSize, withRequestedSize } from "../requested-size";
+import { asksForColor, colorOf, measuresFor, readRequestedId, takesRequestedSize, withRequest } from "../requested-size";
 import { readPublishedProducts } from "./catalog";
 import { ApiError } from "./errors";
 import { codeId, getPriceRows } from "./price-list";
@@ -41,11 +41,13 @@ export function getShopItems(discountPercent = 0): ShopItem[] {
   for (const { option, code } of priceRows) if (option) uses.set(codeId(code), (uses.get(codeId(code)) || 0) + 1);
   return readPublishedProducts().flatMap((product) => {
     const rows: Partial<PriceRow>[] = rowsByProduct.get(product.id) ?? [{}];
+    const { width, depth, height } = product.size ?? {};
+    const known = width && depth && height ? { width, length: null, height, depth, cabinet: null } : null;
     return rows.map(({ code, option = "", size = null, details = [], listCents, stock = null, wait = "", sample = false }) => {
       const own = option && codeId(code!);
       const id = !own ? product.id : uses.get(own)! > 1 ? `${product.id}.${own}` : own;
       return {
-        id, code: code || null, option, size, details, stock, wait, sample,
+        id, code: code || null, option, size: size ?? (option ? null : known), colors: product.colors, details, stock, wait, sample,
         name: option ? `${product.name} ${option}` : product.name,
         productId: product.id, productName: product.name, category: product.category, categoryName: product.categoryName,
         href: `/products/${product.slug}${option ? `?size=${id}` : ''}`,
@@ -63,7 +65,8 @@ export function findShopItems(ids: Iterable<string>, discountPercent = 0): ShopI
     const requested = readRequestedId(id);
     const item = items.get(requested?.productId ?? id);
     if (!item || !requested) return item ?? [];
-    const allowed: string[] = measuresFor(item.category);
-    return takesRequestedSize(item) && Object.keys(requested.measures).every((name) => allowed.includes(name)) ? withRequestedSize(item, requested.measures) : [];
+    const allowed: string[] = measuresFor(item.category), names = Object.keys(requested.measures);
+    if (names.length && !(takesRequestedSize(item) && names.every((name) => allowed.includes(name)))) return [];
+    return !requested.color || (asksForColor(item) && colorOf(item, requested.color)) ? withRequest(item, requested.measures, requested.color) : [];
   });
 }

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { CatalogRow, View } from '@/lib/browse';
-import { asksForSize } from '@/lib/requested-size';
+import { asksForColor, asksForSize } from '@/lib/requested-size';
 import { cabinetOf, offerOf, sizeOf } from '@/lib/shop';
 import { AddToCart } from './add-to-cart';
 import { CabinetDrawing } from './cabinet-drawing';
@@ -17,6 +17,7 @@ export function CatalogItem({ row: { product, choice }, view, priority = false }
   const name = choice?.option ? `${product.name} ${choice.option}` : product.name;
   const href = `/products/${product.slug}${choice?.option ? `?size=${choice.id}` : ''}`;
   const facts = choice?.size ? [sizeOf(choice.size), ...choice.details] : product.sizes && product.sizes.length > 1 ? [`${product.sizes.length} sizes`, ...product.facts] : product.facts;
+  const choose = asksForColor(product) ? 'Choose a color' : 'Choose a size';
   return <article className={list ? styles.row : styles.card}>
     <Link href={href} className={styles.photo} aria-label={`View ${name}`}>{cabinet ? <CabinetDrawing name={name} size={cabinet}/> : <SiteImage src={product.images[0]} alt="" fill sizes={list ? '240px' : '(max-width: 800px) 50vw, 30vw'} priority={priority}/>}</Link>
     <div className={styles.about}>
@@ -26,7 +27,7 @@ export function CatalogItem({ row: { product, choice }, view, priority = false }
       {list && facts.length > 0 && <ul>{facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>}
     </div>
     <div className={styles.buy}>
-      {offer ? <><PriceTag price={offer.price} from={offer.from} small/><StockSummary stocks={offer.stocks} wait={offer.wait}/>{choice?.sample && <p className={styles.sample}>Sample price</p>}{offer.id && (choice || product.sizes || !asksForSize(product)) ? <AddToCart id={offer.id} name={name} quick={!list}/> : <Link href={href} className="button button-outline" aria-label={`Choose a size of ${name}`}>Choose a size</Link>}</> : <QuoteButton product={product}/>}
+      {offer ? <><PriceTag price={offer.price} from={offer.from} small/><StockSummary stocks={offer.stocks} wait={offer.wait}/>{choice?.sample && <p className={styles.sample}>Sample price</p>}{offer.id && !asksForColor(product) && (choice || product.sizes || !asksForSize(product)) ? <AddToCart id={offer.id} name={name} quick={!list}/> : <Link href={href} className="button button-outline" aria-label={`${choose} of ${name}`}>{choose}</Link>}</> : <QuoteButton product={product}/>}
     </div>
   </article>;
 }

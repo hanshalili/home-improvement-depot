@@ -1,10 +1,11 @@
 'use client';
 import { useState } from 'react';
-import { MAX_INCHES, measuresFor, MEASURES, validInches } from '@/lib/requested-size';
+import { colorKey, MAX_INCHES, measuresFor, MEASURES, validInches } from '@/lib/requested-size';
 import type { Measure, Measures } from '@/lib/requested-size';
 import { formatMoney, inches, kindOf, SHOP_GROUPS } from '@/lib/shop';
 import type { ShopGroup, ShopItem } from '@/lib/shop';
 import styles from './catalog.module.css';
+import { SWATCHES } from './swatches';
 
 const LABELS: Record<Measure, string> = { width: 'Width', length: 'Length', depth: 'Depth', height: 'Height' };
 
@@ -68,4 +69,9 @@ export function SizeEntry({ category, start, onChange, unsure, onUnsure }: { cat
     {unsure !== undefined && <div className={styles.chips}><label><input type="checkbox" checked={unsure} onChange={(event) => { setText({}); onChange({}); onUnsure(event.target.checked); }}/>Not sure, help me choose</label></div>}
     <p id="size-problem" className={styles.sample} role="status">{problem && `Use a number up to ${MAX_INCHES}, in eighths of an inch, such as 34.5.`}</p>
   </fieldset>;
+}
+
+/** For a product the store sells in several colors under one name. */
+export function ColorPicker({ colors, chosen, onChoose }: { colors: string[]; chosen?: string; onChoose: (key: string) => void }) {
+  return <fieldset className={styles.choice}><legend>Color</legend><div className={styles.chips}>{colors.map((color) => <label key={color}><input type="radio" name="color" checked={colorKey(color) === chosen} onChange={() => onChoose(colorKey(color))}/><span className={styles.swatch} style={{ background: SWATCHES[color] }}/>{color}</label>)}</div></fieldset>;
 }

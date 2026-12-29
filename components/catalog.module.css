@@ -10,15 +10,15 @@
 .facet summary::-webkit-details-marker{display:none}
 .facet summary svg{width:16px;transition:transform .2s var(--ease)}
 .facet[open] summary svg{transform:rotate(180deg)}
-.options,.categories{display:flex;flex-direction:column;padding-bottom:12px}
-.options label,.categories a{display:flex;align-items:center;gap:10px;min-height:32px;font-size:14px;cursor:pointer}
+.options{display:flex;flex-direction:column;padding-bottom:12px}
+.options label{display:flex;align-items:center;gap:10px;min-height:32px;font-size:14px;cursor:pointer}
 .options input{width:17px;height:17px;margin:0;accent-color:var(--green)}
 .options [data-empty=true],.sizes [data-empty=true]{color:var(--muted)}
-.categories a:hover,.options label:hover{text-decoration:underline;text-underline-offset:4px}
-.categories a[aria-current]{font-weight:500;text-decoration:underline;text-underline-offset:5px}
+.options label:hover{text-decoration:underline;text-underline-offset:4px}
 .number{margin-left:auto;font-size:13px;font-weight:400;color:var(--muted)}
 .colors{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
-.colors label:last-child:nth-child(odd){grid-column:1/-1}
+.colors label:last-child:nth-child(odd),.colors label[data-long=true]{grid-column:1/-1}
+.colors{grid-auto-flow:dense}
 .swatch{flex-shrink:0;width:17px;height:17px;border:1px solid rgba(39,56,37,.45);border-radius:50%}
 .sizes{display:flex;flex-wrap:wrap;gap:8px;padding-block:4px 16px}
 .sizes label{position:relative;display:flex;align-items:center;justify-content:center;min-width:56px;min-height:40px;padding-inline:10px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;cursor:pointer}
@@ -73,8 +73,9 @@
 /* Product page */
 .measure{min-width:0;margin:18px 0 0;padding:0;border:0}
 .choice .measure legend{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.sizeChoices>.choice+.choice{margin-top:32px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.chips label{position:relative;display:flex;align-items:center;justify-content:center;min-width:64px;min-height:48px;padding-inline:16px;border:1px solid var(--border);border-radius:var(--radius);font-size:15px;font-weight:500;cursor:pointer}
+.chips label{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-width:64px;min-height:48px;padding-inline:16px;border:1px solid var(--border);border-radius:var(--radius);font-size:15px;font-weight:500;cursor:pointer}
 @media(hover:hover){.chips label:hover{border-color:var(--ink)}}
 .chips label[data-other=true]{border-style:dashed;color:var(--muted)}
 .chips label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}
@@ -132,7 +133,7 @@
   .side[data-open=true]{display:block}
   .filterButton{display:block;min-height:44px;padding-inline:18px;border:1px solid var(--border);border-radius:var(--radius);background:none;font-size:14px;color:var(--ink)}
   .browser{gap:20px}
-  .options label,.categories a,.sizes label,.views button,.chosen button{min-height:44px}
+  .options label,.sizes label,.views button,.chosen button{min-height:44px}
 }
 @media(max-width:800px){
   .heading p,.lead{font-size:16px}

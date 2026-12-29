@@ -22,6 +22,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-16-clean-photos](https://github.com/hanshalili/home-improvement-depot/tree/version-16-clean-photos) | No green shadow or tint on the photos, and green menu words over them |
 | [version-17-warm-tint](https://github.com/hanshalili/home-improvement-depot/tree/version-17-warm-tint) | **Live since December 28, 2026.** The home page photo has a soft neutral tint with a white menu over it, clearer words on every page, and better flooring descriptions |
 | [version-18-early-taps](https://github.com/hanshalili/home-improvement-depot/tree/version-18-early-taps) | A size tapped or typed while a product page is still loading now counts. Nothing looks different |
+| [version-19-simple-filters](https://github.com/hanshalili/home-improvement-depot/tree/version-19-simple-filters) | Filters show only colors, sizes and cabinet styles. The header links have no dropdowns. Every product has its real colors, 22 sinks have the maker's size, and handles let the customer pick a color. |
 
 ## Pictures
 
@@ -153,6 +154,15 @@ Before on the left, after on the right.
 <img src="docs/versions/version-17-home-page-after.jpg" width="49%" alt="Version 17: Home page, after">
 <img src="docs/versions/version-17-design-page-before.jpg" width="49%" alt="Version 17: Design page, before">
 <img src="docs/versions/version-17-design-page-after.jpg" width="49%" alt="Version 17: Design page, after">
+
+### Version 19
+
+Before on the left, after on the right.
+
+<img src="docs/versions/version-19-filters-before.jpg" width="49%" alt="Version 19: Filters, before">
+<img src="docs/versions/version-19-filters-after.jpg" width="49%" alt="Version 19: Filters, after">
+<img src="docs/versions/version-19-product-page-before.jpg" width="49%" alt="Version 19: Product page, before">
+<img src="docs/versions/version-19-product-page-after.jpg" width="49%" alt="Version 19: Product page, after">
 
 ## Go back
 

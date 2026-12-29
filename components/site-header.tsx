@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { MenuItem } from '@/lib/menu';
+import { MORE_LINKS } from '@/lib/menu';
+import type { MenuLink } from '@/lib/menu';
 import { AccountIcon, ArrowIcon, CartIcon, CloseIcon, SearchIcon } from './icons';
 import { ProductNav } from './product-nav';
 import { useQuote } from './quote-provider';
@@ -24,7 +25,7 @@ function SearchForm({ onDone }: { onDone: () => void }) {
 }
 
 /** `shop` is null while the shop is off; then the saved list takes the cart's place. */
-export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { account: string | null } | null }) {
+export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: string | null } | null }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(0);
@@ -74,9 +75,9 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { account: 
       </div>
       <button ref={trigger} type="button" className="menu-toggle icon-button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <CloseIcon/> : <span className="menu-lines"><span/><span/><span/></span>}</button>
     </div>
-    <ProductNav items={menu}/>
+    <ProductNav links={menu}/>
     <nav className="mobile-navigation" id="mobile-navigation" aria-label="Mobile navigation" hidden={!open}>
-      {menu.flatMap((item) => item.href.startsWith('/collections/') ? [item] : item.groups.flatMap((group) => group.links)).map(({ label, href }) => <Link key={href} href={href} onClick={close}>{label}<ArrowIcon/></Link>)}
+      {[...menu, ...MORE_LINKS].map(({ label, href }) => <Link key={href} href={href} onClick={close}>{label}<ArrowIcon/></Link>)}
       <Link href="/quote?type=appointment" className="button button-primary" onClick={close}>Free design &amp; quote<ArrowIcon/></Link>
       <p>3751 S Dogwood Rd, El Centro, California</p>
     </nav>

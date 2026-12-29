@@ -57,7 +57,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Shaker",
-      "sourceName": "GRAY SHAKER"
+      "sourceName": "GRAY SHAKER",
+      "colors": [
+        "Gray"
+      ]
     },
     {
       "id": "cabinets-light-gray-shaker",
@@ -72,7 +75,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Shaker",
-      "sourceName": "LIGHT GRAY SHAKER"
+      "sourceName": "LIGHT GRAY SHAKER",
+      "colors": [
+        "Gray"
+      ]
     },
     {
       "id": "cabinets-white-shaker",
@@ -87,7 +93,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Shaker",
-      "sourceName": "WHITE SHAKER"
+      "sourceName": "WHITE SHAKER",
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "cabinets-dark-gray-shaker",
@@ -102,7 +111,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Shaker",
-      "sourceName": "DARK GRAY SHAKER"
+      "sourceName": "DARK GRAY SHAKER",
+      "colors": [
+        "Gray"
+      ]
     },
     {
       "id": "cabinets-espresso-shaker",
@@ -117,7 +129,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Shaker",
-      "sourceName": "EXPRESSO SHAKER"
+      "sourceName": "EXPRESSO SHAKER",
+      "colors": [
+        "Brown"
+      ]
     },
     {
       "id": "cabinets-oak-shaker",
@@ -132,7 +147,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Shaker",
-      "sourceName": "OAK SHAKER"
+      "sourceName": "OAK SHAKER",
+      "colors": [
+        "Wood tones"
+      ]
     },
     {
       "id": "cabinets-green-shaker",
@@ -147,7 +165,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Shaker",
-      "sourceName": "GREEN SHAKER"
+      "sourceName": "GREEN SHAKER",
+      "colors": [
+        "Green"
+      ]
     },
     {
       "id": "cabinets-sky-gray-shaker",
@@ -162,7 +183,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Shaker",
-      "sourceName": "SKY GRAY SHAKER"
+      "sourceName": "SKY GRAY SHAKER",
+      "colors": [
+        "Gray"
+      ]
     },
     {
       "id": "cabinets-black-shaker",
@@ -177,7 +201,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Shaker",
-      "sourceName": "BLACK SHAKER"
+      "sourceName": "BLACK SHAKER",
+      "colors": [
+        "Black"
+      ]
     },
     {
       "id": "cabinets-blue-shaker",
@@ -192,7 +219,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Shaker",
-      "sourceName": "BLUE SHAKER"
+      "sourceName": "BLUE SHAKER",
+      "colors": [
+        "Blue"
+      ]
     },
     {
       "id": "cabinets-smokey-grey",
@@ -207,7 +237,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Modern",
-      "sourceName": "SMOKEY GREY"
+      "sourceName": "SMOKEY GREY",
+      "colors": [
+        "Gray"
+      ]
     },
     {
       "id": "cabinets-verona-oak",
@@ -222,7 +255,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Modern",
-      "sourceName": "VERONA OAK"
+      "sourceName": "VERONA OAK",
+      "colors": [
+        "Wood tones"
+      ]
     },
     {
       "id": "cabinets-sienna-walnut",
@@ -237,7 +273,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Modern",
-      "sourceName": "SIENNA WALNUT"
+      "sourceName": "SIENNA WALNUT",
+      "colors": [
+        "Wood tones"
+      ]
     },
     {
       "id": "cabinets-midnight-walnut",
@@ -252,7 +291,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Modern",
-      "sourceName": "MIDNIGHT WALNUT"
+      "sourceName": "MIDNIGHT WALNUT",
+      "colors": [
+        "Wood tones"
+      ]
     },
     {
       "id": "cabinets-gloss-white",
@@ -267,7 +309,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Modern",
-      "sourceName": "GLOSS WHITE"
+      "sourceName": "GLOSS WHITE",
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "cabinets-hermosa-oak",
@@ -282,7 +327,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Slim Shaker",
-      "sourceName": "HERMOSA OAK"
+      "sourceName": "HERMOSA OAK",
+      "colors": [
+        "Wood tones"
+      ]
     },
     {
       "id": "cabinets-hermosa-mocha",
@@ -297,7 +345,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Slim Shaker",
-      "sourceName": "HERMOSA MOCHA"
+      "sourceName": "HERMOSA MOCHA",
+      "colors": [
+        "Brown"
+      ]
     },
     {
       "id": "cabinets-hermosa-white",
@@ -312,7 +363,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Slim Shaker",
-      "sourceName": "HERMOSA WHITE"
+      "sourceName": "HERMOSA WHITE",
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "cabinets-slim-shaker-white",
@@ -327,7 +381,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Slim Shaker",
-      "sourceName": "SLIM SHAKER WHITE"
+      "sourceName": "SLIM SHAKER WHITE",
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "cabinets-slim-shaker-black",
@@ -342,7 +399,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Slim Shaker",
-      "sourceName": "SLIM SHAKER BLACK"
+      "sourceName": "SLIM SHAKER BLACK",
+      "colors": [
+        "Black"
+      ]
     },
     {
       "id": "cabinets-slim-shaker-oak",
@@ -357,7 +417,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Slim Shaker",
-      "sourceName": "SLIM SHAKER OAK"
+      "sourceName": "SLIM SHAKER OAK",
+      "colors": [
+        "Wood tones"
+      ]
     },
     {
       "id": "cabinets-slim-shaker-green",
@@ -372,7 +435,10 @@
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/cabinets",
       "style": "Slim Shaker",
-      "sourceName": "SLIM SHAKER GREEN"
+      "sourceName": "SLIM SHAKER GREEN",
+      "colors": [
+        "Green"
+      ]
     },
     {
       "id": "countertops-elegant-glacier",
@@ -386,7 +452,10 @@
       ],
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/countertops",
-      "sourceName": "ELEGANT GLACIER"
+      "sourceName": "ELEGANT GLACIER",
+      "colors": [
+        "White and gold"
+      ]
     },
     {
       "id": "countertops-karatagin",
@@ -400,7 +469,10 @@
       ],
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/countertops",
-      "sourceName": "KARATAGIN"
+      "sourceName": "KARATAGIN",
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "countertops-crystal-gray",
@@ -414,7 +486,10 @@
       ],
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/countertops",
-      "sourceName": "CRYSTAL GRAY"
+      "sourceName": "CRYSTAL GRAY",
+      "colors": [
+        "Gray"
+      ]
     },
     {
       "id": "countertops-elizabeth",
@@ -428,7 +503,10 @@
       ],
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/countertops",
-      "sourceName": "ELIZABETH"
+      "sourceName": "ELIZABETH",
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "countertops-half-lamp-years",
@@ -442,7 +520,10 @@
       ],
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/countertops",
-      "sourceName": "HALF LAMP YEARS"
+      "sourceName": "HALF LAMP YEARS",
+      "colors": [
+        "White and gold"
+      ]
     },
     {
       "id": "countertops-lange-glacier",
@@ -456,7 +537,10 @@
       ],
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/countertops",
-      "sourceName": "LANGE GLACIER"
+      "sourceName": "LANGE GLACIER",
+      "colors": [
+        "White and gold"
+      ]
     },
     {
       "id": "countertops-margerie-glacier",
@@ -470,7 +554,10 @@
       ],
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/countertops",
-      "sourceName": "MARGERIE GLACIER"
+      "sourceName": "MARGERIE GLACIER",
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "countertops-bright-moon",
@@ -484,7 +571,10 @@
       ],
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/countertops",
-      "sourceName": "BRIGHT MOON"
+      "sourceName": "BRIGHT MOON",
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "countertops-crystal-silver-white",
@@ -498,7 +588,10 @@
       ],
       "specifications": [],
       "sourceUrl": "https://www.hidepot.net/countertops",
-      "sourceName": "CRYSTAL SILVER WHITE"
+      "sourceName": "CRYSTAL SILVER WHITE",
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "flooring-a001-luxury-vinyl-plank",
@@ -513,7 +606,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -521,7 +614,7 @@
         },
         {
           "label": "Wear layer",
-          "value": "12\u201320 mil"
+          "value": "12–20 mil"
         },
         {
           "label": "Attached pad",
@@ -530,7 +623,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "A001",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Beige"
+      ]
     },
     {
       "id": "flooring-a002-luxury-vinyl-plank",
@@ -545,7 +641,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -553,7 +649,7 @@
         },
         {
           "label": "Wear layer",
-          "value": "12\u201320 mil"
+          "value": "12–20 mil"
         },
         {
           "label": "Attached pad",
@@ -562,7 +658,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "A002",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Brown"
+      ]
     },
     {
       "id": "flooring-a004-luxury-vinyl-plank",
@@ -577,7 +676,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -585,7 +684,7 @@
         },
         {
           "label": "Wear layer",
-          "value": "12\u201320 mil"
+          "value": "12–20 mil"
         },
         {
           "label": "Attached pad",
@@ -594,7 +693,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "A004",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Gray"
+      ]
     },
     {
       "id": "flooring-a005-luxury-vinyl-plank",
@@ -609,7 +711,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -617,7 +719,7 @@
         },
         {
           "label": "Wear layer",
-          "value": "12\u201320 mil"
+          "value": "12–20 mil"
         },
         {
           "label": "Attached pad",
@@ -626,7 +728,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "A005",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Brown"
+      ]
     },
     {
       "id": "flooring-a003-luxury-vinyl-plank",
@@ -641,7 +746,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -649,7 +754,7 @@
         },
         {
           "label": "Wear layer",
-          "value": "12\u201320 mil"
+          "value": "12–20 mil"
         },
         {
           "label": "Attached pad",
@@ -658,7 +763,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "A003",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Brown"
+      ]
     },
     {
       "id": "flooring-a006-luxury-vinyl-plank",
@@ -673,7 +781,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -681,7 +789,7 @@
         },
         {
           "label": "Wear layer",
-          "value": "12\u201320 mil"
+          "value": "12–20 mil"
         },
         {
           "label": "Attached pad",
@@ -690,7 +798,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "A006",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 12 MIL to 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Brown"
+      ]
     },
     {
       "id": "flooring-c001-luxury-vinyl-plank",
@@ -705,7 +816,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -722,7 +833,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "C001",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 1.5mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Beige"
+      ]
     },
     {
       "id": "flooring-c002-luxury-vinyl-plank",
@@ -737,7 +851,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -754,7 +868,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "C002",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 1.5mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Gray"
+      ]
     },
     {
       "id": "flooring-c003-luxury-vinyl-plank",
@@ -769,7 +886,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -786,7 +903,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "C003",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 1.5mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Brown"
+      ]
     },
     {
       "id": "flooring-c005-luxury-vinyl-plank",
@@ -801,7 +921,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -818,7 +938,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "C005",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 1.5mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Gray"
+      ]
     },
     {
       "id": "flooring-c006-luxury-vinyl-plank",
@@ -833,7 +956,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -850,7 +973,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "C006",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 1.5mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 1.5mm pad",
+      "colors": [
+        "Brown"
+      ]
     },
     {
       "id": "flooring-k001-luxury-vinyl-plank",
@@ -865,7 +991,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -882,7 +1008,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "K001",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 2.0mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 2.0mm pad",
+      "colors": [
+        "Beige"
+      ]
     },
     {
       "id": "flooring-k002-luxury-vinyl-plank",
@@ -897,7 +1026,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -914,7 +1043,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "K002",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 2.0mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 2.0mm pad",
+      "colors": [
+        "Beige"
+      ]
     },
     {
       "id": "flooring-k003-luxury-vinyl-plank",
@@ -929,7 +1061,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -946,7 +1078,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "K003",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 2.0mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 2.0mm pad",
+      "colors": [
+        "Beige"
+      ]
     },
     {
       "id": "flooring-k004-luxury-vinyl-plank",
@@ -961,7 +1096,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -978,7 +1113,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "K004",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 2.0mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 2.0mm pad",
+      "colors": [
+        "Beige"
+      ]
     },
     {
       "id": "flooring-k005-luxury-vinyl-plank",
@@ -993,7 +1131,7 @@
       "specifications": [
         {
           "label": "Plank dimensions",
-          "value": "9\" \u00d7 60\""
+          "value": "9\" × 60\""
         },
         {
           "label": "Plank thickness",
@@ -1010,7 +1148,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-outdoor-living",
       "sourceName": "K005",
-      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 2.0mm pad"
+      "sourceSpecifications": "9\" x 60\" x 5.5MM 20 MIL WEAR LAYER 2.0mm pad",
+      "colors": [
+        "Beige"
+      ]
     },
     {
       "id": "hardware-srz23-cabinet-handle",
@@ -1034,7 +1175,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ23"
+      "sourceName": "SRZ23",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz2210-cabinet-handle",
@@ -1058,7 +1206,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ2210"
+      "sourceName": "SRZ2210",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz12-cabinet-handle",
@@ -1082,7 +1237,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ12 & SRZ13"
+      "sourceName": "SRZ12 & SRZ13",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz13-cabinet-handle",
@@ -1106,7 +1268,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ12 & SRZ13"
+      "sourceName": "SRZ12 & SRZ13",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz24-cabinet-handle",
@@ -1130,7 +1299,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ24"
+      "sourceName": "SRZ24",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz25-cabinet-handle",
@@ -1154,7 +1330,13 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ25 & SRZ26"
+      "sourceName": "SRZ25 & SRZ26",
+      "colors": [
+        "Black",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz26-cabinet-handle",
@@ -1178,7 +1360,13 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ25 & SRZ26"
+      "sourceName": "SRZ25 & SRZ26",
+      "colors": [
+        "Black",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz14-cabinet-handle",
@@ -1202,7 +1390,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ14 & SRZ15"
+      "sourceName": "SRZ14 & SRZ15",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz15-cabinet-handle",
@@ -1226,7 +1421,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ14 & SRZ15"
+      "sourceName": "SRZ14 & SRZ15",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz31-cabinet-handle",
@@ -1250,7 +1452,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ31"
+      "sourceName": "SRZ31",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz27-cabinet-handle",
@@ -1274,7 +1483,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ27 & SRZ28"
+      "sourceName": "SRZ27 & SRZ28",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz28-cabinet-handle",
@@ -1298,7 +1514,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ27 & SRZ28"
+      "sourceName": "SRZ27 & SRZ28",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz16-cabinet-handle",
@@ -1322,7 +1545,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ16 & SRZ17"
+      "sourceName": "SRZ16 & SRZ17",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz17-cabinet-handle",
@@ -1346,7 +1576,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ16 & SRZ17"
+      "sourceName": "SRZ16 & SRZ17",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz18-cabinet-handle",
@@ -1370,7 +1607,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ18 & SRZ19"
+      "sourceName": "SRZ18 & SRZ19",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz19-cabinet-handle",
@@ -1394,7 +1638,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ18 & SRZ19"
+      "sourceName": "SRZ18 & SRZ19",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz20-cabinet-handle",
@@ -1418,7 +1669,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ20 & SRZ21"
+      "sourceName": "SRZ20 & SRZ21",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "hardware-srz21-cabinet-handle",
@@ -1442,7 +1700,14 @@
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-flooring",
-      "sourceName": "SRZ20 & SRZ21"
+      "sourceName": "SRZ20 & SRZ21",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Gold",
+        "Gray",
+        "Silver"
+      ]
     },
     {
       "id": "fixtures-f-sm502-16g",
@@ -1460,7 +1725,15 @@
           "value": "F-SM502-16G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 32.25,
+        "depth": 18.5,
+        "height": 9
+      }
     },
     {
       "id": "fixtures-f-sm2318-18g",
@@ -1478,7 +1751,15 @@
           "value": "F-SM2318-18G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 23.375,
+        "depth": 17.75,
+        "height": 9
+      }
     },
     {
       "id": "fixtures-f-sm60-820d-20g",
@@ -1496,7 +1777,10 @@
           "value": "F-SM60-820D-20G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ]
     },
     {
       "id": "fixtures-f-sm560-820s-20g",
@@ -1514,7 +1798,15 @@
           "value": "F-SM560-820S-20G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 33,
+        "depth": 22,
+        "height": 9
+      }
     },
     {
       "id": "fixtures-f-ap3322s-rd-16g",
@@ -1532,7 +1824,15 @@
           "value": "F-AP3322S-RD-16G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 32.875,
+        "depth": 22.25,
+        "height": 10
+      }
     },
     {
       "id": "fixtures-f-hwrd3219s-bn",
@@ -1550,7 +1850,10 @@
           "value": "F-HWRD3219S-BN"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ]
     },
     {
       "id": "fixtures-f-sm2522-20g",
@@ -1568,7 +1871,15 @@
           "value": "F-SM2522-20G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 25,
+        "depth": 22,
+        "height": 8
+      }
     },
     {
       "id": "fixtures-f-sap3522s-rd",
@@ -1586,7 +1897,15 @@
           "value": "F-SAP3522S-RD"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 35.875,
+        "depth": 21.25,
+        "height": 10
+      }
     },
     {
       "id": "fixtures-f-rd3219-18g",
@@ -1604,7 +1923,15 @@
           "value": "F-RD3219-18G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 32,
+        "depth": 19,
+        "height": 10
+      }
     },
     {
       "id": "fixtures-f-sm3018-18g",
@@ -1622,7 +1949,15 @@
           "value": "F-SM3018-18G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 29.875,
+        "depth": 18.0625,
+        "height": 9
+      }
     },
     {
       "id": "fixtures-f-rd2318-9-16g",
@@ -1640,7 +1975,15 @@
           "value": "F-RD2318-9-16G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 23,
+        "depth": 18,
+        "height": 9
+      }
     },
     {
       "id": "fixtures-f-16g-rd3322s",
@@ -1658,7 +2001,15 @@
           "value": "F-16G-RD3322S"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 33,
+        "depth": 22,
+        "height": 9
+      }
     },
     {
       "id": "fixtures-f-ac-rd3219s-black-18g",
@@ -1676,7 +2027,15 @@
           "value": "F-AC-RD3219S-BLACK-18G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Black"
+      ],
+      "size": {
+        "width": 32,
+        "depth": 19,
+        "height": 10
+      }
     },
     {
       "id": "fixtures-f-16g-hwrd33224-bk",
@@ -1712,7 +2071,15 @@
           "value": "F-RD3219S-18G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 32,
+        "depth": 19,
+        "height": 10
+      }
     },
     {
       "id": "fixtures-f-ap3522s-rd-16g",
@@ -1730,7 +2097,15 @@
           "value": "F-AP3522S-RD-16G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 35.375,
+        "depth": 22.25,
+        "height": 10
+      }
     },
     {
       "id": "fixtures-f-sm3218-ls-18g",
@@ -1748,7 +2123,10 @@
           "value": "F-SM3218-LS-18G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ]
     },
     {
       "id": "fixtures-f-ap3322d-rd-16g",
@@ -1766,7 +2144,15 @@
           "value": "F-AP3322D-RD-16G"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Stainless steel"
+      ],
+      "size": {
+        "width": 32.875,
+        "depth": 22.25,
+        "height": 10
+      }
     },
     {
       "id": "fixtures-f-ks3320-s",
@@ -1784,7 +2170,15 @@
           "value": "F-KS3320-S"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "White"
+      ],
+      "size": {
+        "width": 33,
+        "depth": 20,
+        "height": 8.75
+      }
     },
     {
       "id": "fixtures-f-tp5921n",
@@ -1802,7 +2196,15 @@
           "value": "F-TP5921N"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "White"
+      ],
+      "size": {
+        "width": 19.25,
+        "depth": 14.75,
+        "height": 5.125
+      }
     },
     {
       "id": "fixtures-f-sk2012-wh",
@@ -1820,7 +2222,15 @@
           "value": "F-SK2012-WH"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "White"
+      ],
+      "size": {
+        "width": 17.75,
+        "depth": 12.625,
+        "height": 7.5
+      }
     },
     {
       "id": "fixtures-f-sk2254-wh",
@@ -1838,7 +2248,15 @@
           "value": "F-SK2254-WH"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "White"
+      ],
+      "size": {
+        "width": 20.875,
+        "depth": 14.75,
+        "height": 8.125
+      }
     },
     {
       "id": "fixtures-f-sk5820e",
@@ -1856,7 +2274,15 @@
           "value": "F-SK5820E"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "White"
+      ],
+      "size": {
+        "width": 19.625,
+        "depth": 15.375,
+        "height": 6.75
+      }
     },
     {
       "id": "fixtures-f-ss-1708-wh",
@@ -1874,7 +2300,15 @@
           "value": "F-SS-1708-WH"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "White"
+      ],
+      "size": {
+        "width": 17.125,
+        "depth": 14,
+        "height": 7.625
+      }
     },
     {
       "id": "fixtures-f-sfc3219s-wg",
@@ -1892,7 +2326,15 @@
           "value": "F-SFC3219S-WG"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "White"
+      ],
+      "size": {
+        "width": 31.875,
+        "depth": 18.875,
+        "height": 10
+      }
     },
     {
       "id": "fixtures-f-sk1996",
@@ -1910,7 +2352,15 @@
           "value": "F-SK1996"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "White"
+      ],
+      "size": {
+        "width": 18.5,
+        "depth": 14,
+        "height": 6.25
+      }
     },
     {
       "id": "fixtures-f-ss-5819-l19-wh-or-bn",
@@ -1928,7 +2378,10 @@
           "value": "F-SS-5819(L19)-WH OR BN"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "fixtures-ft-id-d3541-bl",
@@ -1946,7 +2399,10 @@
           "value": "FT-ID-D3541-BL"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Black"
+      ]
     },
     {
       "id": "fixtures-ft-n88518-n1-bl-c",
@@ -1964,7 +2420,10 @@
           "value": "FT-N88518-N1-BL-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Black"
+      ]
     },
     {
       "id": "fixtures-ft-n88421-s-bn",
@@ -1982,7 +2441,10 @@
           "value": "FT-N88421-S-BN"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ]
     },
     {
       "id": "fixtures-ft-n88486-bg-b",
@@ -2000,7 +2462,11 @@
           "value": "FT-N88486-BG-B"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Gold"
+      ],
+      "family": "N88486"
     },
     {
       "id": "fixtures-ft-n88486-bn-b",
@@ -2018,7 +2484,11 @@
           "value": "FT-N88486-BN-B"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ],
+      "family": "N88486"
     },
     {
       "id": "fixtures-ft-n88503-s-bn",
@@ -2036,7 +2506,10 @@
           "value": "FT-N88503-S-BN"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ]
     },
     {
       "id": "fixtures-ft-n2070189-bn-c",
@@ -2054,7 +2527,10 @@
           "value": "FT-N2070189-BN-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ]
     },
     {
       "id": "fixtures-ft-b88402-bl-c",
@@ -2072,7 +2548,11 @@
           "value": "FT-B88402-BL-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Black"
+      ],
+      "family": "B88402"
     },
     {
       "id": "fixtures-ft-b88402-bn-c",
@@ -2090,7 +2570,11 @@
           "value": "FT-B88402-BN-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ],
+      "family": "B88402"
     },
     {
       "id": "fixtures-ft-n88501-b30bl-c",
@@ -2108,7 +2592,10 @@
           "value": "FT-N88501-B30BL-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Black"
+      ]
     },
     {
       "id": "fixtures-ft-n11520-n2-bg-c",
@@ -2126,7 +2613,11 @@
           "value": "FT-N11520-N2-BG-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Gold"
+      ],
+      "family": "N11520-N2"
     },
     {
       "id": "fixtures-mt-n1l145600-bn-c",
@@ -2144,7 +2635,10 @@
           "value": "MT-N1L145600-BN-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ]
     },
     {
       "id": "fixtures-ft-n11520-n2-bn-c",
@@ -2162,7 +2656,11 @@
           "value": "FT-N11520-N2-BN-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ],
+      "family": "N11520-N2"
     },
     {
       "id": "fixtures-ft-n10119-bn",
@@ -2180,7 +2678,11 @@
           "value": "FT-N10119-BN"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ],
+      "family": "N10119"
     },
     {
       "id": "fixtures-ft-n1l137400bk-c",
@@ -2198,7 +2700,10 @@
           "value": "FT-N1L137400BK-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Black"
+      ]
     },
     {
       "id": "fixtures-ft-id-b3541-bl",
@@ -2216,7 +2721,10 @@
           "value": "FT-ID-B3541-BL"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Black"
+      ]
     },
     {
       "id": "fixtures-ft-n1l145700cp-c",
@@ -2234,7 +2742,10 @@
           "value": "FT-N1L145700CP-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Chrome"
+      ]
     },
     {
       "id": "fixtures-ft-n10119-bl",
@@ -2252,7 +2763,11 @@
           "value": "FT-N10119-BL"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Black"
+      ],
+      "family": "N10119"
     },
     {
       "id": "fixtures-ft-n2010001-bn-c",
@@ -2270,7 +2785,10 @@
           "value": "FT-N2010001-BN-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ]
     },
     {
       "id": "fixtures-ft-n10167-a9-bn",
@@ -2306,7 +2824,11 @@
           "value": "FT-N10119-BG"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Gold"
+      ],
+      "family": "N10119"
     },
     {
       "id": "fixtures-ft-n10120-b1-bn-c",
@@ -2324,7 +2846,10 @@
           "value": "FT-N10120-B1-BN-C"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ]
     },
     {
       "id": "fixtures-ft-2070889sp-bn",
@@ -2342,7 +2867,10 @@
           "value": "FT-2070889SP-BN"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ]
     },
     {
       "id": "fixtures-ft-cz612008-bl",
@@ -2360,7 +2888,11 @@
           "value": "FT-CZ612008-BL"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Black"
+      ],
+      "family": "CZ612008"
     },
     {
       "id": "fixtures-ft-cz612008-bn",
@@ -2378,7 +2910,11 @@
           "value": "FT-CZ612008-BN"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Nickel"
+      ],
+      "family": "CZ612008"
     },
     {
       "id": "fixtures-ft-cz448308-pc",
@@ -2396,7 +2932,10 @@
           "value": "FT-CZ448308-PC"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
+      "colors": [
+        "Chrome"
+      ]
     },
     {
       "id": "outdoor-living-outdoor-set",
@@ -2414,7 +2953,11 @@
           "value": "Beige or gray"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops",
+      "colors": [
+        "Beige",
+        "Gray"
+      ]
     },
     {
       "id": "outdoor-living-outdoor-swivel-set",
@@ -2427,7 +2970,10 @@
         "/media/37bc82_ec02b16ab9fc47ab95edcbf7d3a63caf~mv2.png"
       ],
       "specifications": [],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops",
+      "colors": [
+        "Beige"
+      ]
     },
     {
       "id": "outdoor-living-outdoor-couch-set",
@@ -2440,7 +2986,10 @@
         "/media/37bc82_212feac002cd42589af90646faeafa02~mv2.png"
       ],
       "specifications": [],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops",
+      "colors": [
+        "Gray"
+      ]
     },
     {
       "id": "outdoor-living-outdoor-sectional-couch-set-6-piece",
@@ -2458,7 +3007,10 @@
           "value": "6 pieces"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops",
+      "colors": [
+        "Beige"
+      ]
     },
     {
       "id": "outdoor-living-modern-gazebo",
@@ -2480,7 +3032,10 @@
           "value": "Iron"
         }
       ],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops",
+      "colors": [
+        "Black"
+      ]
     },
     {
       "id": "outdoor-living-outdoor-table-with-self-standing-shade",
@@ -2493,7 +3048,10 @@
         "/media/37bc82_4a5d889bb0fc49109e42290f3863ea0c~mv2.jpg"
       ],
       "specifications": [],
-      "sourceUrl": "https://www.hidepot.net/copy-of-countertops"
+      "sourceUrl": "https://www.hidepot.net/copy-of-countertops",
+      "colors": [
+        "Beige"
+      ]
     },
     {
       "id": "fixtures-oval-vessel-basin",
@@ -2514,7 +3072,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "sourceName": "Uncaptioned fixture photo",
-      "needsOwnerReview": true
+      "needsOwnerReview": true,
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "fixtures-rectangular-vessel-basin",
@@ -2535,7 +3096,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "sourceName": "Uncaptioned fixture photo",
-      "needsOwnerReview": true
+      "needsOwnerReview": true,
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "fixtures-rectangular-inset-basin",
@@ -2556,7 +3120,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "sourceName": "Uncaptioned fixture photo",
-      "needsOwnerReview": true
+      "needsOwnerReview": true,
+      "colors": [
+        "White"
+      ]
     },
     {
       "id": "fixtures-deep-rectangular-basin",
@@ -2577,7 +3144,10 @@
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
       "sourceName": "Uncaptioned fixture photo",
-      "needsOwnerReview": true
+      "needsOwnerReview": true,
+      "colors": [
+        "White"
+      ]
     }
   ],
   "collectedAt": "2026-12-27T09:44:39.149146+00:00",

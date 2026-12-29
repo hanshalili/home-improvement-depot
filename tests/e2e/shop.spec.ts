@@ -87,9 +87,10 @@ test("two customers on different discounts each see and send their own prices", 
   // A product without a price joins the same cart from its own page.
   await page.goto("/products/hardware-srz23-cabinet-handle");
   await expect(page.getByRole("main")).toContainText("Request price");
-  await page.getByRole("spinbutton", { name: "Quantity of SRZ23 Cabinet Handle" }).fill("10");
-  await page.getByRole("button", { name: "Add SRZ23 Cabinet Handle to cart" }).click();
-  await expect(drawer.getByRole("spinbutton", { name: "Quantity of SRZ23 Cabinet Handle" })).toHaveValue("10");
+  await page.getByRole("radio", { name: "Black" }).check();
+  await page.getByRole("spinbutton", { name: "Quantity of SRZ23 Cabinet Handle, black" }).fill("10");
+  await page.getByRole("button", { name: "Add SRZ23 Cabinet Handle, black to cart" }).click();
+  await expect(drawer.getByRole("spinbutton", { name: "Quantity of SRZ23 Cabinet Handle, black" })).toHaveValue("10");
   await drawer.getByRole("button", { name: "Increase quantity of White Shaker Pull-Out Spice Base 9\"" }).click();
   await expect(drawer).toContainText("$807.90");
   expect(await fits(page)).toBe(true);

@@ -16,7 +16,7 @@ export function cabinetOf(size: ItemSize | null | undefined): CabinetSize | null
 }
 export interface ShopItem {
   id: string; code: string | null; name: string; option: string; productId: string; productName: string; category: string; categoryName: string;
-  href: string; image: string; size: ItemSize | null; details: string[];
+  href: string; image: string; size: ItemSize | null; colors?: string[]; details: string[];
   stock: Stock | null; wait: string; sample: boolean;
   /** Null means the store has not set a price, so the customer asks for one. */
   price: Price | null;
@@ -49,10 +49,12 @@ export function offerOf(items: SizeChoice[]): Offer {
 const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 export function formatMoney(cents: number): string { return currency.format(cents / 100); }
 
-const FRACTIONS: Record<string, string> = { '0.25': '-1/4', '0.5': '-1/2', '0.75': '-3/4' };
+/** Written as on a tape measure, down to sixteenths: 34.5 is 34-1/2". */
 export function inches(value: number): string {
-  const fraction = FRACTIONS[String(value % 1)];
-  return fraction ? `${Math.floor(value)}${fraction}"` : `${value}"`;
+  let top = (value % 1) * 16, bottom = 16;
+  if (!top || !Number.isInteger(top)) return `${value}"`;
+  while (top % 2 === 0) { top /= 2; bottom /= 2; }
+  return `${Math.floor(value)}-${top}/${bottom}"`;
 }
 export function sizeOf({ width, length = null, height, depth }: Omit<ItemSize, 'cabinet' | 'length'> & { length?: number | null }): string {
   return ([[width, 'W'], [length, 'L'], [depth, 'D'], [height, 'H']] as const).flatMap(([value, side]) => value ? [`${inches(value)}${side}`] : []).join(' x ');
