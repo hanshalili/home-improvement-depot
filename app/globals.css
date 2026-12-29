@@ -279,10 +279,12 @@ input,select,textarea{scroll-margin-top:calc(var(--header-height) + 48px)}
 .not-found h1{margin-top:25px}
 .not-found>p:not(.eyebrow){max-width:490px;font-size:14px;line-height:1.9;color:var(--muted);margin-top:30px;margin-bottom:32px}
 .site-footer{--ink:#fff;--muted:#c3cbbf;--border:rgba(243,240,234,.25);background:var(--green);color:var(--ivory);padding:70px var(--page-gutter) max(25px,env(safe-area-inset-bottom))}
-.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1.1fr 1fr;gap:40px;padding:50px 0 55px}
+.footer-grid{display:grid;grid-template-columns:minmax(190px,1fr) 1.7fr 1.1fr 1fr;gap:40px;padding:50px 0 55px}
+.footer-brand .social-links{flex-wrap:nowrap}
+.footer-explore>div{columns:2;column-gap:36px;width:fit-content;padding-right:30px}.footer-explore>div>a{break-inside:avoid}
 .footer-brand img{width:140px;height:auto}
 .footer-grid h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:22px}
-.footer-grid>div:not(:first-child)>a{display:block;font-size:12px;line-height:1.9;margin-bottom:8px;width:fit-content}
+.footer-grid>div:not(:first-child) a{display:block;font-size:12px;line-height:1.9;margin-bottom:8px;width:fit-content}
 .footer-grid a:hover{text-decoration:underline;text-underline-offset:4px}
 .footer-bottom{border-top:1px solid var(--border);padding-top:11px;display:flex;justify-content:space-between;gap:20px;font-size:12px;color:var(--muted);letter-spacing:.02em}
 .footer-bottom>div{display:flex;align-items:center;gap:28px}
@@ -319,6 +321,7 @@ input,select,textarea{scroll-margin-top:calc(var(--header-height) + 48px)}
   .contact-image{min-height:450px}
   .contact-information{padding-block:0;max-width:600px}
   .footer-grid{grid-template-columns:1.2fr 1fr;gap:35px;padding-block:40px}
+  .footer-explore>div{columns:1;padding-right:0}
   .footer-bottom{flex-direction:column;align-items:flex-start;gap:0}
   .footer-bottom>div{flex-wrap:wrap;gap:20px}
 }
@@ -393,7 +396,7 @@ input,select,textarea{scroll-margin-top:calc(var(--header-height) + 48px)}
 .faq-list summary{font-size:16px}
 .field>span:first-child,.field>label{font-size:14px}
 .consent-field span,.field-help,.form-footnote{font-size:14px}
-.footer-grid>div:not(:first-child)>a{font-size:14px}
+.footer-grid>div:not(:first-child) a{font-size:14px}
 @media(max-width:550px){
   .quote-product-list li a{font-size:15px}
   .prose-page p.lead{font-size:18px}

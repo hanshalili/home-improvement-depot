@@ -69,6 +69,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.24.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.24.0) | Live on December 29, 2026, until 3.25.0 replaced it. The Sign in button and the Español switch show on the public site. Until customer emails are switched on, Sign in opens a short "Accounts are coming soon" note with no form to fill in. The Spanish wording has not been read by a Spanish speaker at the store yet | |
 | [3.25.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.25.0) | **Live since December 29, 2026.** Error tracking: when a page or form stops working for someone, the store gets one email and a line under Sign-in & people in the dashboard. It notes the page, the kind of error and the time, never who the customer is or what they typed. Customers see one new sentence on the privacy page. GitHub also runs all backend tests on every code change. This adds one empty table and keeps database version 8, so going back to 3.24.0 stays easy | |
 | [3.25.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.25.1) | A new page now opens at its top, from the header, the phone menu, the home page and the footer. Going back still returns to the place that was left | |
+| [3.25.2](https://github.com/hanshalili/home-improvement-depot/tree/v3.25.2) | A shorter footer on computers: Explore sits beside the logo with its links in two columns under one heading | |
 
 ## Pictures
 
