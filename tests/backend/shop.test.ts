@@ -9,8 +9,8 @@ import { POST as logout } from "../../app/api/account/logout/route";
 import { POST as signup } from "../../app/api/account/signup/route";
 import { POST as askTrade } from "../../app/api/account/trade/route";
 import { PATCH as setDiscount } from "../../app/api/admin/customers/[id]/route";
-import { createSession, SESSION_COOKIE, upsertOwner } from "../../lib/server/auth";
-import { createCustomerSession, CUSTOMER_COOKIE, CUSTOMER_SESSION_SECONDS, getSessionCustomer, listCustomers } from "../../lib/server/customers";
+import { createSession, SESSION_COOKIE, hashPassword, upsertOwner } from "../../lib/server/auth";
+import { addCustomer, createCustomerSession, CUSTOMER_COOKIE, CUSTOMER_SESSION_SECONDS, getSessionCustomer, listCustomers } from "../../lib/server/customers";
 import { closeDatabases, getDatabase } from "../../lib/server/db";
 import { deleteLevel, listLevels, saveLevel } from "../../lib/server/customers";
 import { getInquiry } from "../../lib/server/inquiries";
@@ -43,9 +43,8 @@ function request(path: string, body?: unknown, cookie = "", method = "POST") {
 const tokenOf = (response: Response) => new RegExp(`${CUSTOMER_COOKIE}=([^;]*)`).exec(response.headers.get("set-cookie") || "")?.[1];
 const discount = (id: string, discountPercent: unknown, cookie = ownerCookie) => setDiscount(request(`/api/admin/customers/${id}`, { discountPercent }, cookie, "PATCH"), { params: Promise.resolve({ id }) });
 async function register(name: string) {
-  const response = await signup(request("/api/account/signup", { name, email: `${name}@example.test`, password }));
-  assert.equal(response.status, 201);
-  return { token: tokenOf(response)!, id: getSessionCustomer(tokenOf(response))!.id };
+  const id = addCustomer(getDatabase(), { name, email: `${name}@example.test` }, hashPassword(password));
+  return { token: createCustomerSession(id), id };
 }
 
 before(() => {
@@ -117,7 +116,6 @@ test("only the store can set a discount, within limits", async () => {
 
 test("sign-in, sign-out and expiry work, and personal details are encrypted", async () => {
   const customer = await register("private");
-  assert.equal((await signup(request("/api/account/signup", { name: "Again", email: "PRIVATE@example.test", password }))).status, 409);
   assert.equal((await login(request("/api/account/login", { email: "private@example.test", password: "wrong-password" }))).status, 401);
   assert.equal((await login(request("/api/account/login", { email: "unknown@example.test", password }))).status, 401);
   const response = await login(request("/api/account/login", { email: "Private@Example.test", password }));

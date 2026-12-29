@@ -50,9 +50,9 @@ export default function OwnerCustomers({ customers, levels, busy, send }: Custom
     </div>
     <div className={styles.productIntro}><h2>A price for every customer.</h2><p className={styles.muted}>Choose a level, or a custom percentage for one customer. New accounts start at the regular price. Someone who asks for a trade account is listed first, and setting their discount approves it.</p></div>
     {!customers.length ? <p className={styles.empty}>No customer accounts yet.</p> : <div className={styles.productTable}><table>
-      <thead><tr><th scope="col">Customer</th><th scope="col">Email</th><th scope="col">Joined</th><th scope="col">Discount</th></tr></thead>
+      <thead><tr><th scope="col">Customer</th><th scope="col">Email and phone</th><th scope="col">Joined</th><th scope="col">Discount</th></tr></thead>
       <tbody>{customers.map((customer) => <tr key={customer.id}>
-        <th scope="row">{customer.name}{customer.trade && <span className={styles.tradeAsk}>{customer.trade.status === "pending" ? "Asks for a trade account: " : customer.trade.status === "approved" ? "Trade account: " : "Trade account declined: "}{[customer.trade.company, customer.trade.kind, customer.trade.phone, customer.trade.license && `License ${customer.trade.license}`].filter(Boolean).join(" · ")}</span>}</th><td>{customer.email}</td><td>{new Date(customer.createdAt).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" })}</td>
+        <th scope="row">{customer.name}{customer.trade && <span className={styles.tradeAsk}>{customer.trade.status === "pending" ? "Asks for a trade account: " : customer.trade.status === "approved" ? "Trade account: " : "Trade account declined: "}{[customer.trade.company, customer.trade.kind, customer.trade.phone, customer.trade.license && `License ${customer.trade.license}`].filter(Boolean).join(" · ")}</span>}</th><td>{customer.email}{customer.phone && <><br />{customer.phone}</>}</td><td>{new Date(customer.createdAt).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" })}</td>
         <td><CustomerDiscount key={`${customer.levelId}:${customer.discountPercent}`} customer={customer} levels={levels} busy={busy} send={send} /></td>
       </tr>)}</tbody>
     </table></div>}

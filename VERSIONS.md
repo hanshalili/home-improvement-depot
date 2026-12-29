@@ -65,6 +65,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.20.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.20.1) | The bottom row of the footer is lined up: El Centro · Imperial Valley sits level with Privacy and Owner workspace | |
 | [3.21.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.21.0) | Live on December 29, 2026, until 3.22.0 replaced it. Ready for the store's facts: one plain row of Instagram, Facebook, Yelp and Google logos in the footer, a Leave us a Google review link, and places in the dashboard for hours, delivery, returns and the selling unit, each hidden from customers until filled in, with labelled examples that only signed-in staff see. Search finds pages such as hours and delivery. Page titles are in the page head for search engines, a publish no longer breaks pages that are open, and the shop passes a keyboard-only test | |
 | [3.22.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.22.0) | **Live since December 29, 2026.** Owner view: someone signed in to the dashboard browses the normal shop with an Edit button on every product, to change photos, name, price, stock, sizes, colors and description, or hide it. Undo after each save, adding a product with only a name and a category, and See as customer. Customers get none of it | |
+| [3.23.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.23.0) | Customers can register, confirm their email, sign in, choose a new password, change their details and delete the account. A Sign in button beside the cart opens a panel on computers and a page on phones, and the search box is shorter to make room. A free bot check and limits keep out fake sign-ups. Quotes still need no account. Hidden on the public site until customer emails are switched on | |
 
 ## Pictures
 
@@ -280,6 +281,13 @@ The new Sign-in & people tab, and one size of a product on a phone. Sample data.
 Cabinet sizes as buttons, the cart after one tap, and a faucet with its measurements. No sample data.
 
 <img src="docs/versions/v3.7.0.jpg" width="80%" alt="Version 3.7.0: size buttons, the cart, and faucet measurements">
+
+### 3.23.0
+
+The sign in panel on a computer, and registering on a phone.
+
+<img src="docs/versions/v3.23.0-computer.jpg" width="70%" alt="Version 3.23.0: the sign in panel on a computer">
+<img src="docs/versions/v3.23.0-phone.jpg" width="20%" alt="Version 3.23.0: registering on a phone">
 
 ## Go back
 

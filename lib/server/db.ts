@@ -248,6 +248,9 @@ export function initializeDatabase(db: Database): void {
       CREATE INDEX IF NOT EXISTS request_files_inquiry_idx ON request_files(inquiry_id);
       CREATE TABLE IF NOT EXISTS request_file_parts (file_id TEXT NOT NULL REFERENCES request_files(id) ON DELETE CASCADE, part INTEGER NOT NULL, bytes BLOB NOT NULL, PRIMARY KEY(file_id,part));
       CREATE TABLE IF NOT EXISTS trade_requests (customer_id TEXT PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE, status TEXT NOT NULL CHECK(status IN ('pending','approved','declined')), encrypted_details TEXT NOT NULL, created_at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS customer_signups (token_hash TEXT PRIMARY KEY, email_hash TEXT NOT NULL, encrypted_profile TEXT NOT NULL, password_hash TEXT NOT NULL, visitor_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL);
+      CREATE INDEX IF NOT EXISTS customer_signups_email_idx ON customer_signups(email_hash,created_at DESC);
+      CREATE TABLE IF NOT EXISTS customer_links (token_hash TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE, purpose TEXT NOT NULL CHECK(purpose IN ('password','email')), encrypted_email TEXT, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS ready_notices (inquiry_id TEXT PRIMARY KEY REFERENCES inquiries(id) ON DELETE CASCADE, details TEXT NOT NULL, created_at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS added_products (id TEXT PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL, images TEXT NOT NULL, created_at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS product_extras (product_id TEXT PRIMARY KEY, colors TEXT NOT NULL, style TEXT NOT NULL, updated_at INTEGER NOT NULL);

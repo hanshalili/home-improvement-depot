@@ -43,6 +43,10 @@ export default defineConfig((context) => ({
       NOTIFICATION_EMAIL: bindings.secret(),
       // Set to "true" only after the Cloudflare paid plan is on; the free plan cannot email customers.
       CUSTOMER_EMAILS: bindings.text("false"),
+      // Customer accounts stay hidden until this is "true", CUSTOMER_EMAILS is "true" and both Turnstile keys exist.
+      // Steps: docs/CLOUDFLARE-LAUNCH.md. Then also add TURNSTILE_SECRET_KEY: bindings.secret() here.
+      CUSTOMER_ACCOUNTS: bindings.text("false"),
+      TURNSTILE_SITE_KEY: bindings.text(""),
       CUSTOMER_EMAIL_ADDRESS: bindings.text("hello@thehomeimprovementdepot.com"),
     },
   },
