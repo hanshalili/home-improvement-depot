@@ -1,4 +1,5 @@
 "use client";
+import { sendForm } from "@/lib/problem-report";
 import { useState } from "react";
 import styles from "./payment.module.css";
 
@@ -7,7 +8,7 @@ export function PaymentAction({token}:{token:string}){
   async function checkout(){
     setBusy(true);setError("");
     try{
-      const response=await fetch("/api/payments/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})});
+      const response=await sendForm("/api/payments/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})});
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||"Checkout is unavailable. Contact the showroom.");
       const destination=new URL(result.url);

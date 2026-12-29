@@ -2,7 +2,7 @@
 
 A website for a home improvement showroom in El Centro, California. Customers browse products, fill a cart, and ask for a quote. The store manages those requests from a private dashboard.
 
-**[Visit the live site](https://thehomeimprovementdepot.com)**
+**[Visit the live site](https://thehomeimprovementdepot.com)** · [![Tests](https://github.com/hanshalili/home-improvement-depot/actions/workflows/tests.yml/badge.svg)](https://github.com/hanshalili/home-improvement-depot/actions/workflows/tests.yml)
 
 ![Home Improvement Depot homepage showing a showroom kitchen](docs/previews/home-desktop.png)
 
@@ -34,6 +34,7 @@ A website for a home improvement showroom in El Centro, California. Customers br
 - **Live:** the new design, product pages, a cart sent as a quote request, appointment requests, the store dashboard, editing products right on the shop pages for the store's team, and email alerts.
 - **Test mode only:** card payments for approved quotes, built with Stripe. No real money is charged.
 - **Built, switched off for now:** customer register and sign in. Until the store can email its customers, the Sign in button says accounts are coming soon.
+- **Finished, not live yet:** error tracking. When a page or form breaks for a customer, the store gets an email and a list in the dashboard, without any customer details.
 - **In preview, not live:** prices, stock, and a discount level for each customer. The preview uses sample prices.
 - **Next:** online ordering through Shopify.
 
@@ -53,7 +54,7 @@ Every finished step of the website is saved, so it is easy to go back. Version 3
 
 ## Built with
 
-Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 143 automated backend tests.
+Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 228 automated backend tests, and GitHub runs them on every change.
 
 ## Run it yourself
 

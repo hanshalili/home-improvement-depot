@@ -1,4 +1,5 @@
 'use client';
+import { sendForm } from '@/lib/problem-report';
 import { useT } from './language';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -24,7 +25,7 @@ async function prepare(file: File): Promise<Blob> {
 async function upload(file: File): Promise<SentFile> {
   const body = await prepare(file);
   if (body.size > MAX_FILE_BYTES) throw new Error(`This file is too large. The limit is ${fileSize(MAX_FILE_BYTES)}.`);
-  const response = await fetch('/api/uploads', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name.slice(0, 200)) }, body });
+  const response = await sendForm('/api/uploads', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name.slice(0, 200)) }, body });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || 'This file could not be added.');
   return result;
@@ -66,7 +67,7 @@ export function SendList({ name, email, promise, problem: reporting = false, ref
     if (sending.current.body !== body) sending.current = { body, key: newRequestKey() };
     setPending(true); setError(''); setProblems({});
     try {
-      const response = await fetch('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': sending.current.key }, body });
+      const response = await sendForm('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': sending.current.key }, body });
       const result = await response.json();
       if (response.ok) { setSent(result); return; }
       setError(result.error ? t(result.error) : reporting ? t('We could not send your report. Please try again.') : t('We could not send your list. Please try again.'));

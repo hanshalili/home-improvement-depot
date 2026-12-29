@@ -1,8 +1,11 @@
+import { noteError } from "./problems";
+
 export class ApiError extends Error {
   constructor(public status: number, message: string, public fieldErrors?: Record<string, string[]>) { super(message); this.name = "ApiError"; }
 }
 
 export function errorResponse(error: unknown): Response {
+  noteError(error);
   if (error instanceof ApiError) {
     return Response.json({ error: error.message, ...(error.fieldErrors ? { fieldErrors: error.fieldErrors } : {}) }, {
       status: error.status,

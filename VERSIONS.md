@@ -67,6 +67,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.22.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.22.0) | Live on December 29, 2026, until 3.23.0 replaced it. Owner view: someone signed in to the dashboard browses the normal shop with an Edit button on every product, to change photos, name, price, stock, sizes, colors and description, or hide it. Undo after each save, adding a product with only a name and a category, and See as customer. Customers get none of it | |
 | [3.23.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.23.0) | Live on December 29, 2026, until 3.24.0 replaced it. Customers can register, confirm their email, sign in, choose a new password, change their details and delete the account. A Sign in button beside the cart opens a panel on computers and a page on phones, and the search box is shorter to make room. A free bot check and limits keep out fake sign-ups. Quotes still need no account. Hidden on the public site until customer emails are switched on | |
 | [3.24.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.24.0) | **Live since December 29, 2026.** The Sign in button and the Español switch show on the public site. Until customer emails are switched on, Sign in opens a short "Accounts are coming soon" note with no form to fill in. The Spanish wording has not been read by a Spanish speaker at the store yet | |
+| [3.25.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.25.0) | Error tracking: when a page or form stops working for someone, the store gets one email and a line under Sign-in & people in the dashboard. It notes the page, the kind of error and the time, never who the customer is or what they typed. Customers see one new sentence on the privacy page. GitHub also runs all backend tests on every code change. This adds one empty table and keeps database version 8, so going back to 3.24.0 stays easy | |
 
 ## Pictures
 
@@ -295,6 +296,12 @@ The sign in panel on a computer, and registering on a phone.
 Sign in before accounts open.
 
 <img src="docs/versions/v3.24.0-computer.jpg" width="70%" alt="Version 3.24.0: Sign in says accounts are coming soon">
+
+### 3.25.0
+
+The Website problems list in the dashboard. These problems were made on purpose in a test copy.
+
+<img src="docs/versions/v3.25.0-computer.jpg" width="60%" alt="Version 3.25.0: the Website problems list in the dashboard">
 
 ## Go back
 
