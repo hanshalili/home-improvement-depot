@@ -8,7 +8,7 @@ Ask Claude to "check the site", or run:
 | --- | --- | --- |
 | Every version | `node scripts/check-site.mjs` | About 1 minute |
 | Reviews and big changes | `node scripts/check-site.mjs full` | 2 to 3 minutes |
-| While publishing | `node scripts/check-site.mjs watch 180` | 3 minutes |
+| While publishing | `node scripts/check-site.mjs watch 300` | 5 minutes |
 
 To check a preview, add its address at the end. The checks open public pages and send no forms.
 

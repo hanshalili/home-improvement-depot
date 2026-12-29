@@ -58,23 +58,35 @@ cd "$HOME/Library/Application Support/Home Improvement Depot Backup" && node dai
 
 It must print `"restoreVerified":true`. Use this installed job, not `npm run cloudflare:backup` from a branch.
 
-## 5. Publish
+## 5. Publish, in two steps
 
-From the clean copy. The private settings file stays in Hans's main project folder. Never print it, copy it or commit it.
+Cloudflare's servers change over a few seconds apart. So the live version goes out once more with the new files added, and then the new version. No page breaks in between. Why it works: "Publishing without a page couldn't load moment" in `docs/CLOUDFLARE-LAUNCH.md`.
 
-```sh
-node_modules/.bin/cf deploy --prebuilt --provision=false --secrets-file "<main project folder>/.local/launch/cloudflare-secrets.json"
-```
-
-Start the watcher in the background from the same folder just before deploying, and let it finish:
+Run everything from the clean copy. Repeat these three lines in each new command, because Claude's shell forgets them. The private settings file stays in Hans's main project folder. Never print it, copy it or commit it.
 
 ```sh
-node scripts/check-site.mjs watch 180
+MAIN="<main project folder>"
+export PUBLISHED_FILES_DIR="$MAIN/.local/launch/published-files"
+deploy() { node_modules/.bin/cf deploy --prebuilt --provision=false --secrets-file "$MAIN/.local/launch/cloudflare-secrets.json"; }
 ```
 
-It opens pages while the versions swap, as a new visitor and as someone who already had the site open. This catches "This page couldn't load" and missing script files, which happened for under a minute when 3.20.0 went live.
+1. Check that the remembered version is the live one:
 
-Keep the Cloudflare version id the deploy prints, and note the time. Problems in the watcher that stop within a minute: go on, but tell Hans how long they lasted. Problems that keep coming: the site is broken, see step 6.
+   ```sh
+   files=$(curl -s https://thehomeimprovementdepot.com/ | grep -oE '_next/static/[^"?\\]+\.(js|css)' | sort -u)
+   echo "$files" | while read -r f; do [ -n "$f" ] && [ -f "$PUBLISHED_FILES_DIR-version/v1/workers/default/assets/$f" ] && echo ok || echo "missing $f"; done | sort | uniq -c
+   ```
+
+   It must print only "ok".
+   If it prints "missing", do not use `bridge`, because it would put an older version live. Skip steps 4 and 5, and tell Hans a page may fail for a few seconds.
+2. `node scripts/keep-published-files.mjs restore`
+3. Start the watcher in the background: `node scripts/check-site.mjs watch 300`. It must keep running until a minute after the last deploy. If it ends sooner, start it again.
+4. `node scripts/keep-published-files.mjs bridge`, then `deploy`. Customers still see the live version. Wait one minute.
+5. `node scripts/keep-published-files.mjs next`
+6. `deploy`. Customers now see the new version. Keep the Cloudflare version id it prints. Wait one minute.
+7. `node scripts/keep-published-files.mjs save`. Never skip this: the next publish needs it.
+
+If step 4's deploy fails, stop: the live version is unchanged. The watcher should report nothing broken. If it reports problems that stopped, go on and tell Hans how long they lasted. If they keep coming, the site is broken, see "Check the live site".
 
 ## 6. Check the live site
 
@@ -104,7 +116,7 @@ Needs Hans's yes too, unless they already said to undo it if something breaks. I
 
 ```sh
 node scripts/versions.mjs restore <version>
-git checkout HEAD~1 -- CLAUDE.md .claude docs/CLAUDE-GUIDE.md docs/research && git commit --amend --no-edit
+git checkout HEAD~1 -- CLAUDE.md .claude docs/CLAUDE-GUIDE.md docs/WEBSITE-CHECKS.md docs/research scripts/check-site.mjs scripts/keep-published-files.mjs && git commit --amend --no-edit
 ```
 
-The second line keeps Claude's setup, which older versions do not have. Then do steps 3 to 9. If the database version went up since that version, stop and explain first.
+The second line keeps Claude's setup and the publishing tools, which older versions do not have. Then do steps 3 to 9, including both deploys. If the database version went up since that version, stop and explain first.

@@ -1,7 +1,7 @@
 // Checks the website the way the industry does. What each check means: docs/WEBSITE-CHECKS.md.
 //   node scripts/check-site.mjs                 quick check of the live site, about a minute
 //   node scripts/check-site.mjs full            everything, for reviews and big changes
-//   node scripts/check-site.mjs watch 180       reload pages for 180 seconds while a version is being published
+//   node scripts/check-site.mjs watch 300       reload pages for 300 seconds while a version is being published
 // Add an address to check a preview instead: node scripts/check-site.mjs quick http://127.0.0.1:3200
 // It only opens public pages. It never sends a form, signs in, or puts load on the site.
 import { execFile } from "node:child_process";
