@@ -16,6 +16,7 @@ import type { PhotoSizes } from './product-gallery';
 import { QuoteButton } from './quote-button';
 import { SiteImage } from './site-image';
 import { SizeEntry, SizePicker } from './size-picker';
+import { useEarlyChoices } from './use-early-choices';
 
 export interface Finish { slug: string; name: string; image: string }
 interface Props { product: Pick<Product, 'id' | 'slug' | 'name' | 'description' | 'images'>; facts: Product['specifications']; items: ShopItem[] | null; finishes: Finish[]; finishLabel: string; photoSizes: PhotoSizes; startSize?: string; startMeasures?: Measures }
@@ -24,6 +25,7 @@ interface Props { product: Pick<Product, 'id' | 'slug' | 'name' | 'description' 
 export function ProductView({ product, facts, items, finishes, finishLabel, photoSizes, startSize, startMeasures = {} }: Props) {
   const [chosenId, setChosenId] = useState(startSize);
   const choices = useRef<HTMLDivElement>(null);
+  useEarlyChoices(choices);
   const several = Boolean(items && items.length > 1);
   const [measures, setMeasures] = useState<Measures | null>(startMeasures);
   const only = several ? undefined : items?.[0];

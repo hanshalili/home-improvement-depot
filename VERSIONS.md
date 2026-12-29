@@ -21,6 +21,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-15-green](https://github.com/hanshalili/home-improvement-depot/tree/version-15-green) | Green instead of orange everywhere, and the opening screen with the location, the italic headline and the scroll line |
 | [version-16-clean-photos](https://github.com/hanshalili/home-improvement-depot/tree/version-16-clean-photos) | No green shadow or tint on the photos, and green menu words over them |
 | [version-17-warm-tint](https://github.com/hanshalili/home-improvement-depot/tree/version-17-warm-tint) | **Live since December 28, 2026.** The home page photo has a soft neutral tint with a white menu over it, clearer words on every page, and better flooring descriptions |
+| [version-18-early-taps](https://github.com/hanshalili/home-improvement-depot/tree/version-18-early-taps) | A size tapped or typed while a product page is still loading now counts. Nothing looks different |
 
 ## Pictures
 
