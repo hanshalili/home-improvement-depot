@@ -8,6 +8,7 @@ Claude Code reads a few text files in this project before it works. Anyone can o
 | [AGENTS.md](../AGENTS.md) | Notes about the website's framework, written by the framework itself. CLAUDE.md includes it. | Leave it alone. |
 | [/publish](../.claude/skills/publish/SKILL.md) | A skill: the saved steps for putting a version live, with a backup before and after. | Type `/publish v3.8.0`. That is your yes for that version. |
 | [market-researcher](../.claude/agents/market-researcher.md) | An agent: a helper that reads other projects and reports back. It cannot change files. | "Use the market-researcher agent to compare how three cabinet stores show samples." |
+| [Website checks](WEBSITE-CHECKS.md) | One command that runs Lighthouse and the other standard checks, with pass marks. | "Check the site", or "do a full check" before a big change. |
 
 ## Rule, skill or agent?
 

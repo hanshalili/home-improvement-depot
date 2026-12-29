@@ -78,7 +78,7 @@ To check the code, run `npm run typecheck`, `npm run lint`, and `npm test`.
 - [How the site is hosted, deployed, and backed up](docs/CLOUDFLARE-LAUNCH.md)
 - [How the backend works](docs/BACKEND.md)
 - [How Claude is set up to work on this project](docs/CLAUDE-GUIDE.md)
-- [What was tested](docs/VALIDATION.md)
+- [What was tested](docs/VALIDATION.md), and [how the site scores on industry-standard checks](docs/WEBSITE-CHECKS.md)
 - [Settings you can change](.env.example)
 
 Store branding, photos, and product facts belong to the store and are not licensed for reuse.

@@ -26,6 +26,7 @@ Each finished step gets a tag `vX.Y.Z`: first number for a big change, second fo
 
 - `npm run typecheck`, `npm run lint` and `npm test` for every code change.
 - `npm run test:e2e -- --trace off` when pages change. It tests the preview shop. To test what customers see, put `SHOP_PREVIEW=false SHOP_MODE=quotes` in front.
+- `node scripts/check-site.mjs` for every version, before Hans sees it and after publishing: Lighthouse, broken links and security, in about a minute. Add the preview's address to check a preview. Use `full` for reviews and big changes. Pass marks and the human review list are in `docs/WEBSITE-CHECKS.md`.
 - For local cart checks open `http://127.0.0.1:<port>`, not `localhost`, or the cart answers 403.
 - Show Hans a finished build, not `next dev`: Safari keeps old styling from the dev server.
 - Look at the changed page at phone and computer size. Hans mostly uses a phone.

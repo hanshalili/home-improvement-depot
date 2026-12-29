@@ -66,12 +66,20 @@ From the clean copy. The private settings file stays in Hans's main project fold
 node_modules/.bin/cf deploy --prebuilt --provision=false --secrets-file "<main project folder>/.local/launch/cloudflare-secrets.json"
 ```
 
-Keep the Cloudflare version id it prints. Wait 35 seconds.
+Start the watcher in the background from the same folder just before deploying, and let it finish:
+
+```sh
+node scripts/check-site.mjs watch 180
+```
+
+It opens pages while the versions swap, as a new visitor and as someone who already had the site open. This catches "This page couldn't load" and missing script files, which happened for under a minute when 3.20.0 went live.
+
+Keep the Cloudflare version id the deploy prints, and note the time. Problems in the watcher that stop within a minute: go on, but tell Hans how long they lasted. Problems that keep coming: the site is broken, see step 6.
 
 ## 6. Check the live site
 
 - `https://thehomeimprovementdepot.com/api/health` answers `{"status":"ok"}`.
-- Every address in `/sitemap.xml` answers 200, and no page shows sample prices or sample stock.
+- `node scripts/check-site.mjs` for a fix, or `node scripts/check-site.mjs full` when the first or second version number went up. Compare with the last scores in `docs/WEBSITE-CHECKS.md`. A new failure, or a speed score 10 points lower, needs a fix or Hans's OK.
 - At phone and computer size: open the home page, a collection and a product, add it to the cart and open the cart. No errors, nothing cut off.
 - What is new in this version is really there.
 - Only if the quote, cart or email code changed: send one quote named "TEST - please archive", and ask Hans to confirm the alert email came and to archive it.
@@ -84,7 +92,7 @@ Repeat step 4. This proves the new version's data can be restored.
 
 ## 8. Update GitHub
 
-On `main`, change the live version in `README.md`, `VERSIONS.md` (move "Live since") and `docs/CLOUDFLARE-LAUNCH.md`. Update the README's "Where it stands" if a feature went live. Commit, push `main`, then merge `main` into `claude/shop-preview` and push that too.
+On `main`, change the live version in `README.md`, `VERSIONS.md` (move "Live since") and `docs/CLOUDFLARE-LAUNCH.md`. Update the README's "Where it stands" if a feature went live. Commit, push `main`, then merge `main` into `claude/shop-preview` and push that too. After a full check, also update the scores in `docs/WEBSITE-CHECKS.md`.
 
 ## 9. Tell Hans
 
