@@ -20,7 +20,7 @@ Build and test with your own email, then give the owner control of every account
 
 > **Two warnings**
 >
-> - **Dashboard sign-in:** check the new email carefully. There is no password reset by email, so the owner should save the password in a password manager.
+> - **Dashboard sign-in:** check the new email carefully, and confirm it in Cloudflare first. The "Forgot password" link is sent there. If the second step is on, turn it off so the owner can set it up on their own phone.
 > - **Data key:** never change `DATA_ENCRYPTION_KEY`. Saved customer requests cannot be read without the original.
 
 ### Handover day
@@ -75,7 +75,7 @@ Use a different password for each one and turn on two-step sign-in where it is o
 | Problem | First step |
 | --- | --- |
 | No alert email | Check `/admin`. Requests are saved there even if the email fails. |
-| Cannot sign in | Check your password manager, then contact your maintainer. There is no password reset by email. |
+| Cannot sign in | Use "Forgot password?" on the sign-in page. No phone? Use a backup code. If neither works, contact your maintainer (see "Signing in to the dashboard"). |
 | Site is down | Check that the domain is renewed, then contact your maintainer |
 | Worried about losing data | Ask your maintainer when the last backup was made. They are not scheduled automatically. |
 
