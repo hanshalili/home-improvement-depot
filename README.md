@@ -39,7 +39,7 @@ A website for a home improvement showroom in El Centro, California. Customers br
 
 ## Versions
 
-Every finished step of the website is saved, so it is easy to go back. Version 3.28.0 is live.
+Every finished step of the website is saved, so it is easy to go back. Version 3.28.1 is live.
 
 - **[See all versions and what changed in each](VERSIONS.md)**
 - [Download any version as a ZIP](https://github.com/hanshalili/home-improvement-depot/tags)
