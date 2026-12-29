@@ -71,7 +71,8 @@ export async function processNotificationOutbox(options: OutboxOptions = {}): Pr
       const inquiry = db.prepare("SELECT reference,type,encrypted_payload FROM inquiries WHERE id=?").get(row.inquiry_id) as {reference:string;type:string;encrypted_payload:string} | undefined;
       if (!inquiry) throw new Error("missing-inquiry");
       const {email,order} = decryptPrivateData<{email:string;order?:QuoteOrder}>(inquiry.encrypted_payload);
-      const notice = {id:row.id,reference:inquiry.reference,type:inquiry.type,order:order && orderText(order)};
+      const products = db.prepare("SELECT product_name AS name FROM inquiry_items WHERE inquiry_id=? ORDER BY rowid").all(row.inquiry_id).map(({name}) => String(name));
+      const notice = {products,id:row.id,reference:inquiry.reference,type:inquiry.type,order:order && orderText(order)};
       if (queue === "customer_outbox") await sendCustomerConfirmation({...notice,to:email},send);
       else await sendStaffAlert(notice,send);
       // The provider key survives retries. Only this unexpired claim may publish a result.

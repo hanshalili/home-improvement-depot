@@ -30,7 +30,7 @@ async function main() {
   const destination = join(folder, `hidepot-${timestamp.replace(/[:.]/g, "-")}.hidbackup`);
   try {
     const snapshot = join(temporary, "snapshot.sqlite");
-    const { stdout } = await execute(resolve("node_modules/.bin/cf"), [
+    const { stdout } = await execute(resolve(process.env.CF_BIN || "node_modules/.bin/cf"), [
       "durable-objects", "export", "--worker", "home-improvement-depot", "--class", "Store", "--name", "primary", "--output", snapshot,
     ], { timeout: 180_000, maxBuffer: 1024 * 1024, env: { ...process.env, NODE_NO_WARNINGS: "1" } });
     const exported = JSON.parse(stdout) as { incomplete: boolean; bookmark: string };

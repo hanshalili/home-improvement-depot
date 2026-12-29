@@ -8,6 +8,7 @@ import { getDatabase, transaction } from "./db";
 import { ApiError } from "./errors";
 import { decryptPrivateData, encryptPrivateData } from "./privacy";
 import { getNotificationForInquiry, getNotificationQueueStats, MAX_NOTIFICATION_ATTEMPTS } from "./notification-state";
+import { customerEmailAvailable } from "./notification-transport";
 import type { NotificationDetails, NotificationQueueStats } from "./notification-state";
 
 const inputSchema = z.object({
@@ -58,6 +59,7 @@ export function saveInquiry(input: unknown, idempotencyKey: string): {id:string;
       payload:{name:data.name,email:data.email,phone:data.phone,message:data.message,preferredDate:data.preferredDate,quantities:data.quantities && Object.fromEntries(data.productIds.map((productId) => [productId,data.quantities![productId] ?? 1])),project:data.project},
       items:data.productIds.map((id) => ({id,name:products.get(id)!.name})),
       message:data.type === "appointment" ? "Your design appointment request is saved. Our team will contact you to confirm a time." : "Your request is saved. Our team will contact you to discuss the next steps.",
+      confirmCustomer:customerEmailAvailable(),
     };
   });
 }
