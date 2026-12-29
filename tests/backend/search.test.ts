@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { findProducts, markTyped, meantQuery, suggest, toSearchIndex } from "../../lib/search";
+import { findNamed, findPages, findProducts, markTyped, meantQuery, sitePages, suggest, toSearchIndex } from "../../lib/search";
 import type { Catalog } from "../../lib/types";
 
 const catalog = JSON.parse(readFileSync("data/catalog.json", "utf8")) as Catalog;
@@ -77,4 +77,19 @@ test("a product the store adds later is guessed like any other", () => {
   const guessing = toSearchIndex([...catalog.products, added]);
   assert.ok(suggest(guessing, "calacata", 8).some(({ href }) => href === "/products/countertops-calacatta-oro"));
   assert.equal(suggest(guessing, "expresso", 8)[0].label, "espresso countertops");
+});
+
+test("questions find the page that answers them, and a size is found by what it is called", () => {
+  const codes = [{ code: "VSD4821D", option: 'Vanity sink drawer cabinet 48"', image: "/v.jpg" }];
+  const asking = { ...toSearchIndex(catalog.products), codes, pages: sitePages(true, false) };
+  const first = (typed: string) => suggest(asking, typed, 8)[0];
+  for (const typed of ["hours", "hurs", "open", "directions", "delivery", "delivry", "returns"]) assert.equal(first(typed)?.href, "/contact", typed);
+  assert.equal(suggest({ ...asking, pages: sitePages(true, true) }, "delivery", 8)[0].href, "/delivery-returns");
+  assert.equal(first("damaged").href, "/report-problem");
+  assert.equal(first("vanity").label, 'VSD4821D Vanity sink drawer cabinet 48"');
+  assert.deepEqual(findNamed(codes, "vanity sink").map(({ code }) => code), ["VSD4821D"]);
+  assert.deepEqual(findPages(sitePages(false, false), "order code"), []);
+  // A product search still leads with products and searches, with at most two pages after them.
+  assert.equal(first("cabinets").label, "cabinets");
+  assert.equal(first("quartz"), undefined);
 });

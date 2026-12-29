@@ -12,6 +12,7 @@ import { AddToCart } from './add-to-cart';
 import { CabinetDrawing } from './cabinet-drawing';
 import styles from './catalog.module.css';
 import { ArrowIcon } from './icons';
+import { EditButton } from './owner-view';
 import { textLink } from '@/lib/store-settings';
 import { PriceTag, StockSummary } from './price-tag';
 import { ProductGallery } from './product-gallery';
@@ -49,6 +50,7 @@ export function ProductView({ product, facts, items, stockChecked, text, finishe
     <div className={styles.gallery}><ProductGallery key={only ? product.id : chosen?.id} images={product.images} sizes={photoSizes} name={title} drawing={cabinet ? <CabinetDrawing name={name} size={cabinet} labels/> : undefined}/></div>
     <div className={styles.info}>
       <h1>{title}</h1>
+      <EditButton id={product.id} name={product.name} size={several ? chosen?.option : undefined}/>
       {item?.code && <p className={styles.code}>{t('Code')} {item.code}</p>}
       {product.description && <p className={styles.lead}>{describe(t, product.description)}</p>}
       {finishes.length > 1 && <section className={styles.choice} aria-label={t(finishLabel)}><h2>{t(finishLabel)}</h2><p className={styles.code}>{product.name}</p><div className={styles.finishes}>{finishes.map((finish) => <Link key={finish.slug} href={`/products/${finish.slug}`} scroll={false} aria-label={finish.name} title={finish.name} aria-current={finish.slug === product.slug ? 'page' : undefined}><SiteImage src={finish.image} alt="" fill sizes="64px"/></Link>)}</div></section>}

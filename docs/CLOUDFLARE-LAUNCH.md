@@ -46,7 +46,7 @@ Current validation: 140/140 public pages and 110/110 backend tests passed; typec
 
 Staff-alert update: 116 backend tests passed before the final legacy sender-format compatibility regression. See VALIDATION.md for the final count and live receipt evidence. Hosting remains on the Free plan; no paid subscription was added.
 
-## Live since 2026-12-28: the shop with quote requests (version 13, updated to version 27 the same day, then version 3.7.0, then 3.19.1, now version 3.20.0)
+## Live since 2026-12-28: the shop with quote requests (version 13, updated to version 27 the same day, then version 3.7.0, then 3.19.1, then 3.20.0, then 3.21.0, now version 3.22.0)
 
 Customers fill a cart and send it as a quote request. There is no online payment. `SHOP_MODE` in `cloudflare.config.ts` is set to `quotes`, which keeps sample prices, sample stock and customer accounts off. Unconfirmed vendor sizes were never added to the code or the live database.
 
@@ -57,3 +57,21 @@ Do not use Cloudflare's own rollback button to reach a version before 13, and do
 Customers see their confirmation and reference number on the page. They do not get an email, because the free Cloudflare email plan only reaches the store's own verified address.
 
 **To switch on customer confirmation emails:** turn on the Cloudflare Workers paid plan, check that `CUSTOMER_EMAIL_ADDRESS` is the address customers should reply to, set `CUSTOMER_EMAILS` to `"true"` in `cloudflare.config.ts`, then publish and send one test request to an address outside the store.
+
+## Publishing without a "page couldn't load" moment
+
+A page that was opened just before a publish still asks for the script files of the version it came from. Each publish therefore carries the files of earlier versions along for 30 days:
+
+Servers also get a publish a few seconds apart, so a new page can ask a server that still runs the old version for a new file. The publish therefore happens twice: first the live version again with the new files added, then the new version.
+
+Use the same `PUBLISHED_FILES_DIR=<a folder outside the repository>` for every step.
+
+1. `npm run cloudflare:build`
+2. `node scripts/keep-published-files.mjs restore`
+3. `node scripts/keep-published-files.mjs bridge`, then publish as usual and wait one minute. Customers still see the live version.
+4. `node scripts/keep-published-files.mjs next`, then publish as usual. Customers now see the new version.
+5. `node scripts/keep-published-files.mjs save`
+
+If step 3 says the live version was not remembered, skip it and step 4's `next`, publish once, and run `save`. To go back to an earlier version, build it and follow the same steps.
+
+A page that still misses a file loads itself again once and gets the new version.

@@ -103,13 +103,13 @@ function SaveCart() {
   </div>;
 }
 
-export function CartView({ accounts, promise }: { accounts: boolean; promise: string }) {
+export function CartView({ accounts, promise, reviewUrl = null }: { accounts: boolean; promise: string; reviewUrl?: string | null }) {
   const t = useT();
   const cart = useCartLines();
   const [sent, setSent] = useState<Sent | null>(null);
   const done = useRef<HTMLDivElement>(null);
   useEffect(() => { if (sent) { done.current?.focus({ preventScroll: true }); done.current?.scrollIntoView({ block: 'start' }); } }, [sent]);
-  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>{t('Your quote request is in.')}</h2><p>{t(sent.message)}{promise && ` ${promise}`}</p><div className="request-reference"><span>{t('YOUR REFERENCE')}</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">{t('Keep shopping')} <ArrowIcon/></Link><Link href="/orders" className="text-link">{t('See your saved orders')}</Link><a href="tel:+17606884868" className="text-link">{t('Call the showroom')}</a></div></div>;
+  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>{t('Your quote request is in.')}</h2><p>{t(sent.message)}{promise && ` ${promise}`}</p><div className="request-reference"><span>{t('YOUR REFERENCE')}</span><strong>{sent.reference}</strong></div>{reviewUrl && <p><a className="text-link" href={reviewUrl} target="_blank" rel="noopener noreferrer">{t('Leave us a Google review')} ↗</a></p>}<div className="button-row"><Link href="/products" className="button button-primary">{t('Keep shopping')} <ArrowIcon/></Link><Link href="/orders" className="text-link">{t('See your saved orders')}</Link><a href="tel:+17606884868" className="text-link">{t('Call the showroom')}</a></div></div>;
   if (cart.empty) return <><CartMessages cart={cart}/><div className="empty-state"><h2>{t('Your cart is empty.')}</h2><Link href="/products" className="button button-primary">{t('Shop all products')} <ArrowIcon/></Link><div className="button-row"><Link href="/order" className="text-link">{t('Order by code')}</Link><Link href="/send-list" className="text-link">{t('Send us your list')}</Link><Link href="/orders" className="text-link">{t('Saved orders')}</Link></div></div></>;
   return <><CartMessages cart={cart}/><div className={styles.cart}>
     <h2 className="sr-only">{t('Products in your cart')}</h2>
