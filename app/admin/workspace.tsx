@@ -12,6 +12,7 @@ import OwnerPayments from "./owner-payments";
 import OwnerCustomers from "./owner-customers";
 import type { CustomerData } from "./owner-customers";
 import OwnerOrder from "./owner-order";
+import OwnerProduct from "./owner-product";
 import OwnerPriceList from "./owner-price-list";
 import type { PriceListSummary } from "@/lib/server/price-list";
 
@@ -65,6 +66,7 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured,
   const [busy, setBusy] = useState("");
   const [tab, setTab] = useState<"inquiries" | "products" | "customers" | "price-list">("inquiries");
   const [search, setSearch] = useState("");
+  const [editing, setEditing] = useState("");
   const [productSearch, setProductSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [delivery, setDelivery] = useState<"all" | "needs-attention">("all");
@@ -231,9 +233,10 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured,
           </>}
         </section>
       </div>
-    </> : tab === "customers" && shop?.accounts ? <OwnerCustomers customers={shop.accounts.customers} levels={shop.accounts.levels} busy={Boolean(busy)} send={(path, method, body) => action(`/api/admin/${path}`, method, body)} /> : tab === "price-list" && shop ? <OwnerPriceList summary={shop.priceList} busy={Boolean(busy)} save={(csv) => action("/api/admin/price-list", "PUT", { csv })} /> : <section className={styles.panel} aria-label="Catalog visibility">
+    </> : tab === "customers" && shop?.accounts ? <OwnerCustomers customers={shop.accounts.customers} levels={shop.accounts.levels} busy={Boolean(busy)} send={(path, method, body) => action(`/api/admin/${path}`, method, body)} /> : tab === "price-list" && shop ? <OwnerPriceList key={shop.priceList.listId} summary={shop.priceList} busy={Boolean(busy)} send={(method, body) => action("/api/admin/price-list", method, body)} /> : <section className={styles.panel} aria-label="Catalog visibility">
+      {shop && editing ? <OwnerProduct key={editing} id={editing} busy={Boolean(busy)} close={() => setEditing("")} save={(body) => action(`/api/admin/products/${encodeURIComponent(editing)}`, "PUT", body)} /> : <>
       <div className={styles.productIntro}><h2>Keep the showroom current.</h2><p className={styles.muted}>Hide a product to remove it from public browsing and new quote requests. Existing inquiry details stay intact. Showing a product does not assert stock availability.</p></div>
-      {!matchingProducts.length ? <p className={styles.empty}>No products match your search.</p> : <div className={styles.productTable}><table><thead><tr><th scope="col">Product</th><th scope="col">Collection</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody>{matchingProducts.map((product) => <tr key={product.id}><th scope="row">{product.name}</th><td>{product.category}</td><td><span className={styles.badge} data-status={product.published ? "new" : "archived"}>{product.published ? "Published" : "Hidden"}</span></td><td><button className={styles.visibility} aria-label={`${product.published ? "Hide" : "Publish"} ${product.name}`} disabled={Boolean(busy)} onClick={() => void action(`/api/admin/products/${encodeURIComponent(product.id)}`, "PATCH", { published: !product.published })}>{busy.endsWith(product.id) ? "Saving…" : product.published ? "Hide product" : "Publish product"}</button></td></tr>)}</tbody></table></div>}
+      {!matchingProducts.length ? <p className={styles.empty}>No products match your search.</p> : <div className={styles.productTable}><table><thead><tr><th scope="col">Product</th><th scope="col">Collection</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody>{matchingProducts.map((product) => <tr key={product.id}><th scope="row">{product.name}</th><td>{product.category}</td><td><span className={styles.badge} data-status={product.published ? "new" : "archived"}>{product.published ? "Published" : "Hidden"}</span></td><td>{shop && <button className={styles.visibility} aria-label={`Edit ${product.name}`} onClick={() => { setError(""); setNotice(""); setEditing(product.id); }}>Edit</button>} <button className={styles.visibility} aria-label={`${product.published ? "Hide" : "Publish"} ${product.name}`} disabled={Boolean(busy)} onClick={() => void action(`/api/admin/products/${encodeURIComponent(product.id)}`, "PATCH", { published: !product.published })}>{busy.endsWith(product.id) ? "Saving…" : product.published ? "Hide product" : "Publish product"}</button></td></tr>)}</tbody></table></div>}</>}
     </section>}
     <OwnerLogin email={owner.email} />
     <footer className={styles.footer}>Owner workspace · Appointments require confirmation · All saved requests remain searchable</footer>

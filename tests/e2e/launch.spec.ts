@@ -60,3 +60,41 @@ test("no page shows a sample, a price or an account, and every page passes the a
     expect(violations.map(({ id, nodes }) => ({ path, id, target: nodes[0].target }))).toEqual([]);
   }
 });
+
+test("the store renames a product in the dashboard, customers see it, and the original comes back", async ({ page, browser, isMobile }) => {
+  test.skip(isMobile, "One shared product list, so only one device changes it");
+  const owner = await (await browser.newContext()).newPage();
+  const source = readFileSync(process.env.E2E_CREDENTIALS_PATH!, "utf8");
+  await owner.goto("/admin");
+  await owner.getByLabel("Email address").fill(/^Email: (.+)$/m.exec(source)![1]);
+  await owner.getByLabel("Password", { exact: true }).fill(/^Password: (.+)$/m.exec(source)![1]);
+  await owner.getByRole("button", { name: /Sign in/ }).click();
+  const open = async (name: string) => {
+    await owner.getByRole("tab", { name: /^Products/ }).click();
+    await owner.getByLabel("Search products").fill(name);
+    await owner.getByRole("button", { name: `Edit ${name}`, exact: true }).first().click();
+    return owner.getByRole("form", { name: `Edit ${name}` });
+  };
+  const save = async () => {
+    await owner.getByRole("button", { name: "Save product" }).click();
+    await expect(owner.getByRole("status")).toContainText("is saved");
+  };
+  let form = await open("Gray Shaker");
+  await form.getByLabel("Name", { exact: true }).fill("Storm Gray Shaker");
+  await form.getByLabel("Description").fill("Gray doors with a simple frame.");
+  await form.getByLabel("Add a photo").setInputFiles("app/icon.png");
+  if (process.env.SHOTS) await owner.screenshot({ path: `${process.env.SHOTS}/editor.png`, fullPage: true });
+  await save();
+  await page.goto("/products/cabinets-gray-shaker");
+  await expect(page.getByRole("heading", { level: 1, name: "Storm Gray Shaker" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("Gray doors with a simple frame.");
+  await expect(page.getByRole("main")).not.toContainText(/\$\d|Sample price/);
+  await page.goto("/search?q=storm");
+  await expect(page.getByRole("link", { name: /Storm Gray Shaker/ })).toBeVisible();
+  form = await open("Storm Gray Shaker");
+  await form.getByRole("button", { name: "Use the original name, text and photos" }).click();
+  await save();
+  await page.goto("/products/cabinets-gray-shaker");
+  await expect(page.getByRole("heading", { level: 1, name: "Gray Shaker" })).toBeVisible();
+  await owner.context().close();
+});

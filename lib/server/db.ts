@@ -86,7 +86,7 @@ export function initializeDatabase(db: Database): void {
   atomic(db, () => {
     db.exec("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)");
     const applied = db.prepare("SELECT version FROM schema_migrations ORDER BY version").all() as {version:number}[];
-    if (applied.some((row, index) => row.version !== index + 1) || (applied.at(-1)?.version || 0) > 6) {
+    if (applied.some((row, index) => row.version !== index + 1) || (applied.at(-1)?.version || 0) > 7) {
       throw new Error("The database schema version is not supported by this application.");
     }
     const version = applied.at(-1)?.version || 0;
@@ -227,6 +227,12 @@ export function initializeDatabase(db: Database): void {
       CREATE INDEX customer_outbox_pending_idx ON customer_outbox(state,next_attempt_at);
       CREATE INDEX customer_outbox_inquiry_idx ON customer_outbox(inquiry_id);
       INSERT INTO schema_migrations(version,applied_at) VALUES (6,unixepoch()*1000);`);
+    if (version < 7) db.exec(`
+      CREATE TABLE product_edits (product_id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL, images TEXT NOT NULL, updated_at INTEGER NOT NULL);
+      CREATE TABLE product_photos (id TEXT PRIMARY KEY, type TEXT NOT NULL, bytes BLOB NOT NULL, created_at INTEGER NOT NULL);
+      CREATE TABLE shop_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+      ALTER TABLE price_lists ADD COLUMN note TEXT NOT NULL DEFAULT '';
+      INSERT INTO schema_migrations(version,applied_at) VALUES (7,unixepoch()*1000);`);
   });
   initialized.add(db);
 }

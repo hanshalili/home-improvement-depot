@@ -18,6 +18,8 @@ export interface ShopItem {
   id: string; code: string | null; name: string; option: string; productId: string; productName: string; category: string; categoryName: string;
   href: string; image: string; size: ItemSize | null; colors?: string[]; details: string[];
   stock: Stock | null; wait: string; sample: boolean;
+  /** True for a size the store has not agreed to sell. Only the preview ever shows one. */
+  hidden: boolean;
   /** Null means the store has not set a price, so the customer asks for one. */
   price: Price | null;
 }

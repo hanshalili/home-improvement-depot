@@ -248,21 +248,76 @@ test("the owner's spreadsheet upload changes the shop, and a mistake is explaine
   const original = readFileSync(await (await waiting).path(), "utf8");
   const upload = async (csv: string) => {
     await owner.getByLabel("New price list (CSV)").setInputFiles({ name: "price-list.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
-    await owner.getByRole("button", { name: "Upload price list" }).click();
+    await owner.getByRole("button", { name: "See what will change" }).click();
   };
+  const confirm = () => owner.getByRole("button", { name: "Make these changes" }).click();
   const row = "hardware-srz24-cabinet-handle,SRZ24,,,,,,,,,";
   expect(original).toContain(row);
   await upload(original.replace(row, `${row}cheap`));
   await expect(owner.getByRole("alert").filter({ hasText: "Nothing was changed. Row" })).toBeVisible();
   await upload(original.replace(`${row},,,`, `${row}12.50,in stock,,`));
+  const changes = owner.getByRole("region", { name: "What will change" });
+  await expect(changes).toContainText("SRZ24 Cabinet Handle: price: empty to $12.50, stock: empty to In stock");
+  await confirm();
   await expect(owner.getByRole("status")).toContainText("Price list saved");
   await page.goto("/products/hardware-srz24-cabinet-handle");
   await expect(page.getByRole("main")).toContainText("$12.50");
   await expect(page.getByRole("main")).toContainText("In stock");
-  await upload(original);
+  await owner.getByRole("button", { name: /^Go back to:/ }).first().click();
   await expect(owner.getByText(/^\d+ have no price|have no price/)).toContainText("127 have no price");
   await page.reload();
   await expect(page.getByRole("main")).toContainText("Request price");
+  await owner.context().close();
+});
+
+test("the owner edits one product, with a photo, and sizes can stay hidden", async ({ page, browser, isMobile }) => {
+  test.skip(isMobile, "One shared price list, so only one device changes it");
+  const owner = await signInOwner(browser);
+  const open = async () => {
+    await owner.getByRole("tab", { name: /^Products/ }).click();
+    await owner.getByRole("button", { name: "Edit White Shaker", exact: true }).click();
+    return owner.getByRole("form", { name: "Edit White Shaker" });
+  };
+  const save = async () => {
+    await owner.getByRole("button", { name: "Save product" }).click();
+    await expect(owner.getByRole("status")).toContainText("is saved");
+  };
+  let form = await open();
+  await form.getByLabel("Description").fill("White doors with a simple frame.");
+  await form.getByLabel("Add a photo").setInputFiles("app/icon.png");
+  await form.getByRole("button", { name: "Make main" }).click();
+  await form.getByLabel('Price of Base Cabinet 12"', { exact: true }).fill("195");
+  await form.getByLabel('Sold: Base Cabinet 36"', { exact: true }).uncheck();
+  const results = await new AxeBuilder({ page: owner }).include("form").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.target) }))).toEqual([]);
+  await save();
+  const main = page.getByRole("main");
+  await page.goto("/products/cabinets-white-shaker?size=hid-ws-b12");
+  await expect(main).toContainText("White doors with a simple frame.");
+  await expect(main).toContainText("$195.00");
+  await expect(page.getByRole("group", { name: "Width" }).getByRole("radio", { name: '36"' })).toHaveCount(0);
+  await page.getByRole("button", { name: "View image 2 of White Shaker" }).click();
+  const photo = page.locator('.product-main-image img[src^="/photos/"]');
+  await expect(photo).toBeVisible();
+  expect(await photo.evaluate((image: HTMLImageElement) => image.complete || new Promise((done) => image.addEventListener("load", () => done(true))))).toBe(true);
+  expect(await photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(10);
+
+  await owner.getByRole("tab", { name: "Price list" }).click();
+  await owner.getByRole("button", { name: "Show them in this preview", exact: true }).click();
+  await expect(owner.getByRole("status")).toContainText("hidden sizes too");
+  await page.reload();
+  await expect(page.getByRole("group", { name: "Width" }).getByRole("radio", { name: '36"' })).toHaveCount(1);
+  await expect(main).toContainText("customers cannot see these sizes");
+  await owner.getByRole("button", { name: "Stop showing them in this preview" }).click();
+  await expect(owner.getByRole("status")).toContainText("only what customers will see");
+  await owner.getByRole("button", { name: /^Go back to:/ }).first().click();
+  await expect(owner.getByRole("status")).toContainText("saved copy is back");
+  form = await open();
+  await form.getByRole("button", { name: "Use the original name, text and photos" }).click();
+  await save();
+  await page.reload();
+  await expect(main).toContainText("$189.00");
+  await expect(main).not.toContainText("White doors with a simple frame.");
   await owner.context().close();
 });
 

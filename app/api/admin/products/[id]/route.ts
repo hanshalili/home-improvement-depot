@@ -1,23 +1,39 @@
-import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { requireOwner } from "@/lib/server/auth";
 import { readSourceCatalog } from "@/lib/server/catalog";
 import { transaction } from "@/lib/server/db";
 import { ApiError, errorResponse } from "@/lib/server/errors";
+import { MAX_PRICE_LIST_BYTES } from "@/lib/server/price-list";
+import { getEditableProduct, saveProduct, setPublished } from "@/lib/server/products";
 import { assertSameOrigin, readJson } from "@/lib/server/security";
+import { requireShop } from "@/lib/server/shop";
 
-export async function PATCH(request: Request, context: {params:Promise<{id:string}>}) {
+type Context = {params:Promise<{id:string}>};
+const PRIVATE = {headers:{"Cache-Control":"no-store"}};
+
+export async function GET(request: Request, context: Context) {
+  try {
+    requireShop(); requireOwner(request);
+    return Response.json({product:getEditableProduct((await context.params).id)},PRIVATE);
+  } catch (error) { return errorResponse(error); }
+}
+
+export async function PUT(request: Request, context: Context) {
+  try {
+    requireShop(); assertSameOrigin(request); const owner = requireOwner(request);
+    const product = saveProduct((await context.params).id,await readJson(request,MAX_PRICE_LIST_BYTES),owner.id);
+    return Response.json({message:`${product.name} is saved. The shop now shows it.`},PRIVATE);
+  } catch (error) { return errorResponse(error); }
+}
+
+export async function PATCH(request: Request, context: Context) {
   try {
     assertSameOrigin(request); const owner = requireOwner(request);
     const parsed = z.object({published:z.boolean()}).strict().safeParse(await readJson(request,1024));
     if (!parsed.success) throw new ApiError(422,"Choose a valid product visibility.");
     const {id} = await context.params;
     if (!readSourceCatalog().products.some((product) => product.id === id)) throw new ApiError(404,"That product was not found.");
-    transaction((db) => {
-      const now=Date.now();
-      db.prepare("INSERT INTO product_visibility(product_id,published,updated_at) VALUES(?,?,?) ON CONFLICT(product_id) DO UPDATE SET published=excluded.published,updated_at=excluded.updated_at").run(id,parsed.data.published?1:0,now);
-      db.prepare("INSERT INTO audit_events(id,owner_id,action,entity_id,details,created_at) VALUES(?,?,?,?,?,?)").run(randomUUID(),owner.id,"product.visibility",id,JSON.stringify(parsed.data),now);
-    });
-    return Response.json({message:"Product visibility updated.",published:parsed.data.published},{headers:{"Cache-Control":"no-store"}});
+    transaction((db) => setPublished(db,id,parsed.data.published,owner.id));
+    return Response.json({message:"Product visibility updated.",published:parsed.data.published},PRIVATE);
   } catch (error) { return errorResponse(error); }
 }

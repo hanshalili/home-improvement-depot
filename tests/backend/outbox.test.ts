@@ -227,7 +227,7 @@ test("the v1 migration preserves records and recovers exhausted legacy notificat
   legacy.close();
   process.env.DATABASE_PATH = filename;
   const db = getDatabase();
-  assert.deepEqual(db.prepare("SELECT version FROM schema_migrations ORDER BY version").all().map((value)=>Number(value.version)),[1,2,3,4,5,6]);
+  assert.deepEqual(db.prepare("SELECT version FROM schema_migrations ORDER BY version").all().map((value)=>Number(value.version)),[1,2,3,4,5,6,7]);
   assert.equal(db.prepare("SELECT encrypted_payload FROM inquiries").get()?.encrypted_payload,"unchanged ciphertext");
   const migrated = db.prepare("SELECT * FROM notification_outbox").get();
   assert.equal(migrated?.state,"dead-letter");
@@ -240,7 +240,7 @@ test("the v1 migration preserves records and recovers exhausted legacy notificat
 test("concurrent processes initialize one fresh database without racing migrations",async () => {
   closeDatabases();
   const filename = join(temporary,"concurrent-start.db");
-  const source = "const {getDatabase,closeDatabases}=require('./lib/server/db.ts');const db=getDatabase();if(db.prepare('SELECT MAX(version) AS version FROM schema_migrations').get().version!==6)process.exitCode=1;closeDatabases();";
+  const source = "const {getDatabase,closeDatabases}=require('./lib/server/db.ts');const db=getDatabase();if(db.prepare('SELECT MAX(version) AS version FROM schema_migrations').get().version!==7)process.exitCode=1;closeDatabases();";
   await Promise.all(Array.from({length:3},()=>new Promise<void>((resolve,reject)=>{
     const child = spawn(process.execPath,["--import","tsx","-e",source],{cwd:process.cwd(),env:{...process.env,DATABASE_PATH:filename},stdio:["ignore","ignore","pipe"]});
     let errors="";
@@ -249,5 +249,5 @@ test("concurrent processes initialize one fresh database without racing migratio
     child.on("exit",(code)=>code===0?resolve():reject(new Error(`Concurrent database startup failed: ${errors}`)));
   })));
   process.env.DATABASE_PATH = filename;
-  assert.equal(getDatabase().prepare("SELECT COUNT(*) AS count FROM schema_migrations").get()?.count,6);
+  assert.equal(getDatabase().prepare("SELECT COUNT(*) AS count FROM schema_migrations").get()?.count,7);
 });

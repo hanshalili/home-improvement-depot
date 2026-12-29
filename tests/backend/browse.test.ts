@@ -35,7 +35,7 @@ test("addresses round-trip, with several values for one filter", () => {
 
 const size = (id: string, width: number, height: number, listCents: number | null, stock: ShopItem["stock"]): ShopItem => ({
   id, code: id.toUpperCase(), name: id, option: `Base ${width}`, productId: "a", productName: "", category: "", categoryName: "", href: "", image: "", details: ["1 door"],
-  size: { width, length: null, height, depth: 24, cabinet: { group: "Base", front: [] } }, stock, wait: "", sample: false, price: listCents ? priceFor(listCents, 0) : null,
+  size: { width, length: null, height, depth: 24, cabinet: { group: "Base", front: [] } }, stock, wait: "", sample: false, hidden: false, price: listCents ? priceFor(listCents, 0) : null,
 });
 const [first, second] = catalog.products;
 const sized = summarize([first, second], new Map([
