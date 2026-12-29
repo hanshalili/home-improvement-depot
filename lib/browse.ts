@@ -116,7 +116,9 @@ export function readFacets(products: ProductSummary[], { q, filters }: Pick<Brow
     const { title, bySize, read, show } = FACETS[name];
     const values = [...new Set(units.flatMap(read))];
     if (bySize) values.sort((left, right) => Number(left) - Number(right)); else values.sort();
-    return { name, title, bySize, options: values.map((value) => ({ value, label: show(value), count: findRows(products, { q, filters: { ...filters, [name]: [value] } }).length, checked: Boolean(filters[name]?.includes(value)) })) };
+    // Flooring is grouped by series, so its filter says so.
+    const named = name === 'style' && values.length > 0 && values.every((value) => value.endsWith(' Series')) ? 'Series' : title;
+    return { name, title: named, bySize, options: values.map((value) => ({ value, label: show(value), count: findRows(products, { q, filters: { ...filters, [name]: [value] } }).length, checked: Boolean(filters[name]?.includes(value)) })) };
   }).filter(({ options }) => options.length);
 }
 export function facetLabel(name: FacetName, value: string): string { return `${FACETS[name].bySize ? `${FACETS[name].title} ` : ''}${FACETS[name].show(value)}`; }

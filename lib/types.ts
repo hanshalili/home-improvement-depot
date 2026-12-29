@@ -7,6 +7,8 @@ export interface Product {
   category: string;
   categoryName: string;
   style?: string;
+  /** Flooring: the square feet one box covers. */
+  boxSquareFeet?: number;
   description: string;
   images: string[];
   specifications: { label: string; value: string }[];

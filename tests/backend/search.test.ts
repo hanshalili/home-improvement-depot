@@ -93,3 +93,16 @@ test("questions find the page that answers them, and a size is found by what it 
   assert.equal(first("cabinets").label, "cabinets");
   assert.equal(first("quartz"), undefined);
 });
+
+test("flooring is three series with the store's own numbers", () => {
+  const floors = catalog.products.filter(({ category }) => category === "flooring");
+  const of = (letter: string) => floors.filter(({ id }) => id.startsWith(`flooring-${letter}`));
+  for (const [letter, style, thickness, box] of [["a", "A+ Series", "5.5 mm (4 mm plank + 1.5 mm pad)", 30.17], ["c", "C Series", "6.5 mm (5 mm plank + 1.5 mm pad)", 22.63], ["k", "K Series", "8 mm (6 mm plank + 2 mm pad)", 22.63]] as const) {
+    assert.ok(of(letter).length >= 5, letter);
+    for (const floor of of(letter)) {
+      const fact = (label: string) => floor.specifications.find((row) => row.label === label)?.value;
+      assert.deepEqual([floor.style, fact("Total thickness"), fact("Wear layer"), fact("One box covers"), floor.boxSquareFeet], [style, thickness, "20 mil", `${box} sq ft`, box], floor.id);
+    }
+  }
+  assert.equal(floors.length, of("a").length + of("c").length + of("k").length);
+});

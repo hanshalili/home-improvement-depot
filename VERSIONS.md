@@ -70,6 +70,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.25.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.25.0) | **Live since December 29, 2026.** Error tracking: when a page or form stops working for someone, the store gets one email and a line under Sign-in & people in the dashboard. It notes the page, the kind of error and the time, never who the customer is or what they typed. Customers see one new sentence on the privacy page. GitHub also runs all backend tests on every code change. This adds one empty table and keeps database version 8, so going back to 3.24.0 stays easy | |
 | [3.25.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.25.1) | A new page now opens at its top, from the header, the phone menu, the home page and the footer. Going back still returns to the place that was left | |
 | [3.25.2](https://github.com/hanshalili/home-improvement-depot/tree/v3.25.2) | A shorter footer on computers: Explore sits beside the logo with its links in two columns under one heading | |
+| [3.26.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.26.0) | Flooring in three series, A+, C and K, each with the store's thickness, a 20 mil wear layer and the square feet one box covers. The flooring page filters by series, and a floor's color choices show its own series | |
 
 ## Pictures
 
