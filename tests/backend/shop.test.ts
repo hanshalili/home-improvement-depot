@@ -371,7 +371,7 @@ test("the order team and the customer each get one email, and tests never reach 
   assert.match(live[0].subject, /^QUOTE REQUEST: 2 products, .+ \+ 1 more · HID-/);
   for (const { subject, text } of live) {
     assert.ok(subject.includes(reference));
-    for (const part of ["3 x White Shaker Pull-Out Spice Base 9\" (HID-WS-SPB9)", "$269.30 each (regular price $336.62), $807.90 together", "Order only, usually 2 to 3 weeks", "2 x SRZ23 Cabinet Handle (SRZ23)", "Price requested", "Regular price: $1,009.86", "Discount (20%): -$201.96", "Total before tax and delivery: $807.90", "Not in this total: 1 product"]) assert.ok(text.includes(part), `${part}\n${text}`);
+    for (const part of ["3 x White Shaker Pull-Out Spice Base 9\" (HID-WS-SPB9)", "$269.30 each (regular price $336.62), $807.90 together", "Order only, usually 2 to 3 weeks", "2 x SRZ23 Cabinet Handle\n", "Price requested", "Regular price: $1,009.86", "Discount (20%): -$201.96", "Total before tax and delivery: $807.90", "Not in this total: 1 product"]) assert.ok(text.includes(part), `${part}\n${text}`);
     assert.doesNotMatch(text, /PRIVATE NOTE|Private Road|quote-person|Quote Person/);
   }
   assert.equal(savedQuote(reference).confirmationState, "sent");

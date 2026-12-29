@@ -1,12 +1,16 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
+import { orderText, quoteSteps } from "../quote";
+import type { QuoteOrder } from "../quote";
 import { runtimeConfiguration } from "./runtime-config";
+import { staffEmailHtml } from "./staff-email";
 
 export interface StaffEmail {
   from: string;
   to: string;
   subject: string;
   text: string;
+  html?: string;
   replyTo?: string;
   headers: Record<string, string>;
 }
@@ -89,7 +93,10 @@ export function customerEmailAvailable(): boolean {
   return notificationConfiguration().environment.CUSTOMER_EMAILS === "true";
 }
 
-interface Notice {id: string; reference: string; type: string; order?: string; products?: string[]}
+interface Notice {id: string; reference: string; type: string; order?: QuoteOrder; products?: string[]}
+/** `items` is what was chosen without a cart, such as products on the request form or attached files. */
+interface StaffNotice extends Notice {items?: string[]; received?: string; dueBy?: string}
+const STAFF_TITLES: Record<string, string> = {quote: "New quote request", appointment: "New design appointment request"};
 
 /** Quote requests stand out in a busy inbox: what was asked for comes first, and never who asked. */
 function staffSubject({reference, type, products = []}: Notice): string {
@@ -101,11 +108,18 @@ function staffSubject({reference, type, products = []}: Notice): string {
 }
 
 /** Contact details stay out of staff email; the order itself is included so the team can start on it. */
-export function sendStaffAlert(notice: Notice, send?: typeof fetch): Promise<void> {
-  const {id, reference, type, order} = notice;
+export function sendStaffAlert(notice: StaffNotice, send?: typeof fetch): Promise<void> {
+  const {id, reference, type, order, items = [], received, dueBy} = notice;
   const {origin, environment} = notificationConfiguration();
+  // The part after # stays in the browser and opens this request once the owner is signed in.
+  const title = STAFF_TITLES[type] || "New message from a customer", link = `${origin}/admin#${reference}`;
   return deliver(id, environment.NOTIFICATION_EMAIL!, staffSubject(notice),
-    `A new ${type} request is ready for review.\nReference: ${reference}\n\n${order ? `${order}\n\n` : ""}Sign in to the owner workspace: ${origin}/admin\n\nCustomer contact and project details are available only in the authenticated workspace.`, send);
+    [
+      [title, `Reference: ${reference}`, received && `Received: ${received}`, dueBy && `Quote promised by: ${dueBy}`].filter(Boolean).join("\n"),
+      `Open this request: ${link}`,
+      ...(order ? [orderText(order), `Before you send the quote:\n${quoteSteps(order).map((step) => `- ${step}`).join("\n")}`] : items.length ? [`What they chose:\n${items.map((item) => `- ${item}`).join("\n")}`] : []),
+      "The customer's name, phone, email and notes are kept in the dashboard. Sign in to see them.",
+    ].join("\n\n"), send, undefined, staffEmailHtml({title, reference, received, dueBy, link, order, items}));
 }
 
 /** For the person who looks after the website. Holds only what problems.ts stores, which is never about a customer. */
@@ -129,7 +143,7 @@ export function sendCustomerConfirmation({id, reference, type, order, to}: Notic
   const testing = Boolean(origin && ["127.0.0.1", "localhost", "[::1]"].includes(new URL(origin).hostname));
   const {name, next} = CONFIRMATIONS[type] || CONFIRMATIONS.general;
   return deliver(id, testing ? environment.NOTIFICATION_EMAIL! : to, `${testing ? "[Test] " : ""}We received your ${name} · ${reference}`,
-    `Thank you. Home Improvement Depot received your ${name}.\nReference: ${reference}\n\n${order ? `${order}\n\n` : ""}${next}\n\nQuestions? Reply to this email, call (760) 688-4868 or visit 3751 S Dogwood Rd, El Centro, California.`, send,
+    `Thank you. Home Improvement Depot received your ${name}.\nReference: ${reference}\n\n${order ? `${orderText(order)}\n\n` : ""}${next}\n\nQuestions? Reply to this email, call (760) 688-4868 or visit 3751 S Dogwood Rd, El Centro, California.`, send,
     mailbox(environment.CUSTOMER_EMAIL_ADDRESS) ? environment.CUSTOMER_EMAIL_ADDRESS : undefined);
 }
 
@@ -149,11 +163,11 @@ export async function sendAccountEmail(mail: CustomerMail, send?: typeof fetch):
   await deliver(randomUUID(), mail.to, mail.subject, mail.text, send, mailbox(address) ? address : undefined);
 }
 
-async function deliver(id: string, to: string, subject: string, text: string, send: typeof fetch = globalThis.fetch, address?: string): Promise<void> {
+async function deliver(id: string, to: string, subject: string, text: string, send: typeof fetch = globalThis.fetch, address?: string, html?: string): Promise<void> {
   const {provider, configured, environment} = notificationConfiguration();
   if (!configured) throw new Error("Notification transport is not configured.");
   const message: StaffEmail = {
-    from: address || environment.NOTIFICATION_FROM!, to, subject, text, ...(address ? {replyTo: address} : {}),
+    from: address || environment.NOTIFICATION_FROM!, to, subject, text, ...(html ? {html} : {}), ...(address ? {replyTo: address} : {}),
     // CF owns Message-ID. This stable correlation header does not guarantee provider deduplication.
     headers: {"X-Notification-ID": id, "Auto-Submitted": "auto-generated"},
   };

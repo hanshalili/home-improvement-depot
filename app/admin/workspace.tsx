@@ -26,7 +26,9 @@ import type { SheetUndo } from "@/lib/server/products";
 import OwnerPriceList from "./owner-price-list";
 import OwnerReady from "./owner-ready";
 import OwnerStore from "./owner-store";
-import { readyDay } from "@/lib/ready";
+import { readyDay, textNumber } from "@/lib/ready";
+import { orderSummary, quoteReply } from "@/lib/quote";
+import { storeDay, storeTime } from "@/lib/store-settings";
 import type { StoreSettings } from "@/lib/store-settings";
 import OwnerStock from "./owner-stock";
 import type { StockBoard } from "@/lib/server/stock";
@@ -38,7 +40,9 @@ type WorkspaceProps = { problems: Problem[] | null; people: PeopleSummary | null
 const statuses: InquiryStatus[] = ["new", "contacted", "in-progress", "completed", "archived"];
 const statusLabel = (value: string) => value.replaceAll("-", " ");
 
-const dueDay = (time: number) => new Date(time).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric" });
+const kinds = { quote: "Quote request", appointment: "Design appointment", general: "General inquiry" };
+/** The cart saves this when a customer leaves the notes empty. */
+const NO_NOTES = "No notes were added.";
 export default function OwnerWorkspace({ problems, people, secondStep, owner, inquiryPage, products, emailConfigured, shop }: WorkspaceProps) {
   return owner && inquiryPage
     ? <AuthenticatedWorkspace problems={problems} people={people} secondStep={secondStep} owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} shop={shop} />
@@ -62,6 +66,9 @@ function AuthenticatedWorkspace({ problems, people, secondStep, owner, initialPa
   const [loading, setLoading] = useState(false);
   const [listError, setListError] = useState("");
   const [detail, setDetail] = useState<InquiryDetails | null>(null);
+  /** On a phone the open request takes the place of the list. */
+  const [reading, setReading] = useState(false);
+  const detailRef = useRef<HTMLElement>(null);
   const [notice, setNotice] = useState("");
   const retryKeys = useRef(new Map<string, string>());
   const currentQuery = useRef<InquiryQuery>({ page: initialPage.pagination.page, pageSize: initialPage.pagination.pageSize, status: "all", delivery: "all", q: "" });
@@ -72,6 +79,7 @@ function AuthenticatedWorkspace({ problems, people, secondStep, owner, initialPa
     if (JSON.stringify(next) === JSON.stringify(currentQuery.current)) return;
     currentQuery.current = next;
     requestGeneration.current++;
+    setReading(false);
     setPageNumber(next.page); setPageSize(next.pageSize); setFilter(next.status);
     setDelivery(next.delivery); setSearch(next.q); setLoading(true);
   }
@@ -109,6 +117,34 @@ function AuthenticatedWorkspace({ problems, people, secondStep, owner, initialPa
     const timer = setTimeout(() => { void refreshInquiries(controller.signal); }, search ? 250 : 0);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [refreshInquiries, pageNumber, pageSize, filter, delivery, search]);
+
+  const openRequest = useCallback((item: InquiryDetails) => {
+    setDetail(item); setReading(true);
+    // Beside the list nothing moves. On a phone the reader starts at the top of the request.
+    if (window.matchMedia("(max-width:900px)").matches) requestAnimationFrame(() => detailRef.current?.focus());
+  }, []);
+  function closeRequest() {
+    setReading(false);
+    requestAnimationFrame(() => document.getElementById(`request-${detail?.id}`)?.focus());
+  }
+
+  /** The alert email links to /admin#HID-…, which opens that request, also right after signing in. */
+  useEffect(() => {
+    const open = async () => {
+      const reference = /^#(HID-\d{8}-[A-F0-9]{8})$/.exec(window.location.hash)?.[1];
+      if (!reference) return;
+      setTab("inquiries");
+      try {
+        const response = await fetch("/api/admin/inquiries", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", body: JSON.stringify({ q: reference, pageSize: 1 }) });
+        const found = response.ok ? (await response.json() as InquiryPage).inquiries[0] : undefined;
+        if (window.location.hash !== `#${reference}`) return;
+        if (found) openRequest(found); else setError(`Request ${reference} could not be opened. Try searching for it.`);
+      } catch { setError(`Request ${reference} could not be opened. Try searching for it.`); }
+    };
+    void open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, [openRequest]);
 
   async function refreshDetail(id: string) {
     const response = await fetch(`/api/admin/inquiries/${id}`, { cache: "no-store" });
@@ -153,6 +189,8 @@ function AuthenticatedWorkspace({ problems, people, secondStep, owner, initialPa
   const queue = result.notifications;
   const needsAttention = queue.deadLetter + queue.stalled;
   const notification = detail?.notification;
+  const texting = textNumber(detail?.phone);
+  const mail = detail && (detail.order ? { label: "Email the quote", subject: `Your quote ${detail.reference}`, body: quoteReply(detail.name, detail.reference, detail.order) } : { label: "Write an email", subject: `Your request ${detail.reference}`, body: `Hi ${detail.name},\n\n` });
   const deliveryLabel = !notification ? "No alert queued" : notification.state === "sent" ? "Accepted by email provider" : notification.exhausted ? "Needs attention · retries exhausted" : notification.stalled ? "Interrupted · ready for retry" : notification.state === "sending" ? "Processing staff email alert" : !emailConfigured ? "Queued · email service not configured" : notification.state === "failed" ? "Retry scheduled" : "Queued for delivery";
 
   return <div className={styles.dashboard}>
@@ -193,13 +231,14 @@ function AuthenticatedWorkspace({ problems, people, secondStep, owner, initialPa
     {tab === "inquiries" ? <>
       {delivery === "needs-attention" && <div className={styles.activeFilter}><p>Showing requests whose email alert did not go out.</p><button type="button" onClick={() => { changeQuery({ delivery: "all", page: 1 }); }}>Show all requests</button></div>}
       {listError && <div role="alert" className={styles.error}>{listError} <button type="button" onClick={() => void refreshInquiries()}>Try loading again</button></div>}
-      <div className={styles.inquiryLayout}>
+      <div className={styles.inquiryLayout} data-reading={reading}>
         <section aria-label="Customer inquiries" aria-busy={loading} className={styles.panel}>
           {loading && <p className={styles.loading} aria-live="polite">Loading requests…</p>}
-          {!result.inquiries.length ? <div className={styles.empty}><span>↗</span><h2>{result.stats.total ? "No matching requests." : "Your next project starts here."}</h2><p>{result.stats.total ? "Try a different search or status." : "Quote and design requests will appear here as customers send them."}</p><Link href="/quote">Preview the request form →</Link></div> : result.inquiries.map((item) => <button key={item.id} className={`${styles.inquiryRow} ${detail?.id === item.id ? styles.selected : ""}`} onClick={() => setDetail(item)}>
+          {!result.inquiries.length ? <div className={styles.empty}><span>↗</span><h2>{result.stats.total ? "No matching requests." : "Your next project starts here."}</h2><p>{result.stats.total ? "Try a different search or status." : "Quote and design requests will appear here as customers send them."}</p><Link href="/quote">Preview the request form →</Link></div> : result.inquiries.map((item) => <button key={item.id} id={`request-${item.id}`} className={`${styles.inquiryRow} ${detail?.id === item.id ? styles.selected : ""}`} onClick={() => openRequest(item)}>
             <span className={styles.rowTop}><strong>{item.name}</strong><span className={styles.badge} data-status={item.status}>{statusLabel(item.status)}</span></span>
-            <span className={styles.rowType}>{item.type === "appointment" ? "Design appointment" : item.type === "quote" ? "Quote request" : "General inquiry"} · {item.items.length} selected {item.items.length === 1 ? "product" : "products"}{item.notification?.exhausted || item.notification?.stalled ? " · Alert needs attention" : ""}{item.ready && ` · ${item.ready.kind === "pickup" ? "Pickup" : "Delivery"} ${readyDay(item.ready.day)}`}{item.promise && item.status === "new" && <span className={item.overdue ? styles.overdue : undefined}> · {item.overdue ? "Quote is late, it was promised by " : "Quote promised by "}{dueDay(item.promise.dueAt)}</span>}</span>
-            <span className={styles.rowBottom}>{item.reference}<time dateTime={new Date(item.created_at).toISOString()}>{new Date(item.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></span>
+            <span className={styles.rowType}>{kinds[item.type]}{item.order ? ` · ${item.order.receive === "pickup" ? "Pickup" : "Delivery"}` : item.items.length > 0 && ` · ${item.items.length} selected ${item.items.length === 1 ? "product" : "products"}`}{item.notification?.exhausted || item.notification?.stalled ? " · Alert needs attention" : ""}{item.ready && ` · ${item.ready.kind === "pickup" ? "Pickup" : "Delivery"} ${readyDay(item.ready.day)}`}{item.promise && item.status === "new" && <span className={item.overdue ? styles.overdue : undefined}> · {item.overdue ? "Quote is late, it was promised by " : "Quote promised by "}{storeDay(item.promise.dueAt)}</span>}</span>
+            {item.order && <span className={styles.rowOrder}>{orderSummary(item.order)}</span>}
+            <span className={styles.rowBottom}>{item.reference}<time dateTime={new Date(item.created_at).toISOString()}>{storeTime(item.created_at)}</time></span>
           </button>)}
           <nav className={styles.pagination} aria-label="Inquiry pages">
             <p aria-live="polite">Showing {page.totalItems ? (page.page - 1) * page.pageSize + 1 : 0}–{Math.min(page.page * page.pageSize, page.totalItems)} of {page.totalItems}</p>
@@ -207,19 +246,29 @@ function AuthenticatedWorkspace({ problems, people, secondStep, owner, initialPa
             <div><button type="button" aria-label="Previous inquiry page" disabled={!page.hasPrevious || loading} onClick={() => { changeQuery({ page: page.page - 1 }); }}>← Previous</button><span>Page {page.page} of {page.totalPages}</span><button type="button" aria-label="Next inquiry page" disabled={!page.hasNext || loading} onClick={() => { changeQuery({ page: page.page + 1 }); }}>Next →</button></div>
           </nav>
         </section>
-        <section aria-label="Inquiry detail" className={styles.detail}>
+        <section aria-label="Inquiry detail" className={styles.detail} ref={detailRef} tabIndex={-1} data-print>
           {!detail ? <div className={styles.empty}><span>↖</span><h2>A little attention goes a long way.</h2><p>Select an inquiry to see the project, selected products, and next steps.</p></div> : <>
-            <p className={styles.eyebrow}>{detail.reference}</p><h2>{detail.name}</h2><p className={styles.muted}>{detail.type === "appointment" ? "Design appointment request" : detail.type === "quote" ? "Quote request" : "General inquiry"}</p>
+            <button type="button" className={`${styles.visibility} ${styles.backToList}`} data-print-hide onClick={closeRequest}>← All requests</button>
+            <p className={styles.eyebrow}>{detail.reference}</p><h2>{detail.name}</h2><p className={styles.muted}>{kinds[detail.type]} · Received {storeTime(detail.created_at)}</p>
             <div className={styles.contacts}><a href={`mailto:${detail.email}`}>{detail.email}</a>{detail.phone && <a href={`tel:${detail.phone.replace(/[^+\d]/g, "")}`}>{detail.phone}</a>}</div>
-            <label className={styles.statusField}>Project status<select value={detail.status} disabled={Boolean(busy)} onChange={(event) => void action(`/api/admin/inquiries/${detail.id}`, "PATCH", { status: event.target.value })}>{statuses.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}</select></label>
-            {detail.promise && <p className={detail.overdue ? styles.overdue : undefined}><strong>Quote promised by {dueDay(detail.promise.dueAt)}</strong>{detail.promise.holdDays && `, with its prices held for ${detail.promise.holdDays} ${detail.promise.holdDays === 1 ? "day" : "days"}`}.{detail.overdue && " It is late. Change the status once you have answered."}</p>}
-            <h3>About the project</h3><p className={styles.message}>{detail.message}</p>
+            <div className={styles.readyActions} data-print-hide>
+              {detail.phone && <a className={styles.visibility} href={`tel:${detail.phone.replace(/[^+\d]/g, "")}`}>Call</a>}
+              {texting && <a className={styles.visibility} href={`sms:${texting}?&body=${encodeURIComponent(`Hi ${detail.name}, this is Home Improvement Depot about your request ${detail.reference}. `)}`}>Text</a>}
+              <a className={styles.visibility} href={`mailto:${detail.email}?subject=${encodeURIComponent(mail!.subject)}&body=${encodeURIComponent(mail!.body)}`}>{mail!.label}</a>
+              <button type="button" className={styles.visibility} onClick={() => window.print()}>Print</button>
+            </div>
+            {detail.order && <p className={styles.small} data-print-hide>“Email the quote” opens your own email with the order filled in and blanks for what is missing. Nothing is sent until you press send there.</p>}
+            <label className={styles.statusField} data-print-hide>Project status<select value={detail.status} disabled={Boolean(busy)} onChange={(event) => void action(`/api/admin/inquiries/${detail.id}`, "PATCH", { status: event.target.value })}>{statuses.map((value) => <option key={value} value={value}>{statusLabel(value)}</option>)}</select></label>
+            {detail.promise && <p className={detail.overdue ? styles.overdue : undefined}><strong>Quote promised by {storeDay(detail.promise.dueAt)}</strong>{detail.promise.holdDays && `, with its prices held for ${detail.promise.holdDays} ${detail.promise.holdDays === 1 ? "day" : "days"}`}.{detail.overdue && " It is late. Change the status once you have answered."}</p>}
+            {detail.order && <OwnerOrder order={detail.order} open={detail.status !== "completed" && detail.status !== "archived"} confirmation={detail.confirmationState} emailConfigured={emailConfigured} />}
+            <h3>{detail.order ? "Notes from the customer" : "About the project"}</h3><p className={styles.message}>{detail.order && detail.message === NO_NOTES ? "No notes." : detail.message}</p>
             {detail.project && [["Space", detail.project.room], ["Approximate size", detail.project.size], ["Timeline", detail.project.timeline]].map(([label, value]) => value && <p key={label}><strong>{label}:</strong> {value}</p>)}
             {detail.preferredDate && <p><strong>Requested date:</strong> {detail.preferredDate}<br /><span className={styles.small}>This is a request; contact the customer to confirm availability.</span></p>}
             {/* A private file cannot go through the public image resizer. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {detail.files.length > 0 && <><h3>Files from the customer</h3><ul className={styles.files}>{detail.files.map((file) => <li key={file.id}><a href={`/api/admin/files/${file.id}`} target="_blank" rel="noopener">{file.type.startsWith("image/") && <img src={`/api/admin/files/${file.id}`} alt="" loading="lazy" />}<span>{file.name}<small>{fileSize(file.size)}</small></span></a></li>)}</ul></>}
-            {detail.order ? <OwnerOrder order={detail.order} confirmation={detail.confirmationState} emailConfigured={emailConfigured} /> : <><h3>Selected products</h3>{detail.items.length ? <ul className={styles.itemList}>{detail.items.map((item) => <li key={item.id}>{item.name}{item.quantity > 1 && <strong> × {item.quantity}</strong>}</li>)}</ul> : <p className={styles.muted}>No products selected.</p>}</>}
+            {!detail.order && <><h3>Selected products</h3>{detail.items.length ? <ul className={styles.itemList}>{detail.items.map((item) => <li key={item.id}>{item.name}{item.quantity > 1 && <strong> × {item.quantity}</strong>}</li>)}</ul> : <p className={styles.muted}>No products selected.</p>}</>}
+            <div data-print-hide>
             {detail.type === "quote" && <OwnerReady key={`${detail.id} ${JSON.stringify(detail.ready)}`} reference={detail.reference} email={detail.email} phone={detail.phone} saved={detail.ready} receive={detail.order?.receive} busy={Boolean(busy)} send={(method, body) => action(`/api/admin/inquiries/${detail.id}/ready`, method, body)} />}
             <div className={styles.delivery}>
               <span>Staff email alert</span><strong>{deliveryLabel}</strong>
@@ -237,6 +286,7 @@ function AuthenticatedWorkspace({ problems, people, secondStep, owner, initialPa
             </div>
             <OwnerPayments key={detail.id} inquiryId={detail.id} />
             <p className={styles.small}>Customer consent recorded {new Date(detail.consentAt).toLocaleString("en-US")}. Contact details are private to signed-in owners.</p>
+            </div>
           </>}
         </section>
       </div>

@@ -78,7 +78,7 @@ test("a customer types the square feet needed and gets whole boxes, in the cart 
   await owner.getByLabel("Password", { exact: true }).fill(/^Password: (.+)$/m.exec(source)![1]);
   await owner.getByRole("button", { name: /Sign in/ }).click();
   await owner.getByRole("button", { name: new RegExp(name) }).click();
-  await expect(owner.getByRole("region", { name: "Quote request" })).toContainText("10 boxes cover 301.7 sq ft");
+  for (const text of ["10 boxes", "Covers 301.7 sq ft"]) await expect(owner.getByRole("region", { name: "Quote request" })).toContainText(text);
   await owner.context().close();
 });
 

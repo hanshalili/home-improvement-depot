@@ -50,7 +50,9 @@ Go to your website address followed by `/admin` and sign in.
 
 | I want to | Do this |
 | --- | --- |
-| See new requests | Open **Inquiries** and select a name |
+| See new requests | Press **Open this request** in the alert email, or open **Inquiries** and select a name |
+| Answer a quote request | Open it and follow "Before you send the quote". **Email the quote** opens your own email with the order filled in; type the prices over the blanks and send |
+| Print an order | Open it and press **Print** |
 | Track a job | Change **Project status** |
 | Hide or show a product | Open **Products**, then choose **Hide product** or **Publish product** |
 | Change my sign-in email or password | Open the **Sign-in & people** tab, then **Change sign-in email or password** |

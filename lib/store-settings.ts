@@ -47,6 +47,11 @@ export function promiseText({ quoteDays, holdDays }: Pick<StoreSettings, 'quoteD
   ].filter(Boolean).join(' ');
 }
 
+/** "Tue, Dec 29" and "Tue, Dec 29, 12:00 PM" on the store's clock, wherever the reader is. */
+const storeClock = { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric' } as const;
+export const storeDay = (time: number): string => new Date(time).toLocaleDateString('en-US', storeClock);
+export const storeTime = (time: number): string => new Date(time).toLocaleString('en-US', { ...storeClock, hour: 'numeric', minute: '2-digit' });
+
 const pacific = (time: number) => {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(time).map(({ type, value }) => [type, Number(value)]));
   return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);

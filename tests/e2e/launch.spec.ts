@@ -66,8 +66,8 @@ test("a customer fills a cart and sends a quote request that the store can read"
   const request = owner.getByRole("region", { name: "Quote request" });
   await expect(request).toContainText("Gray Shaker");
   await expect(request).toContainText("Karatagin");
-  await expect(request).toContainText("Job name or PO number: Smith kitchen");
-  await expect(request).toContainText("Also asked us to quote: Toe kick");
+  await expect(request).toContainText(/Job name or PO number\s*Smith kitchen/);
+  await expect(request).toContainText(/Also asked us to quote\s*Toe kick/);
   // The store sets the pickup time and gets the words to send from its own phone or email.
   const ready = owner.getByRole("region", { name: "Pickup or delivery time" });
   await expect(ready.getByLabel("What")).toHaveValue("pickup");

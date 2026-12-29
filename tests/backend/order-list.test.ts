@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { findByCode, matchOrder, plainCode, readOrderText } from "../../lib/order-list";
-import { extrasFor, orderQuestions, orderText } from "../../lib/quote";
+import { extrasFor, orderQuestions, orderSummary, orderText, packed, quoteReply, quoteSteps } from "../../lib/quote";
 import type { ShopItem } from "../../lib/shop";
 
 const item = (id: string, productId: string, code: string | null, category = "cabinets"): ShopItem => ({ id, productId, code, category, name: id, option: category === "cabinets" ? "Cabinet" : "", productName: productId, categoryName: category, href: `/products/${productId}`, image: "", size: null, details: [], stock: null, wait: "", sample: false, hidden: false, price: null });
@@ -68,4 +68,27 @@ test("the order check asks about forgotten parts, mixed colors and missing sizes
   assert.match(orderQuestions([{ ...white, option: "" }]).join(), /has no size yet/);
   const line = { id: "a", code: "B36", name: "White", quantity: 2, price: null, stock: null, wait: "", sample: false };
   assert.match(orderText({ lines: [line], discountPercent: 0, discountName: "", receive: "pickup", extras: ["Fillers", "Toe kick"] }), /Also asked us to quote: Fillers, Toe kick/);
+});
+
+const floor = { id: "f", code: "A+001", name: "A+001 Luxury Vinyl Plank", size: '9"W x 60"L, 9 boxes cover 271.53 sq ft', quantity: 9, price: null, stock: null, wait: "", sample: false };
+const base = { id: "b", code: "B36", name: 'White Base Cabinet 36"', size: '36"W', quantity: 2, price: { listCents: 10000, priceCents: 10000, saveCents: 0, percent: 0 }, stock: "in-stock" as const, wait: "", sample: false };
+const order = { lines: [floor, base], discountPercent: 0, discountName: "", receive: "pickup" as const };
+
+test("the store reads boxes, what they cover, and each code once", () => {
+  assert.deepEqual(packed(floor), { count: "9 boxes", title: "9 boxes of A+001 Luxury Vinyl Plank", size: '9"W x 60"L', covers: "271.53 sq ft", code: "" });
+  assert.equal(packed({ ...floor, quantity: 1, size: "1 box covers 30.17 sq ft" }).title, "1 box of A+001 Luxury Vinyl Plank");
+  assert.deepEqual(packed(base), { count: "2", title: '2 x White Base Cabinet 36"', size: '36"W', covers: "", code: "B36" });
+  assert.equal(orderSummary(order), "9 boxes of A+001 Luxury Vinyl Plank + 1 more");
+});
+
+test("the steps before a quote name only what is really missing", () => {
+  assert.deepEqual(quoteSteps(order), ["Set the price for 1 of 2 products", "Check the stock for 1 of 2 products", "Agree on a pickup day"]);
+  assert.deepEqual(quoteSteps({ ...order, lines: [base], receive: "delivery", extras: ["Toe kick"] }), ["Add the extras they asked for: Toe kick", "Confirm the delivery and what it costs"]);
+});
+
+test("a started quote leaves blanks, never a made-up number, and stays short enough for an email link", () => {
+  const reply = quoteReply("Alex", "HID-1", order);
+  for (const part of ["Hi Alex,", "HID-1", "Price: ____", "Availability: ____", "$100.00 each, $200.00 together", "Total before tax and delivery: ____"]) assert.ok(reply.includes(part), part);
+  assert.doesNotMatch(reply, /to be quoted|Price requested/);
+  assert.ok(quoteReply("Alex", "HID-1", { ...order, lines: Array(80).fill(floor) }).length < 300);
 });

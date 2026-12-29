@@ -63,3 +63,12 @@
 .sheet{margin-top:18px;border-top:1px solid var(--border);padding-top:14px}.sheet summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:16px;text-decoration:underline;text-underline-offset:4px}.sheet[open] summary{margin-bottom:8px}
 .confirm{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px}
 .storeText{display:grid;gap:20px;max-width:680px;margin:20px 0 34px}.storeText label{display:grid;gap:8px;font-size:14px}.storeText textarea,.storeText input{width:100%;min-height:44px;padding:10px;border:1px solid #9ca68f;border-radius:var(--radius);background:#fff;color:var(--ink);font:inherit;font-size:16px;line-height:1.5}.storeText small{font-size:13px;color:var(--muted)}
+
+.rowOrder{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.steps{margin:26px 0;padding:18px 20px;background:var(--ivory)}.steps h3{margin:0 0 8px}.steps ul{margin:0;padding-left:20px;font-size:15px;line-height:1.75}
+.order th,.order td{white-space:normal!important;vertical-align:top}.order td:first-child,.order thead th{white-space:nowrap!important}
+.orderFacts{display:grid;gap:10px;margin:18px 0;font-size:15px;line-height:1.5}.orderFacts div{display:grid;grid-template-columns:2fr 3fr;gap:16px}.orderFacts dt{color:var(--muted)}.orderFacts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.detail{scroll-margin-top:calc(var(--header-height) + 12px)}.detail:focus{outline:none}
+.readyActions+.small{margin-top:12px}
+.backToList{display:none;min-height:44px;margin-bottom:22px}
+@media screen and (max-width:900px){.inquiryLayout[data-reading=true] .panel{display:none}.inquiryLayout[data-reading=false] .detail{display:none}.backToList{display:block}}

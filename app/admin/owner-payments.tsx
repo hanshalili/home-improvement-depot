@@ -76,7 +76,7 @@ export default function OwnerPayments({ inquiryId }: { inquiryId: string }) {
     </form>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {notice && <p role="status" className={styles.note}>{notice}</p>}
-    <div className={styles.requests} aria-label="Prepared payment requests">
+    <div className={styles.requests} role="group" aria-label="Prepared payment requests">
       {quotes.map((quote) => <article key={quote.id} className={styles.request}>
         <div className={styles.summary}><strong>{money(quote.amountCents)}</strong><span>{quote.mode} · {quote.status}</span></div>
         <p>{quote.description}</p>

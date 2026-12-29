@@ -143,3 +143,19 @@ test("quote alerts name the products in the subject and never the customer",asyn
   });
   assert.deepEqual(seen,["QUOTE REQUEST: 3 products, Gray Shaker + 2 more · HID-1","QUOTE REQUEST: Gray Shaker · HID-1","QUOTE REQUEST · HID-1",`QUOTE REQUEST: ${"x".repeat(57)}... · HID-1`,"New general request · HID-1"]);
 });
+
+test("the alert email is laid out, opens the request, and never runs what a customer typed",async()=>{
+  const seen:StaffEmail[]=[];
+  const order={lines:[{id:"f",code:"A+001",name:"A+001 Luxury Vinyl Plank",size:'9"W x 60"L, 9 boxes cover 271.53 sq ft',quantity:9,price:null,stock:null,wait:"",sample:false}],discountPercent:0,discountName:"",receive:"delivery" as const,address:"PRIVATE ADDRESS",job:'<img src=x onerror="alert(1)">'};
+  await runWithNotificationEnvironment(environment(async(message)=>{seen.push(message);}),async()=>{
+    await sendStaffAlert({id:"a",reference:"HID-20261229-ABCD1234",type:"quote",order,received:"Tue, Dec 29, 12:00 PM",dueBy:"Thu, Dec 31"});
+    await sendStaffAlert({id:"b",reference:"HID-20261229-ABCD1235",type:"appointment",items:["2 x Gray Shaker","1 attached file"]});
+  });
+  const [quote,appointment]=seen;
+  for(const part of ["9 boxes","271.53 sq ft","Needs a price","Set the price for the product","Received Tue, Dec 29, 12:00 PM","Quote promised by Thu, Dec 31",'href="https://store.example.test/admin#HID-20261229-ABCD1234"'])assert.ok(quote.html!.includes(part),part);
+  assert.ok(quote.text.includes("https://store.example.test/admin#HID-20261229-ABCD1234"));
+  assert.ok(quote.text.includes("9 boxes of A+001 Luxury Vinyl Plank\n"));
+  assert.doesNotMatch(quote.html!,/<img/);
+  assert.doesNotMatch(quote.html!+quote.text,/PRIVATE ADDRESS/);
+  for(const body of [appointment.html!,appointment.text])for(const part of ["New design appointment request","2 x Gray Shaker","1 attached file"])assert.ok(body.includes(part),part);
+});

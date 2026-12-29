@@ -5,7 +5,8 @@ import { ApiError } from "./errors";
 import { getNotificationForInquiry, getNotificationQueueStats, MAX_NOTIFICATION_ATTEMPTS, MAX_MANUAL_NOTIFICATION_RETRIES, NOTIFICATION_RETRY_WINDOW_MS, type NotificationDetails, type NotificationQueueStats } from "./notification-state";
 import { notificationsConfigured, notificationFailureDiagnostic, sendCustomerConfirmation, sendStaffAlert } from "./notification-transport";
 import { decryptPrivateData } from "./privacy";
-import { orderText, type QuoteOrder } from "../quote";
+import type { QuoteOrder } from "../quote";
+import { storeDay, storeTime } from "../store-settings";
 
 const LEASE_MS = 10 * 60 * 1000;
 
@@ -68,15 +69,17 @@ export async function processNotificationOutbox(options: OutboxOptions = {}): Pr
     const row = claimNext(queue,clock());
     if (!row) break;
     try {
-      const inquiry = db.prepare("SELECT reference,type,encrypted_payload FROM inquiries WHERE id=?").get(row.inquiry_id) as {reference:string;type:string;encrypted_payload:string} | undefined;
+      const inquiry = db.prepare("SELECT reference,type,encrypted_payload,created_at FROM inquiries WHERE id=?").get(row.inquiry_id) as {reference:string;type:string;encrypted_payload:string;created_at:number} | undefined;
       if (!inquiry) throw new Error("missing-inquiry");
-      const {email,order} = decryptPrivateData<{email:string;order?:QuoteOrder}>(inquiry.encrypted_payload);
-      const products = db.prepare("SELECT product_name AS name FROM inquiry_items WHERE inquiry_id=? ORDER BY rowid").all(row.inquiry_id).map(({name}) => String(name));
+      const {email,order,quantities,promise} = decryptPrivateData<{email:string;order?:QuoteOrder;quantities?:Record<string,number>;promise?:{dueAt:number}}>(inquiry.encrypted_payload);
+      const chosen = db.prepare("SELECT product_id AS id,product_name AS name FROM inquiry_items WHERE inquiry_id=? ORDER BY rowid").all(row.inquiry_id) as {id:string;name:string}[];
+      const products = chosen.map(({name}) => name);
+      const items = chosen.map(({id,name}) => (quantities?.[id] ?? 1) > 1 ? `${quantities![id]} x ${name}` : name);
       const files = Number(db.prepare("SELECT COUNT(*) AS count FROM request_files WHERE inquiry_id=?").get(row.inquiry_id)!.count);
-      if (files) products.push(`${files} attached ${files === 1 ? "file" : "files"}`);
-      const notice = {products,id:row.id,reference:inquiry.reference,type:inquiry.type,order:order && orderText(order)};
+      if (files) for (const names of [products,items]) names.push(`${files} attached ${files === 1 ? "file" : "files"}`);
+      const notice = {products,id:row.id,reference:inquiry.reference,type:inquiry.type,order};
       if (queue === "customer_outbox") await sendCustomerConfirmation({...notice,to:email},send);
-      else await sendStaffAlert(notice,send);
+      else await sendStaffAlert({...notice,items,received:storeTime(inquiry.created_at),dueBy:promise && storeDay(promise.dueAt)},send);
       // The provider key survives retries. Only this unexpired claim may publish a result.
       const completed = db.prepare(`UPDATE ${queue} SET state='sent',sent_at=?,last_error=NULL,
         lease_token=NULL,lease_expires_at=NULL WHERE id=? AND state='sending' AND lease_token=? AND lease_expires_at>?`).run(clock(),row.id,row.claimToken,clock());

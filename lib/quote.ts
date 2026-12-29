@@ -36,24 +36,64 @@ export function availability({ stock, wait }: Pick<ShopItem, 'stock' | 'wait'>, 
   return wait ? t(`${STOCK_LABELS[stock]}, usually {wait}`, { wait: t(wait) }) : t(STOCK_LABELS[stock]);
 }
 
+/** The same for the store, which is the one to find out. */
+export const storeStock = (line: Pick<ShopItem, 'stock' | 'wait'>): string => line.stock ? availability(line) : 'Stock not checked';
+
 export function unpricedNote(count: number, t: Translate = same): string {
   return !count ? '' : count === 1 ? t('1 product has no price yet. We will include it in your quote.') : t('{count} products have no price yet. We will include them in your quote.', { count });
 }
 
-/** Plain text for emails. */
-export function orderText(order: QuoteOrder): string {
+/** One line, split up the way the store packs it. Floors say how many boxes, and what those boxes cover. */
+export function packed({ name, code, size = '', quantity }: Pick<QuoteLine, 'name' | 'code' | 'size' | 'quantity'>) {
+  const cover = /(?:^|, )\d+ box(?:es)? covers? ([\d.]+ sq ft)$/.exec(size);
+  return {
+    count: cover ? `${quantity} ${quantity === 1 ? 'box' : 'boxes'}` : String(quantity),
+    title: cover ? `${quantity} ${quantity === 1 ? 'box' : 'boxes'} of ${name}` : `${quantity} x ${name}`,
+    size: cover ? size.slice(0, cover.index) : size,
+    covers: cover?.[1] ?? '',
+    // Some names already hold the code, as in "A+001 Luxury Vinyl Plank".
+    code: code && !` ${name} `.includes(` ${code} `) ? code : '',
+  };
+}
+
+/** The first product and how many more there are, for a list of requests. */
+export const orderSummary = ({ lines }: Pick<QuoteOrder, 'lines'>): string => lines.length ? `${packed(lines[0]).title}${lines.length > 1 ? ` + ${lines.length - 1} more` : ''}` : 'No products';
+
+/** What the store still has to find out before it can answer. */
+export function quoteSteps({ lines, extras, receive }: QuoteOrder): string[] {
+  const some = (count: number) => count < lines.length ? `${count} of ${lines.length} products` : count === 1 ? 'the product' : `all ${count} products`;
+  const unpriced = lines.filter(({ price }) => !price).length, unchecked = lines.filter(({ stock }) => !stock).length;
+  return [
+    unpriced > 0 && `Set the price for ${some(unpriced)}`,
+    unchecked > 0 && `Check the stock for ${some(unchecked)}`,
+    Boolean(extras?.length) && `Add the extras they asked for: ${extras!.join(', ')}`,
+    receive === 'delivery' ? 'Confirm the delivery and what it costs' : 'Agree on a pickup day',
+  ].filter((step) => typeof step === 'string');
+}
+
+/** Email programs cut off very long links, so a long order leaves its list out. */
+const MAX_REPLY = 1500;
+/** The store's answer, started for it: the order with blanks where only the store knows the number. */
+export function quoteReply(name: string, reference: string, order: QuoteOrder): string {
+  const list = orderText(order, true);
+  return [`Hi ${name},`, `Thank you for your request ${reference}. Here is your quote.`, ...(list.length > MAX_REPLY ? [] : [list]), 'Home Improvement Depot\n(760) 688-4868'].join('\n\n');
+}
+
+/** Plain text for emails. `blanks` leaves room for the store to fill in what is not known yet. */
+export function orderText(order: QuoteOrder, blanks = false): string {
   const totals = cartTotals(order.lines);
-  const lines = order.lines.map(({ name, code, size, quantity, price, sample, ...item }) => [
-    `${quantity} x ${name}${code ? ` (${code})` : ''}`,
+  const lines = order.lines.map((line) => [line, packed(line)] as const).map(([{ quantity, price, sample, ...item }, { title, code, size, covers }]) => [
+    `${title}${code ? ` (${code})` : ''}`,
     ...(size ? [`   Size: ${size}`] : []),
-    price ? `   ${formatMoney(price.priceCents)} each${price.saveCents ? ` (regular price ${formatMoney(price.listCents)})` : ''}, ${formatMoney(price.priceCents * quantity)} together${sample ? ' [SAMPLE PRICE]' : ''}` : '   Price requested',
-    `   ${availability(item)}`,
+    ...(covers ? [`   Covers: ${covers}`] : []),
+    price ? `   ${formatMoney(price.priceCents)} each${price.saveCents ? ` (regular price ${formatMoney(price.listCents)})` : ''}, ${formatMoney(price.priceCents * quantity)} together${sample ? ' [SAMPLE PRICE]' : ''}` : blanks ? '   Price: ____' : '   Price requested',
+    blanks && !item.stock ? '   Availability: ____' : `   ${availability(item)}`,
   ].join('\n'));
   const sums = [
     totals.saveCents > 0 && `Regular price: ${formatMoney(totals.listCents)}`,
     totals.saveCents > 0 && `Discount (${order.discountName ? `${order.discountName}, ` : ''}${order.discountPercent}%): -${formatMoney(totals.saveCents)}`,
-    `Total before tax and delivery: ${totals.unpriced === order.lines.length ? 'to be quoted' : formatMoney(totals.totalCents)}`,
-    totals.unpriced > 0 && totals.unpriced < order.lines.length && `Not in this total: ${totals.unpriced} ${totals.unpriced === 1 ? 'product' : 'products'} waiting for a price`,
+    `Total before tax and delivery: ${totals.unpriced && blanks ? '____' : totals.unpriced === order.lines.length ? 'to be quoted' : formatMoney(totals.totalCents)}`,
+    !blanks && totals.unpriced > 0 && totals.unpriced < order.lines.length && `Not in this total: ${totals.unpriced} ${totals.unpriced === 1 ? 'product' : 'products'} waiting for a price`,
   ].filter(Boolean);
   if (order.company) lines.unshift(`Trade account: ${order.company}`);
   if (order.job) lines.unshift(`Job name or PO number: ${order.job}`);
