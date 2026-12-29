@@ -68,6 +68,18 @@ test("a customer fills a cart and sends a quote request that the store can read"
   await expect(request).toContainText("Karatagin");
   await expect(request).toContainText("Job name or PO number: Smith kitchen");
   await expect(request).toContainText("Also asked us to quote: Toe kick");
+  // The store sets the pickup time and gets the words to send from its own phone or email.
+  const ready = owner.getByRole("region", { name: "Pickup or delivery time" });
+  await expect(ready.getByLabel("What")).toHaveValue("pickup");
+  await ready.getByLabel("Day").fill(new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10));
+  await ready.getByLabel("From").fill("09:00");
+  await ready.getByLabel("To").fill("12:00");
+  await ready.getByRole("button", { name: "Save" }).click();
+  await expect(ready).toContainText(/is ready\. Pick it up on \w+, \w+ \d+, between 9 AM and 12 PM at 3751 S Dogwood Rd/);
+  await expect(ready.getByRole("link", { name: "Email the customer" })).toHaveAttribute("href", /^mailto:launch@example\.test\?subject=Your%20order%20HID-/);
+  await expect(ready.getByRole("link", { name: "Text the customer" })).toHaveCount(0);
+  expect((await new AxeBuilder({ page: owner }).include("section[aria-label='Pickup or delivery time']").analyze()).violations).toEqual([]);
+  expect(await owner.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await owner.context().close();
 });
 

@@ -47,3 +47,12 @@
 .storeFields small{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
 .storePreview{margin:0 0 22px;font-size:14px;line-height:1.6}
 .overdue{color:#8a2f1b;font-weight:600}
+.ready{margin:26px 0;padding-top:6px}
+.ready form{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+.ready label{display:block;font-size:12px}
+.ready select,.ready input{display:block;min-height:44px;margin-top:4px;padding:0 10px;border:1px solid #9ca68f;border-radius:var(--radius);background:#fff;color:var(--ink);font-size:16px}
+.ready form button{min-height:44px}
+.readyActions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.readyActions a,.readyActions button{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.readyActions a,.readyActions button{font-size:15px}
+.ready .message{margin-top:16px}

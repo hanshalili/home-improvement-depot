@@ -247,7 +247,8 @@ export function initializeDatabase(db: Database): void {
       CREATE TABLE IF NOT EXISTS request_files (id TEXT PRIMARY KEY, inquiry_id TEXT REFERENCES inquiries(id) ON DELETE CASCADE, encrypted_name TEXT NOT NULL, type TEXT NOT NULL, size INTEGER NOT NULL, created_at INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS request_files_inquiry_idx ON request_files(inquiry_id);
       CREATE TABLE IF NOT EXISTS request_file_parts (file_id TEXT NOT NULL REFERENCES request_files(id) ON DELETE CASCADE, part INTEGER NOT NULL, bytes BLOB NOT NULL, PRIMARY KEY(file_id,part));
-      CREATE TABLE IF NOT EXISTS trade_requests (customer_id TEXT PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE, status TEXT NOT NULL CHECK(status IN ('pending','approved','declined')), encrypted_details TEXT NOT NULL, created_at INTEGER NOT NULL);`);
+      CREATE TABLE IF NOT EXISTS trade_requests (customer_id TEXT PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE, status TEXT NOT NULL CHECK(status IN ('pending','approved','declined')), encrypted_details TEXT NOT NULL, created_at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS ready_notices (inquiry_id TEXT PRIMARY KEY REFERENCES inquiries(id) ON DELETE CASCADE, details TEXT NOT NULL, created_at INTEGER NOT NULL);`);
   });
   initialized.add(db);
 }

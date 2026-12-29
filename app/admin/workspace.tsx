@@ -19,7 +19,9 @@ import type { CustomerData } from "./owner-customers";
 import OwnerOrder from "./owner-order";
 import OwnerProduct from "./owner-product";
 import OwnerPriceList from "./owner-price-list";
+import OwnerReady from "./owner-ready";
 import OwnerStore from "./owner-store";
+import { readyDay } from "@/lib/ready";
 import type { StoreSettings } from "@/lib/store-settings";
 import OwnerStock from "./owner-stock";
 import type { StockBoard } from "@/lib/server/stock";
@@ -175,7 +177,7 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
           {loading && <p className={styles.loading} aria-live="polite">Loading requests…</p>}
           {!result.inquiries.length ? <div className={styles.empty}><span>↗</span><h2>{result.stats.total ? "No matching requests." : "Your next project starts here."}</h2><p>{result.stats.total ? "Try a different search or status." : "Quote and design requests will appear here as customers send them."}</p><Link href="/quote">Preview the request form →</Link></div> : result.inquiries.map((item) => <button key={item.id} className={`${styles.inquiryRow} ${detail?.id === item.id ? styles.selected : ""}`} onClick={() => setDetail(item)}>
             <span className={styles.rowTop}><strong>{item.name}</strong><span className={styles.badge} data-status={item.status}>{statusLabel(item.status)}</span></span>
-            <span className={styles.rowType}>{item.type === "appointment" ? "Design appointment" : item.type === "quote" ? "Quote request" : "General inquiry"} · {item.items.length} selected {item.items.length === 1 ? "product" : "products"}{item.notification?.exhausted || item.notification?.stalled ? " · Alert needs attention" : ""}{item.promise && item.status === "new" && <span className={item.overdue ? styles.overdue : undefined}> · {item.overdue ? "Quote is late, it was promised by " : "Quote promised by "}{dueDay(item.promise.dueAt)}</span>}</span>
+            <span className={styles.rowType}>{item.type === "appointment" ? "Design appointment" : item.type === "quote" ? "Quote request" : "General inquiry"} · {item.items.length} selected {item.items.length === 1 ? "product" : "products"}{item.notification?.exhausted || item.notification?.stalled ? " · Alert needs attention" : ""}{item.ready && ` · ${item.ready.kind === "pickup" ? "Pickup" : "Delivery"} ${readyDay(item.ready.day)}`}{item.promise && item.status === "new" && <span className={item.overdue ? styles.overdue : undefined}> · {item.overdue ? "Quote is late, it was promised by " : "Quote promised by "}{dueDay(item.promise.dueAt)}</span>}</span>
             <span className={styles.rowBottom}>{item.reference}<time dateTime={new Date(item.created_at).toISOString()}>{new Date(item.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time></span>
           </button>)}
           <nav className={styles.pagination} aria-label="Inquiry pages">
@@ -197,6 +199,7 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {detail.files.length > 0 && <><h3>Files from the customer</h3><ul className={styles.files}>{detail.files.map((file) => <li key={file.id}><a href={`/api/admin/files/${file.id}`} target="_blank" rel="noopener">{file.type.startsWith("image/") && <img src={`/api/admin/files/${file.id}`} alt="" loading="lazy" />}<span>{file.name}<small>{fileSize(file.size)}</small></span></a></li>)}</ul></>}
             {detail.order ? <OwnerOrder order={detail.order} confirmation={detail.confirmationState} emailConfigured={emailConfigured} /> : <><h3>Selected products</h3>{detail.items.length ? <ul className={styles.itemList}>{detail.items.map((item) => <li key={item.id}>{item.name}{item.quantity > 1 && <strong> × {item.quantity}</strong>}</li>)}</ul> : <p className={styles.muted}>No products selected.</p>}</>}
+            {detail.type === "quote" && <OwnerReady key={`${detail.id} ${JSON.stringify(detail.ready)}`} reference={detail.reference} email={detail.email} phone={detail.phone} saved={detail.ready} receive={detail.order?.receive} busy={Boolean(busy)} send={(method, body) => action(`/api/admin/inquiries/${detail.id}/ready`, method, body)} />}
             <div className={styles.delivery}>
               <span>Staff email alert</span><strong>{deliveryLabel}</strong>
               {notification && <>
