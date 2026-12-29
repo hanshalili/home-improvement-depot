@@ -9,9 +9,9 @@ import { POST as postProduct } from "../../app/api/admin/products/route";
 import { DELETE as undoRoute, GET as getSheet, POST as checkSheet, PUT as putSheet } from "../../app/api/admin/products/sheet/route";
 import { createSession, SESSION_COOKIE, upsertOwner } from "../../lib/server/auth";
 import { getVisibilityMap, NO_PHOTO, readSourceCatalog } from "../../lib/server/catalog";
-import { closeDatabases } from "../../lib/server/db";
+import { closeDatabases, getDatabase } from "../../lib/server/db";
 import { priceListCells, priceListSummary } from "../../lib/server/price-list";
-import { createProduct, getEditableProduct, productSheet, productSheetUndo, saveProduct, tidyColors } from "../../lib/server/products";
+import { createProduct, getEditableProduct, productSheet, productSheetUndo, savePhoto, saveProduct, tidyColors } from "../../lib/server/products";
 import { getShopItems } from "../../lib/server/shop";
 
 const origin = "http://127.0.0.1:3000", shaker = "cabinets-gray-shaker";
@@ -116,4 +116,19 @@ test("a spreadsheet adds and changes many products at once, shows it first, refu
   assert.equal(find("cabinets-sample-navy-shaker")!.name, "Sample Navy Shaker", "a product added before the upload stays");
   assert.equal(productSheetUndo(), null);
   assert.equal((await undoRoute(call("DELETE", "products/sheet"))).status, 404);
+});
+
+test("a photo that was replaced long after it was added can be put back, and goes away after the next save", () => {
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  const factsOf = ({ name, description, images, published, colors, style, rows, listId }: ReturnType<typeof getEditableProduct>) => ({ name, description, images, published, colors, style, rows, listId });
+  const exists = (path: string) => Boolean(getDatabase().prepare("SELECT 1 FROM product_photos WHERE id=?").get(path.split("/").at(-1)!));
+  const start = factsOf(getEditableProduct(shaker)), old = savePhoto(png), fresh = savePhoto(png);
+  saveProduct(shaker, { ...start, images: [old] }, ownerId);
+  getDatabase().prepare("UPDATE product_photos SET created_at=0 WHERE id=?").run(old.split("/").at(-1)!);
+  saveProduct(shaker, { ...start, images: [fresh] }, ownerId);
+  assert.deepEqual(saveProduct(shaker, { ...start, images: [old] }, ownerId).images, [old]);
+  saveProduct(shaker, start, ownerId);
+  assert.equal(exists(old), true);
+  saveProduct(shaker, start, ownerId);
+  assert.equal(exists(old), false);
 });
