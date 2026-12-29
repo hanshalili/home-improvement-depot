@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { orderText, quoteSteps } from "../quote";
 import type { QuoteOrder } from "../quote";
 import { runtimeConfiguration } from "./runtime-config";
-import { staffEmailHtml } from "./staff-email";
+import { STAFF_FOOTER, staffEmailHtml } from "./staff-email";
 
 export interface StaffEmail {
   from: string;
@@ -95,7 +95,7 @@ export function customerEmailAvailable(): boolean {
 
 interface Notice {id: string; reference: string; type: string; order?: QuoteOrder; products?: string[]}
 /** `items` is what was chosen without a cart, such as products on the request form or attached files. */
-interface StaffNotice extends Notice {items?: string[]; received?: string; dueBy?: string}
+interface StaffNotice extends Notice {items?: string[]; received?: string; dueBy?: string; contact?: {name: string; phone?: string}}
 const STAFF_TITLES: Record<string, string> = {quote: "New quote request", appointment: "New design appointment request"};
 
 /** Quote requests stand out in a busy inbox: what was asked for comes first, and never who asked. */
@@ -107,19 +107,19 @@ function staffSubject({reference, type, products = []}: Notice): string {
   return `QUOTE REQUEST: ${products.length === 1 ? name : `${products.length} products, ${name} + ${products.length - 1} more`} · ${reference}`;
 }
 
-/** Contact details stay out of staff email; the order itself is included so the team can start on it. */
+/** Holds the order, and the customer's name and phone so the team can call back. The email address, delivery address and notes stay in the dashboard. */
 export function sendStaffAlert(notice: StaffNotice, send?: typeof fetch): Promise<void> {
-  const {id, reference, type, order, items = [], received, dueBy} = notice;
+  const {id, reference, type, order, items = [], received, dueBy, contact} = notice;
   const {origin, environment} = notificationConfiguration();
   // The part after # stays in the browser and opens this request once the owner is signed in.
   const title = STAFF_TITLES[type] || "New message from a customer", link = `${origin}/admin#${reference}`;
   return deliver(id, environment.NOTIFICATION_EMAIL!, staffSubject(notice),
     [
-      [title, `Reference: ${reference}`, received && `Received: ${received}`, dueBy && `Quote promised by: ${dueBy}`].filter(Boolean).join("\n"),
+      [title, `Reference: ${reference}`, received && `Received: ${received}`, dueBy && `Quote promised by: ${dueBy}`, contact && `Customer: ${contact.name}`, contact && `Phone: ${contact.phone || "not given"}`].filter(Boolean).join("\n"),
       `Open this request: ${link}`,
       ...(order ? [orderText(order), `Before you send the quote:\n${quoteSteps(order).map((step) => `- ${step}`).join("\n")}`] : items.length ? [`What they chose:\n${items.map((item) => `- ${item}`).join("\n")}`] : []),
-      "The customer's name, phone, email and notes are kept in the dashboard. Sign in to see them.",
-    ].join("\n\n"), send, undefined, staffEmailHtml({title, reference, received, dueBy, link, order, items}));
+      STAFF_FOOTER,
+    ].join("\n\n"), send, undefined, staffEmailHtml({title, reference, received, dueBy, contact, link, order, items}));
 }
 
 /** For the person who looks after the website. Holds only what problems.ts stores, which is never about a customer. */

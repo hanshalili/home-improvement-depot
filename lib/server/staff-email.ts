@@ -2,7 +2,9 @@ import { packed, quoteSteps, RECEIVE_OPTIONS, storeStock } from "../quote";
 import type { QuoteOrder } from "../quote";
 import { cartTotals, formatMoney } from "../shop";
 
-export interface StaffEmailContent { title: string; reference: string; received?: string; dueBy?: string; link: string; order?: QuoteOrder; items: string[] }
+export interface StaffEmailContent { title: string; reference: string; received?: string; dueBy?: string; contact?: { name: string; phone?: string }; link: string; order?: QuoteOrder; items: string[] }
+
+export const STAFF_FOOTER = "The customer's email, delivery address and notes are kept in the dashboard. Sign in to see them.";
 
 const INK = "#273825", MUTED = "#5a6456", LINE = "#d4d6cb", IVORY = "#f3f0ea";
 const safe = (text: string) => text.replace(/[&<>"']/g, (sign) => `&#${sign.charCodeAt(0)};`);
@@ -37,7 +39,7 @@ ${heading("Before you send the quote")}${list(quoteSteps(order))}`;
 }
 
 /** The same facts as the plain text version, laid out to be read at a glance. No pictures, so nothing has to load. */
-export function staffEmailHtml({ title, reference, received, dueBy, link, order, items }: StaffEmailContent): string {
+export function staffEmailHtml({ title, reference, received, dueBy, contact, link, order, items }: StaffEmailContent): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${safe(title)}</title></head>
 <body style="margin:0;padding:0;background:${IVORY}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${IVORY}"><tr><td align="center" style="padding:20px 10px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;color:${INK};font-family:Arial,Helvetica,sans-serif;text-align:left"><tr><td style="padding:14px 24px;background:${INK};color:#ffffff;font-size:14px;font-weight:bold">Home Improvement Depot</td></tr>
@@ -45,8 +47,9 @@ export function staffEmailHtml({ title, reference, received, dueBy, link, order,
 <h1 style="margin:0 0 6px;font-size:26px;line-height:1.25;font-weight:normal;color:${INK}">${safe(title)}</h1>
 <p style="margin:0;font-size:14px;line-height:1.6;color:${MUTED}">${safe(reference)}${received ? `<br>Received ${safe(received)}` : ""}</p>
 ${dueBy ? `<p style="margin:12px 0 0;font-size:15px;line-height:1.5;font-weight:bold">Quote promised by ${safe(dueBy)}</p>` : ""}
+${contact ? `<p style="margin:18px 0 0;font-size:18px;line-height:1.5"><strong>${safe(contact.name)}</strong><br>${contact.phone ? `<a href="tel:${contact.phone.replace(/[^+\d]/g, "")}" style="color:${INK}">${safe(contact.phone)}</a>` : `<span style="font-size:15px;color:${MUTED}">No phone number given</span>`}</p>` : ""}
 <p style="margin:20px 0 26px"><a href="${safe(link)}" style="display:inline-block;padding:14px 22px;background:${INK};color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none;border-radius:8px">Open this request</a></p>
 ${order ? orderHtml(order) : items.length ? `${heading("What they chose")}${list(items)}` : ""}
-<p style="margin:28px 0 0;padding-top:16px;border-top:1px solid ${LINE};font-size:13px;line-height:1.6;color:${MUTED}">The customer&#39;s name, phone, email and notes are kept in the dashboard. Sign in to see them.</p>
+<p style="margin:28px 0 0;padding-top:16px;border-top:1px solid ${LINE};font-size:13px;line-height:1.6;color:${MUTED}">${safe(STAFF_FOOTER)}</p>
 </td></tr></table></td></tr></table></body></html>`;
 }

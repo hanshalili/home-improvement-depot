@@ -42,7 +42,7 @@ test("Cloudflare requires an actual binding, valid sender/recipient/origin, and 
   assert.equal(getDatabase().prepare("SELECT attempts FROM notification_outbox WHERE inquiry_id=?").get(saved.id)?.attempts,0);
 });
 
-test("Cloudflare staff alerts omit customer data and mark provider acceptance using existing leases",async()=>{
+test("Cloudflare staff alerts name the customer in the body only, omit the rest, and mark provider acceptance using existing leases",async()=>{
   const saved=inquiry();const messages:StaffEmail[]=[];
   const env=environment(async(message)=>{messages.push(message);return {messageId:"accepted"};});
   await runWithNotificationEnvironment(env,async()=>{
@@ -55,7 +55,10 @@ test("Cloudflare staff alerts omit customer data and mark provider acceptance us
   assert.equal(messages[0].to,env.NOTIFICATION_EMAIL);
   assert.ok(messages[0].text.includes(saved.reference));
   assert.ok(messages[0].text.includes("https://store.example.test/admin"));
-  assert.doesNotMatch(JSON.stringify(messages),/PRIVATE CUSTOMER|private-customer|Private customer project/);
+  for(const body of [messages[0].text,messages[0].html!])assert.ok(body.includes("PRIVATE CUSTOMER NAME"));
+  assert.ok(messages[0].text.includes("Phone: not given"));
+  assert.doesNotMatch(messages[0].subject,/PRIVATE/);
+  assert.doesNotMatch(JSON.stringify(messages),/private-customer|Private customer project/);
   assert.equal(messages[0].headers["Message-ID"],undefined,"Cloudflare owns this header; overriding it rejects delivery");
   assert.ok(messages[0].headers["X-Notification-ID"]);
 });
@@ -148,14 +151,16 @@ test("the alert email is laid out, opens the request, and never runs what a cust
   const seen:StaffEmail[]=[];
   const order={lines:[{id:"f",code:"A+001",name:"A+001 Luxury Vinyl Plank",size:'9"W x 60"L, 9 boxes cover 271.53 sq ft',quantity:9,price:null,stock:null,wait:"",sample:false}],discountPercent:0,discountName:"",receive:"delivery" as const,address:"PRIVATE ADDRESS",job:'<img src=x onerror="alert(1)">'};
   await runWithNotificationEnvironment(environment(async(message)=>{seen.push(message);}),async()=>{
-    await sendStaffAlert({id:"a",reference:"HID-20261229-ABCD1234",type:"quote",order,received:"Tue, Dec 29, 12:00 PM",dueBy:"Thu, Dec 31"});
+    await sendStaffAlert({id:"a",reference:"HID-20261229-ABCD1234",type:"quote",order,received:"Tue, Dec 29, 12:00 PM",dueBy:"Thu, Dec 31",contact:{name:"<b>Alex</b>",phone:"(760) 555-0100"}});
     await sendStaffAlert({id:"b",reference:"HID-20261229-ABCD1235",type:"appointment",items:["2 x Gray Shaker","1 attached file"]});
   });
   const [quote,appointment]=seen;
   for(const part of ["9 boxes","271.53 sq ft","Needs a price","Set the price for the product","Received Tue, Dec 29, 12:00 PM","Quote promised by Thu, Dec 31",'href="https://store.example.test/admin#HID-20261229-ABCD1234"'])assert.ok(quote.html!.includes(part),part);
   assert.ok(quote.text.includes("https://store.example.test/admin#HID-20261229-ABCD1234"));
   assert.ok(quote.text.includes("9 boxes of A+001 Luxury Vinyl Plank\n"));
-  assert.doesNotMatch(quote.html!,/<img/);
+  assert.ok(quote.html!.includes('href="tel:7605550100"'));
+  assert.ok(quote.text.includes("Customer: <b>Alex</b>\nPhone: (760) 555-0100"));
+  assert.doesNotMatch(quote.html!,/<img|<b>/);
   assert.doesNotMatch(quote.html!+quote.text,/PRIVATE ADDRESS/);
   for(const body of [appointment.html!,appointment.text])for(const part of ["New design appointment request","2 x Gray Shaker","1 attached file"])assert.ok(body.includes(part),part);
 });

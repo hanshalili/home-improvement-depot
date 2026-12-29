@@ -76,6 +76,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.27.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.27.1) | On a phone with items in the cart, the menu button stays on the top row | |
 | [3.28.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.28.0) | Live on December 29, 2026, until 3.28.1 replaced it. The A floors are now A+001 to A+006, and A001 still works in search and in an order by code. Each floor's page has a Series choice, A+, C or K with its thickness, above that series' own colors, and the square feet typed stay when the series changes | |
 | [3.28.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.28.1) | **Live since December 29, 2026.** Square feet typed on a floor's page while the page is still loading are kept, and the boxes are worked out from them | |
+| [3.29.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.29.0) | Easier orders for the store: the alert email is a clear table with the customer's name and phone, boxes for floors, what is left to do, and a button that opens the request. The dashboard shows the order first with Call, Text, Email the quote and Print, and on a phone an open request takes the place of the list | |
 
 ## Pictures
 

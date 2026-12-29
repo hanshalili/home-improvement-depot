@@ -71,7 +71,7 @@ export async function processNotificationOutbox(options: OutboxOptions = {}): Pr
     try {
       const inquiry = db.prepare("SELECT reference,type,encrypted_payload,created_at FROM inquiries WHERE id=?").get(row.inquiry_id) as {reference:string;type:string;encrypted_payload:string;created_at:number} | undefined;
       if (!inquiry) throw new Error("missing-inquiry");
-      const {email,order,quantities,promise} = decryptPrivateData<{email:string;order?:QuoteOrder;quantities?:Record<string,number>;promise?:{dueAt:number}}>(inquiry.encrypted_payload);
+      const {name:customer,phone,email,order,quantities,promise} = decryptPrivateData<{name:string;phone?:string;email:string;order?:QuoteOrder;quantities?:Record<string,number>;promise?:{dueAt:number}}>(inquiry.encrypted_payload);
       const chosen = db.prepare("SELECT product_id AS id,product_name AS name FROM inquiry_items WHERE inquiry_id=? ORDER BY rowid").all(row.inquiry_id) as {id:string;name:string}[];
       const products = chosen.map(({name}) => name);
       const items = chosen.map(({id,name}) => (quantities?.[id] ?? 1) > 1 ? `${quantities![id]} x ${name}` : name);
@@ -79,7 +79,7 @@ export async function processNotificationOutbox(options: OutboxOptions = {}): Pr
       if (files) for (const names of [products,items]) names.push(`${files} attached ${files === 1 ? "file" : "files"}`);
       const notice = {products,id:row.id,reference:inquiry.reference,type:inquiry.type,order};
       if (queue === "customer_outbox") await sendCustomerConfirmation({...notice,to:email},send);
-      else await sendStaffAlert({...notice,items,received:storeTime(inquiry.created_at),dueBy:promise && storeDay(promise.dueAt)},send);
+      else await sendStaffAlert({...notice,items,received:storeTime(inquiry.created_at),dueBy:promise && storeDay(promise.dueAt),contact:{name:customer,phone}},send);
       // The provider key survives retries. Only this unexpired claim may publish a result.
       const completed = db.prepare(`UPDATE ${queue} SET state='sent',sent_at=?,last_error=NULL,
         lease_token=NULL,lease_expires_at=NULL WHERE id=? AND state='sending' AND lease_token=? AND lease_expires_at>?`).run(clock(),row.id,row.claimToken,clock());
