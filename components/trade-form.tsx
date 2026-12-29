@@ -1,4 +1,5 @@
 'use client';
+import { sendForm } from '@/lib/problem-report';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -20,7 +21,7 @@ export function TradeForm({ phone }: { phone: string }) {
     if (sending.current.body !== body) sending.current = { body, key: newRequestKey() };
     setPending(true); setError(''); setProblems({});
     try {
-      const response = await fetch('/api/account/trade', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': sending.current.key }, body });
+      const response = await sendForm('/api/account/trade', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': sending.current.key }, body });
       if (response.ok) { router.refresh(); return; }
       const result = await response.json();
       setError(result.error || 'Please try again.');

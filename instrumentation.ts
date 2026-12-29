@@ -4,3 +4,10 @@ export async function register() {
     assertRuntimeConfiguration();
   }
 }
+
+/** Pages that fail while they are being made. */
+export async function onRequestError(error: unknown, request: { path: string }) {
+  if (process.env.NEXT_RUNTIME === "edge") return;
+  const { recordPageError } = await import("./lib/server/problems");
+  recordPageError(error, request.path);
+}

@@ -254,6 +254,7 @@ export function initializeDatabase(db: Database): void {
       CREATE TABLE IF NOT EXISTS ready_notices (inquiry_id TEXT PRIMARY KEY REFERENCES inquiries(id) ON DELETE CASCADE, details TEXT NOT NULL, created_at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS added_products (id TEXT PRIMARY KEY, category TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL, images TEXT NOT NULL, created_at INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS product_extras (product_id TEXT PRIMARY KEY, colors TEXT NOT NULL, style TEXT NOT NULL, updated_at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS site_problems (id TEXT PRIMARY KEY, kind TEXT NOT NULL, place TEXT NOT NULL, detail TEXT NOT NULL, count INTEGER NOT NULL, first_at INTEGER NOT NULL, last_at INTEGER NOT NULL, tried_at INTEGER, emailed_at INTEGER);
       CREATE TABLE IF NOT EXISTS product_sheets (id TEXT PRIMARY KEY, csv TEXT NOT NULL, note TEXT NOT NULL, owner_id TEXT NOT NULL, created_at INTEGER NOT NULL);`);
   });
   initialized.add(db);

@@ -1,4 +1,5 @@
 'use client';
+import { sendForm } from '@/lib/problem-report';
 import { useT } from '@/components/language';
 import { showMissing } from '@/lib/show-missing';
 import { newRequestKey } from '@/lib/request-key';
@@ -39,7 +40,7 @@ export function InquiryForm({ products, shop, promise, defaultType = 'quote' }: 
     setPending(true); setError(''); setFieldErrors({});
     if (!idempotency.current) idempotency.current = newRequestKey();
     try {
-      const response = await fetch('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotency.current }, body: JSON.stringify(payload) });
+      const response = await sendForm('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotency.current }, body: JSON.stringify(payload) });
       const result = await response.json();
       if (!response.ok) { setError(result.error ? t(result.error) : t('We couldn’t save your request. Please try again.')); setFieldErrors(result.fieldErrors || {}); if (response.status === 422 || response.status === 400) idempotency.current = ''; return; }
       setSuccess({ reference: result.reference, message: result.message }); clear();

@@ -69,6 +69,26 @@ npm run notifications:process -- --deliver
 
 The worker processes at most20 queued records per run, atomically claims work, uses provider idempotency keys, applies exponential retry delays, and stops after five attempts. Without `--deliver`, no delivery starts. Provider response bodies are not saved. A provider failure never discards the customer inquiry. Delivery is implemented but was not live-tested with a paid/external provider.
 
+## Error tracking
+
+`lib/server/problems.ts` keeps a list of failures in the `site_problems` table, shown in the dashboard under Sign-in & people. It was chosen over an outside service such as Sentry because it needs no account, no extra script on the page and no data leaving the store's own database.
+
+| Kind | Where it is noticed |
+|---|---|
+| `server` | `watchRequest()` in `cloudflare/worker.ts`: an API answer of 500 or above, or a request that crashed. Only on Cloudflare, not in the local Node preview |
+| `page` | `onRequestError()` in `instrumentation.ts`: a page that failed while it was made |
+| `crash` | `components/problem-reports.tsx`: an error in one of this website's own scripts in a visitor's browser |
+| `form` | `sendForm()` in `lib/problem-report.ts`: a send that got no answer or a refusal the customer cannot fix |
+
+- **Stored:** address with every unknown part replaced by "…", kind of error, status, script file with line and column, count, first and last time. **Never stored:** error messages, form contents, full addresses, visitor or network details. A browser report with any other field is refused.
+- **Limits:** 20 browser reports per network in 15 minutes and 200 in total, 200 lines in the list, 30 days.
+- **Email:** the Store alarm sends one email about each new problem to `NOTIFICATION_EMAIL`, at most one an hour. Clearing the list makes a returning problem new again.
+- **Not covered:** a complete outage, which the uptime monitor reports, and a browser that cannot reach the website at all.
+
+## Automatic checks
+
+`.github/workflows/tests.yml` runs the backend tests, type check, code style and the Cloudflare build on every push. It has read-only access and no keys, and it never publishes. The browser tests (`npm run test:e2e`) are still run by hand.
+
 ## Backup, restore, deployment limits
 
 Use `npm run db:backup` for the orchestrator's online consistent SQLite backup. Back up `DATA_ENCRYPTION_KEY` (or the original local key) separately in a secure secret store and protect backup access. A database copy without its key cannot recover customer content. Restoring requires stopping writes, restoring the consistent backup and matching key, then verifying a known inquiry and owner sign-in before reopening.

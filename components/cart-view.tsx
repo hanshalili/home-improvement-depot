@@ -1,4 +1,5 @@
 'use client';
+import { sendForm } from '@/lib/problem-report';
 import { useT } from '@/components/language';
 import { showMissing } from '@/lib/show-missing';
 import { newRequestKey } from '@/lib/request-key';
@@ -46,7 +47,7 @@ function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string
     if (sending.current.body !== body) sending.current = { body, key: newRequestKey() };
     setPending(true); setError(''); setProblems({});
     try {
-      const response = await fetch('/api/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': sending.current.key }, body });
+      const response = await sendForm('/api/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': sending.current.key }, body });
       const result = await response.json();
       if (response.ok) { onSent(result, checking.job); return; }
       setError(result.error ? t(result.error) : t('We could not send your request. Please try again.'));

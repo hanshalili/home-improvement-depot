@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import OwnerLogin from "./owner-login";
 import OwnerPeople from "./owner-people";
+import OwnerProblems from "./owner-problems";
+import type { Problem } from "@/lib/server/problems";
 import type { PeopleSummary } from "@/lib/server/people";
 import OwnerSecondStep from "./owner-second-step";
 import OwnerSignIn from "./owner-sign-in";
@@ -32,18 +34,18 @@ import type { PriceListSummary } from "@/lib/server/price-list";
 
 type ProductRow = { id: string; name: string; category: string; categorySlug: string; published: boolean };
 type SecondStep = { active: boolean; backupCodesLeft: number };
-type WorkspaceProps = { people: PeopleSummary | null; secondStep: SecondStep; owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary; stock: StockBoard; settings: StoreSettings | null; collections: { slug: string; name: string }[]; sheetUndo: SheetUndo | null } | null };
+type WorkspaceProps = { problems: Problem[] | null; people: PeopleSummary | null; secondStep: SecondStep; owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary; stock: StockBoard; settings: StoreSettings | null; collections: { slug: string; name: string }[]; sheetUndo: SheetUndo | null } | null };
 const statuses: InquiryStatus[] = ["new", "contacted", "in-progress", "completed", "archived"];
 const statusLabel = (value: string) => value.replaceAll("-", " ");
 
 const dueDay = (time: number) => new Date(time).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric" });
-export default function OwnerWorkspace({ people, secondStep, owner, inquiryPage, products, emailConfigured, shop }: WorkspaceProps) {
+export default function OwnerWorkspace({ problems, people, secondStep, owner, inquiryPage, products, emailConfigured, shop }: WorkspaceProps) {
   return owner && inquiryPage
-    ? <AuthenticatedWorkspace people={people} secondStep={secondStep} owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} shop={shop} />
+    ? <AuthenticatedWorkspace problems={problems} people={people} secondStep={secondStep} owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} shop={shop} />
     : <OwnerSignIn />;
 }
 
-function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, products, emailConfigured, shop }: { people: PeopleSummary | null; secondStep: SecondStep; owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean; shop: WorkspaceProps["shop"] }) {
+function AuthenticatedWorkspace({ problems, people, secondStep, owner, initialPage, products, emailConfigured, shop }: { problems: Problem[] | null; people: PeopleSummary | null; secondStep: SecondStep; owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean; shop: WorkspaceProps["shop"] }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -247,6 +249,7 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
     <h2 className="sr-only">Sign-in and people</h2>
     {people && <OwnerPeople summary={people} askCode={secondStep.active} />}
     <OwnerSecondStep status={secondStep} />
+    {problems && <OwnerProblems problems={problems} busy={Boolean(busy)} clear={() => void action("/api/admin/problems", "DELETE")} />}
     <OwnerLogin email={owner.email} askCode={secondStep.active} />
     </>}
     <footer className={styles.footer}>Owner workspace · Appointments require confirmation · All saved requests remain searchable</footer>

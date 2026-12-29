@@ -108,6 +108,14 @@ export function sendStaffAlert(notice: Notice, send?: typeof fetch): Promise<voi
     `A new ${type} request is ready for review.\nReference: ${reference}\n\n${order ? `${order}\n\n` : ""}Sign in to the owner workspace: ${origin}/admin\n\nCustomer contact and project details are available only in the authenticated workspace.`, send);
 }
 
+/** For the person who looks after the website. Holds only what problems.ts stores, which is never about a customer. */
+export function sendProblemAlert(id: string, problems: { title: string; what: string; detail: string; count: number }[], send?: typeof fetch): Promise<void> {
+  const {origin, environment} = notificationConfiguration();
+  const more = problems.length - 1;
+  return deliver(id, environment.NOTIFICATION_EMAIL!, `WEBSITE PROBLEM: ${problems[0].title}${more ? ` + ${more} more` : ""}`,
+    `Something on the website did not work.\n\n${problems.slice(0, 10).map(({title, what, detail, count}) => `${title}\n${what}${count > 1 ? ` It happened ${count} times.` : ""}\nFor the developer: ${detail}`).join("\n\n")}\n\nThe full list is in the dashboard under Sign-in & people: ${origin}/admin\n\nYou get one email about each problem, at most one an hour. This email never includes customer details.`, send);
+}
+
 const CONFIRMATIONS: Record<string, { name: string; next: string }> = {
   quote: { name: "quote request", next: "This is not a bill or an order. Our team will confirm prices, availability and delivery with you before anything is ordered." },
   appointment: { name: "design appointment request", next: "Your appointment is not set yet. Our team will contact you to confirm a time." },

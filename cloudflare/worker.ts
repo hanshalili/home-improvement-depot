@@ -3,6 +3,7 @@ import { createCloudflareDatabase, type CloudflareDatabaseStorage } from "../lib
 import { runWithDatabase, type Database } from "../lib/server/db";
 import { bootstrapOwner } from "../lib/server/bootstrap-owner";
 import { recoverOwner } from "../lib/server/owner-recovery";
+import { problemAlertDue, sendProblemAlerts, watchRequest } from "../lib/server/problems";
 import { runtimeConfiguration } from "../lib/server/runtime-config";
 import { processNotificationOutbox } from "../lib/server/outbox";
 import { MAX_NOTIFICATION_ATTEMPTS } from "../lib/server/notification-state";
@@ -92,12 +93,13 @@ export class Store {
         UNION ALL SELECT state,attempts,next_attempt_at,lease_expires_at FROM customer_outbox)
       WHERE state='sending' OR (?=1 AND state IN ('pending','failed') AND attempts<?)`)
       .get(configured ? 1 : 0, MAX_NOTIFICATION_ATTEMPTS);
-    if (row?.due === null || row?.due === undefined) {
+    const times = [row?.due, problemAlertDue()].filter((time) => time !== null && time !== undefined).map(Number);
+    if (!times.length) {
       if (await this.state.storage.getAlarm() !== null) await this.state.storage.deleteAlarm();
       return;
     }
     // A small floor avoids an immediate busy loop and limits each alarm's batch.
-    const due = Math.max(Date.now() + 1000, Number(row.due));
+    const due = Math.max(Date.now() + 1000, Math.min(...times));
     const current = await this.state.storage.getAlarm();
     if (current === null || current > due || current < Date.now()) await this.state.storage.setAlarm(due);
   }
@@ -107,7 +109,7 @@ export class Store {
       try {
         this.initialize();
         const context = { waitUntil: this.state.waitUntil.bind(this.state) };
-        const response = await handler.fetch(request, this.environment, context);
+        const response = await watchRequest(request, () => handler.fetch(request, this.environment, context));
         await this.scheduleNotifications();
         return scopedResponse(response, this.database, this.environment);
       } catch {
@@ -123,6 +125,7 @@ export class Store {
       this.initialize();
       const result = await processNotificationOutbox({ batchSize: 10 });
       if (result.attentionRequired) console.warn("Staff notification queue requires owner review.");
+      await sendProblemAlerts();
       await this.scheduleNotifications();
     }));
   }
