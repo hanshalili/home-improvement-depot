@@ -22,12 +22,21 @@ export interface ShopItem {
   hidden: boolean;
   /** Null means the store has not set a price, so the customer asks for one. */
   price: Price | null;
+  /** Flooring is sold by the box, and this is the square feet one box covers. The quantity counts boxes. */
+  boxSquareFeet?: number;
 }
 /** The part of one size that lists and filters need. */
 export type SizeChoice = Pick<ShopItem, 'id' | 'code' | 'option' | 'size' | 'details' | 'stock' | 'wait' | 'sample' | 'price'>;
 /** What a list shows. `id` is null when the customer has to choose a size first. */
 export interface Offer { id: string | null; price: Price | null; from: boolean; stocks: Stock[]; wait: string }
 export interface CartLine { item: ShopItem; quantity: number }
+
+/** Whole boxes that cover the square feet needed, never fewer than one. A room of exactly two boxes needs two, not three. */
+export const boxesFor = (squareFeet: number, box: number): number => Math.max(1, Math.ceil(Math.round(squareFeet / box * 1e6) / 1e6));
+/** The square feet a number of boxes covers, to the hundredth as on the box. */
+export const squareFeetOf = (boxes: number, box: number): number => Math.round(boxes * box * 100) / 100;
+/** For the quote and its emails, which the store reads in English. */
+export const coverNote = (boxes: number, box: number): string => `${boxes} ${boxes === 1 ? 'box covers' : 'boxes cover'} ${squareFeetOf(boxes, box)} sq ft`;
 
 export function priceFor(listCents: number, discountPercent: number): Price {
   const priceCents = Math.round(listCents * (100 - discountPercent) / 100);

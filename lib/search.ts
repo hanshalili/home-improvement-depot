@@ -51,7 +51,8 @@ function kindOf({ name, model = name, category }: Searched): string {
 // Other words customers use for the same things.
 const ALSO: Record<string, string> = { sink: 'basin', faucet: 'tap', 'shower set': 'faucet', hardware: 'pull knob', flooring: 'luxury vinyl plank lvp', 'outdoor-living': 'patio furniture', Nickel: 'silver', Chrome: 'silver', 'Stainless steel': 'silver' };
 
-const plain = (text: string) => text.toLowerCase().replace(/grey/g, 'gray');
+// "A+001" and "A001" are the same floor, however it is typed.
+const plain = (text: string) => text.toLowerCase().replace(/grey/g, 'gray').replace(/\b([a-z])\+(?=\d)/g, '$1');
 export function searchText(product: Searched): string {
   const kind = kindOf(product), colors = product.colors ?? [];
   return plain([product.name, product.model, (product.model ?? product.name).replaceAll('-', ''), product.categoryName, product.style, ...colors, kind, ...[product.category, kind, ...colors].map((word) => ALSO[word])].filter(Boolean).join(' '));

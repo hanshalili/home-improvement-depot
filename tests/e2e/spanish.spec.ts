@@ -76,6 +76,6 @@ test("the home, design, contact, privacy and quote pages read in Spanish", async
   await expect(page.getByRole("button", { name: "Pedir una cita de diseño" })).toBeVisible();
   await expect(page.getByLabel(/^Fecha preferida/)).toBeVisible();
   await page.goto("/products/flooring-a001-luxury-vinyl-plank");
-  await expect(page.getByRole("main")).toContainText("Piso de vinil de lujo en tablones, modelo A001.");
-  await expect(page.getByRole("main")).toContainText("Grosor del tablón");
+  await expect(page.getByRole("main")).toContainText("Piso de vinil de lujo en tablones, modelo A+001.");
+  await expect(page.getByRole("main")).toContainText("Grosor total");
 });

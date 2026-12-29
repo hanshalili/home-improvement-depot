@@ -53,12 +53,14 @@ export function getShopItems(discountPercent = 0): ShopItem[] {
       const own = option && codeId(code!);
       const id = !own ? product.id : uses.get(own)! > 1 ? `${product.id}.${own}` : own;
       return {
-        id, code: code || null, option, size: size ?? (option ? null : known), colors: product.colors, details, stock, wait, sample, hidden,
+        // A price list saved before the A series became A+ still says A001. Customers see the code that is on the box.
+        id, code: (product.style === 'A+ Series' && code ? code.replace(/^A(?=\d)/i, 'A+') : code) || null, option, size: size ?? (option ? null : known), colors: product.colors, details, stock, wait, sample, hidden,
         name: option ? `${product.name} ${option}` : product.name,
         productId: product.id, productName: product.name, category: product.category, categoryName: product.categoryName,
         href: `/products/${product.slug}${option ? `?size=${id}` : ''}`,
         image: product.images[0],
         price: listCents ? priceFor(listCents, discountPercent) : null,
+        ...(product.boxSquareFeet ? { boxSquareFeet: product.boxSquareFeet } : {}),
       };
     });
   });

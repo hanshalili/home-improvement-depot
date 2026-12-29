@@ -84,7 +84,7 @@ test("the public shop takes quotes without showing a sample or opening an accoun
   Object.assign(process.env, { SHOP_PREVIEW: "false", SHOP_MODE: "quotes" });
   try {
     const items = getShopItems();
-    assert.equal(new Set(items.map(({ productId }) => productId)).size, 128, "every product stays in the shop");
+    assert.equal(new Set(items.map(({ productId }) => productId)).size, 129, "every product stays in the shop");
     assert.deepEqual(items.filter(({ sample, price, stock }) => sample || price || stock), []);
     assert.deepEqual(items.filter(({ productId }) => productId === "cabinets-white-shaker").map(({ id }) => id), ["cabinets-white-shaker"], "sample sizes are left out");
     assert.equal((await signup(request("/api/account/signup", { name: "Nobody", email: "nobody@example.test", password }))).status, 404);
@@ -153,7 +153,7 @@ test("the starting price list is valid and covers every product", () => {
   // Flooring sizes come from the store's own website. Cabinet sizes are the standard sizes of the lines it sells.
   const sized = rows.filter((row) => row.size);
   assert.ok(sized.every((row) => row.productId.startsWith("cabinets-") ? row.option && row.size!.cabinet : row.productId.startsWith("flooring-") && sizeOf(row.size!) === '9"W x 60"L'));
-  assert.equal(sized.filter((row) => row.productId.startsWith("flooring-")).length, 16);
+  assert.equal(sized.filter((row) => row.productId.startsWith("flooring-")).length, 17);
   assert.equal(new Set(sized.filter((row) => row.size!.cabinet).map((row) => row.productId)).size, 22);
   const items = getShopItems();
   assert.equal(new Set(items.map(({ id }) => id)).size, items.length);
@@ -407,4 +407,24 @@ test("a trade account keeps regular prices until the store approves it", async (
   assert.equal((await discount(buyer.id, 15)).status, 200);
   assert.deepEqual([me().discountPercent, me().trade?.status], [15, "approved"]);
   assert.equal(getSessionCustomer(nosy.token)!.trade, null);
+});
+
+test("flooring boxes are rounded up from the square feet needed", async () => {
+  const { boxesFor, squareFeetOf, coverNote } = await import("../../lib/shop");
+  assert.deepEqual([boxesFor(250, 30.17), boxesFor(30.17, 30.17), boxesFor(30.18, 30.17), boxesFor(60.34, 30.17), boxesFor(0.5, 22.63), boxesFor(226.3, 22.63), boxesFor(226.31, 22.63)], [9, 1, 2, 2, 1, 10, 11]);
+  assert.deepEqual([squareFeetOf(9, 30.17), squareFeetOf(3, 22.63), squareFeetOf(1, 30.17)], [271.53, 67.89, 30.17]);
+  assert.equal(coverNote(1, 22.63), "1 box covers 22.63 sq ft");
+  assert.equal(coverNote(9, 30.17), "9 boxes cover 271.53 sq ft");
+});
+
+test("only flooring is sold by the box", () => {
+  const items = getShopItems();
+  const floors = items.filter(({ category }) => category === "flooring");
+  assert.equal(floors.length, 17);
+  assert.deepEqual([...new Set(floors.map(({ boxSquareFeet }) => boxSquareFeet))].sort(), [22.63, 30.17]);
+  assert.equal(floors.find(({ id }) => id === "flooring-a001-luxury-vinyl-plank")?.boxSquareFeet, 30.17);
+  assert.deepEqual(floors.filter(({ id }) => id.startsWith("flooring-a")).map(({ code }) => code), ["A+001", "A+002", "A+003", "A+004", "A+005", "A+006"]);
+  assert.equal(floors.find(({ id }) => id === "flooring-c001-luxury-vinyl-plank")?.code, "C001");
+  assert.equal(floors.find(({ id }) => id === "flooring-k003-luxury-vinyl-plank")?.boxSquareFeet, 22.63);
+  assert.deepEqual(items.filter(({ category, boxSquareFeet }) => category !== "flooring" && boxSquareFeet !== undefined), []);
 });

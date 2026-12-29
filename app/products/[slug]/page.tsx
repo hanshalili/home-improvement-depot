@@ -6,7 +6,7 @@ import { getProduct, getProducts } from '@/lib/catalog';
 import { factsOf } from '@/lib/browse';
 import { colorOf, readRequestedId } from '@/lib/requested-size';
 import { ProductView } from '@/components/product-view';
-import type { Finish } from '@/components/product-view';
+import type { Finish, Series } from '@/components/product-view';
 import type { Product } from '@/lib/types';
 import photoSizes from '@/data/photo-sizes.json';
 import styles from '@/components/catalog.module.css';
@@ -25,6 +25,16 @@ function finishesFor(product: Product): Finish[] {
   return getProducts().filter((other) => other.category === product.category && other.style === product.style && other.family === product.family).map(({ slug, name, images }) => ({ slug, name, image: images[0] }));
 }
 
+/** Flooring comes in series of different thickness. Each series has its own colors, so choosing one opens its first floor. */
+function seriesFor(product: Product): Series[] {
+  if (product.category !== 'flooring' || !product.style) return [];
+  const floors = getProducts().filter((other) => other.category === 'flooring' && other.style);
+  return [...new Set(floors.map(({ style }) => style!))].map((style) => {
+    const first = style === product.style ? product : floors.find((floor) => floor.style === style)!;
+    return { name: style.replace(/ Series$/, ''), thickness: first.specifications.find(({ label }) => label === 'Total thickness')?.value.split(' (')[0] ?? '', slug: first.slug };
+  });
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> { const { slug } = await params; const product = getProduct(slug); return { title: product?.name || 'Product', description: product?.description, openGraph: product ? { images: [{ url: product.images[0], alt: product.name }] } : undefined }; }
 export default async function ProductPage({ params, searchParams }: Props) {
   const product = getProduct((await params).slug);
@@ -41,6 +51,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const isThis = requested?.productId === id || startSize;
   return <main id="main-content" className="page-main"><div className={`section ${styles.page}`}>
     <nav className="breadcrumbs" aria-label={t('Breadcrumb')}><Link href="/products">{t('All products')}</Link><span>/</span><Link href={`/collections/${product.category}`}>{t(product.categoryName)}</Link><span>/</span><span aria-current="page">{name}</span></nav>
-    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={[...(product.colors?.length === 1 ? [{ label: 'Color', value: product.colors[0] }] : []), ...factsOf(product, items?.length === 1 ? items[0].size : null), ...(unit ? [{ label: 'Sold by the', value: store.examples.some((key) => key.endsWith('Unit')) && unit.startsWith('[') ? `${unit} (${EXAMPLE_LABEL})` : unit }] : []), ...(examplePrice ? [{ label: 'Price', value: `$000.00, trade price $000.00 (${EXAMPLE_LABEL})` }] : [])]} items={items} stockChecked={items && stockCheckedOn(id)} text={items && getStoreSettings().textNumber} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photoSizes={Object.fromEntries(images.map((image) => [image, (photoSizes as unknown as Record<string, number[]>)[image]]))} startSize={startSize} startMeasures={isThis ? requested?.measures : undefined} startColor={isThis && colorOf(product, requested?.color) ? requested?.color : undefined}/>
+    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={[...(product.colors?.length === 1 ? [{ label: 'Color', value: product.colors[0] }] : []), ...factsOf(product, items?.length === 1 ? items[0].size : null), ...(unit ? [{ label: 'Sold by the', value: store.examples.some((key) => key.endsWith('Unit')) && unit.startsWith('[') ? `${unit} (${EXAMPLE_LABEL})` : unit }] : []), ...(examplePrice ? [{ label: 'Price', value: `$000.00, trade price $000.00 (${EXAMPLE_LABEL})` }] : [])]} items={items} stockChecked={items && stockCheckedOn(id)} text={items && getStoreSettings().textNumber} series={seriesFor(product)} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photoSizes={Object.fromEntries(images.map((image) => [image, (photoSizes as unknown as Record<string, number[]>)[image]]))} startSize={startSize} startMeasures={isThis ? requested?.measures : undefined} startColor={isThis && colorOf(product, requested?.color) ? requested?.color : undefined}/>
   </div></main>;
 }
