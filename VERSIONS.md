@@ -20,7 +20,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-14-search-and-storefront](https://github.com/hanshalili/home-improvement-depot/tree/version-14-search-and-storefront) | No orange outline on the search box, and the whole store sign shows in the storefront photo on every screen |
 | [version-15-green](https://github.com/hanshalili/home-improvement-depot/tree/version-15-green) | Green instead of orange everywhere, and the opening screen with the location, the italic headline and the scroll line |
 | [version-16-clean-photos](https://github.com/hanshalili/home-improvement-depot/tree/version-16-clean-photos) | No green shadow or tint on the photos, and green menu words over them |
-| [version-17-warm-tint](https://github.com/hanshalili/home-improvement-depot/tree/version-17-warm-tint) | **Live since December 28, 2026.** The home page photo has a soft neutral tint with a white menu over it, clearer words on every page, and better flooring descriptions |
+| [version-17-warm-tint](https://github.com/hanshalili/home-improvement-depot/tree/version-17-warm-tint) | Live on December 28, 2026. The home page photo has a soft neutral tint with a white menu over it, clearer words on every page, and better flooring descriptions |
 | [version-18-early-taps](https://github.com/hanshalili/home-improvement-depot/tree/version-18-early-taps) | A size tapped or typed while a product page is still loading now counts. Nothing looks different |
 | [version-19-simple-filters](https://github.com/hanshalili/home-improvement-depot/tree/version-19-simple-filters) | Filters show only colors, sizes and cabinet styles. The header links have no dropdowns. Every product has its real colors, 22 sinks have the maker's size, and handles let the customer pick a color. |
 | [version-20-search](https://github.com/hanshalili/home-improvement-depot/tree/version-20-search) | The search box shows matching products while you type and opens a simple page of photos and names. Everyday words such as sink, faucet and shower now find products. |
@@ -28,7 +28,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-22-search-suggestions](https://github.com/hanshalili/home-improvement-depot/tree/version-22-search-suggestions) | The search box finishes the words while you type, in one list with a small photo beside each suggestion. |
 | [version-23-search-dropdown](https://github.com/hanshalili/home-improvement-depot/tree/version-23-search-dropdown) | The search suggestions open in a small window under the search box, with the rest of the page tinted dark. |
 | [version-24-full-test-fixes](https://github.com/hanshalili/home-improvement-depot/tree/version-24-full-test-fixes) | Fixes from a full test: the quote confirmation is shown instead of the footer, short typos are forgiven in search, one-size products no longer show size buttons, and a quantity over 999 becomes 999. |
-| [version-25-white-logo-name](https://github.com/hanshalili/home-improvement-depot/tree/version-25-white-logo-name) | The name beside the logo is white over the home photo and turns green as the header turns white. |
+| [version-25-white-logo-name](https://github.com/hanshalili/home-improvement-depot/tree/version-25-white-logo-name) | **Live since December 28, 2026.** The name beside the logo is white over the home photo and turns green as the header turns white. |
 
 ## Pictures
 
