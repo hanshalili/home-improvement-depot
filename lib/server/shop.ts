@@ -59,6 +59,7 @@ export function getShopItems(discountPercent = 0): ShopItem[] {
         href: `/products/${product.slug}${option ? `?size=${id}` : ''}`,
         image: product.images[0],
         price: listCents ? priceFor(listCents, discountPercent) : null,
+        ...(product.boxSquareFeet ? { boxSquareFeet: product.boxSquareFeet } : {}),
       };
     });
   });

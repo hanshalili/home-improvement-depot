@@ -1,5 +1,6 @@
 'use client';
 import { useT } from '@/components/language';
+import { BoxNote } from './box-note';
 import { useEffect, useRef } from 'react';
 import { extrasFor, orderQuestions, RECEIVE_OPTIONS } from '@/lib/quote';
 import type { Extra, Receive } from '@/lib/quote';
@@ -34,7 +35,7 @@ export function OrderCheck({ cart, contact, extras, onExtras, pending, error, on
         {offered.length > 0 && <fieldset className={styles.extras}><legend>{t('Did you forget anything?')}</legend><p>{t('Tick what you need and we will include it in your quote.')}</p><div>{offered.map((extra) => <label key={extra}><input type="checkbox" checked={extras.includes(extra)} onChange={(event) => onExtras(event.target.checked ? [...extras, extra] : extras.filter((one) => one !== extra))}/>{t(extra)}</label>)}</div></fieldset>}
         <ul className={styles.checkLines}>{cart.lines.map(({ item, quantity }) => <li key={item.id}>
           <span className={styles.checkPhoto}><SiteImage src={item.image} alt="" fill sizes="52px"/></span>
-          <div><strong>{item.name}</strong><p>{[item.code && `${t('Code')} ${item.code}`, sizeNote(item), item.price && `${formatMoney(item.price.priceCents)} ${t('each')}`].filter(Boolean).join(' · ')}</p></div>
+          <div><strong>{item.name}</strong><p>{[item.code && `${t('Code')} ${item.code}`, sizeNote(item), item.price && `${formatMoney(item.price.priceCents)} ${t('each')}`].filter(Boolean).join(' · ')}</p><BoxNote boxes={quantity} box={item.boxSquareFeet}/></div>
           <span className={styles.checkCount}><span className="sr-only">{t('Quantity')} </span>× {quantity}</span>
         </li>)}</ul>
         <CartTotals lines={cart.lines} customer={cart.customer}/>

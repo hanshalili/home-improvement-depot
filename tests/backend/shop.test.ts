@@ -408,3 +408,21 @@ test("a trade account keeps regular prices until the store approves it", async (
   assert.deepEqual([me().discountPercent, me().trade?.status], [15, "approved"]);
   assert.equal(getSessionCustomer(nosy.token)!.trade, null);
 });
+
+test("flooring boxes are rounded up from the square feet needed", async () => {
+  const { boxesFor, squareFeetOf, coverNote } = await import("../../lib/shop");
+  assert.deepEqual([boxesFor(250, 30.17), boxesFor(30.17, 30.17), boxesFor(30.18, 30.17), boxesFor(60.34, 30.17), boxesFor(0.5, 22.63), boxesFor(226.3, 22.63), boxesFor(226.31, 22.63)], [9, 1, 2, 2, 1, 10, 11]);
+  assert.deepEqual([squareFeetOf(9, 30.17), squareFeetOf(3, 22.63), squareFeetOf(1, 30.17)], [271.53, 67.89, 30.17]);
+  assert.equal(coverNote(1, 22.63), "1 box covers 22.63 sq ft");
+  assert.equal(coverNote(9, 30.17), "9 boxes cover 271.53 sq ft");
+});
+
+test("only flooring is sold by the box", () => {
+  const items = getShopItems();
+  const floors = items.filter(({ category }) => category === "flooring");
+  assert.equal(floors.length, 17);
+  assert.deepEqual([...new Set(floors.map(({ boxSquareFeet }) => boxSquareFeet))].sort(), [22.63, 30.17]);
+  assert.equal(floors.find(({ id }) => id === "flooring-a001-luxury-vinyl-plank")?.boxSquareFeet, 30.17);
+  assert.equal(floors.find(({ id }) => id === "flooring-k003-luxury-vinyl-plank")?.boxSquareFeet, 22.63);
+  assert.deepEqual(items.filter(({ category, boxSquareFeet }) => category !== "flooring" && boxSquareFeet !== undefined), []);
+});

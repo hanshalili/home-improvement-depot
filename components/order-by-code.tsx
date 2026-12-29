@@ -1,5 +1,6 @@
 'use client';
 import { useT } from './language';
+import { BoxNote } from './box-note';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -90,6 +91,7 @@ export function OrderByCode({ finishes }: { finishes: Finish[] }) {
             <p>{line.item.price ? `${formatMoney(line.item.price.priceCents)} ${t('each')}` : t('Request price')}</p>
             {asksForColor(line.item) && <label className={styles.color}>{t('Color')}<select aria-label={t('Color of {name}', { name: line.item.name })} value={line.color} onChange={(event) => change(line.key, { color: event.target.value })}><option value="">{t('Choose a color')}</option>{line.item.colors!.map((color) => <option key={color} value={colorKey(color)}>{t(color)}</option>)}</select></label>}
             <QuantityField name={line.item.name} value={line.quantity} onChange={(quantity) => change(line.key, { quantity })}/>
+            <BoxNote boxes={line.quantity} box={line.item.boxSquareFeet}/>
           </div>
         </> : <div className={styles.question}>
           <h3>{line.text}</h3>

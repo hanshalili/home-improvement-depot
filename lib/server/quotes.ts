@@ -3,7 +3,7 @@ import { z } from "zod";
 import { EXTRAS, MAX_CART_LINES, MAX_JOB } from "../quote";
 import type { QuoteOrder } from "../quote";
 import { sizeNote } from "../requested-size";
-import { cartTotals } from "../shop";
+import { cartTotals, coverNote } from "../shop";
 import type { Customer } from "./customers";
 import { ApiError } from "./errors";
 import { contactFields, storeRequest } from "./inquiries";
@@ -36,7 +36,9 @@ export function requestQuote(input: unknown, idempotencyKey: string, customer: C
       const item = available.get(id);
       if (!item) throw new ApiError(409, "A product in your cart is no longer available. Your cart has been updated, so please check it and send again.");
       const { code, name: itemName, price, stock, wait, sample } = item;
-      return { id, code, name: itemName, size: sizeNote(item), quantity, price, stock, wait, sample };
+      // A floor's line says how much floor its boxes cover, so the store and the customer read the same thing.
+      const size = [sizeNote(item), item.boxSquareFeet ? coverNote(quantity, item.boxSquareFeet) : ''].filter(Boolean).join(', ');
+      return { id, code, name: itemName, size, quantity, price, stock, wait, sample };
     });
     if (cartTotals(lines).totalCents !== shownTotalCents) throw new ApiError(409, "Prices changed while your cart was open. Please check the new total and send again.");
     const order: QuoteOrder = { lines, discountPercent: customer?.discountPercent ?? 0, discountName: customer?.levelName ?? "", receive, ...(receive === "delivery" ? { address } : {}), ...(job ? { job } : {}), ...(customer?.trade?.status === "approved" ? { company: customer.trade.company } : {}), ...(extras.length ? { extras } : {}) };

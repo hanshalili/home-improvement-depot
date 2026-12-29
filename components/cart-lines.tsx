@@ -8,6 +8,7 @@ import type { CartLine } from '@/lib/shop';
 import { CabinetDrawing } from './cabinet-drawing';
 import { StockTag } from './price-tag';
 import { QuantityField } from './quantity-field';
+import { BoxNote } from './box-note';
 import { SiteImage } from './site-image';
 import styles from './shop.module.css';
 import { removeFromCart, setCartQuantity } from './use-cart';
@@ -32,6 +33,7 @@ export function CartLines({ lines, onLeave }: { lines: CartLine[]; onLeave?: () 
       <p className={styles.unit}>{item.code && `${t('Code')} ${item.code}`}{item.code && item.price && ' · '}{item.price && `${formatMoney(item.price.priceCents)} ${t('each')}`}</p>
       <StockTag stock={item.stock} wait={item.wait}/>
       <QuantityField name={item.name} value={quantity} onChange={(next) => setCartQuantity(item.id, next)}/>
+      <BoxNote boxes={quantity} box={item.boxSquareFeet} className={styles.unit}/>
       <button type="button" className={styles.remove} aria-label={t('Remove {name} from cart', { name: item.name })} onClick={() => removeFromCart(item.id)}>{t('Remove')}</button>
     </div>
     <p className={styles.lineTotal}>{item.price ? <>{item.price.saveCents > 0 && <s><span className="sr-only">{t('Regular price')} </span>{formatMoney(item.price.listCents * quantity)}</s>}{formatMoney(item.price.priceCents * quantity)}</> : t('Request price')}</p>
