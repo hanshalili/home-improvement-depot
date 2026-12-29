@@ -6,6 +6,9 @@ import { ROOMS, TIMELINES } from "../project-options";
 import { readPublishedProducts } from "./catalog";
 import { getDatabase, transaction } from "./db";
 import { ApiError } from "./errors";
+import { MAX_FILES } from "../uploads";
+import type { SentFile } from "../uploads";
+import { attachUploads, listUploads } from "./uploads";
 import { decryptPrivateData, encryptPrivateData } from "./privacy";
 import { getNotificationForInquiry, getNotificationQueueStats, MAX_NOTIFICATION_ATTEMPTS } from "./notification-state";
 import { customerEmailAvailable } from "./notification-transport";
@@ -30,6 +33,7 @@ const inputSchema = z.object({
     return !Number.isNaN(date.getTime()) && date.toISOString().slice(0,10) === value && date >= today && date.getTime() < today.getTime()+366*86_400_000;
   },"Choose a future date within the next year.").optional(),
   consent: z.literal(true, { error: "Please agree to be contacted about your request." }),
+  files: z.array(z.uuid()).max(MAX_FILES).transform((ids) => [...new Set(ids)]).optional(),
   website: z.string().max(1000).optional(),
 }).strict();
 
@@ -37,7 +41,7 @@ export type InquiryStatus = "new" | "contacted" | "in-progress" | "completed" | 
 export const inquiryStatuses: InquiryStatus[] = ["new","contacted","in-progress","completed","archived"];
 type PrivatePayload = Pick<InquiryInput,"name"|"email"|"phone"|"message"|"preferredDate"|"quantities"|"project"> & {consentAt:string;order?:QuoteOrder};
 type InquiryRow = {id:string;reference:string;type:InquiryInput["type"];status:InquiryStatus;encrypted_payload:string;created_at:number;updated_at:number};
-export type InquiryDetails = Omit<InquiryRow,"encrypted_payload"> & Omit<PrivatePayload,"quantities"> & {items:{id:string;name:string;quantity:number}[];notificationState:string;notification:NotificationDetails|null;confirmationState:string|null};
+export type InquiryDetails = Omit<InquiryRow,"encrypted_payload"> & Omit<PrivatePayload,"quantities"> & {items:{id:string;name:string;quantity:number}[];notificationState:string;notification:NotificationDetails|null;confirmationState:string|null;files:SentFile[]};
 
 /** Contact rules shared by the request form and the cart. */
 export const contactFields = {name:inputSchema.shape.name,email:inputSchema.shape.email,phone:inputSchema.shape.phone,consent:inputSchema.shape.consent,website:inputSchema.shape.website};
@@ -58,6 +62,7 @@ export function saveInquiry(input: unknown, idempotencyKey: string): {id:string;
       type:data.type,
       payload:{name:data.name,email:data.email,phone:data.phone,message:data.message,preferredDate:data.preferredDate,quantities:data.quantities && Object.fromEntries(data.productIds.map((productId) => [productId,data.quantities![productId] ?? 1])),project:data.project},
       items:data.productIds.map((id) => ({id,name:products.get(id)!.name})),
+      files:data.files,
       message:data.type === "appointment" ? "Your design appointment request is saved. Our team will contact you to confirm a time." : "Your request is saved. Our team will contact you to discuss the next steps.",
       confirmCustomer:customerEmailAvailable(),
     };
@@ -65,7 +70,7 @@ export function saveInquiry(input: unknown, idempotencyKey: string): {id:string;
 }
 
 type SavedRequest = {id:string;reference:string;message:string;replayed:boolean};
-interface NewRequest { type:InquiryInput["type"]; payload:Omit<PrivatePayload,"consentAt">; items:{id:string;name:string}[]; message:string; confirmCustomer?:boolean }
+interface NewRequest { type:InquiryInput["type"]; payload:Omit<PrivatePayload,"consentAt">; items:{id:string;name:string}[]; message:string; files?:string[]; confirmCustomer?:boolean }
 
 /** Saves one request and its emails together. Sending the same request twice returns the first one. */
 export function storeRequest(idempotencyKey: string, fingerprint: string, trapped: boolean, prepare: () => NewRequest): SavedRequest {
@@ -78,7 +83,7 @@ export function storeRequest(idempotencyKey: string, fingerprint: string, trappe
     if (existing.body_hash !== fingerprint) throw new ApiError(409,"This submission key was already used for a different request. Start a new request.");
     return {id:existing.id,reference:existing.reference,message:"Your request is saved. Our team will contact you to discuss the next steps.",replayed:true};
   }
-  const {type,payload,items,message,confirmCustomer} = prepare();
+  const {type,payload,items,message,files,confirmCustomer} = prepare();
   const now = Date.now();
   const id = randomUUID();
   const reference = `HID-${new Date(now).toISOString().slice(0,10).replaceAll("-","")}-${id.slice(0,8).toUpperCase()}`;
@@ -86,6 +91,7 @@ export function storeRequest(idempotencyKey: string, fingerprint: string, trappe
   db.prepare("INSERT INTO inquiries(id,reference,type,encrypted_payload,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(id,reference,type,encryptPrivateData(privatePayload),now,now);
   const insert = db.prepare("INSERT INTO inquiry_items(inquiry_id,product_id,product_name) VALUES(?,?,?)");
   for (const item of items) insert.run(id,item.id,item.name);
+  if (files) attachUploads(db,files,id,now);
   db.prepare("INSERT INTO idempotency_keys(key,body_hash,inquiry_id,created_at) VALUES(?,?,?,?)").run(idempotencyKey,fingerprint,id,now);
   db.prepare("INSERT INTO notification_outbox(id,inquiry_id,next_attempt_at,created_at) VALUES(?,?,?,?)").run(randomUUID(),id,now,now);
   if (confirmCustomer) db.prepare("INSERT INTO customer_outbox(id,inquiry_id,next_attempt_at,created_at) VALUES(?,?,?,?)").run(randomUUID(),id,now,now);
@@ -105,7 +111,7 @@ function hydrateInquiry(row: InquiryRow): InquiryDetails {
   const items = itemRows.map(({id,name}) => ({id,name,quantity:quantities?.[id] ?? 1}));
   const notification = getNotificationForInquiry(row.id);
   const confirmation = getDatabase().prepare("SELECT state FROM customer_outbox WHERE inquiry_id=?").get(row.id) as {state:string} | undefined;
-  return {...safe,...contact,items,notificationState:notification?.state || "pending",notification,confirmationState:confirmation?.state ?? null};
+  return {...safe,...contact,items,notificationState:notification?.state || "pending",notification,confirmationState:confirmation?.state ?? null,files:listUploads(row.id)};
 }
 
 /**

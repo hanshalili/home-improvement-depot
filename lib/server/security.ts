@@ -24,13 +24,13 @@ export function networkBucket(request: Request, scope: string): string | null {
   return digestIdentity(scope, `network:${address}`);
 }
 
-export function consumeRequestLimits(request: Request, scope: "inquiry" | "owner-login" | "owner-reset" | "customer-login" | "customer-signup"): string {
+export function consumeRequestLimits(request: Request, scope: "inquiry" | "owner-login" | "owner-reset" | "customer-login" | "customer-signup" | "upload"): string {
   const visitorBucket = requestBucket(request, scope);
   const network = networkBucket(request, scope);
   // Network budgets are deliberately higher than per-visitor budgets, so a shared
   // household or office does not inherit another customer's small allowance.
   if (network) consumeRateLimit(network, 120, 15 * 60 * 1000);
-  consumeRateLimit(visitorBucket, scope === "inquiry" ? 12 : 8, 15 * 60 * 1000);
+  consumeRateLimit(visitorBucket, scope === "upload" ? 30 : scope === "inquiry" ? 12 : 8, 15 * 60 * 1000);
   return visitorBucket;
 }
 
@@ -56,8 +56,7 @@ export function assertSameOrigin(request: Request): void {
   if (request.headers.get("sec-fetch-site") === "cross-site") throw new ApiError(403, "Cross-site requests are not allowed.");
 }
 
-export async function readJson(request: Request, maxBytes = 16_384): Promise<unknown> {
-  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) throw new ApiError(415, "Send this request as JSON.");
+export async function readBytes(request: Request, maxBytes: number): Promise<Buffer> {
   const advertised = request.headers.get("content-length");
   if (advertised && Number(advertised) > maxBytes) throw new ApiError(413, "This request is too large.");
   const reader = request.body?.getReader();
@@ -71,6 +70,12 @@ export async function readJson(request: Request, maxBytes = 16_384): Promise<unk
     if (bytes > maxBytes) { await reader.cancel(); throw new ApiError(413, "This request is too large."); }
     chunks.push(value);
   }
-  try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); }
+  return Buffer.concat(chunks);
+}
+
+export async function readJson(request: Request, maxBytes = 16_384): Promise<unknown> {
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) throw new ApiError(415, "Send this request as JSON.");
+  const body = await readBytes(request, maxBytes);
+  try { return JSON.parse(body.toString("utf8")); }
   catch { throw new ApiError(400, "The request contains invalid JSON."); }
 }

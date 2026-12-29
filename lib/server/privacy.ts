@@ -34,3 +34,16 @@ export function decryptPrivateData<T>(value: string): T {
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
   return JSON.parse(Buffer.concat([decipher.update(Buffer.from(encrypted, "base64url")), decipher.final()]).toString("utf8")) as T;
 }
+
+/** The same protection for a file: 12 random bytes, a 16-byte seal, then the encrypted content. */
+export function encryptBytes(value: Uint8Array): Buffer {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", dataKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(value), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), encrypted]);
+}
+export function decryptBytes(value: Buffer): Buffer {
+  const decipher = createDecipheriv("aes-256-gcm", dataKey(), value.subarray(0, 12));
+  decipher.setAuthTag(value.subarray(12, 28));
+  return Buffer.concat([decipher.update(value.subarray(28)), decipher.final()]);
+}

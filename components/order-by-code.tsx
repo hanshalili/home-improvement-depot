@@ -68,6 +68,7 @@ export function OrderByCode({ finishes }: { finishes: Finish[] }) {
 
   return <div className={styles.layout}>
     <form className={styles.form} onSubmit={check} aria-label="Order by code">
+      <h2 className="sr-only">Type or paste your list</h2>
       {finishes.length > 0 && <label className="field"><span>Cabinet color</span><select name="finish" defaultValue=""><option value="">No cabinets, or choose a color</option>{finishes.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}</select></label>}
       <label className="field"><span>Your list</span><textarea name="list" rows={8} required maxLength={MAX_ORDER_TEXT} autoCapitalize="characters" autoCorrect="off" spellCheck={false} placeholder={'B36 x2\nW3030 x4\nSRZ25 x20'} aria-describedby="list-help"/></label>
       <p id="list-help" className={styles.help}>One product on each line, with the quantity after it. You can also paste two columns from a spreadsheet.</p>
@@ -98,7 +99,7 @@ export function OrderByCode({ finishes }: { finishes: Finish[] }) {
       <div className={styles.foot}>
         {ready.length > 0 && <button type="button" className="button button-primary" onClick={addAll}><CartIcon/>Add {plural(ready.length, 'line')} to cart</button>}
         {waiting > 0 && ready.length > 0 && <p>The {waiting === 1 ? 'line' : `${waiting} lines`} without an answer will stay here.</p>}
-        <Link href="/quote?type=general" className="text-link">Can’t find something? Ask us <ArrowIcon/></Link>
+        <Link href="/send-list" className="text-link">Can’t find something? Send us your list <ArrowIcon/></Link>
       </div>
     </section>}
   </div>;

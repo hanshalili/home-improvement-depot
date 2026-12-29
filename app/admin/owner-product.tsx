@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { EditableProduct, ProductRow } from "@/lib/server/products";
 import { SHOP_GROUPS } from "@/lib/shop";
+import { photoCanvas } from "@/lib/photo-canvas";
 import styles from "./workspace.module.css";
 
 const EMPTY: ProductRow = { code: "", option: "", type: "", width: "", length: "", height: "", depth: "", details: "", drawing: "", price: "", stock: "", wait: "", sample: "", show: "" };
@@ -11,19 +12,7 @@ const NUMBER_COLUMNS: [keyof ProductRow, string][] = [["width", "Width"], ["leng
 const PHOTO_EDGE = 1600;
 const isShown = (row: ProductRow) => row.show.toLowerCase() !== "no";
 
-/** Makes a photo from a phone small enough for the website. This also removes the place and time saved inside it. */
-async function shrink(file: File): Promise<string> {
-  const picture = await createImageBitmap(file).catch(() => { throw new Error("This photo could not be read. Try a JPEG or PNG."); });
-  const scale = Math.min(1, PHOTO_EDGE / Math.max(picture.width, picture.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(picture.width * scale);
-  canvas.height = Math.round(picture.height * scale);
-  const context = canvas.getContext("2d")!;
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(picture, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL("image/jpeg", .86).split(",")[1];
-}
+const shrink = async (file: File): Promise<string> => (await photoCanvas(file, PHOTO_EDGE)).toDataURL("image/jpeg", .86).split(",")[1];
 
 type Save = (body: unknown) => Promise<boolean>;
 function Editor({ product, busy, save, close }: { product: EditableProduct; busy: boolean; save: Save; close: () => void }) {

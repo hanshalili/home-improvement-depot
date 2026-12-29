@@ -72,6 +72,8 @@ export async function processNotificationOutbox(options: OutboxOptions = {}): Pr
       if (!inquiry) throw new Error("missing-inquiry");
       const {email,order} = decryptPrivateData<{email:string;order?:QuoteOrder}>(inquiry.encrypted_payload);
       const products = db.prepare("SELECT product_name AS name FROM inquiry_items WHERE inquiry_id=? ORDER BY rowid").all(row.inquiry_id).map(({name}) => String(name));
+      const files = Number(db.prepare("SELECT COUNT(*) AS count FROM request_files WHERE inquiry_id=?").get(row.inquiry_id)!.count);
+      if (files) products.push(`${files} attached ${files === 1 ? "file" : "files"}`);
       const notice = {products,id:row.id,reference:inquiry.reference,type:inquiry.type,order:order && orderText(order)};
       if (queue === "customer_outbox") await sendCustomerConfirmation({...notice,to:email},send);
       else await sendStaffAlert(notice,send);

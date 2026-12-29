@@ -1,6 +1,7 @@
 "use client";
 
 import { newRequestKey } from "@/lib/request-key";
+import { fileSize } from "@/lib/uploads";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -186,6 +187,9 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
             <h3>About the project</h3><p className={styles.message}>{detail.message}</p>
             {detail.project && [["Space", detail.project.room], ["Approximate size", detail.project.size], ["Timeline", detail.project.timeline]].map(([label, value]) => value && <p key={label}><strong>{label}:</strong> {value}</p>)}
             {detail.preferredDate && <p><strong>Requested date:</strong> {detail.preferredDate}<br /><span className={styles.small}>This is a request; contact the customer to confirm availability.</span></p>}
+            {/* A private file cannot go through the public image resizer. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {detail.files.length > 0 && <><h3>Files from the customer</h3><ul className={styles.files}>{detail.files.map((file) => <li key={file.id}><a href={`/api/admin/files/${file.id}`} target="_blank" rel="noopener">{file.type.startsWith("image/") && <img src={`/api/admin/files/${file.id}`} alt="" loading="lazy" />}<span>{file.name}<small>{fileSize(file.size)}</small></span></a></li>)}</ul></>}
             {detail.order ? <OwnerOrder order={detail.order} confirmation={detail.confirmationState} emailConfigured={emailConfigured} /> : <><h3>Selected products</h3>{detail.items.length ? <ul className={styles.itemList}>{detail.items.map((item) => <li key={item.id}>{item.name}{item.quantity > 1 && <strong> × {item.quantity}</strong>}</li>)}</ul> : <p className={styles.muted}>No products selected.</p>}</>}
             <div className={styles.delivery}>
               <span>Staff email alert</span><strong>{deliveryLabel}</strong>

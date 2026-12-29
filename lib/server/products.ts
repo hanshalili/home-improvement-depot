@@ -4,6 +4,7 @@ import { getVisibilityMap, readOriginalCatalog, readSourceCatalog } from "./cata
 import { getDatabase, transaction } from "./db";
 import type { Database } from "./db";
 import { ApiError } from "./errors";
+import { imageType } from "./uploads";
 import { COLUMNS, currentPriceListId, insertPriceList, priceListCells, replaceProductRows } from "./price-list";
 import type { Cells } from "./price-list";
 
@@ -71,16 +72,9 @@ export function saveProduct(id: string, input: unknown, ownerId: string): Editab
   return getEditableProduct(id);
 }
 
-/** Trusts the file's own first bytes, never the name or type the browser gives. */
-function photoType(bytes: Buffer): string | null {
-  if (bytes.subarray(0, 3).toString("hex") === "ffd8ff") return "image/jpeg";
-  if (bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a") return "image/png";
-  if (bytes.subarray(0, 4).toString("latin1") === "RIFF" && bytes.subarray(8, 12).toString("latin1") === "WEBP") return "image/webp";
-  return null;
-}
 export function savePhoto(data: string): string {
   const bytes = Buffer.from(data, "base64");
-  const type = photoType(bytes);
+  const type = imageType(bytes);
   if (!type) throw new ApiError(422, "Choose a JPEG, PNG or WebP photo.");
   if (bytes.length > MAX_PHOTO_BYTES) throw new ApiError(413, "This photo is too large.");
   const id = randomUUID();
