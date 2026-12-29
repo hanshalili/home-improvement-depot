@@ -160,3 +160,4 @@
 @media(hover:hover){.series a:hover{border-color:var(--ink)}}
 .series a[aria-current]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .series+p{margin-top:10px}
+@media(max-width:550px){.series{flex-wrap:nowrap;gap:8px}.series a{flex:1 1 0;min-width:0;padding:8px 10px}.series span{font-size:12px;white-space:nowrap}}
