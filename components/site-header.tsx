@@ -10,8 +10,7 @@ import { ProductNav } from './product-nav';
 import { useQuote } from './quote-provider';
 import { openCart, useCartCount } from './use-cart';
 
-// These pages open with a full photo, so the header starts clear and fills in over the first part of the scroll.
-const PHOTO_PAGES = ['/', '/about', '/design-services'];
+// The home page opens with a full photo, so the header starts clear there and fills in over the first part of the scroll.
 const SOLID_AFTER = 180;
 
 function SearchForm({ onDone }: { onDone: () => void }) {
@@ -33,7 +32,7 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { account: 
   const trigger = useRef<HTMLButtonElement>(null);
   const cartCount = useCartCount();
   const listCount = useQuote().ids.length;
-  const overPhoto = PHOTO_PAGES.includes(pathname) && !open;
+  const overPhoto = pathname === '/' && !open;
   useEffect(() => {
     const read = () => setSolid(Math.round(Math.min(Math.max(window.scrollY / SOLID_AFTER, 0), 1) * 50) / 50);
     read();
@@ -63,7 +62,7 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { account: 
   const basketName = `${basketLabel}, ${count} ${count === 1 ? 'item' : 'items'}`;
   const basket = <><CartIcon/><span className="header-label">{basketLabel}</span>{count > 0 && <span className="header-count">{count}</span>}</>;
   const fill = overPhoto ? solid : 1;
-  return <header ref={header} className={`site-header ${fill < .5 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
+  return <header ref={header} className={`site-header ${fill < .15 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
     <div className="header-top">
       <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-mark.png" alt="Home Improvement Depot" width={215} height={281} sizes="66px" priority/><SiteImage className="brand-words" src="/media/logo-words.png" alt="" width={298} height={281} sizes="92px" priority/></Link>
       <SearchForm onDone={close}/>
