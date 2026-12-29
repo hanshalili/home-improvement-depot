@@ -1,3 +1,23 @@
+# Backups and the site-down warning
+
+## What runs today
+
+**Daily backup.** The Mac makes one encrypted copy of the live customer requests each day. It checks every hour, so a Mac that was asleep, off or offline catches up by itself. Every backup is opened again and every request in it is read before it counts as good. Nothing is deleted automatically.
+
+- Folder: `~/Library/Application Support/Home Improvement Depot Backup` (`backups/`, `backup.log`, and the two private keys in `private/`)
+- Install or update: `node scripts/install-daily-backup.mjs <private .local folder> <monitor address>`
+- Make one now: `node daily.mjs --now` in that folder
+- Stop it: `launchctl bootout gui/$(id -u)/com.homeimprovementdepot.backup`, then delete that `.plist` from `~/Library/LaunchAgents`
+
+**Website monitor.** `monitor/` is a separate small Cloudflare program. Every five minutes it opens the home page and checks the customer request system. After two failed checks in a row it emails the store's alert address, again every six hours while the site stays down, and once when it works again. It also emails when no good backup has been reported for 48 hours. It runs on Cloudflare, so an outage of Cloudflare itself could silence it too.
+
+- Deploy from `monitor/`: `../node_modules/.bin/vite build`, then `../node_modules/.bin/cf deploy --prebuilt --provision=false --secrets-file <private secrets file>` (`ALERT_FROM`, `ALERT_TO`, `BACKUP_REPORT_TOKEN`). This never touches the website.
+- Rehearse an outage: build with `MONITOR_SITE=https://thehomeimprovementdepot.com/pretend-outage` and `MONITOR_SUBJECT_PREFIX="TEST, please ignore: "`, wait ten minutes, then build and deploy again without them.
+
+**Restore rehearsal, 2026-12-28.** A backup made by the scheduled job was restored to a new file and the website was started on it. Owner sign-in worked and the dashboard listed all 3 live requests. The live database was not changed. Cloudflare also keeps its own 30-day history of the live database.
+
+---
+
 # Encrypted off-site database backups
 
 The application can create a consistent online SQLite snapshot, encrypt the entire snapshot locally, and upload only the encrypted file to a private S3-compatible bucket. Cloudflare R2 is the prepared configuration. The uploader never deletes remote objects or configures retention automatically.

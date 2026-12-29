@@ -39,6 +39,9 @@ export default defineConfig((context) => ({
       NOTIFICATION_PROVIDER: bindings.secret(),
       NOTIFICATION_FROM: bindings.secret(),
       NOTIFICATION_EMAIL: bindings.secret(),
+      // Set to "true" only after the Cloudflare paid plan is on; the free plan cannot email customers.
+      CUSTOMER_EMAILS: bindings.text("false"),
+      CUSTOMER_EMAIL_ADDRESS: bindings.text("quotes@thehomeimprovementdepot.com"),
     },
   },
 }));

@@ -274,6 +274,7 @@ test("a requested size reaches the quote without a price, and made-up ids are re
 });
 
 test("the order team and the customer each get one email, and tests never reach a customer", async () => {
+  process.env.CUSTOMER_EMAILS = "true";
   const customer = await register("mailing");
   await discount(customer.id, 20);
   const mail = async (site: string) => {

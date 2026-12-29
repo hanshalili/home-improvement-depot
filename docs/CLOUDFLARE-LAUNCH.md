@@ -65,3 +65,5 @@ Customers fill a cart and send it as a quote request. There is no online payment
 Do not use Cloudflare's own rollback button to reach a version before 13, and do not deploy older code. Version 13 upgraded the database, and earlier builds refuse to open an upgraded one, so every page would fail. The `restore` command keeps the matching database code. This was rehearsed on a copy: requests sent before and after the launch were all still in the dashboard.
 
 Customers see their confirmation and reference number on the page. They do not get an email, because the free Cloudflare email plan only reaches the store's own verified address.
+
+**To switch on customer confirmation emails:** turn on the Cloudflare Workers paid plan, make sure `quotes@thehomeimprovementdepot.com` forwards to the team, set `CUSTOMER_EMAILS` to `"true"` in `cloudflare.config.ts`, then publish and send one test request to an address outside the store.
