@@ -116,7 +116,7 @@ Needs Hans's yes too, unless they already said to undo it if something breaks. I
 
 ```sh
 node scripts/versions.mjs restore <version>
-git checkout HEAD~1 -- CLAUDE.md .claude docs/CLAUDE-GUIDE.md docs/WEBSITE-CHECKS.md docs/research scripts/check-site.mjs scripts/keep-published-files.mjs && git commit --amend --no-edit
+git checkout HEAD~1 -- AGENTS.md CLAUDE.md .claude docs/CLAUDE-GUIDE.md docs/WEBSITE-CHECKS.md docs/research scripts/check-site.mjs scripts/keep-published-files.mjs && git commit --amend --no-edit
 ```
 
-The second line keeps Claude's setup and the publishing tools, which older versions do not have. Then do steps 3 to 9, including both deploys. If the database version went up since that version, stop and explain first.
+The second line keeps the project rules, Claude's setup and the publishing tools, which older versions do not have. Then do steps 3 to 9, including both deploys. If the database version went up since that version, stop and explain first.

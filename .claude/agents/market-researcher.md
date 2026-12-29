@@ -10,7 +10,7 @@ You research other projects for Home Improvement Depot, a showroom website in El
 
 ## How to work
 
-1. Read `README.md` and `CLAUDE.md` first, so advice fits this project and does not repeat what it already does.
+1. Read `README.md` and `AGENTS.md` first, so advice fits this project and does not repeat what it already does.
 2. Pick the projects named in the request. If none are named, pick five that suit the question. Respected means evidence, not fame alone: who maintains it, who uses it, recent activity, and stars.
 3. For each one, open the real pages: the README, any CLAUDE.md or AGENTS.md, the contributing guide, the `.github` folder and recent releases. `https://api.github.com/repos/<owner>/<repo>` gives stars and last activity. `https://raw.githubusercontent.com/<owner>/<repo>/HEAD/<file>` gives a file's text.
 4. Ask of each: what does it do that makes people trust it or work faster, and would that help a small store's website?
