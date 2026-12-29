@@ -1,4 +1,6 @@
 'use client';
+import type { ShownFacts } from '@/lib/store-settings';
+import { SocialLinks } from './social-links';
 import { SiteImage } from '@/components/site-image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -18,7 +20,7 @@ import { openCart, useCartCount } from './use-cart';
 const SOLID_AFTER = 110;
 
 /** `shop` is null while the shop is off; then the saved list takes the cart's place. */
-export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: string | null } | null }) {
+export function SiteHeader({ menu, shop, facts }: { menu: MenuLink[]; shop: { account: string | null } | null; facts: ShownFacts }) {
   const pathname = usePathname();
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -79,6 +81,7 @@ export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: 
       <LanguageSwitch className="language-switch"/>
       {[...menu, ...(shop ? ORDER_LINKS : []), ...MORE_LINKS].map(({ label, href }) => <Link key={href} href={href} onClick={close}>{t(label)}<ArrowIcon/></Link>)}
       <Link href="/quote?type=appointment" className="button button-primary" onClick={close}>{t('Free design & quote')}<ArrowIcon/></Link>
+      <SocialLinks facts={facts} reviewLabel={t('Leave us a Google review')}/>
       <p>{t('3751 S Dogwood Rd, El Centro, California')}</p>
     </nav>
   </header>;

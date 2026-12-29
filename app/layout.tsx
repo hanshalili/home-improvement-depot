@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { QuoteProvider } from '@/components/quote-provider';
 import { SiteHeader } from '@/components/site-header';
 import { getStoreSettings } from '@/lib/server/store-settings';
+import { NO_SETTINGS } from '@/lib/store-settings';
+import { shownFacts } from '@/lib/server/store-examples';
+import { FreshFiles } from '@/components/fresh-files';
 import { SiteFooter } from '@/components/site-footer';
 import { getSiteOrigin, indexingEnabled, privatePath, publicPath } from '@/lib/site';
 import { LanguageProvider } from '@/components/language';
@@ -41,9 +44,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const analyticsId=measurementId(process.env.GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
   const locale=await currentLocale(); const t=await serverT();
   const menu=productMenu(getCatalog());
+  const settings=shopEnabled()?getStoreSettings():NO_SETTINGS, facts=await shownFacts();
   const shop=shopEnabled()?{account:accountsEnabled()?(await currentCustomer()?t('My account'):t('Sign in')):null}:null;
   const owner=await ownerView();
-  const page=<><SiteHeader menu={menu} shop={shop}/>{children}<SiteFooter shop={Boolean(shop)} text={shop ? getStoreSettings().textNumber : null}/></>;
+  const page=<><SiteHeader menu={menu} shop={shop} facts={facts}/>{children}<SiteFooter shop={Boolean(shop)} text={settings.textNumber} facts={facts}/></>;
 
-  return <html lang={locale} data-scroll-behavior="smooth"><body><LanguageProvider locale={locale} words={wordsFor(locale)} offered={spanishEnabled()}><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">{t('Skip to content')}</a>{owner?<OwnerView data={owner}>{page}</OwnerView>:page}{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></LanguageProvider></body></html>;
+  return <html lang={locale} data-scroll-behavior="smooth"><body><LanguageProvider locale={locale} words={wordsFor(locale)} offered={spanishEnabled()}><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">{t('Skip to content')}</a>{owner?<OwnerView data={owner}>{page}</OwnerView>:page}<FreshFiles/>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></LanguageProvider></body></html>;
 }

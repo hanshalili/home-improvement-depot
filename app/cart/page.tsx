@@ -13,6 +13,6 @@ export default async function CartPage() {
   const t = await serverT();
   return <main id="main-content" className="page-main">
     <section className={`page-heading section ${styles.heading}`}><h1>{t('Your')} <em>{t('cart.')}</em></h1></section>
-    <section className="section catalog-section"><CartView accounts={accountsEnabled()} promise={promiseText(getStoreSettings(), t)}/></section>
+    <section className="section catalog-section"><CartView accounts={accountsEnabled()} promise={promiseText(getStoreSettings(), t)} reviewUrl={getStoreSettings().reviewUrl}/></section>
   </main>;
 }

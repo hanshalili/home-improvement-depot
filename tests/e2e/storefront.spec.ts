@@ -86,7 +86,7 @@ test("a handle sold in several colors asks for one and keeps it in the cart", as
   const box = page.getByRole("complementary", { name: "Buy" });
   await expect(box.getByRole("button", { name: "Choose a color" })).toBeVisible();
   await page.getByRole("group", { name: "Color" }).getByRole("radio", { name: "Gold" }).check();
-  await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
+  await box.getByRole("button", { name: /^Add to cart: / }).click();
   const drawer = page.getByRole("dialog", { name: "Your cart" });
   await expect(drawer.getByRole("link", { name: "SRZ23 Cabinet Handle, gold" }).first()).toBeVisible();
   await page.goto("/products/hardware-srz23-cabinet-handle?size=hardware-srz23-cabinet-handle~cgold");
@@ -205,7 +205,7 @@ test("the header search finishes the words, with photos, and opens a simple page
   await expect(page.getByText("Nothing found. Try another word.")).toBeVisible();
   await box.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing found for “zzzz”");
-  await expect(page.getByRole("main").getByRole("link")).toHaveCount(6);
+  await expect(page.getByRole("main").getByRole("link")).toHaveCount(7);
 });
 
 test("the header is clear over the first photo and fills in while scrolling", async ({ page }) => {

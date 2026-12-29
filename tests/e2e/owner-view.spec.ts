@@ -3,6 +3,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
+const EXAMPLE = /Example\. Needs/;
+
 test.skip(process.env.SHOP_PREVIEW !== "true" && process.env.SHOP_MODE !== "quotes", "The shop is off in this run.");
 
 async function signIn(page: Page) {
@@ -144,9 +146,20 @@ test("the owner adds a product with a name and a category, hides it, and finds i
   expect((await visitor.goto(`/products/${slug}`))!.status()).toBe(200);
 
   await page.goto("/collections/countertops");
+  await expect(page.getByText(EXAMPLE).first()).toBeVisible();
   await page.getByRole("button", { name: "See as customer" }).click();
+  // Nothing made up is left, on this page or the next ones, until editing is back on.
+  await expect(page.getByText(EXAMPLE)).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Edit / })).toHaveCount(0);
+  for (const path of ["/contact", "/delivery-returns", "/products/flooring-a001-luxury-vinyl-plank"]) {
+    await page.goto(path);
+    await expect(page.getByRole("button", { name: "Back to editing" })).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/Example\. Needs|\$000/);
+    await expect(page.getByRole("button", { name: /^Edit / })).toHaveCount(0);
+  }
+  await page.goto("/collections/countertops");
   await page.getByRole("button", { name: "Back to editing" }).click();
+  await expect(page.getByText(EXAMPLE).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /^Edit / }).first()).toBeVisible();
   expect(await page.evaluate(async (id) => (await fetch(`/api/admin/products/${id}`, { method: "DELETE" })).status, slug)).toBe(200);
   await visitor.context().close();

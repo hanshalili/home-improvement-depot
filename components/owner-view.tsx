@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, lazy, Suspense, useContext, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { EditableProduct } from '@/lib/server/products';
+import { CUSTOMER_VIEW_COOKIE } from '@/lib/types';
 import type { OwnerViewData } from '@/lib/types';
 import styles from './owner-view.module.css';
 
@@ -20,9 +21,6 @@ export function EditButton({ id, name, size }: Target) {
   return edit && <button type="button" className={styles.edit} aria-label={`Edit ${name}`} onClick={() => edit({ id, name, size })}>Edit</button>;
 }
 
-/** Shows its contents only to a signed-in owner, and hides them while they look at the shop as a customer. Decide on the server, with shopOwner(), whether to send the contents at all. */
-export function OwnerOnly({ children }: { children: ReactNode }) { return useContext(EditContext) && children; }
-
 /** What a save sends. The same facts, sent again, put a product back. */
 const factsOf = ({ name, description, images, published, colors, style, rows }: EditableProduct) => ({ name, description, images, published, colors, style, rows });
 async function call(url: string, method = 'GET', body?: unknown) {
@@ -35,12 +33,18 @@ async function call(url: string, method = 'GET', body?: unknown) {
 export function OwnerView({ data, children }: { data: OwnerViewData; children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
-  const [editing, setEditing] = useState(true);
+  const [editing, setEditing] = useState(!data.asCustomer);
   const [opened, setOpened] = useState<Opened>(null);
   const [notice, setNotice] = useState<{ text: string; before?: EditableProduct; after?: EditableProduct } | null>(null);
   const [busy, setBusy] = useState(false);
   const open = (target: Opened) => { setNotice(null); setOpened(target); };
   const edit = useMemo(() => editing ? (target: Target) => { setNotice(null); setOpened(target); } : null, [editing]);
+  /** The server is told too, so everything on the page is what a customer gets. */
+  function look(asCustomer: boolean) {
+    document.cookie = `${CUSTOMER_VIEW_COOKIE}=yes; path=/; SameSite=Lax${asCustomer ? '' : '; max-age=0'}`;
+    setNotice(null); setEditing(!asCustomer);
+    router.refresh();
+  }
   async function undo(before: EditableProduct, after: EditableProduct) {
     setBusy(true);
     try {
@@ -67,8 +71,8 @@ export function OwnerView({ data, children }: { data: OwnerViewData; children: R
         {editing ? <>
           <button type="button" className={styles.main} onClick={() => open('new')}>Add a product</button>
           {data.hidden.length > 0 && <button type="button" onClick={() => open('hidden')}>Hidden ({data.hidden.length})</button>}
-          <button type="button" onClick={() => { setNotice(null); setEditing(false); }}>See as customer</button>
-        </> : <button type="button" className={styles.main} onClick={() => setEditing(true)}>Back to editing</button>}
+          <button type="button" onClick={() => look(true)}>See as customer</button>
+        </> : <button type="button" className={styles.main} onClick={() => look(false)}>Back to editing</button>}
         <a href="/admin">Dashboard</a>
       </div>
     </section>

@@ -67,3 +67,14 @@ Do not use Cloudflare's own rollback button to reach a version before 13, and do
 Customers see their confirmation and reference number on the page. They do not get an email, because the free Cloudflare email plan only reaches the store's own verified address.
 
 **To switch on customer confirmation emails:** turn on the Cloudflare Workers paid plan, check that `CUSTOMER_EMAIL_ADDRESS` is the address customers should reply to, set `CUSTOMER_EMAILS` to `"true"` in `cloudflare.config.ts`, then publish and send one test request to an address outside the store.
+
+## Publishing without a "page couldn't load" moment
+
+A page that was opened just before a publish still asks for the script files of the version it came from. Each publish therefore carries the files of earlier versions along for 30 days:
+
+1. `npm run cloudflare:build`
+2. `PUBLISHED_FILES_DIR=<a folder outside the repository> node scripts/keep-published-files.mjs restore`
+3. publish as usual
+4. `PUBLISHED_FILES_DIR=<the same folder> node scripts/keep-published-files.mjs save`
+
+A page that still misses a file loads itself again once and gets the new version.
