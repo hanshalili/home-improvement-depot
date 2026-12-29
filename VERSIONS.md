@@ -61,6 +61,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.19.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.19.0) | The store can add products by itself: the dashboard adds and removes products, sets their colors and style, and takes one products spreadsheet with a preview and an undo. A product without a photo shows a plain stand-in picture. The Spanish switch is hidden until the wording is checked, and products with unknown stock no longer say so | |
 | [3.19.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.19.1) | **Live since December 28, 2026.** The numbers on the home page collection pictures are gone | |
 | [3.19.2](https://github.com/hanshalili/home-improvement-depot/tree/v3.19.2) | The tab icon has no white background and the logo is larger, with a thin light edge so it shows on dark tabs | |
+| [3.20.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.20.0) | The search box guesses the word: it finishes half-typed words and forgives typing mistakes, so "caa" suggests cabinets. Exact codes still come first, and words the shop does not use are left alone | |
 
 ## Pictures
 

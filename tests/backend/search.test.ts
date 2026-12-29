@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { findProducts, markTyped, suggest, toSearchIndex } from "../../lib/search";
+import { findProducts, markTyped, meantQuery, suggest, toSearchIndex } from "../../lib/search";
 import type { Catalog } from "../../lib/types";
 
-const index = toSearchIndex((JSON.parse(readFileSync("data/catalog.json", "utf8")) as Catalog).products);
+const catalog = JSON.parse(readFileSync("data/catalog.json", "utf8")) as Catalog;
+const index = toSearchIndex(catalog.products);
 const { items } = index;
 const count = (query: string) => findProducts(items, query).length;
 
@@ -52,4 +53,28 @@ test("suggestions finish what was typed, and the added part is marked", () => {
   assert.ok(labels("cabnets").length > 0);
   assert.deepEqual(suggest(index, "  ", 10), []);
   assert.deepEqual(markTyped("cabinet handles", "cabin").map(({ text, added }) => added ? `[${text}]` : text).join(""), "cabin[et][ ][handles]");
+});
+
+test("half-typed and misspelled words are guessed from the words the shop uses", () => {
+  const codes = [{ code: "W3030", option: 'Wall cabinet 30" x 30"', image: "/w.jpg" }, { code: "SB36", option: 'Sink base 36"', image: "/s.jpg" }];
+  const guessing = { ...toSearchIndex(catalog.products), codes };
+  const first = (typed: string) => suggest(guessing, typed, 8)[0]?.label.toLowerCase() ?? "";
+  for (const [typed, word] of [["caa", "cabinets"], ["cabnet", "cabinets"], ["kabinet", "cabinets"], ["countr", "countertops"], ["contertop", "countertops"], ["flor", "flooring"], ["snk", "sinks"], ["fuacet", "faucets"], ["whte cabnets", "white cabinets"], ["blck handle", "black cabinet handles"], ["slm shaker", "slim shaker cabinets"], ["nickle", "nickel faucets"]]) assert.equal(first(typed), word, typed);
+  assert.equal(meantQuery(guessing, "Whte Cabnets in gray"), "white cabinet in gray");
+  // A word the shop does not use is never bent into another one.
+  for (const typed of ["marble", "quartz", "navy", "zzzz"]) assert.deepEqual(suggest(guessing, typed, 8), [], typed);
+  // A code is never replaced by a guess, and an exact code comes before everything else.
+  assert.equal(first("w3030"), 'w3030 wall cabinet 30" x 30"');
+  assert.equal(first("sb36"), 'sb36 sink base 36"');
+  assert.equal(meantQuery(guessing, "w3031"), "w3031");
+  // A size can be found by what it is called, also when misspelled.
+  assert.equal(first("sink bse"), 'sb36 sink base 36"');
+});
+
+test("a product the store adds later is guessed like any other", () => {
+  const [like] = catalog.products;
+  const added = { ...like, id: "countertops-calacatta-oro", slug: "countertops-calacatta-oro", name: "Calacatta Oro", category: "countertops", categoryName: "Countertops", style: undefined, colors: ["Espresso"], model: undefined };
+  const guessing = toSearchIndex([...catalog.products, added]);
+  assert.ok(suggest(guessing, "calacata", 8).some(({ href }) => href === "/products/countertops-calacatta-oro"));
+  assert.equal(suggest(guessing, "expresso", 8)[0].label, "espresso countertops");
 });
