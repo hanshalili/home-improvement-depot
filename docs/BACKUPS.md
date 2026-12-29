@@ -14,7 +14,7 @@
 - Deploy from `monitor/`: `../node_modules/.bin/vite build`, then `../node_modules/.bin/cf deploy --prebuilt --provision=false --secrets-file <private secrets file>` (`ALERT_FROM`, `ALERT_TO`, `BACKUP_REPORT_TOKEN`). This never touches the website.
 - Rehearse an outage: build with `MONITOR_SITE=https://thehomeimprovementdepot.com/pretend-outage` and `MONITOR_SUBJECT_PREFIX="TEST, please ignore: "`, wait ten minutes, then build and deploy again without them.
 
-**Restore rehearsal, 2026-12-28.** A backup made by the scheduled job was restored to a new file and the website was started on it. Owner sign-in worked and the dashboard listed all 3 live requests. The live database was not changed. Cloudflare also keeps its own 30-day history of the live database.
+**Restore rehearsal, 2026-12-28.** A backup made by the scheduled job was restored to a new file and the website was started on it. Owner sign-in worked and the dashboard listed all 3 live requests. The live database was not changed. The down and working-again emails were also tested with a pretend outage, and both arrived. Cloudflare also keeps its own 30-day history of the live database.
 
 ---
 
