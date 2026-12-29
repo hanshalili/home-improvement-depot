@@ -2143,7 +2143,12 @@
       "colors": [
         "Stainless steel"
       ],
-      "model": "F-SM3218-LS-18G"
+      "model": "F-SM3218-LS-18G",
+      "size": {
+        "width": 32,
+        "depth": 18.5,
+        "height": 9
+      }
     },
     {
       "id": "fixtures-f-ap3322d-rd-16g",
@@ -2408,7 +2413,12 @@
       "colors": [
         "White"
       ],
-      "model": "F-SS-5819(L19)-WH OR BN"
+      "model": "F-SS-5819(L19)-WH OR BN",
+      "size": {
+        "width": 19.5,
+        "depth": 15.9375,
+        "height": 8.0625
+      }
     },
     {
       "id": "fixtures-ft-id-d3541-bl",
@@ -2424,6 +2434,14 @@
         {
           "label": "Model",
           "value": "FT-ID-D3541-BL"
+        },
+        {
+          "label": "Height",
+          "value": "18-3/4\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "8-1/2\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2446,6 +2464,14 @@
         {
           "label": "Model",
           "value": "FT-N88518-N1-BL-C"
+        },
+        {
+          "label": "Height",
+          "value": "18-1/2\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "8-3/8\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2490,6 +2516,14 @@
         {
           "label": "Model",
           "value": "FT-N88486-BG-B"
+        },
+        {
+          "label": "Height",
+          "value": "16-3/4\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "8-1/2\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2513,6 +2547,14 @@
         {
           "label": "Model",
           "value": "FT-N88486-BN-B"
+        },
+        {
+          "label": "Height",
+          "value": "16-3/4\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "8-1/2\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2558,6 +2600,14 @@
         {
           "label": "Model",
           "value": "FT-N2070189-BN-C"
+        },
+        {
+          "label": "Height",
+          "value": "17-5/8\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "8-5/8\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2580,6 +2630,14 @@
         {
           "label": "Model",
           "value": "FT-B88402-BL-C"
+        },
+        {
+          "label": "Height",
+          "value": "16\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "8-1/2\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2603,6 +2661,14 @@
         {
           "label": "Model",
           "value": "FT-B88402-BN-C"
+        },
+        {
+          "label": "Height",
+          "value": "16\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "8-1/2\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2648,6 +2714,14 @@
         {
           "label": "Model",
           "value": "FT-N11520-N2-BG-C"
+        },
+        {
+          "label": "Height",
+          "value": "9-3/4\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "5-1/8\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2671,6 +2745,14 @@
         {
           "label": "Model",
           "value": "MT-N1L145600-BN-C"
+        },
+        {
+          "label": "Height",
+          "value": "6-3/8\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "5-1/4\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2693,6 +2775,14 @@
         {
           "label": "Model",
           "value": "FT-N11520-N2-BN-C"
+        },
+        {
+          "label": "Height",
+          "value": "9-3/4\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "5-1/8\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2716,6 +2806,14 @@
         {
           "label": "Model",
           "value": "FT-N10119-BN"
+        },
+        {
+          "label": "Height",
+          "value": "6-1/2\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "4-7/8\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2739,6 +2837,14 @@
         {
           "label": "Model",
           "value": "FT-N1L137400BK-C"
+        },
+        {
+          "label": "Height",
+          "value": "4-3/4\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "5\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2761,6 +2867,14 @@
         {
           "label": "Model",
           "value": "FT-ID-B3541-BL"
+        },
+        {
+          "label": "Height",
+          "value": "5-5/8\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "4-5/8\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2783,6 +2897,14 @@
         {
           "label": "Model",
           "value": "FT-N1L145700CP-C"
+        },
+        {
+          "label": "Height",
+          "value": "10-3/4\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "5-3/4\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2805,6 +2927,14 @@
         {
           "label": "Model",
           "value": "FT-N10119-BL"
+        },
+        {
+          "label": "Height",
+          "value": "6-1/2\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "4-7/8\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2828,6 +2958,14 @@
         {
           "label": "Model",
           "value": "FT-N2010001-BN-C"
+        },
+        {
+          "label": "Height",
+          "value": "7\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "5-1/8\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2850,6 +2988,14 @@
         {
           "label": "Model",
           "value": "FT-N10167-A9-BN"
+        },
+        {
+          "label": "Height",
+          "value": "6-3/8\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "4\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2869,6 +3015,14 @@
         {
           "label": "Model",
           "value": "FT-N10119-BG"
+        },
+        {
+          "label": "Height",
+          "value": "6-1/2\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "4-7/8\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2892,6 +3046,14 @@
         {
           "label": "Model",
           "value": "FT-N10120-B1-BN-C"
+        },
+        {
+          "label": "Height",
+          "value": "10-7/8\""
+        },
+        {
+          "label": "Spout reach",
+          "value": "5-1/8\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2936,6 +3098,14 @@
         {
           "label": "Model",
           "value": "FT-CZ612008-BL"
+        },
+        {
+          "label": "Shower head",
+          "value": "10\" round"
+        },
+        {
+          "label": "Tub spout reach",
+          "value": "6-1/2\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2959,6 +3129,14 @@
         {
           "label": "Model",
           "value": "FT-CZ612008-BN"
+        },
+        {
+          "label": "Shower head",
+          "value": "10\" round"
+        },
+        {
+          "label": "Tub spout reach",
+          "value": "6-1/2\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
@@ -2982,6 +3160,14 @@
         {
           "label": "Model",
           "value": "FT-CZ448308-PC"
+        },
+        {
+          "label": "Shower head",
+          "value": "10\" square"
+        },
+        {
+          "label": "Tub spout reach",
+          "value": "6-1/2\""
         }
       ],
       "sourceUrl": "https://www.hidepot.net/copy-of-countertops-1",
