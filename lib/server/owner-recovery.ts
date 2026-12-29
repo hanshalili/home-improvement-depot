@@ -19,7 +19,8 @@ export async function requestPasswordReset(email: string, origin: string, now = 
   if (!owner) return;
   const token = randomBytes(32).toString("base64url");
   transaction((db) => {
-    db.prepare("DELETE FROM owner_password_resets WHERE owner_id=? OR expires_at<=?").run(owner.id, now);
+    // Earlier links stay valid until they expire, so a stranger who keeps asking cannot break the one the owner just received.
+    db.prepare("DELETE FROM owner_password_resets WHERE expires_at<=?").run(now);
     db.prepare("INSERT INTO owner_password_resets(token_hash,owner_id,expires_at,created_at) VALUES(?,?,?,?)").run(tokenHash(token), owner.id, now + RESET_MINUTES * 60_000, now);
   });
   // The part after # never reaches a server log.
@@ -27,10 +28,12 @@ export async function requestPasswordReset(email: string, origin: string, now = 
 }
 
 export async function completePasswordReset(token: string, password: string, now = Date.now()): Promise<void> {
-  const nextHash = hashPassword(password);
+  const find = () => (/^[A-Za-z0-9_-]{43}$/.test(token) ? getDatabase().prepare("SELECT r.owner_id,o.email FROM owner_password_resets r JOIN owners o ON o.id=r.owner_id WHERE r.token_hash=? AND r.expires_at>? AND o.removed_at IS NULL").get(tokenHash(token), now) : undefined) as { owner_id: string; email: string } | undefined;
+  // Hashing a password is slow on purpose, so strangers without a link never get that far.
+  const nextHash = find() ? hashPassword(password) : "";
   const email = transaction((db) => {
-    const row = /^[A-Za-z0-9_-]{43}$/.test(token) && db.prepare("SELECT r.owner_id,o.email FROM owner_password_resets r JOIN owners o ON o.id=r.owner_id WHERE r.token_hash=? AND r.expires_at>? AND o.removed_at IS NULL").get(tokenHash(token), now) as { owner_id: string; email: string } | undefined;
-    if (!row) throw new ApiError(410, "This link has expired or was already used. Ask for a new one on the sign-in page.");
+    const row = find();
+    if (!row || !nextHash) throw new ApiError(410, "This link has expired or was already used. Ask for a new one on the sign-in page.");
     db.prepare("UPDATE owners SET password_hash=? WHERE id=?").run(nextHash, row.owner_id);
     db.prepare("DELETE FROM owner_password_resets WHERE owner_id=?").run(row.owner_id);
     db.prepare("DELETE FROM sessions WHERE owner_id=?").run(row.owner_id);
@@ -52,7 +55,7 @@ export function recoverOwner(environment: Readonly<Record<string, string | undef
   if ((db.prepare("SELECT value FROM shop_settings WHERE key='owner-recovery'").get() as { value: string } | undefined)?.value === used) return false;
   if (environment.ADMIN_EMAIL && environment.ADMIN_PASSWORD_BASE64) upsertOwner(environment.ADMIN_EMAIL, Buffer.from(environment.ADMIN_PASSWORD_BASE64, "base64").toString("utf8"));
   for (const { id } of db.prepare("SELECT id FROM owners WHERE role='owner'").all() as { id: string }[]) turnOffSecondStep(id, now, "owner.second-step.recovered");
-  db.prepare("DELETE FROM sessions").run();
+  for (const table of ["sessions", "owner_password_resets", "owner_invites"]) db.prepare(`DELETE FROM ${table}`).run();
   // Remembered last, so an interrupted recovery runs again.
   db.prepare("INSERT INTO shop_settings(key,value) VALUES('owner-recovery',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(used);
   return true;

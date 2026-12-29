@@ -11,6 +11,7 @@ export const inviteInput = z.object({
   name: z.string().trim().min(2, "Enter the person's name.").max(80),
   email: z.email("Enter a valid email address.").max(254).transform((value) => value.toLowerCase()),
   password: z.string().min(1, "Enter your own password.").max(256),
+  code: z.string().max(40).optional(),
 }).strict();
 
 export interface Person { id: string; name: string; email: string; owner: boolean; secondStep: boolean }
@@ -35,10 +36,12 @@ export function invitePerson(owner: Owner, input: { name: string; email: string 
 
 /** The person chooses a password that nobody else sees. For someone who already has access, this is also the way back in after a lost phone. */
 export function acceptInvite(token: string, password: string, now = Date.now()): { email: string } {
-  const hash = hashPassword(password);
+  const find = () => (/^[A-Za-z0-9_-]{43}$/.test(token) ? getDatabase().prepare("SELECT id,name,email FROM owner_invites WHERE token_hash=? AND expires_at>?").get(tokenHash(token), now) : undefined) as { id: string; name: string; email: string } | undefined;
+  // Hashing a password is slow on purpose, so strangers without a link never get that far.
+  const hash = find() ? hashPassword(password) : "";
   return transaction((db) => {
-    const invite = (/^[A-Za-z0-9_-]{43}$/.test(token) ? db.prepare("SELECT id,name,email FROM owner_invites WHERE token_hash=? AND expires_at>?").get(tokenHash(token), now) : undefined) as { id: string; name: string; email: string } | undefined;
-    if (!invite) throw new ApiError(410, "This invitation has expired or was already used. Ask the owner for a new link.");
+    const invite = find();
+    if (!invite || !hash) throw new ApiError(410, "This invitation has expired or was already used. Ask the owner for a new link.");
     const existing = db.prepare("SELECT id,role FROM owners WHERE email=?").get(invite.email) as { id: string; role: string } | undefined;
     if (existing?.role === "owner") throw new ApiError(409, "That email already belongs to an owner.");
     const id = existing?.id || randomUUID();

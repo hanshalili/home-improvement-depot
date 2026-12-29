@@ -87,6 +87,13 @@ export function checkSecondStep(ownerId: string, input: string, now = Date.now()
   return used;
 }
 
+/** Changes that could give someone lasting access need the code as well as the password, when the second step is on. */
+export function requireCodeWhenOn(ownerId: string, code: string | undefined, now = Date.now()): void {
+  if (!secondStepStatus(ownerId).active) return;
+  if (!code) throw new ApiError(422, "Enter the code from your phone, or a backup code.");
+  checkSecondStep(ownerId, code, now);
+}
+
 /** Turns the second step on and signs out every other device. */
 export function confirmSecondStep(ownerId: string, code: string, sessionHash: string, now = Date.now()): void {
   const row = readRow(ownerId);

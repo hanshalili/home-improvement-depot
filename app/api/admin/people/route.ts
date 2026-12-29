@@ -2,6 +2,7 @@ import { z } from "zod";
 import { authenticateOwner, requireStoreOwner } from "@/lib/server/auth";
 import { ApiError, errorResponse } from "@/lib/server/errors";
 import { invitePerson, inviteInput, removePerson } from "@/lib/server/people";
+import { requireCodeWhenOn } from "@/lib/server/second-step";
 import { runtimeConfiguration } from "@/lib/server/runtime-config";
 import { assertSameOrigin, clearRateLimit, consumeRateLimit, consumeRequestLimits, loginAccountBucket, readJson } from "@/lib/server/security";
 
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
     consumeRateLimit(account, 40, 15 * 60 * 1000);
     try { authenticateOwner(owner.email, parsed.data.password); } catch { throw new ApiError(403, "Your password is incorrect."); }
     clearRateLimit(bucket); clearRateLimit(account);
+    requireCodeWhenOn(owner.id, parsed.data.code);
     const token = invitePerson(owner, parsed.data);
     return Response.json({ link: `${runtimeConfiguration().origin}/admin/invite#${token}`, message: `Send this link to ${parsed.data.name} yourself. It works once, for 7 days, and is not shown again.` }, { headers });
   } catch (error) { return errorResponse(error); }
