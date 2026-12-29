@@ -113,7 +113,10 @@ test("two customers on different discounts each see and send their own prices", 
   await form.getByLabel(/^Delivery address/).fill("El Centro 92243");
   await form.getByLabel(/^Notes/).fill("Please call before delivery.");
   await form.getByRole("checkbox", { name: /I agree/ }).check();
-  await form.getByRole("button", { name: "Send quote request" }).click();
+  await form.getByRole("button", { name: "Check my order" }).click();
+  const check = page.getByRole("dialog", { name: "Check your order" });
+  for (const text of ["White Shaker Pull-Out Spice Base 9\"", "HID-WS-SPB9", "$807.90", "El Centro 92243", "Please call before delivery."]) await expect(check).toContainText(text);
+  await check.getByRole("button", { name: "Send quote request" }).click();
   await expect(page.getByRole("heading", { name: "Your quote request is in." })).toBeVisible();
   const reference = (await page.getByText(/^HID-\d{8}-[A-F0-9]{8}$/).textContent())!;
   await expect(page.getByRole("link", { name: "My cart, 0 items" })).toBeVisible();

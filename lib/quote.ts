@@ -5,9 +5,27 @@ export const MAX_CART_LINES = 100;
 export const RECEIVE_OPTIONS = { delivery: 'Delivery', pickup: 'Pick up at the showroom' } as const;
 export type Receive = keyof typeof RECEIVE_OPTIONS;
 
+/** Small parts that are often forgotten. The website does not sell them, so the store adds the ones a customer ticks to the quote. */
+export const EXTRAS = ['Fillers', 'Toe kick', 'End panels', 'Crown molding', 'Cabinet handles'] as const;
+export type Extra = (typeof EXTRAS)[number];
+export function extrasFor(items: Pick<ShopItem, 'category'>[]): Extra[] {
+  const has = (category: string) => items.some((item) => item.category === category);
+  return has('cabinets') ? EXTRAS.filter((extra) => extra !== 'Cabinet handles' || !has('hardware')) : [];
+}
+/** Things in a cart that are sometimes a mistake. They are asked about, never blocked. */
+export function orderQuestions(items: Pick<ShopItem, 'category' | 'productId' | 'productName' | 'option'>[]): string[] {
+  const cabinets = items.filter(({ category }) => category === 'cabinets');
+  const colors = [...new Set(cabinets.map(({ productName }) => productName))];
+  const sizeless = [...new Set(cabinets.filter(({ option }) => !option).map(({ productName }) => productName))];
+  return [
+    ...(colors.length > 1 ? [`Your cabinets are in ${colors.length} colors: ${colors.join(', ')}. Is that what you want?`] : []),
+    ...sizeless.map((name) => `${name} has no size yet. Please add the size you need in the notes.`),
+  ];
+}
+
 /** A copy of what the customer saw, so later price changes never alter a quote that was already sent. */
 export interface QuoteLine { id: string; code: string | null; name: string; size?: string; quantity: number; price: Price | null; stock: Stock | null; wait: string; sample: boolean }
-export interface QuoteOrder { lines: QuoteLine[]; discountPercent: number; discountName: string; receive: Receive; address?: string }
+export interface QuoteOrder { lines: QuoteLine[]; discountPercent: number; discountName: string; receive: Receive; address?: string; extras?: Extra[] }
 
 export function availability({ stock, wait }: Pick<ShopItem, 'stock' | 'wait'>): string {
   if (!stock) return 'Ask about availability';
@@ -33,5 +51,6 @@ export function orderText(order: QuoteOrder): string {
     `Total before tax and delivery: ${totals.unpriced === order.lines.length ? 'to be quoted' : formatMoney(totals.totalCents)}`,
     totals.unpriced > 0 && totals.unpriced < order.lines.length && `Not in this total: ${totals.unpriced} ${totals.unpriced === 1 ? 'product' : 'products'} waiting for a price`,
   ].filter(Boolean);
+  if (order.extras?.length) lines.push(`Also asked us to quote: ${order.extras.join(', ')}`);
   return [...lines, '', ...sums, '', RECEIVE_OPTIONS[order.receive]].join('\n');
 }

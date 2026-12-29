@@ -4,11 +4,13 @@ import { newRequestKey } from '@/lib/request-key';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { RECEIVE_OPTIONS } from '@/lib/quote';
-import type { Receive } from '@/lib/quote';
+import { extrasFor, RECEIVE_OPTIONS } from '@/lib/quote';
+import type { Extra, Receive } from '@/lib/quote';
 import { cartTotals } from '@/lib/shop';
 import { CartLines, CartMessages, CartTotals } from './cart-lines';
 import { ArrowIcon, CheckIcon } from './icons';
+import { OrderCheck } from './order-check';
+import type { CheckedContact } from './order-check';
 import styles from './shop.module.css';
 import { clearCart, useCartLines } from './use-cart';
 import type { CartState } from './use-cart';
@@ -22,12 +24,19 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => 
   const [problems, setProblems] = useState<Record<string, string[]>>({});
   // The same request keeps the same key, so pressing Send again after a lost connection cannot send it twice.
   const sending = useRef({ body: '', key: '' });
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  const [checking, setChecking] = useState<(CheckedContact & { website: string; consent: boolean }) | null>(null);
+  const [extras, setExtras] = useState<Extra[]>([]);
+  function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
     const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    setError(''); setProblems({});
+    setChecking({ name: data.name, email: data.email, phone: data.phone, receive, address: data.address || '', notes: data.notes, website: data.website, consent: data.consent === 'on' });
+  }
+  async function send() {
+    if (pending || !checking) return;
+    const offered = extrasFor(cart.lines.map(({ item }) => item));
     const body = JSON.stringify({
-      name: data.name, email: data.email, phone: data.phone, receive, address: data.address || '', notes: data.notes, website: data.website, consent: data.consent === 'on',
+      ...checking, extras: extras.filter((extra) => offered.includes(extra)),
       items: Object.fromEntries(cart.lines.map(({ item, quantity }) => [item.id, quantity])),
       shownTotalCents: cartTotals(cart.lines.map(({ item, quantity }) => ({ price: item.price, quantity }))).totalCents,
     });
@@ -39,6 +48,8 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => 
       if (response.ok) { onSent(result); return; }
       setError(result.error || 'We could not send your request. Please try again.');
       setProblems(result.fieldErrors || {});
+      // A problem with the details or the cart is fixed on the page behind.
+      if (response.status === 422 || response.status === 409) setChecking(null);
       if (response.status === 409) cart.reload();
     } catch { setError('We could not connect, so your request may not have been sent. Please try again or call (760) 688-4868.'); }
     finally { setPending(false); }
@@ -46,7 +57,7 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => 
   const problem = (name: string) => problems[name]?.[0] && <span className="field-error" id={`quote-${name}-error`}>{problems[name][0]}</span>;
   const invalid = (name: string) => problems[name] ? { 'aria-invalid': true, 'aria-describedby': `quote-${name}-error` } : {};
   const { customer } = cart;
-  return <form className={styles.quoteForm} onSubmit={submit} onInvalidCapture={showMissing} aria-label="Request a quote">
+  return <><form className={styles.quoteForm} onSubmit={check} onInvalidCapture={showMissing} aria-label="Request a quote">
     <h2>Request your quote</h2>
     <p>No payment now. Our team confirms prices, availability and delivery with you first.</p>
     <div className="form-two-columns">
@@ -61,8 +72,10 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => 
     <label className="consent-field"><input type="checkbox" name="consent" required/><span>I agree that Home Improvement Depot may use these details to respond to my request. <Link href="/privacy">Read our privacy information.</Link></span></label>
     {problem('consent')}
     {error && <div className="form-error" role="alert">{error}</div>}
-    <button className="button button-primary" disabled={pending || !cart.lines.length || cart.loading}>{pending ? 'Sending…' : 'Send quote request'}<ArrowIcon/></button>
-  </form>;
+    <button className="button button-primary" disabled={!cart.lines.length || cart.loading}>Check my order<ArrowIcon/></button>
+    <p className={styles.small}>You will see everything once more before it is sent.</p>
+  </form>
+  {checking && <OrderCheck cart={cart} contact={checking} extras={extras} onExtras={setExtras} pending={pending} error={error} onSend={send} onClose={() => setChecking(null)}/>}</>;
 }
 
 export function CartView({ accounts }: { accounts: boolean }) {

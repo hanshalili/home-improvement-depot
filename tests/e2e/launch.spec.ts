@@ -27,7 +27,19 @@ test("a customer fills a cart and sends a quote request that the store can read"
   await form.getByLabel("Email address").fill("launch@example.test");
   await form.getByText("Pick up at the showroom").click();
   await form.getByRole("checkbox").check();
-  await form.getByRole("button", { name: "Send quote request" }).click();
+  await form.getByRole("button", { name: "Check my order" }).click();
+  const check = page.getByRole("dialog", { name: "Check your order" });
+  await expect(check).toContainText("2 pieces");
+  await expect(check).toContainText("Gray Shaker has no size yet.");
+  await check.getByRole("checkbox", { name: "Toe kick" }).check();
+  expect((await new AxeBuilder({ page }).include("dialog[open]").analyze()).violations).toEqual([]);
+  // Going back keeps the form and what was ticked, and nothing has been sent.
+  await check.getByRole("button", { name: "Go back and change something" }).click();
+  await expect(check).toHaveCount(0);
+  await expect(form.getByLabel("Your name")).toHaveValue(name);
+  await form.getByRole("button", { name: "Check my order" }).click();
+  await expect(check.getByRole("checkbox", { name: "Toe kick" })).toBeChecked();
+  await check.getByRole("button", { name: "Send quote request" }).click();
   await expect(page.getByRole("heading", { name: "Your quote request is in." })).toBeVisible();
   // The page is much shorter now, and the customer must land on the confirmation, not the footer.
   await expect(page.getByRole("heading", { name: "Your quote request is in." })).toBeInViewport();
@@ -44,6 +56,7 @@ test("a customer fills a cart and sends a quote request that the store can read"
   const request = owner.getByRole("region", { name: "Quote request" });
   await expect(request).toContainText("Gray Shaker");
   await expect(request).toContainText("Karatagin");
+  await expect(request).toContainText("Also asked us to quote: Toe kick");
   await owner.context().close();
 });
 

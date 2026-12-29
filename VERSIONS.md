@@ -48,6 +48,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.6.2](https://github.com/hanshalili/home-improvement-depot/tree/v3.6.2) | Live on December 28, 2026. Dashboard polish: sign-in settings and people now have their own tab instead of sitting below every request, email notices use plain words, and product sizes are easy to edit on a phone. | Version 30 |
 | [3.7.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.7.0) | **Live since December 28, 2026.** Sizes are ready-made buttons: 22 cabinet lines list every standard size to tap, nobody types a size any more, products with no known size simply go in the cart, and 24 faucets, sinks and shower sets show their measurements. | |
 | [3.8.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.8.0) | Order by code: paste a list such as B36 x2, W3030 x4 and add it all to the cart; the search box finds cabinet codes | |
+| [3.9.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.9.0) | Order check: every code, size and quantity is shown once more before a quote is sent, with a reminder for fillers, toe kick, panels and handles | |
 
 ## Pictures
 

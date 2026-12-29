@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { findByCode, matchOrder, plainCode, readOrderText } from "../../lib/order-list";
+import { extrasFor, orderQuestions, orderText } from "../../lib/quote";
 import type { ShopItem } from "../../lib/shop";
 
 const item = (id: string, productId: string, code: string | null, category = "cabinets"): ShopItem => ({ id, productId, code, category, name: id, option: category === "cabinets" ? "Cabinet" : "", productName: productId, categoryName: category, href: `/products/${productId}`, image: "", size: null, details: [], stock: null, wait: "", sample: false, hidden: false, price: null });
@@ -55,4 +56,16 @@ test("a code finds the cabinet in every color", () => {
   assert.equal(plainCode("SG-W3030-F + W3030-B"), "W3030");
   assert.deepEqual(findByCode(items, "w3030").map(({ id }) => id), ["white-w3030", "green-w3030"]);
   assert.deepEqual(findByCode(items, "white"), []);
+});
+
+test("the order check asks about forgotten parts, mixed colors and missing sizes", () => {
+  const [white, gray, , , , , , , handle] = items;
+  assert.deepEqual(extrasFor([handle]), []);
+  assert.ok(extrasFor([white]).includes("Cabinet handles"));
+  assert.ok(!extrasFor([white, handle]).includes("Cabinet handles"));
+  assert.deepEqual(orderQuestions([white, handle]), []);
+  assert.match(orderQuestions([white, gray]).join(), /2 colors: white, gray/);
+  assert.match(orderQuestions([{ ...white, option: "" }]).join(), /has no size yet/);
+  const line = { id: "a", code: "B36", name: "White", quantity: 2, price: null, stock: null, wait: "", sample: false };
+  assert.match(orderText({ lines: [line], discountPercent: 0, discountName: "", receive: "pickup", extras: ["Fillers", "Toe kick"] }), /Also asked us to quote: Fillers, Toe kick/);
 });

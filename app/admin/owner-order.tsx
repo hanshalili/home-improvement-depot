@@ -21,6 +21,7 @@ export default function OwnerOrder({ order, confirmation, emailConfigured }: { o
     </table></div>
     {totals.saveCents > 0 && <p>Regular price {formatMoney(totals.listCents)}. {order.discountName || "Customer"} discount {order.discountPercent}%, −{formatMoney(totals.saveCents)}.</p>}
     <p><strong>Total before tax and delivery: {totals.unpriced === order.lines.length ? "to be quoted" : formatMoney(totals.totalCents)}</strong>{totals.unpriced > 0 && totals.unpriced < order.lines.length && `, not counting ${totals.unpriced} without a price`}</p>
+    {order.extras && <p><strong>Also asked us to quote:</strong> {order.extras.join(", ")}</p>}
     <p><strong>{RECEIVE_OPTIONS[order.receive]}</strong>{order.address && `: ${order.address}`}</p>
     <p className={styles.small}>Email to the customer: {confirmation === null ? "Not sent. The customer saw the confirmation on the website" : CONFIRMATIONS[confirmation] || (emailConfigured ? "Waiting to be sent" : "Waiting, because no email service is connected")}</p>
   </section>;
