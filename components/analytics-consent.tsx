@@ -1,4 +1,5 @@
 'use client';
+import { useT } from './language';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { analyticsAllowedPath, analyticsPage, CONSENT_KEY, measurementId, readAnalyticsConsent, type AnalyticsConsent } from '@/lib/analytics';
@@ -8,6 +9,7 @@ function storedConsent(){try{return readAnalyticsConsent(localStorage.getItem(CO
 type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: (...args:unknown[])=>void; [key:`ga-disable-${string}`]:boolean|undefined };
 export function AnalyticsConsentControl({ id, nonce }: { id:string|null;nonce:string }) {
   const pathname=usePathname();
+  const t=useT();
   const snapshot=useSyncExternalStore(subscribeConsent,storedConsent,()=> 'unready' as const);
   const ready=snapshot!=='unready';
   const consent=snapshot==='unready'?null:snapshot;
@@ -45,12 +47,12 @@ export function AnalyticsConsentControl({ id, nonce }: { id:string|null;nonce:st
     return()=>{analytics[`ga-disable-${validId}`]=true;document.removeEventListener('click',protectNavigation,true);};
   },[consent,nonce,pathname,validId]);
   if(!validId||!ready||!analyticsAllowedPath(pathname))return null;
-  function choose(value:AnalyticsConsent){try{localStorage.setItem(CONSENT_KEY,value);window.dispatchEvent(new Event('hidepot-consent-change'));}catch{setError('Your browser could not save this choice. Optional analytics remains disabled.');return;}setEditing(false);if(value==='denied'){
+  function choose(value:AnalyticsConsent){try{localStorage.setItem(CONSENT_KEY,value);window.dispatchEvent(new Event('hidepot-consent-change'));}catch{setError(t('Your browser could not save this choice. Optional analytics remains disabled.'));return;}setEditing(false);if(value==='denied'){
     const analytics=window as unknown as AnalyticsWindow;analytics[`ga-disable-${validId!}`]=true;
     analytics.gtag?.('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
     for(const cookie of document.cookie.split(';')){const name=cookie.split('=')[0].trim();if(name==='_ga'||name.startsWith('_ga_'))document.cookie=`${name}=; Max-Age=0; Path=/; SameSite=Lax`;}
   }}
-  return <aside aria-label="Analytics preferences" style={{position:'fixed',bottom:16,right:16,left:'auto',maxWidth:390,zIndex:200,background:'#F3F0EA',color:'#273825',padding:18,border:'1px solid #939C92',boxShadow:'0 4px 24px #0002'}}>
-    {error&&<p role="alert">{error}</p>}{consent&&!editing?<button type="button" onClick={()=>setEditing(true)} style={{minHeight:44}}>Analytics preferences</button>:<><p style={{fontSize:16,marginBottom:12}}>May we use optional analytics to understand visits to our public pages? Your project details and payment pages are excluded.</p><div style={{display:'flex',gap:12}}><button type="button" className="button button-primary" onClick={()=>choose('granted')}>Allow analytics</button><button type="button" className="button button-outline" onClick={()=>choose('denied')}>Decline</button></div><a href="/privacy" style={{display:'inline-block',marginTop:10}}>Privacy information</a></>}
+  return <aside aria-label={t('Analytics preferences')} style={{position:'fixed',bottom:16,right:16,left:'auto',maxWidth:390,zIndex:200,background:'#F3F0EA',color:'#273825',padding:18,border:'1px solid #939C92',boxShadow:'0 4px 24px #0002'}}>
+    {error&&<p role="alert">{error}</p>}{consent&&!editing?<button type="button" onClick={()=>setEditing(true)} style={{minHeight:44}}>{t('Analytics preferences')}</button>:<><p style={{fontSize:16,marginBottom:12}}>{t('May we use optional analytics to understand visits to our public pages? Your project details and payment pages are excluded.')}</p><div style={{display:'flex',gap:12}}><button type="button" className="button button-primary" onClick={()=>choose('granted')}>{t('Allow analytics')}</button><button type="button" className="button button-outline" onClick={()=>choose('denied')}>{t('Decline')}</button></div><a href="/privacy" style={{display:'inline-block',marginTop:10}}>{t('Privacy information')}</a></>}
   </aside>;
 }

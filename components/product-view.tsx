@@ -1,4 +1,5 @@
 'use client';
+import { describe } from '@/lib/i18n';
 import { useT } from '@/components/language';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
@@ -49,7 +50,7 @@ export function ProductView({ product, facts, items, stockChecked, text, finishe
     <div className={styles.info}>
       <h1>{title}</h1>
       {item?.code && <p className={styles.code}>{t('Code')} {item.code}</p>}
-      <p className={styles.lead}>{product.description}</p>
+      <p className={styles.lead}>{describe(t, product.description)}</p>
       {finishes.length > 1 && <section className={styles.choice} aria-label={t(finishLabel)}><h2>{t(finishLabel)}</h2><p className={styles.code}>{product.name}</p><div className={styles.finishes}>{finishes.map((finish) => <Link key={finish.slug} href={`/products/${finish.slug}`} scroll={false} aria-label={finish.name} title={finish.name} aria-current={finish.slug === product.slug ? 'page' : undefined}><SiteImage src={finish.image} alt="" fill sizes="64px"/></Link>)}</div></section>}
       {items && <div ref={choices} className={styles.sizeChoices}>{colors && <ColorPicker colors={colors} chosen={color} onChoose={setColor}/>}{several && <><SizePicker items={items} chosen={chosen} onChoose={choose}/>{items.some(({ hidden }) => hidden) && <p className={styles.sample}>{t('Preview only: customers cannot see these sizes until the store confirms it sells them.')}</p>}</>}</div>}
       {(item?.size || facts.length > 0) && <section className={`${styles.choice} ${styles.details}`} aria-label={t('Details')}><h2>{t('Details')}</h2><dl>{item?.size && <><div><dt>{t('Size')}</dt><dd>{sizeOf(item.size)}</dd></div>{item.details.length > 0 && <div><dt>{t('Includes')}</dt><dd>{item.details.join(', ')}</dd></div>}</>}{facts.map((fact) => <div key={fact.label}><dt>{t(fact.label)}</dt><dd>{t(fact.value)}</dd></div>)}</dl></section>}

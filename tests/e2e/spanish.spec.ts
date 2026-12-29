@@ -50,3 +50,18 @@ test("a customer builds a cart and reaches the order check in Spanish", async ({
   await expect(check.getByRole("button", { name: "Enviar solicitud de cotización" })).toBeVisible();
   await expect(check.getByText("1 pieza")).toBeVisible();
 });
+
+test("the home, design, contact, privacy and quote pages read in Spanish", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
+  for (const [path, heading] of [["/", "Un espacio para llamar suyo."], ["/about", "Un mejor hogar. Un poco más cerca."], ["/design-services", "Una visión. Un plan. Su hogar."], ["/contact", "Venga a ver. Váyase con ideas."], ["/privacy", "Privacidad, en pocas palabras."], ["/quote?type=appointment", "Un buen lugar para empezar."]]) {
+    await page.goto(path);
+    await expect.poll(async () => (await page.getByRole("heading", { level: 1 }).innerText()).replace(/\s+/g, " ").trim()).toBe(heading);
+    expect(await page.evaluate((width) => document.documentElement.scrollWidth <= width + 1, page.viewportSize()!.width)).toBe(true);
+    expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  }
+  await expect(page.getByRole("button", { name: "Pedir una cita de diseño" })).toBeVisible();
+  await expect(page.getByLabel(/^Fecha preferida/)).toBeVisible();
+  await page.goto("/products/flooring-a001-luxury-vinyl-plank");
+  await expect(page.getByRole("main")).toContainText("Piso de vinil de lujo en tablones, modelo A001.");
+  await expect(page.getByRole("main")).toContainText("Grosor del tablón");
+});

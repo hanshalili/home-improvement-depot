@@ -57,6 +57,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.15.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.15.0) | Pickup and delivery times: the store sets the day and time on a request and sends the prepared message from its own phone or email | |
 | [3.16.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.16.0) | Text us and report a problem: an optional text button once the store adds a mobile number, and a page to report damaged or missing pieces with a photo | |
 | [3.17.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.17.0) | Spanish, part 1: a language switch, and the menu, product pages, cart, order by code, send a list, saved orders and report a problem in Spanish. Product names, descriptions and the other pages are still in English | |
+| [3.18.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.18.0) | Spanish, part 2: the home, story, design, contact, privacy, search and quote pages, product descriptions and product facts in Spanish. Product names, codes and measurements stay as they are | |
 
 ## Pictures
 

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import es from "../../lib/es";
-import { translate, translator } from "../../lib/i18n";
+import { describe, translate, translator } from "../../lib/i18n";
 import { availability, unpricedNote } from "../../lib/quote";
 import { promiseText } from "../../lib/store-settings";
 
@@ -53,4 +53,17 @@ test("stock, prices to come and the store's promises read in Spanish", () => {
   assert.equal(promiseText({ quoteDays: 1, holdDays: 30 }, t), "Le enviamos su cotización en 1 día hábil. Sus precios se mantienen por 30 días.");
   assert.equal(promiseText({ quoteDays: 0, holdDays: 1 }, t), "Los precios de una cotización se mantienen por 1 día.");
   assert.equal(promiseText({ quoteDays: 2, holdDays: 30 }), "We send your quote within 2 business days. The prices in it are held for 30 days.");
+});
+
+test("every product description and collection has a Spanish version that keeps its codes", () => {
+  const t = translator("es");
+  const { categories, products } = JSON.parse(readFileSync("data/catalog.json", "utf8")) as { categories: { name: string; description: string }[]; products: { slug: string; description: string; specifications: { label: string }[] }[] };
+  for (const { name, description } of categories) { assert.notEqual(t(name), "", name); assert.notEqual(t(description), description, name); }
+  for (const { slug, description, specifications } of products) {
+    const spanish = describe(t, description);
+    assert.notEqual(spanish, description, slug);
+    for (const code of description.match(/\b[A-Z]+\d+\b/g) ?? []) assert.ok(spanish.includes(code), `${slug} ${code}`);
+    for (const { label } of specifications) if (label !== "Source listing") assert.ok(label in es, label);
+  }
+  assert.equal(describe(translator("en"), products[0].description), products[0].description);
 });

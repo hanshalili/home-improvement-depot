@@ -27,7 +27,7 @@ export function CatalogItem({ row: { product, choice }, view, priority = false }
       <p className={styles.kind}>{t(product.style || product.categoryName)}</p>
       <h2><Link href={href}>{name}</Link></h2>
       {choice?.code && <p className={styles.code}>{t('Code')} {choice.code}</p>}
-      {list && facts.length > 0 && <ul>{facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>}
+      {list && facts.length > 0 && <ul>{facts.map((fact) => <li key={fact}>{fact.replace(/^([A-Za-z ]+): /, (whole, label: string) => `${t(label)}: `)}</li>)}</ul>}
     </div>
     <div className={styles.buy}>
       {offer ? <><PriceTag price={offer.price} from={offer.from} small/><StockSummary stocks={offer.stocks} wait={offer.wait}/>{choice?.sample && <p className={styles.sample}>{t('Sample price')}</p>}{offer.id && !asksForColor(product) ? <AddToCart id={offer.id} name={name} quick={!list}/> : <Link href={href} className="button button-outline" aria-label={chooseName}>{choose}</Link>}</> : <QuoteButton product={product}/>}
