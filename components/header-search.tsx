@@ -7,13 +7,14 @@ import type { SearchItem } from '@/lib/search';
 import { CloseIcon, SearchIcon } from './icons';
 import { SiteImage } from './site-image';
 
-const SHOWN = 5;
+const SHOWN = 10;
 const pageFor = (query: string) => `/search?q=${encodeURIComponent(query)}`;
 
 /** Shows matching products while someone types. Enter opens the page with all of them. */
-export function HeaderSearch({ onDone }: { onDone: () => void }) {
+export function HeaderSearch({ onDone, onShown }: { onDone: () => void; onShown: (shown: boolean) => void }) {
   const router = useRouter();
   const pathname = usePathname();
+  const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<SearchItem[] | null>(null);
   const [query, setQuery] = useState('');
@@ -33,8 +34,17 @@ export function HeaderSearch({ onDone }: { onDone: () => void }) {
   }, [pathname]);
   const text = query.trim();
   const found = open && text && items ? findProducts(items, text) : null;
+  const shown = Boolean(found);
+  useEffect(() => { onShown(shown); }, [shown, onShown]);
+  // An iPhone keeps the box focused when the page is tapped, so a tap outside closes the list here.
+  useEffect(() => {
+    if (!shown) return;
+    const close = (event: PointerEvent) => { if (!form.current?.contains(event.target as Node)) setOpen(false); };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [shown]);
   const finish = () => { setOpen(false); input.current?.blur(); onDone(); };
-  return <form role="search" className="header-search" action="/search" onSubmit={(event) => {
+  return <form ref={form} role="search" className="header-search" action="/search" onSubmit={(event) => {
     event.preventDefault();
     const words = input.current!.value.trim();
     if (!words) { input.current!.focus(); return; }
@@ -55,7 +65,7 @@ export function HeaderSearch({ onDone }: { onDone: () => void }) {
     <span className="sr-only" role="status">{found && `${found.length} ${found.length === 1 ? 'product' : 'products'} found`}</span>
     {/* Keeps the box focused on a press, so the list is still there when the press lands. */}
     {found && <div className="search-panel" onPointerDown={(event) => event.pointerType === 'mouse' && event.preventDefault()}>{found.length ? <>
-      <ul aria-label="Matching products">{found.slice(0, SHOWN).map(({ slug, name, note, image }) => <li key={slug}><Link href={`/products/${slug}`} onClick={finish}><SiteImage src={image} alt="" width={52} height={52} sizes="52px"/><span>{name}<small>{note}</small></span></Link></li>)}</ul>
+      <ul aria-label="Matching products">{found.slice(0, SHOWN).map(({ slug, name, note, image }) => <li key={slug}><Link href={`/products/${slug}`} onClick={finish}><span className="search-photo"><SiteImage src={image} alt="" width={240} height={150} sizes="(max-width: 1000px) 56px, 240px"/></span><span>{name}<small>{note}</small></span></Link></li>)}</ul>
       <Link href={pageFor(text)} className="search-all" onClick={finish}>{found.length === 1 ? 'See the result' : `See all ${found.length} results`}</Link>
     </> : <p>Nothing found. Try another word.</p>}</div>}
   </form>;

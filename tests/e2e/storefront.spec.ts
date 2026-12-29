@@ -167,8 +167,11 @@ test("the header search shows products while typing and a simple page of results
   const box = page.getByRole("searchbox", { name: "Search all products" });
   await box.fill("black faucet");
   const list = page.getByRole("list", { name: "Matching products" });
-  await expect(list.getByRole("link")).toHaveCount(5);
+  await expect(list.getByRole("link")).toHaveCount(8);
   await expect(list).toContainText("Black faucet");
+  // The results open under the header, never over its words.
+  const edges = await page.evaluate(() => [document.querySelector(".site-header")!.getBoundingClientRect().bottom, document.querySelector(".search-panel")!.getBoundingClientRect().top]);
+  expect(edges[1]).toBeGreaterThanOrEqual(edges[0] - 2);
   await box.press("Escape");
   await expect(list).toBeHidden();
   await box.press("Enter");
@@ -196,7 +199,7 @@ test("the header is clear over the first photo and fills in while scrolling", as
   await expect(logo).toHaveCount(2);
   await expect(logo.first()).toHaveCSS("filter", "none");
   await expect(logo.last()).toHaveCSS("filter", "none");
-  await page.evaluate(() => window.scrollTo({ top: 90, behavior: "instant" }));
+  await page.evaluate(() => window.scrollTo({ top: 55, behavior: "instant" }));
   await expect.poll(fill).toBeCloseTo(0.5, 1);
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
   await expect.poll(fill).toBe(1);
