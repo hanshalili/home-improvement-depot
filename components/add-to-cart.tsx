@@ -1,6 +1,6 @@
 'use client';
 import { useT } from '@/components/language';
-import { useId, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { boxesFor } from '@/lib/shop';
 import { MAX_QUANTITY } from '@/lib/stored-selection';
 import { BoxNote } from './box-note';
@@ -29,6 +29,14 @@ export function AddToCart({ id, name, quick = false, disabled = false, box }: { 
   const needed = box && Number(area) > 0 ? boxesFor(Number(area), box) : 0;
   const quantity = needed >= 1 && needed <= MAX_QUANTITY ? needed : typed;
   const inCart = useCart()[id] || 0;
+  // The box is not driven by React, so a number typed while the page is still loading is kept, not wiped, once the page wakes up.
+  const input = useRef<HTMLInputElement>(null), woke = useRef(false);
+  useEffect(() => {
+    const field = input.current;
+    if (!field) return;
+    if (!woke.current) { woke.current = true; if (field.value && field.value !== area) { keepArea(field.value); return; } }
+    if (field.value !== area && !(field.validity.badInput && !area)) field.value = area;
+  }, [area]);
   function add() {
     if (!addToCart(id, quantity)) { setFull(true); return; }
     setQuantity(1);
@@ -38,7 +46,7 @@ export function AddToCart({ id, name, quick = false, disabled = false, box }: { 
   return <div className={`${styles.add} ${quick ? styles.quick : ''}`}>
     {!quick && box && <div className={styles.boxes}>
       <label htmlFor={areaId}>{t('Square feet needed')}</label>
-      <input id={areaId} type="number" inputMode="decimal" min={1} step="any" placeholder={t('For example, 250')} value={area} onChange={(event) => keepArea(event.target.value)}/>
+      <input id={areaId} type="number" inputMode="decimal" min={1} step="any" placeholder={t('For example, 250')} ref={input} defaultValue="" onChange={(event) => keepArea(event.target.value)}/>
       <p>{t('We round up to whole boxes. One box covers {area} sq ft.', { area: box })}</p>
     </div>}
     {!quick && box && <p className={styles.boxesLabel}>{t('Boxes')}</p>}

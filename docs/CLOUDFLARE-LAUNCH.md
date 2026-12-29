@@ -46,7 +46,7 @@ Current validation: 140/140 public pages and 110/110 backend tests passed; typec
 
 Staff-alert update: 116 backend tests passed before the final legacy sender-format compatibility regression. See VALIDATION.md for the final count and live receipt evidence. Hosting remains on the Free plan; no paid subscription was added.
 
-## Live since 2026-12-28: the shop with quote requests (version 13, updated to version 27 the same day, then version 3.7.0, then 3.19.1, then 3.20.0, then 3.21.0, then 3.22.0, then 3.23.0, then 3.24.0, then 3.25.0, now version 3.28.0)
+## Live since 2026-12-28: the shop with quote requests (version 13, updated to version 27 the same day, then version 3.7.0, then 3.19.1, then 3.20.0, then 3.21.0, then 3.22.0, then 3.23.0, then 3.24.0, then 3.25.0, then 3.28.0, now version 3.28.1)
 
 Customers fill a cart and send it as a quote request. There is no online payment. `SHOP_MODE` in `cloudflare.config.ts` is set to `quotes`, which keeps sample prices, sample stock and customer accounts off. Unconfirmed vendor sizes were never added to the code or the live database.
 
