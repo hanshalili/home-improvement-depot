@@ -25,6 +25,7 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-19-simple-filters](https://github.com/hanshalili/home-improvement-depot/tree/version-19-simple-filters) | Filters show only colors, sizes and cabinet styles. The header links have no dropdowns. Every product has its real colors, 22 sinks have the maker's size, and handles let the customer pick a color. |
 | [version-20-search](https://github.com/hanshalili/home-improvement-depot/tree/version-20-search) | The search box shows matching products while you type and opens a simple page of photos and names. Everyday words such as sink, faucet and shower now find products. |
 | [version-21-clear-search](https://github.com/hanshalili/home-improvement-depot/tree/version-21-clear-search) | Search results open under the product menu and fill the screen, so no words overlap. The home header also turns solid sooner while scrolling. |
+| [version-22-search-suggestions](https://github.com/hanshalili/home-improvement-depot/tree/version-22-search-suggestions) | The search box finishes the words while you type, in one list with a small photo beside each suggestion. |
 
 ## Pictures
 
@@ -181,6 +182,13 @@ Before on the left, after on the right.
 
 <img src="docs/versions/version-21-typing-before.jpg" width="49%" alt="Version 21: Typing in the search box, before">
 <img src="docs/versions/version-21-typing-after.jpg" width="49%" alt="Version 21: Typing in the search box, after">
+
+### Version 22
+
+Before on the left, after on the right.
+
+<img src="docs/versions/version-22-typing-before.jpg" width="49%" alt="Version 22: Typing in the search box, before">
+<img src="docs/versions/version-22-typing-after.jpg" width="49%" alt="Version 22: Typing in the search box, after">
 
 ## Go back
 

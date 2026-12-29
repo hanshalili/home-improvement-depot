@@ -162,13 +162,21 @@ test("long lists load in steps", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("article")).toHaveCount(48);
 });
 
-test("the header search shows products while typing and a simple page of results", async ({ page }) => {
+test("the header search finishes the words, with photos, and opens a simple page of results", async ({ page }) => {
   await page.goto("/about");
   const box = page.getByRole("searchbox", { name: "Search all products" });
+  await box.fill("cabin");
+  const list = page.getByRole("list", { name: "Suggestions" });
+  await expect(list.getByRole("link")).toHaveCount(10);
+  await expect(list.getByRole("link").first()).toHaveText("cabinets");
+  await expect(list.getByRole("link", { name: "cabinet handles" }).locator("b").first()).toHaveText("et");
+  await box.press("ArrowDown");
+  await expect(list.getByRole("link").first()).toBeFocused();
+  await list.getByRole("link", { name: "cabinets in white" }).click();
+  await expect(page.getByText("4 products", { exact: true })).toBeVisible();
+  await page.goto("/about");
   await box.fill("black faucet");
-  const list = page.getByRole("list", { name: "Matching products" });
-  await expect(list.getByRole("link")).toHaveCount(8);
-  await expect(list).toContainText("Black faucet");
+  await expect(list).toBeVisible();
   // The results open under the header, never over its words.
   const edges = await page.evaluate(() => [document.querySelector(".site-header")!.getBoundingClientRect().bottom, document.querySelector(".search-panel")!.getBoundingClientRect().top]);
   expect(edges[1]).toBeGreaterThanOrEqual(edges[0] - 2);
