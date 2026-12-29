@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/language';
 import { useState } from 'react';
 import { colorKey, MEASURES } from '@/lib/requested-size';
 import type { Measure } from '@/lib/requested-size';
@@ -11,6 +12,7 @@ const LABELS: Record<Measure, string> = { width: 'Width', length: 'Length', dept
 
 /** The type and kind of cabinet first, then a button for each width, height and so on. Every press lands on a size the store lists. */
 export function SizePicker({ items, chosen, onChoose }: { items: ShopItem[]; chosen?: ShopItem; onChoose: (id: string) => void }) {
+  const t = useT();
   const [opened, setOpened] = useState(items[0]);
   const near = chosen ?? opened;
   const groupOf = (item: ShopItem) => item.size?.cabinet?.group;
@@ -39,19 +41,20 @@ export function SizePicker({ items, chosen, onChoose }: { items: ShopItem[]; cho
   }
   const matches = rows.length ? pool.filter((item) => chosen && rows.every(({ name }) => item.size?.[name] === chosen.size?.[name])) : pool;
   if (!rows.length && items.length < 2) return null;
-  return <fieldset className={styles.choice}><legend>Size</legend>
-    {groups.length > 1 && <div className={styles.views} role="group" aria-label="Cabinet type">{groups.map((group) => <button key={group} type="button" aria-pressed={groupOf(near) === group} onClick={() => openGroup(group)}>{group}</button>)}</div>}
-    {pool !== inGroup && <fieldset className={styles.measure}><legend>Kind</legend><div className={`${styles.chips} ${styles.kinds}`}>{kinds.map((kind) => <label key={kind}><input type="radio" name="size-kind" checked={kindOf(near) === kind} onChange={() => open(inGroup.filter((item) => kindOf(item) === kind))}/>{kind}</label>)}</div></fieldset>}
-    {rows.map(({ name, values }) => <fieldset key={name} className={styles.measure}><legend>{LABELS[name]}</legend><div className={styles.chips}>{values.map((value) => {
+  return <fieldset className={styles.choice}><legend>{t('Size')}</legend>
+    {groups.length > 1 && <div className={styles.views} role="group" aria-label={t('Cabinet type')}>{groups.map((group) => <button key={group} type="button" aria-pressed={groupOf(near) === group} onClick={() => openGroup(group)}>{t(group)}</button>)}</div>}
+    {pool !== inGroup && <fieldset className={styles.measure}><legend>{t('Kind')}</legend><div className={`${styles.chips} ${styles.kinds}`}>{kinds.map((kind) => <label key={kind}><input type="radio" name="size-kind" checked={kindOf(near) === kind} onChange={() => open(inGroup.filter((item) => kindOf(item) === kind))}/>{t(kind)}</label>)}</div></fieldset>}
+    {rows.map(({ name, values }) => <fieldset key={name} className={styles.measure}><legend>{t(LABELS[name])}</legend><div className={styles.chips}>{values.map((value) => {
       const item = closest(pool.filter((option) => option.size?.[name] === value));
       const checked = (chosen ?? (items.length === 1 ? items[0] : undefined))?.size?.[name] === value;
       return <label key={value} data-other={Boolean(chosen && !checked && sameAs(item) < rows.length - 1)}><input type="radio" name={`size-${name}`} checked={checked} onChange={() => onChoose(item.id)}/>{inches(value)}</label>;
     })}</div></fieldset>)}
-    {(matches.length > 1 || (!rows.length && pool.length > 0)) && <div className={styles.tiles}>{matches.map((item) => <label key={item.id}><input type="radio" name="size-item" checked={item.id === chosen?.id} onChange={() => onChoose(item.id)}/><span>{item.option}</span><span>{item.price ? formatMoney(item.price.priceCents) : 'Request price'}</span></label>)}</div>}
+    {(matches.length > 1 || (!rows.length && pool.length > 0)) && <div className={styles.tiles}>{matches.map((item) => <label key={item.id}><input type="radio" name="size-item" checked={item.id === chosen?.id} onChange={() => onChoose(item.id)}/><span>{item.option}</span><span>{item.price ? formatMoney(item.price.priceCents) : t('Request price')}</span></label>)}</div>}
   </fieldset>;
 }
 
 /** For a product the store sells in several colors under one name. */
 export function ColorPicker({ colors, chosen, onChoose }: { colors: string[]; chosen?: string; onChoose: (key: string) => void }) {
-  return <fieldset className={styles.choice}><legend>Color</legend><div className={styles.chips}>{colors.map((color) => <label key={color}><input type="radio" name="color" checked={colorKey(color) === chosen} onChange={() => onChoose(colorKey(color))}/><span className={styles.swatch} style={{ background: SWATCHES[color] }}/>{color}</label>)}</div></fieldset>;
+  const t = useT();
+  return <fieldset className={styles.choice}><legend>{t('Color')}</legend><div className={styles.chips}>{colors.map((color) => <label key={color}><input type="radio" name="color" checked={colorKey(color) === chosen} onChange={() => onChoose(colorKey(color))}/><span className={styles.swatch} style={{ background: SWATCHES[color] }}/>{t(color)}</label>)}</div></fieldset>;
 }

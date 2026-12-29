@@ -1,11 +1,14 @@
 import { cartTotals, formatMoney, STOCK_LABELS } from './shop';
 import type { Price, ShopItem, Stock } from './shop';
+import { translate } from './i18n';
+import type { Translate } from './i18n';
 
 export const MAX_CART_LINES = 100;
 export const MAX_JOB = 80;
 export const RECEIVE_OPTIONS = { delivery: 'Delivery', pickup: 'Pick up at the showroom' } as const;
 export type Receive = keyof typeof RECEIVE_OPTIONS;
 
+const same: Translate = (text, values) => translate('en', text, values);
 /** Small parts that are often forgotten. The website does not sell them, so the store adds the ones a customer ticks to the quote. */
 export const EXTRAS = ['Fillers', 'Toe kick', 'End panels', 'Crown molding', 'Cabinet handles'] as const;
 export type Extra = (typeof EXTRAS)[number];
@@ -14,13 +17,13 @@ export function extrasFor(items: Pick<ShopItem, 'category'>[]): Extra[] {
   return has('cabinets') ? EXTRAS.filter((extra) => extra !== 'Cabinet handles' || !has('hardware')) : [];
 }
 /** Things in a cart that are sometimes a mistake. They are asked about, never blocked. */
-export function orderQuestions(items: Pick<ShopItem, 'category' | 'productId' | 'productName' | 'option'>[]): string[] {
+export function orderQuestions(items: Pick<ShopItem, 'category' | 'productId' | 'productName' | 'option'>[], t: Translate = same): string[] {
   const cabinets = items.filter(({ category }) => category === 'cabinets');
   const colors = [...new Set(cabinets.map(({ productName }) => productName))];
   const sizeless = [...new Set(cabinets.filter(({ option }) => !option).map(({ productName }) => productName))];
   return [
-    ...(colors.length > 1 ? [`Your cabinets are in ${colors.length} colors: ${colors.join(', ')}. Is that what you want?`] : []),
-    ...sizeless.map((name) => `${name} has no size yet. Please add the size you need in the notes.`),
+    ...(colors.length > 1 ? [t('Your cabinets are in {count} colors: {names}. Is that what you want?', { count: colors.length, names: colors.join(', ') })] : []),
+    ...sizeless.map((name) => t('{name} has no size yet. Please add the size you need in the notes.', { name })),
   ];
 }
 
@@ -28,13 +31,14 @@ export function orderQuestions(items: Pick<ShopItem, 'category' | 'productId' | 
 export interface QuoteLine { id: string; code: string | null; name: string; size?: string; quantity: number; price: Price | null; stock: Stock | null; wait: string; sample: boolean }
 export interface QuoteOrder { lines: QuoteLine[]; discountPercent: number; discountName: string; receive: Receive; address?: string; job?: string; company?: string; extras?: Extra[] }
 
-export function availability({ stock, wait }: Pick<ShopItem, 'stock' | 'wait'>): string {
-  if (!stock) return 'Ask about availability';
-  return `${STOCK_LABELS[stock]}${wait ? `, usually ${wait}` : ''}`;
+/** `t` puts it in the visitor's language. Emails to the store stay in English. */
+export function availability({ stock, wait }: Pick<ShopItem, 'stock' | 'wait'>, t: Translate = same): string {
+  if (!stock) return t('Ask about availability');
+  return wait ? t(`${STOCK_LABELS[stock]}, usually {wait}`, { wait: t(wait) }) : t(STOCK_LABELS[stock]);
 }
 
-export function unpricedNote(count: number): string {
-  return count ? `${count} ${count === 1 ? 'product has' : 'products have'} no price yet. We will include ${count === 1 ? 'it' : 'them'} in your quote.` : '';
+export function unpricedNote(count: number, t: Translate = same): string {
+  return !count ? '' : count === 1 ? t('1 product has no price yet. We will include it in your quote.') : t('{count} products have no price yet. We will include them in your quote.', { count });
 }
 
 /** Plain text for emails. */

@@ -1,3 +1,4 @@
+import { useT } from '@/components/language';
 import Link from 'next/link';
 import type { CatalogRow, View } from '@/lib/browse';
 import { asksForColor } from '@/lib/requested-size';
@@ -11,23 +12,25 @@ import { SiteImage } from './site-image';
 
 /** One product or size, as a wide row or a card. Without the shop it can only be saved to a list. */
 export function CatalogItem({ row: { product, choice }, view, priority = false }: { row: CatalogRow; view: View; priority?: boolean }) {
+  const t = useT();
   const list = view === 'list';
   const offer = choice ? offerOf([choice]) : product.offer;
   const cabinet = cabinetOf(choice?.size);
   const name = choice?.option ? `${product.name} ${choice.option}` : product.name;
   const href = `/products/${product.slug}${choice?.option ? `?size=${choice.id}` : ''}`;
-  const facts = choice?.size ? [sizeOf(choice.size), ...choice.details] : product.sizes && product.sizes.length > 1 ? [`${product.sizes.length} sizes`, ...product.facts] : product.facts;
-  const choose = asksForColor(product) ? 'Choose a color' : 'Choose a size';
+  const facts = choice?.size ? [sizeOf(choice.size), ...choice.details] : product.sizes && product.sizes.length > 1 ? [t('{count} sizes', { count: product.sizes.length }), ...product.facts] : product.facts;
+  const choose = asksForColor(product) ? t('Choose a color') : t('Choose a size');
+  const chooseName = asksForColor(product) ? t('Choose a color of {name}', { name }) : t('Choose a size of {name}', { name });
   return <article className={list ? styles.row : styles.card}>
-    <Link href={href} className={styles.photo} aria-label={`View ${name}`}>{cabinet ? <CabinetDrawing name={name} size={cabinet}/> : <SiteImage src={product.images[0]} alt="" fill sizes={list ? '240px' : '(max-width: 800px) 50vw, 30vw'} priority={priority}/>}</Link>
+    <Link href={href} className={styles.photo} aria-label={t('View {name}', { name })}>{cabinet ? <CabinetDrawing name={name} size={cabinet}/> : <SiteImage src={product.images[0]} alt="" fill sizes={list ? '240px' : '(max-width: 800px) 50vw, 30vw'} priority={priority}/>}</Link>
     <div className={styles.about}>
-      <p className={styles.kind}>{product.style || product.categoryName}</p>
+      <p className={styles.kind}>{t(product.style || product.categoryName)}</p>
       <h2><Link href={href}>{name}</Link></h2>
-      {choice?.code && <p className={styles.code}>Code {choice.code}</p>}
+      {choice?.code && <p className={styles.code}>{t('Code')} {choice.code}</p>}
       {list && facts.length > 0 && <ul>{facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>}
     </div>
     <div className={styles.buy}>
-      {offer ? <><PriceTag price={offer.price} from={offer.from} small/><StockSummary stocks={offer.stocks} wait={offer.wait}/>{choice?.sample && <p className={styles.sample}>Sample price</p>}{offer.id && !asksForColor(product) ? <AddToCart id={offer.id} name={name} quick={!list}/> : <Link href={href} className="button button-outline" aria-label={`${choose} of ${name}`}>{choose}</Link>}</> : <QuoteButton product={product}/>}
+      {offer ? <><PriceTag price={offer.price} from={offer.from} small/><StockSummary stocks={offer.stocks} wait={offer.wait}/>{choice?.sample && <p className={styles.sample}>{t('Sample price')}</p>}{offer.id && !asksForColor(product) ? <AddToCart id={offer.id} name={name} quick={!list}/> : <Link href={href} className="button button-outline" aria-label={chooseName}>{choose}</Link>}</> : <QuoteButton product={product}/>}
     </div>
   </article>;
 }
