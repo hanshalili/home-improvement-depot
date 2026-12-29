@@ -156,7 +156,7 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
   return <div className={styles.dashboard}>
     <header className={styles.header}>
       <div><p className={styles.eyebrow}>HOME IMPROVEMENT DEPOT / OWNER</p><h1>Good projects start here.</h1><p className={styles.muted}>Your showroom, inquiries, and next conversations.</p></div>
-      <div className={styles.account}><span>{owner.email}</span><Link href="/">View showroom ↗</Link><button onClick={() => void action("/api/admin/logout", "POST")} disabled={Boolean(busy)}>Sign out</button></div>
+      <div className={styles.account}><span>{owner.email}</span><Link href="/">{shop ? "Edit on the shop ↗" : "View showroom ↗"}</Link><button onClick={() => void action("/api/admin/logout", "POST")} disabled={Boolean(busy)}>Sign out</button></div>
     </header>
     <section className={styles.stats} aria-label="Workspace overview">
       <div><span>New inquiries</span><strong>{result.stats.new.toString().padStart(2, "0")}</strong></div>

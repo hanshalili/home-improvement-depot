@@ -6,6 +6,7 @@ import { cabinetOf, offerOf, sizeOf } from '@/lib/shop';
 import { AddToCart } from './add-to-cart';
 import { CabinetDrawing } from './cabinet-drawing';
 import styles from './catalog.module.css';
+import { EditButton } from './owner-view';
 import { PriceTag, StockSummary } from './price-tag';
 import { QuoteButton } from './quote-button';
 import { SiteImage } from './site-image';
@@ -28,6 +29,7 @@ export function CatalogItem({ row: { product, choice }, view, priority = false }
       <h2><Link href={href}>{name}</Link></h2>
       {choice?.code && <p className={styles.code}>{t('Code')} {choice.code}</p>}
       {list && facts.length > 0 && <ul>{facts.map((fact) => <li key={fact}>{fact.replace(/^([A-Za-z ]+): /, (whole, label: string) => `${t(label)}: `)}</li>)}</ul>}
+      <EditButton id={product.id} name={name} size={choice?.option}/>
     </div>
     <div className={styles.buy}>
       {offer ? <><PriceTag price={offer.price} from={offer.from} small/><StockSummary stocks={offer.stocks} wait={offer.wait}/>{choice?.sample && <p className={styles.sample}>{t('Sample price')}</p>}{offer.id && !asksForColor(product) ? <AddToCart id={offer.id} name={name} quick={!list}/> : <Link href={href} className="button button-outline" aria-label={chooseName}>{choose}</Link>}</> : <QuoteButton product={product}/>}

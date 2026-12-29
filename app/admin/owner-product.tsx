@@ -3,17 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { EditableProduct, ProductRow } from "@/lib/server/products";
 import { SHOP_GROUPS } from "@/lib/shop";
-import { photoCanvas } from "@/lib/photo-canvas";
+import { MAX_PHOTOS, usePhotoUpload } from "@/components/owner-photos";
 import { ColorChoices } from "./owner-colors";
 import styles from "./workspace.module.css";
 
 const EMPTY: ProductRow = { code: "", option: "", type: "", width: "", length: "", height: "", depth: "", details: "", drawing: "", price: "", stock: "", wait: "", sample: "", show: "" };
 const TEXT_COLUMNS: [keyof ProductRow, string, string][] = [["code", "Code", styles.wide], ["option", "Size name", styles.wider]];
 const NUMBER_COLUMNS: [keyof ProductRow, string][] = [["width", "Width"], ["length", "Length"], ["height", "Height"], ["depth", "Depth"], ["price", "Price"]];
-const PHOTO_EDGE = 1600;
 const isShown = (row: ProductRow) => row.show.toLowerCase() !== "no";
-
-const shrink = async (file: File): Promise<string> => (await photoCanvas(file, PHOTO_EDGE)).toDataURL("image/jpeg", .86).split(",")[1];
 
 type Save = (body: unknown) => Promise<boolean>;
 function Editor({ product, busy, save, remove, close }: { product: EditableProduct; busy: boolean; save: Save; remove: () => Promise<boolean>; close: () => void }) {
@@ -23,23 +20,13 @@ function Editor({ product, busy, save, remove, close }: { product: EditableProdu
   const [published, setPublished] = useState(product.published);
   const [rows, setRows] = useState(() => (product.rows.length ? product.rows : [EMPTY]).map((row, key) => ({ key, row })));
   const [find, setFind] = useState("");
-  const [adding, setAdding] = useState(false);
-  const [problem, setProblem] = useState("");
+  const { adding, problem, upload } = usePhotoUpload();
   const nextKey = useRef(rows.length);
   const several = rows.length > 1 || Boolean(rows[0]?.row.option);
   const shown = rows.filter(({ row }) => `${row.code} ${row.option} ${row.type}`.toLowerCase().includes(find.trim().toLowerCase()));
   const change = (keys: number[], update: Partial<ProductRow>) => setRows(rows.map((item) => keys.includes(item.key) ? { ...item, row: { ...item.row, ...update } } : item));
   const setImages = (images: string[]) => setText((current) => ({ ...current, images }));
-  async function addPhoto(file: File) {
-    setAdding(true); setProblem("");
-    try {
-      const response = await fetch("/api/admin/photos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: await shrink(file) }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
-      setText((current) => ({ ...current, images: [...current.images, result.path] }));
-    } catch (error) { setProblem(error instanceof Error && error.message ? error.message : "The photo could not be added. Please try again."); }
-    finally { setAdding(false); }
-  }
+  const addPhoto = (file: File) => upload([file], (path) => setText((current) => ({ ...current, images: [...current.images, path] })));
   const field = (key: number, row: ProductRow, name: keyof ProductRow, label: string, extra: object = {}) => <input value={row[name]} maxLength={500} aria-label={`${label} of ${row.option || row.code || product.name}`} onChange={(event) => change([key], { [name]: event.target.value })} {...extra}/>;
   return <form className={styles.editor} aria-label={`Edit ${product.name}`} onSubmit={async (event) => {
     event.preventDefault();
@@ -61,7 +48,7 @@ function Editor({ product, busy, save, remove, close }: { product: EditableProdu
         <span>{index === 0 ? "Main photo" : <button type="button" onClick={() => setImages([image, ...text.images.filter((other) => other !== image)])}>Make main</button>}
         {text.images.length > 1 && <button type="button" aria-label={`Remove photo ${index + 1}`} onClick={() => setImages(text.images.filter((other) => other !== image))}>Remove</button>}</span>
       </li>)}</ul>
-      <label className={styles.addPhoto}>{adding ? "Adding…" : "Add a photo"}<input type="file" accept="image/*" disabled={adding || text.images.length >= 12} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addPhoto(file); }}/></label>
+      <label className={styles.addPhoto}>{adding ? "Adding…" : "Add a photo"}<input type="file" accept="image/*" disabled={adding || text.images.length >= MAX_PHOTOS} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addPhoto(file); }}/></label>
       {problem && <p role="alert" className={styles.error}>{problem}</p>}
     </fieldset>
     <fieldset className={styles.sizes}><legend>{several ? `Sizes and prices (${rows.length})` : "Price and size"}</legend>

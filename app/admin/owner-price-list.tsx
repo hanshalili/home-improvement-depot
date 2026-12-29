@@ -79,6 +79,6 @@ export default function OwnerPriceList({ summary, busy, send }: { summary: Price
       <p className={styles.muted}>Every change to the list is saved here. Going back never deletes the list you have now. Names, descriptions and photos are not part of these copies.</p>
       <ul className={styles.copies} aria-label="Saved copies"><li><span><strong>In use now</strong>{current.note}{current.savedAt && `, ${pacific(current.savedAt)}`}</span></li>{older.map(({ id, note, savedAt }) => <li key={id}><span>{note}{savedAt && `, ${pacific(savedAt)}`}</span><button type="button" className={styles.visibility} disabled={busy} aria-label={`Go back to: ${note}${savedAt ? `, ${pacific(savedAt)}` : ""}`} onClick={() => void send("PATCH", { restore: id, listId: summary.listId })}>Go back to this</button></li>)}</ul>
     </div>
-    <div className={styles.productTable}><table><thead><tr><th scope="col">Column</th><th scope="col">What to put in it</th></tr></thead><tbody>{COLUMNS.map(([name, help]) => <tr key={name}><th scope="row">{name}</th><td>{help}</td></tr>)}</tbody></table></div>
+    <div className={styles.productTable} role="region" aria-label="Columns in the spreadsheet" tabIndex={0}><table><thead><tr><th scope="col">Column</th><th scope="col">What to put in it</th></tr></thead><tbody>{COLUMNS.map(([name, help]) => <tr key={name}><th scope="row">{name}</th><td>{help}</td></tr>)}</tbody></table></div>
   </section>;
 }

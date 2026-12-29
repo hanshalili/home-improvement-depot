@@ -61,3 +61,7 @@ export interface InquiryInput {
   consent: boolean;
   website?: string;
 }
+/** Sent only to a person who is signed in to the dashboard. */
+export interface OwnerViewData { asCustomer: boolean; collections: { slug: string; name: string }[]; hidden: { id: string; name: string }[] }
+/** Set while a signed-in owner looks at the shop as a customer. It only ever hides things. */
+export const CUSTOMER_VIEW_COOKIE = 'hid_customer_view';

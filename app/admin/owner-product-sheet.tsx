@@ -62,6 +62,6 @@ export default function OwnerProductSheet({ undo, busy, send }: { undo: SheetUnd
       <div className={styles.editorActions}>{!nothing && <button type="button" className={styles.primary} disabled={busy} onClick={async () => { if (await send("PUT", { csv: checked.csv })) reset(); }}>{busy ? "Saving…" : "Make these changes"}</button>}<button type="button" className={styles.visibility} onClick={reset}>{nothing ? "Close" : "Cancel"}</button></div>
     </div>}
     {undo && <p>Last upload: {undo.note}, {pacific(undo.savedAt)}. <button type="button" className={styles.visibility} disabled={busy} onClick={() => void send("DELETE")}>Undo this upload</button> <span className={styles.muted}>Undo removes the products it added and puts names, descriptions, styles, colors and visibility back as they were just before it.</span></p>}
-    <div className={styles.productTable}><table><thead><tr><th scope="col">Column</th><th scope="col">What to put in it</th></tr></thead><tbody>{COLUMNS.map(([name, help]) => <tr key={name}><th scope="row">{name}</th><td>{help}</td></tr>)}</tbody></table></div>
+    <div className={styles.productTable} role="region" aria-label="Columns in the spreadsheet" tabIndex={0}><table><thead><tr><th scope="col">Column</th><th scope="col">What to put in it</th></tr></thead><tbody>{COLUMNS.map(([name, help]) => <tr key={name}><th scope="row">{name}</th><td>{help}</td></tr>)}</tbody></table></div>
   </details>;
 }
