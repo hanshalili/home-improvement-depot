@@ -81,3 +81,15 @@ test("a customer types the square feet needed and gets whole boxes, in the cart 
   await expect(owner.getByRole("region", { name: "Quote request" })).toContainText("10 boxes cover 301.7 sq ft");
   await owner.context().close();
 });
+
+test("square feet typed while the page is still loading are kept", async ({ page }) => {
+  let open = () => {};
+  const gate = new Promise<void>((done) => { open = done; });
+  await page.route("**/*.js", async (route) => { await gate; await route.continue(); });
+  await page.goto("/products/flooring-c002-luxury-vinyl-plank", { waitUntil: "commit" });
+  const buy = page.getByRole("complementary", { name: "Buy" });
+  await buy.getByLabel("Square feet needed").fill("250");
+  open();
+  await expect(buy.getByText("12 boxes cover 271.56 sq ft")).toBeVisible();
+  await expect(buy.getByLabel("Square feet needed")).toHaveValue("250");
+});
