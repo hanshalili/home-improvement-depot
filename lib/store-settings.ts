@@ -1,0 +1,28 @@
+/** Facts and promises only the store can give. Nothing is shown to customers until they are filled in. */
+export interface StoreSettings { quoteDays: number | null; holdDays: number | null }
+export const NO_SETTINGS: StoreSettings = { quoteDays: null, holdDays: null };
+export const MAX_QUOTE_DAYS = 10;
+export const MAX_HOLD_DAYS = 180;
+
+const days = (count: number, kind = '') => `${count} ${kind}${count === 1 ? 'day' : 'days'}`;
+/** What a customer reads before and after asking for a quote, or nothing when the store has promised nothing. */
+export function promiseText({ quoteDays, holdDays }: StoreSettings): string {
+  return [quoteDays && `We send your quote within ${days(quoteDays, 'business ')}.`, holdDays && `${quoteDays ? 'The prices in it' : 'Prices in a quote'} are held for ${days(holdDays)}.`].filter(Boolean).join(' ');
+}
+
+const pacific = (time: number) => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(time).map(({ type, value }) => [type, Number(value)]));
+  return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+};
+/** The end of the promised business day, Monday to Friday, on the store's clock. */
+export function quoteDueAt(sentAt: number, quoteDays: number): number {
+  const day = new Date(pacific(sentAt));
+  for (let left = quoteDays; left > 0;) {
+    day.setUTCDate(day.getUTCDate() + 1);
+    if (day.getUTCDay() % 6) left--;
+  }
+  const end = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 23, 59, 59);
+  // The clock may change between the two days, so the difference is read at the end itself.
+  const guess = end + 8 * 3_600_000;
+  return guess - (pacific(guess) - end);
+}

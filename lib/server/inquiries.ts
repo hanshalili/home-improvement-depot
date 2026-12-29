@@ -8,6 +8,8 @@ import { getDatabase, transaction } from "./db";
 import { ApiError } from "./errors";
 import { MAX_FILES } from "../uploads";
 import type { SentFile } from "../uploads";
+import { quoteDueAt } from "../store-settings";
+import { getStoreSettings } from "./store-settings";
 import { attachUploads, listUploads } from "./uploads";
 import { decryptPrivateData, encryptPrivateData } from "./privacy";
 import { getNotificationForInquiry, getNotificationQueueStats, MAX_NOTIFICATION_ATTEMPTS } from "./notification-state";
@@ -39,9 +41,9 @@ const inputSchema = z.object({
 
 export type InquiryStatus = "new" | "contacted" | "in-progress" | "completed" | "archived";
 export const inquiryStatuses: InquiryStatus[] = ["new","contacted","in-progress","completed","archived"];
-type PrivatePayload = Pick<InquiryInput,"name"|"email"|"phone"|"message"|"preferredDate"|"quantities"|"project"> & {consentAt:string;order?:QuoteOrder};
+type PrivatePayload = Pick<InquiryInput,"name"|"email"|"phone"|"message"|"preferredDate"|"quantities"|"project"> & {consentAt:string;order?:QuoteOrder;promise?:{dueAt:number;holdDays:number|null}};
 type InquiryRow = {id:string;reference:string;type:InquiryInput["type"];status:InquiryStatus;encrypted_payload:string;created_at:number;updated_at:number};
-export type InquiryDetails = Omit<InquiryRow,"encrypted_payload"> & Omit<PrivatePayload,"quantities"> & {items:{id:string;name:string;quantity:number}[];notificationState:string;notification:NotificationDetails|null;confirmationState:string|null;files:SentFile[]};
+export type InquiryDetails = Omit<InquiryRow,"encrypted_payload"> & Omit<PrivatePayload,"quantities"> & {items:{id:string;name:string;quantity:number}[];notificationState:string;notification:NotificationDetails|null;confirmationState:string|null;overdue:boolean;files:SentFile[]};
 
 /** Contact rules shared by the request form and the cart. */
 export const contactFields = {name:inputSchema.shape.name,email:inputSchema.shape.email,phone:inputSchema.shape.phone,consent:inputSchema.shape.consent,website:inputSchema.shape.website};
@@ -87,7 +89,10 @@ export function storeRequest(idempotencyKey: string, fingerprint: string, trappe
   const now = Date.now();
   const id = randomUUID();
   const reference = `HID-${new Date(now).toISOString().slice(0,10).replaceAll("-","")}-${id.slice(0,8).toUpperCase()}`;
-  const privatePayload: PrivatePayload = {...payload,consentAt:new Date(now).toISOString()};
+  // The promise the customer saw, so changing it later never moves a date already given.
+  const {quoteDays,holdDays} = getStoreSettings();
+  const promise = type === "quote" && quoteDays ? {promise:{dueAt:quoteDueAt(now,quoteDays),holdDays}} : {};
+  const privatePayload: PrivatePayload = {...payload,...promise,consentAt:new Date(now).toISOString()};
   db.prepare("INSERT INTO inquiries(id,reference,type,encrypted_payload,created_at,updated_at) VALUES(?,?,?,?,?,?)").run(id,reference,type,encryptPrivateData(privatePayload),now,now);
   const insert = db.prepare("INSERT INTO inquiry_items(inquiry_id,product_id,product_name) VALUES(?,?,?)");
   for (const item of items) insert.run(id,item.id,item.name);
@@ -111,7 +116,7 @@ function hydrateInquiry(row: InquiryRow): InquiryDetails {
   const items = itemRows.map(({id,name}) => ({id,name,quantity:quantities?.[id] ?? 1}));
   const notification = getNotificationForInquiry(row.id);
   const confirmation = getDatabase().prepare("SELECT state FROM customer_outbox WHERE inquiry_id=?").get(row.id) as {state:string} | undefined;
-  return {...safe,...contact,items,notificationState:notification?.state || "pending",notification,confirmationState:confirmation?.state ?? null,files:listUploads(row.id)};
+  return {...safe,...contact,items,notificationState:notification?.state || "pending",notification,confirmationState:confirmation?.state ?? null,files:listUploads(row.id),overdue:row.status === "new" && Boolean(contact.promise) && contact.promise!.dueAt < Date.now()};
 }
 
 /**

@@ -18,7 +18,7 @@ import type { CartState } from './use-cart';
 
 type Sent = { reference: string; message: string };
 
-function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent, job: string) => void }) {
+function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string; onSent: (sent: Sent, job: string) => void }) {
   const [receive, setReceive] = useState<Receive>('delivery');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -60,7 +60,7 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent, job
   const { customer } = cart;
   return <><form className={styles.quoteForm} onSubmit={check} onInvalidCapture={showMissing} aria-label="Request a quote">
     <h2>Request your quote</h2>
-    <p>No payment now. Our team confirms prices, availability and delivery with you first.</p>
+    <p>No payment now. Our team confirms prices, availability and delivery with you first.{promise && <strong> {promise}</strong>}</p>
     <div className="form-two-columns">
       <label className="field"><span>Your name</span><input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={customer?.name} {...invalid('name')}/>{problem('name')}</label>
       <label className="field"><span>Email address</span><input name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={customer?.email} {...invalid('email')}/>{problem('email')}</label>
@@ -99,17 +99,17 @@ function SaveCart() {
   </div>;
 }
 
-export function CartView({ accounts }: { accounts: boolean }) {
+export function CartView({ accounts, promise }: { accounts: boolean; promise: string }) {
   const cart = useCartLines();
   const [sent, setSent] = useState<Sent | null>(null);
   const done = useRef<HTMLDivElement>(null);
   useEffect(() => { if (sent) { done.current?.focus({ preventScroll: true }); done.current?.scrollIntoView({ block: 'start' }); } }, [sent]);
-  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>Your quote request is in.</h2><p>{sent.message}</p><div className="request-reference"><span>YOUR REFERENCE</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">Keep shopping <ArrowIcon/></Link><Link href="/orders" className="text-link">See your saved orders</Link><a href="tel:+17606884868" className="text-link">Call the showroom</a></div></div>;
+  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>Your quote request is in.</h2><p>{sent.message}{promise && ` ${promise}`}</p><div className="request-reference"><span>YOUR REFERENCE</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">Keep shopping <ArrowIcon/></Link><Link href="/orders" className="text-link">See your saved orders</Link><a href="tel:+17606884868" className="text-link">Call the showroom</a></div></div>;
   if (cart.empty) return <><CartMessages cart={cart}/><div className="empty-state"><h2>Your cart is empty.</h2><Link href="/products" className="button button-primary">Shop all products <ArrowIcon/></Link><div className="button-row"><Link href="/order" className="text-link">Order by code</Link><Link href="/send-list" className="text-link">Send us your list</Link><Link href="/orders" className="text-link">Saved orders</Link></div></div></>;
   return <><CartMessages cart={cart}/><div className={styles.cart}>
     <CartLines lines={cart.lines}/>
     <aside className={`${styles.box} ${styles.totals}`} aria-label="Order summary"><h2>Summary</h2><CartTotals lines={cart.lines} customer={cart.customer}/><p className={styles.small}>Tax and delivery are not included.</p>{accounts && !cart.customer && <p className={styles.small}><Link href="/account">Sign in</Link> to see your own prices.</p>}<SaveCart/></aside>
     {/* The account's name and email fill the form, so it waits for them. */}
-    {cart.lines.length > 0 && <QuoteForm cart={cart} onSent={(result, job) => { saveOrder(job, readCart(), result.reference); setSent(result); clearCart(); }}/>}
+    {cart.lines.length > 0 && <QuoteForm cart={cart} promise={promise} onSent={(result, job) => { saveOrder(job, readCart(), result.reference); setSent(result); clearCart(); }}/>}
   </div></>;
 }

@@ -53,6 +53,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.11.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.11.0) | Stock and wait times: a Stock tab in the dashboard to update many products at once, and customers see the day it was last checked | |
 | [3.12.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.12.0) | Saved orders: customers name an order by job or PO number, save carts for later and order again in one tap | |
 | [3.13.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.13.0) | Trade accounts: a business asks for its own prices, and the store approves it by setting the discount | |
+| [3.14.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.14.0) | Quote promise: the store sets how fast it answers and how long prices hold, and late quotes are marked in the dashboard | |
 
 ## Pictures
 

@@ -40,3 +40,10 @@
 .stockSave{position:sticky;bottom:0;padding:14px 0;background:#fff}
 @media(max-width:700px){.stockList label{flex:1 1 140px}.stockList select,.stockList input{width:100%}}
 .tradeAsk{display:block;margin-top:4px;font-size:13px;line-height:1.5;font-weight:400;color:var(--muted)}
+.storeFields{display:flex;flex-wrap:wrap;gap:24px 48px;margin:24px 0}
+.storeFields label{display:block;max-width:320px;font-size:14px;line-height:1.5}
+.storeFields span{display:flex;align-items:center;gap:10px;margin-top:6px}
+.storeFields input{width:90px;min-height:44px;padding:0 10px;border:1px solid #9ca68f;border-radius:var(--radius);background:#fff;color:var(--ink);font-size:16px}
+.storeFields small{display:block;margin-top:6px;font-size:13px;color:var(--muted)}
+.storePreview{margin:0 0 22px;font-size:14px;line-height:1.6}
+.overdue{color:#8a2f1b;font-weight:600}

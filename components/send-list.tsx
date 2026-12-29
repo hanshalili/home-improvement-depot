@@ -28,7 +28,7 @@ async function upload(file: File): Promise<SentFile> {
   return result;
 }
 
-export function SendList({ name, email }: { name: string; email: string }) {
+export function SendList({ name, email, promise }: { name: string; email: string; promise: string }) {
   const [files, setFiles] = useState<Picked[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -74,7 +74,7 @@ export function SendList({ name, email }: { name: string; email: string }) {
   const problem = (field: string) => problems[field]?.[0] && <span className="field-error" id={`list-${field}-error`}>{problems[field][0]}</span>;
   const invalid = (field: string) => problems[field] ? { 'aria-invalid': true, 'aria-describedby': `list-${field}-error` } : {};
 
-  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>We have your list.</h2><p>Our team will read it and contact you with a quote. Nothing is ordered until you agree.</p><div className="request-reference"><span>YOUR REFERENCE</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">Keep shopping <ArrowIcon/></Link><a href="tel:+17606884868" className="text-link">Call the showroom</a></div></div>;
+  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>We have your list.</h2><p>Our team will read it and contact you with a quote. Nothing is ordered until you agree.{promise && ` ${promise}`}</p><div className="request-reference"><span>YOUR REFERENCE</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">Keep shopping <ArrowIcon/></Link><a href="tel:+17606884868" className="text-link">Call the showroom</a></div></div>;
   return <form className={styles.form} onSubmit={submit} onInvalidCapture={showMissing} aria-label="Send us your list">
     <div className={styles.files}>
       <h2>Your list</h2>
@@ -97,6 +97,7 @@ export function SendList({ name, email }: { name: string; email: string }) {
       <label className="field"><span>Anything we should know? <span className="optional">(optional)</span></span><textarea name="notes" rows={4} maxLength={3000} placeholder="For example the cabinet color, and pickup or delivery" {...invalid('message')}/>{problem('message')}</label>
       <div className="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
       <label className="consent-field"><input type="checkbox" name="consent" required/><span>I agree that Home Improvement Depot may use these details and files to respond to my request. <Link href="/privacy">Read our privacy information.</Link></span></label>
+      {promise && <p className={styles.promise}>{promise}</p>}
       {error && <div className="form-error" role="alert">{error}</div>}
       <button className="button button-primary" disabled={pending || waiting}>{pending ? 'Sending…' : waiting ? 'Adding your files…' : 'Send my list'}<ArrowIcon/></button>
     </div>
