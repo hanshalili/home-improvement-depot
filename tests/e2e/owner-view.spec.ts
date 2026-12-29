@@ -7,14 +7,17 @@ const EXAMPLE = /Example\. Needs/;
 
 test.skip(process.env.SHOP_PREVIEW !== "true" && process.env.SHOP_MODE !== "quotes", "The shop is off in this run.");
 
+/** Waits until the page answers to clicks, which takes a moment longer on Cloudflare than here. */
+async function visit(page: Page, path: string) { await page.goto(path, { waitUntil: "networkidle" }); }
 async function signIn(page: Page) {
   const source = readFileSync(process.env.E2E_CREDENTIALS_PATH!, "utf8");
-  await page.goto("/admin");
+  await visit(page, "/admin");
   await page.getByLabel("Email address").fill(/^Email: (.+)$/m.exec(source)![1]);
   await page.getByLabel("Password", { exact: true }).fill(/^Password: (.+)$/m.exec(source)![1]);
   await page.getByRole("button", { name: /Sign in/ }).click();
   await page.getByRole("link", { name: "Edit on the shop" }).click();
   await expect(page.getByRole("region", { name: "Owner view" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
 }
 async function clean(page: Page) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
@@ -28,7 +31,7 @@ test("customers get none of the owner's controls, and cannot save without the si
     const html = await (await request.get(path)).text();
     expect(html).not.toContain("Owner view");
     expect(html).not.toContain('"hidden":[');
-    await page.goto(path);
+    await visit(page, path);
     await expect(page.getByRole("region", { name: "Owner view" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /^Edit / })).toHaveCount(0);
   }
@@ -45,7 +48,7 @@ test("the owner changes a price, stock and photo on the product page, and undoes
   const visitor = await (await browser.newContext()).newPage(), path = "/products/hardware-srz24-cabinet-handle";
   await visitor.goto(path);
   const before = await visitor.getByRole("complementary", { name: "Buy" }).innerText();
-  await page.goto(path);
+  await visit(page, path);
   const name = (await page.getByRole("heading", { level: 1 }).innerText()).trim();
   const buttonName = `Edit ${name}`;
   await page.getByRole("button", { name: buttonName, exact: true }).click();
@@ -84,7 +87,7 @@ test("the owner changes a price, stock and photo on the product page, and undoes
 
 test("one size of a cabinet is found and changed, and the rest stay as they were", async ({ page }) => {
   await signIn(page);
-  await page.goto("/search?q=b36");
+  await visit(page, "/search?q=b36");
   await page.getByRole("main").getByRole("link", { name: /^Slim Shaker Oak/ }).click();
   await expect(page).toHaveURL(/\/products\/cabinets-slim-shaker-oak\?size=/);
   await page.getByRole("button", { name: "Edit Slim Shaker Oak", exact: true }).click();
@@ -92,7 +95,7 @@ test("one size of a cabinet is found and changed, and the rest stay as they were
   // It opens on the size the owner was looking at.
   await expect(form.getByLabel("Find a size")).toHaveValue('Base Cabinet 36"');
   await expect(form.getByLabel(/^Price of /)).toHaveCount(1);
-  const other = page.getByRole("form").getByLabel('Price of Wall Cabinet 27" x 30"');
+  const other = form.getByLabel(/^Price of Wall/).first();
   await form.getByLabel('Price of Base Cabinet 36"').fill("205");
   await form.getByRole("button", { name: /^Show all/ }).click();
   await expect(other).toHaveValue("");
@@ -107,7 +110,7 @@ test("the owner adds a product with a name and a category, hides it, and finds i
   test.setTimeout(60_000);
   const name = `Sample Slab View ${testInfo.project.name}`, slug = `countertops-sample-slab-view-${testInfo.project.name}`;
   await signIn(page);
-  await page.goto("/collections/countertops");
+  await visit(page, "/collections/countertops");
   await page.getByRole("button", { name: "Add a product" }).click();
   const adding = panel(page, "Add a product");
   await expect(adding.getByLabel("Category")).toHaveValue("countertops");
@@ -145,19 +148,19 @@ test("the owner adds a product with a name and a category, hides it, and finds i
   await expect(bar).toContainText("The shop now shows it.");
   expect((await visitor.goto(`/products/${slug}`))!.status()).toBe(200);
 
-  await page.goto("/collections/countertops");
+  await visit(page, "/collections/countertops");
   await expect(page.getByText(EXAMPLE).first()).toBeVisible();
   await page.getByRole("button", { name: "See as customer" }).click();
   // Nothing made up is left, on this page or the next ones, until editing is back on.
   await expect(page.getByText(EXAMPLE)).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Edit / })).toHaveCount(0);
   for (const path of ["/contact", "/delivery-returns", "/products/flooring-a001-luxury-vinyl-plank"]) {
-    await page.goto(path);
+    await visit(page, path);
     await expect(page.getByRole("button", { name: "Back to editing" })).toBeVisible();
     await expect(page.locator("body")).not.toContainText(/Example\. Needs|\$000/);
     await expect(page.getByRole("button", { name: /^Edit / })).toHaveCount(0);
   }
-  await page.goto("/collections/countertops");
+  await visit(page, "/collections/countertops");
   await page.getByRole("button", { name: "Back to editing" }).click();
   await expect(page.getByText(EXAMPLE).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /^Edit / }).first()).toBeVisible();
@@ -167,7 +170,7 @@ test("the owner adds a product with a name and a category, hides it, and finds i
 
 test("the price list page has no accessibility errors", async ({ page }) => {
   await signIn(page);
-  await page.goto("/admin");
+  await visit(page, "/admin");
   await page.getByRole("tab", { name: "Price list" }).click();
   await clean(page);
 });
