@@ -1,4 +1,5 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import type { TradeDetails, TradeRequest } from "../trade";
 import { hashPassword, passwordMatches, tokenHash } from "./auth";
 import { getDatabase, transaction } from "./db";
 import type { Database } from "./db";
@@ -8,10 +9,10 @@ import { dataKey, decryptPrivateData, encryptPrivateData } from "./privacy";
 export const CUSTOMER_COOKIE = "hid_customer";
 export const CUSTOMER_SESSION_SECONDS = 7 * 24 * 60 * 60;
 export const MAX_DISCOUNT_PERCENT = 90;
-export interface Customer { id: string; name: string; email: string; discountPercent: number; levelId: string | null; levelName: string | null; createdAt: number }
+export interface Customer { id: string; name: string; email: string; discountPercent: number; levelId: string | null; levelName: string | null; createdAt: number; trade: TradeRequest | null }
 export interface DiscountLevel { id: string; name: string; percent: number; customers: number }
-interface CustomerRecord { id: string; encrypted_profile: string; password_hash: string; discount_percent: number; level_id: string | null; level_name: string | null; created_at: number }
-const SELECT_CUSTOMER = "SELECT c.*,l.name AS level_name FROM customers c LEFT JOIN discount_levels l ON l.id=c.level_id";
+interface CustomerRecord { id: string; encrypted_profile: string; password_hash: string; discount_percent: number; level_id: string | null; level_name: string | null; created_at: number; trade_status: TradeRequest["status"] | null; trade_details: string | null; trade_at: number | null }
+const SELECT_CUSTOMER = "SELECT c.*,l.name AS level_name,t.status AS trade_status,t.encrypted_details AS trade_details,t.created_at AS trade_at FROM customers c LEFT JOIN discount_levels l ON l.id=c.level_id LEFT JOIN trade_requests t ON t.customer_id=c.id";
 
 const normalize = (email: string): string => email.trim().toLowerCase();
 /** Lets us find an account by email while the address itself stays encrypted. */
@@ -19,7 +20,7 @@ const emailHash = (email: string): string => createHmac("sha256", dataKey()).upd
 
 function toCustomer(row: CustomerRecord): Customer {
   const profile = decryptPrivateData<{ name: string; email: string }>(row.encrypted_profile);
-  return { id: row.id, name: profile.name, email: profile.email, discountPercent: row.discount_percent, levelId: row.level_id, levelName: row.level_name, createdAt: row.created_at };
+  return { id: row.id, name: profile.name, email: profile.email, discountPercent: row.discount_percent, levelId: row.level_id, levelName: row.level_name, createdAt: row.created_at, trade: row.trade_status ? { ...decryptPrivateData<TradeDetails>(row.trade_details!), status: row.trade_status, askedAt: row.trade_at! } : null };
 }
 
 /** New accounts always start at the regular price. Only the store can set a discount. */
@@ -31,7 +32,7 @@ export function createCustomer(input: { name: string; email: string; password: s
       throw new ApiError(409, "An account with this email already exists. Please sign in.");
     }
     const now = Date.now();
-    const customer: Customer = { id: randomUUID(), name: input.name.trim(), email, discountPercent: 0, levelId: null, levelName: null, createdAt: now };
+    const customer: Customer = { id: randomUUID(), name: input.name.trim(), email, discountPercent: 0, levelId: null, levelName: null, createdAt: now, trade: null };
     db.prepare("INSERT INTO customers(id,email_hash,encrypted_profile,password_hash,created_at,updated_at) VALUES(?,?,?,?,?,?)")
       .run(customer.id, emailHash(email), encryptPrivateData({ name: customer.name, email }), password, now, now);
     return customer;
@@ -70,7 +71,7 @@ export function deleteCustomerSession(token: string | undefined): void {
 }
 
 export function listCustomers(limit = 200): Customer[] {
-  return (getDatabase().prepare(`${SELECT_CUSTOMER} ORDER BY c.created_at DESC LIMIT ?`).all(limit) as unknown as CustomerRecord[]).map(toCustomer);
+  return (getDatabase().prepare(`${SELECT_CUSTOMER} ORDER BY COALESCE(t.status='pending',0) DESC,c.created_at DESC LIMIT ?`).all(limit) as unknown as CustomerRecord[]).map(toCustomer);
 }
 
 type Discount = { discountPercent: number } | { levelId: string };
@@ -86,6 +87,8 @@ export function setCustomerDiscount(customerId: string, discount: Discount, owne
     if (percent === undefined) throw new ApiError(404, "That discount level was not found.");
     const result = db.prepare("UPDATE customers SET discount_percent=?,level_id=?,updated_at=? WHERE id=?").run(percent, levelId, now, customerId);
     if (!Number(result.changes)) throw new ApiError(404, "That customer was not found.");
+    // Setting a discount is how the store approves a trade account.
+    if (percent > 0) db.prepare("UPDATE trade_requests SET status='approved' WHERE customer_id=?").run(customerId);
     audit(db, ownerId, "customer.discount", customerId, { discountPercent: percent, levelId }, now);
     return percent;
   });

@@ -104,3 +104,11 @@
 .saveCart p{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 .saveCart p a{text-decoration:underline;text-underline-offset:3px}
 .saveCart form .button{width:100%;margin-top:12px}
+.trade{margin-top:44px;padding:34px;border-radius:var(--radius-panel);background:var(--panel)}
+.trade h2{font-size:var(--panel-heading)}
+.trade p{margin:10px 0 24px;font-size:15px;line-height:1.7;color:var(--muted)}
+.trade h2+p:last-child{margin-bottom:0}
+.trade p a{text-decoration:underline;text-underline-offset:3px}
+.trade form button{width:100%}
+.tradeNote{margin-bottom:26px;line-height:1.7}
+@media(max-width:700px){.trade{padding:22px}}

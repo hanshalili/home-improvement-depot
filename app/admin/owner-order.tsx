@@ -10,6 +10,7 @@ export default function OwnerOrder({ order, confirmation, emailConfigured }: { o
   const totals = cartTotals(order.lines);
   return <section aria-label="Quote request">
     <h3>Products to quote</h3>
+    {order.company && <p><strong>Trade account:</strong> {order.company}</p>}
     {order.job && <p><strong>Job name or PO number:</strong> {order.job}</p>}
     <div className={styles.productTable}><table className={styles.order}>
       <thead><tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Each</th><th scope="col">Total</th></tr></thead>

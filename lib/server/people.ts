@@ -74,7 +74,7 @@ export function removePerson(owner: Owner, id: string, now = Date.now()): void {
 }
 
 const PHRASES: Record<string, string> = {
-  "product.edited": "edited", "product.visibility": "changed the visibility of", "price-list.saved": "saved the price list", "stock.checked": "checked the stock of",
+  "product.edited": "edited", "product.visibility": "changed the visibility of", "price-list.saved": "saved the price list", "stock.checked": "checked the stock of", "trade.declined": "declined a trade account",
   "inquiry.status": "changed the status of", "notification.retry": "sent the alert again for",
   "person.invited": "invited", "person.joined": "joined the dashboard", "person.removed": "removed",
   "owner.login": "changed their own sign-in", "owner.password-reset": "chose a new password by email",

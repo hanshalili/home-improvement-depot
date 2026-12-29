@@ -39,7 +39,7 @@ export function requestQuote(input: unknown, idempotencyKey: string, customer: C
       return { id, code, name: itemName, size: sizeNote(item), quantity, price, stock, wait, sample };
     });
     if (cartTotals(lines).totalCents !== shownTotalCents) throw new ApiError(409, "Prices changed while your cart was open. Please check the new total and send again.");
-    const order: QuoteOrder = { lines, discountPercent: customer?.discountPercent ?? 0, discountName: customer?.levelName ?? "", receive, ...(receive === "delivery" ? { address } : {}), ...(job ? { job } : {}), ...(extras.length ? { extras } : {}) };
+    const order: QuoteOrder = { lines, discountPercent: customer?.discountPercent ?? 0, discountName: customer?.levelName ?? "", receive, ...(receive === "delivery" ? { address } : {}), ...(job ? { job } : {}), ...(customer?.trade?.status === "approved" ? { company: customer.trade.company } : {}), ...(extras.length ? { extras } : {}) };
     return {
       type: "quote",
       payload: { name, email, phone, message: notes || "No notes were added.", quantities: chosen, order },

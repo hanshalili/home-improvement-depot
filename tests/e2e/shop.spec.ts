@@ -37,6 +37,35 @@ async function createAccount(page: Page, name: string, email: string) {
 }
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
+test("a contractor asks for a trade account and sees their price once it is approved", async ({ page, browser }, testInfo) => {
+  const name = `Contractor ${testInfo.project.name}`;
+  await createAccount(page, name, `contractor-${testInfo.project.name}@example.test`);
+  const form = page.getByRole("form", { name: "Ask for a trade account" });
+  await form.getByLabel("Company name").fill("Valley Kitchens");
+  await form.getByLabel("What you do").selectOption("Contractor");
+  await form.getByLabel("Phone number").fill("760 555 0100");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await fits(page)).toBe(true);
+  await form.getByRole("button", { name: "Ask for trade prices" }).click();
+  await expect(page.getByRole("main").getByRole("status")).toContainText("We received it for Valley Kitchens.");
+  await expect(page.getByText("Regular prices", { exact: true })).toBeVisible();
+  const owner = await signInOwner(browser);
+  await expect(owner.getByRole("tab", { name: /^Customers/ })).toContainText("waiting");
+  await owner.getByRole("tab", { name: /^Customers/ }).click();
+  const row = owner.getByRole("row").filter({ hasText: name });
+  await expect(row).toContainText("Asks for a trade account: Valley Kitchens · Contractor · 760 555 0100");
+  await expect(row.getByRole("button", { name: /^Approve/ })).toBeDisabled();
+  await row.getByLabel(`Discount for ${name}`).selectOption("custom");
+  await row.getByLabel(`Custom percentage for ${name}`).fill("15");
+  await row.getByRole("button", { name: /^Approve/ }).click();
+  await expect(row).toContainText("Trade account: Valley Kitchens");
+  await owner.context().close();
+  await page.reload();
+  await expect(page.getByText("15% off", { exact: true })).toBeVisible();
+  await expect(page.getByText("Trade account for Valley Kitchens.")).toBeVisible();
+  await expect(form).toHaveCount(0);
+});
+
 test("two customers on different discounts each see and send their own prices", async ({ page, browser }, testInfo) => {
   test.setTimeout(90_000);
   const project = testInfo.project.name;

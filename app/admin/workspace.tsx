@@ -154,7 +154,7 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
       <div className={styles.tabs} role="tablist" aria-label="Owner workspace sections">
         <button role="tab" aria-selected={tab === "inquiries"} onClick={() => setTab("inquiries")}>Inquiries <span>{result.stats.total}</span></button>
         <button role="tab" aria-selected={tab === "products"} onClick={() => setTab("products")}>Products <span>{products.length}</span></button>
-        {shop?.accounts && <button role="tab" aria-selected={tab === "customers"} onClick={() => setTab("customers")}>Customers <span>{shop.accounts.customers.length}</span></button>}{shop && <><button role="tab" aria-selected={tab === "stock"} onClick={() => setTab("stock")}>Stock</button><button role="tab" aria-selected={tab === "price-list"} onClick={() => setTab("price-list")}>Price list</button></>}
+        {shop?.accounts && <button role="tab" aria-selected={tab === "customers"} onClick={() => setTab("customers")}>Customers <span>{shop.accounts.customers.some(({ trade }) => trade?.status === "pending") ? `${shop.accounts.customers.filter(({ trade }) => trade?.status === "pending").length} waiting` : shop.accounts.customers.length}</span></button>}{shop && <><button role="tab" aria-selected={tab === "stock"} onClick={() => setTab("stock")}>Stock</button><button role="tab" aria-selected={tab === "price-list"} onClick={() => setTab("price-list")}>Price list</button></>}
         <button role="tab" aria-selected={tab === "account"} onClick={() => setTab("account")}>Sign-in & people</button>
       </div>
       {(tab === "inquiries" || tab === "products") && <div className={styles.filters}>
