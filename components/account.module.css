@@ -22,6 +22,7 @@
 .forms form>p.note,.note{margin:16px 0 0;font-size:13.5px;line-height:1.7;color:var(--muted)}
 .note a,.sent a{text-decoration:underline;text-underline-offset:3px}
 .sent p{margin-bottom:14px;font-size:15.5px;line-height:1.7;overflow-wrap:anywhere}
+.menu .panel a.soonButton,.sent a.soonButton{display:inline-flex;min-height:52px;margin-top:8px;padding:14px 24px;color:#fff;text-decoration:none}
 .testMail{margin:20px 0;padding:18px;border:2px dashed var(--error);border-radius:var(--radius);background:#fff}
 .testMail p{margin:0 0 10px;font-size:14px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
 .testMail a{text-decoration:underline}

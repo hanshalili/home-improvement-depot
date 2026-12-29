@@ -668,6 +668,8 @@ const es: Record<string, string> = {
   "This password is too easy to guess. Please choose another one.": "Esta contraseña es muy fácil de adivinar. Elija otra.",
   "This password is known from a data leak on another website. Please choose another one.": "Esta contraseña apareció en una filtración de datos de otro sitio. Elija otra.",
   "The email or password is incorrect. If you just registered, open the link in our email first.": "El correo o la contraseña no son correctos. Si acaba de registrarse, abra primero el enlace de nuestro correo.",
+  "Accounts are coming soon": "Las cuentas llegarán pronto",
+  "Signing in is not open yet. You do not need an account: add products to your cart and send a quote request, and our team will get back to you.": "Todavía no se puede iniciar sesión. No necesita una cuenta: agregue productos a su carrito y envíe una solicitud de cotización, y nuestro equipo le responderá.",
   "Enter your password to finish.": "Escriba su contraseña para terminar.",
   "Your password was changed a moment ago. Please sign in again.": "Su contraseña se cambió hace un momento. Inicie sesión de nuevo.",
   "Enter your email and password.": "Escriba su correo y su contraseña.",

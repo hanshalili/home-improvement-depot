@@ -20,6 +20,8 @@ export default defineConfig((context) => ({
       SITE_URL: bindings.secret(),
       // Customers fill a cart and ask for a quote. Remove this line to go back to the simple saved list.
       SHOP_MODE: bindings.text("quotes"),
+      // Shows the Español switch. Hans asked for it on 2026-12-29; a Spanish speaker at the store has not read the wording yet.
+      SITE_SPANISH: bindings.text("true"),
       DOMAIN_VERIFIED: bindings.secret(),
       INDEX_SITE: bindings.secret(),
       GA_MEASUREMENT_ID: bindings.secret(),
