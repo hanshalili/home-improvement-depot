@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { serverT } from '@/lib/server/language';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getProduct, getProducts } from '@/lib/catalog';
@@ -27,13 +28,14 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const product = getProduct((await params).slug);
   if (!product) notFound();
   const { size } = await searchParams;
+  const t = await serverT();
   const { id, slug, name, description, images } = product;
   const items = (await visitorItems())?.filter((item) => item.productId === id) ?? null;
   const requested = typeof size === 'string' ? readRequestedId(size) : null;
   const startSize = items?.find((item) => item.option && item.id === (requested?.productId ?? size))?.id;
   const isThis = requested?.productId === id || startSize;
   return <main id="main-content" className="page-main"><div className={`section ${styles.page}`}>
-    <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/products">All products</Link><span>/</span><Link href={`/collections/${product.category}`}>{product.categoryName}</Link><span>/</span><span aria-current="page">{name}</span></nav>
+    <nav className="breadcrumbs" aria-label={t('Breadcrumb')}><Link href="/products">{t('All products')}</Link><span>/</span><Link href={`/collections/${product.category}`}>{t(product.categoryName)}</Link><span>/</span><span aria-current="page">{name}</span></nav>
     <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={[...(product.colors?.length === 1 ? [{ label: 'Color', value: product.colors[0] }] : []), ...factsOf(product, items?.length === 1 ? items[0].size : null)]} items={items} stockChecked={items && stockCheckedOn(id)} text={items && getStoreSettings().textNumber} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photoSizes={Object.fromEntries(images.map((image) => [image, (photoSizes as unknown as Record<string, number[]>)[image]]))} startSize={startSize} startMeasures={isThis ? requested?.measures : undefined} startColor={isThis && colorOf(product, requested?.color) ? requested?.color : undefined}/>
   </div></main>;
 }

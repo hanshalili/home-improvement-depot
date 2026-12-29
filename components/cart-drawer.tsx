@@ -1,4 +1,5 @@
 'use client';
+import { useT } from '@/components/language';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { CartLines, CartMessages, CartTotals } from './cart-lines';
@@ -7,18 +8,19 @@ import styles from './shop.module.css';
 import { closeCart, useCartLines, useCartPanel } from './use-cart';
 
 function DrawerContent({ added }: { added: string }) {
+  const t = useT();
   const cart = useCartLines();
   const justAdded = cart.lines.find(({ item }) => item.id === added);
   return <>
-    <div className={styles.drawerHead}><h2 id="cart-drawer-title">Your cart</h2><button type="button" className="icon-button" aria-label="Close cart" onClick={closeCart}><CloseIcon/></button></div>
+    <div className={styles.drawerHead}><h2 id="cart-drawer-title">{t('Your cart')}</h2><button type="button" className="icon-button" aria-label={t('Close cart')} onClick={closeCart}><CloseIcon/></button></div>
     <div className={styles.drawerBody}>
-      <p className={styles.justAdded} role="status">{justAdded && <><CheckIcon/><span>{justAdded.item.name} is in your cart.</span></>}</p>
+      <p className={styles.justAdded} role="status">{justAdded && <><CheckIcon/><span>{t('{name} is in your cart.', { name: justAdded.item.name })}</span></>}</p>
       <CartMessages cart={cart}/>
-      {cart.empty ? <p className={styles.empty}>Your cart is empty.</p> : <CartLines lines={cart.lines} onLeave={closeCart}/>}
+      {cart.empty ? <p className={styles.empty}>{t('Your cart is empty.')}</p> : <CartLines lines={cart.lines} onLeave={closeCart}/>}
     </div>
     <div className={styles.drawerFoot}>
-      {cart.lines.length > 0 && <><CartTotals lines={cart.lines} customer={cart.customer}/><Link href="/cart" className="button button-primary" onClick={closeCart}>Review and request a quote <ArrowIcon/></Link></>}
-      <button type="button" className="text-link" onClick={closeCart}>Keep shopping</button>
+      {cart.lines.length > 0 && <><CartTotals lines={cart.lines} customer={cart.customer}/><Link href="/cart" className="button button-primary" onClick={closeCart}>{t('Review and request a quote')} <ArrowIcon/></Link></>}
+      <button type="button" className="text-link" onClick={closeCart}>{t('Keep shopping')}</button>
     </div>
   </>;
 }

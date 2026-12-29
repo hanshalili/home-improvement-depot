@@ -44,6 +44,8 @@ test("a contractor asks for a trade account and sees their price once it is appr
   await form.getByLabel("Company name").fill("Valley Kitchens");
   await form.getByLabel("What you do").selectOption("Contractor");
   await form.getByLabel("Phone number").fill("760 555 0100");
+  // The page title arrives a moment after the page is refreshed for the new account.
+  await expect(page).toHaveTitle(/Your account/);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await fits(page)).toBe(true);
   await form.getByRole("button", { name: "Ask for trade prices" }).click();

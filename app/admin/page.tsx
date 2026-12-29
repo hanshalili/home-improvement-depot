@@ -1,3 +1,4 @@
+import { productSheetUndo } from "@/lib/server/products";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { getSessionOwner, SESSION_COOKIE } from "@/lib/server/auth";
@@ -21,6 +22,6 @@ export default async function AdminPage() {
   const catalog = owner ? readSourceCatalog() : null;
   const visibility = owner ? getVisibilityMap() : {};
   return <main id="main-content" className={styles.workspace}>
-    <OwnerWorkspace people={owner?.role === "owner" ? peopleSummary() : null} secondStep={owner ? secondStepStatus(owner.id) : { active: false, backupCodesLeft: 0 }} owner={owner} shop={owner && shopEnabled() ? { accounts: accountsEnabled() && owner.role === "owner" ? { customers: listCustomers(), levels: listLevels() } : null, priceList: priceListSummary(), stock: getStockBoard(), settings: owner.role === "owner" ? getStoreSettings() : null } : null} inquiryPage={owner ? queryInquiries() : null} products={catalog?.products.map((product) => ({id:product.id,name:product.name,category:product.categoryName,published:visibility[product.id] !== false})) || []} emailConfigured={notificationsConfigured()} />
+    <OwnerWorkspace people={owner?.role === "owner" ? peopleSummary() : null} secondStep={owner ? secondStepStatus(owner.id) : { active: false, backupCodesLeft: 0 }} owner={owner} shop={owner && shopEnabled() ? { accounts: accountsEnabled() && owner.role === "owner" ? { customers: listCustomers(), levels: listLevels() } : null, priceList: priceListSummary(), stock: getStockBoard(), settings: owner.role === "owner" ? getStoreSettings() : null, collections: catalog!.categories.map(({ slug, name }) => ({ slug, name })), sheetUndo: productSheetUndo() } : null} inquiryPage={owner ? queryInquiries() : null} products={catalog?.products.map((product) => ({id:product.id,name:product.name,category:product.categoryName,categorySlug:product.category,published:visibility[product.id] !== false})) || []} emailConfigured={notificationsConfigured()} />
   </main>;
 }

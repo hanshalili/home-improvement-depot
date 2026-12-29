@@ -4,6 +4,8 @@ import { SiteHeader } from '@/components/site-header';
 import { getStoreSettings } from '@/lib/server/store-settings';
 import { SiteFooter } from '@/components/site-footer';
 import { getSiteOrigin, indexingEnabled, privatePath, publicPath } from '@/lib/site';
+import { LanguageProvider } from '@/components/language';
+import { currentLocale, serverT, spanishEnabled, wordsFor } from '@/lib/server/language';
 import { headers } from 'next/headers';
 import { routeStructuredData, serializeStructuredData } from '@/lib/seo';
 import { measurementId } from '@/lib/analytics';
@@ -35,8 +37,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const category=path.startsWith('/collections/')?getCategory(path.split('/')[2]):undefined;
   const structured=routeStructuredData(path,getSiteOrigin(),product,category);
   const analyticsId=measurementId(process.env.GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
+  const locale=await currentLocale(); const t=await serverT();
   const menu=productMenu(getCatalog());
-  const shop=shopEnabled()?{account:accountsEnabled()?(await currentCustomer()?'My account':'Sign in'):null}:null;
+  const shop=shopEnabled()?{account:accountsEnabled()?(await currentCustomer()?t('My account'):t('Sign in')):null}:null;
 
-  return <html lang="en" data-scroll-behavior="smooth"><body><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">Skip to content</a><SiteHeader menu={menu} shop={shop}/>{children}<SiteFooter shop={Boolean(shop)} text={shop ? getStoreSettings().textNumber : null}/>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></body></html>;
+  return <html lang={locale} data-scroll-behavior="smooth"><body><LanguageProvider locale={locale} words={wordsFor(locale)} offered={spanishEnabled()}><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">{t('Skip to content')}</a><SiteHeader menu={menu} shop={shop}/>{children}<SiteFooter shop={Boolean(shop)} text={shop ? getStoreSettings().textNumber : null}/>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></LanguageProvider></body></html>;
 }

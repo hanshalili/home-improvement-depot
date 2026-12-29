@@ -4,7 +4,7 @@ import { readSourceCatalog } from "@/lib/server/catalog";
 import { transaction } from "@/lib/server/db";
 import { ApiError, errorResponse } from "@/lib/server/errors";
 import { MAX_PRICE_LIST_BYTES } from "@/lib/server/price-list";
-import { getEditableProduct, saveProduct, setPublished } from "@/lib/server/products";
+import { getEditableProduct, removeProduct, saveProduct, setPublished } from "@/lib/server/products";
 import { assertSameOrigin, readJson } from "@/lib/server/security";
 import { requireShop } from "@/lib/server/shop";
 
@@ -35,5 +35,14 @@ export async function PATCH(request: Request, context: Context) {
     if (!readSourceCatalog().products.some((product) => product.id === id)) throw new ApiError(404,"That product was not found.");
     transaction((db) => setPublished(db,id,parsed.data.published,owner.id));
     return Response.json({message:"Product visibility updated.",published:parsed.data.published},PRIVATE);
+  } catch (error) { return errorResponse(error); }
+}
+
+/** Removes a product the store added. Products that came with the website can only be hidden. */
+export async function DELETE(request: Request, context: Context) {
+  try {
+    requireShop(); assertSameOrigin(request); const owner = requireOwner(request);
+    const name = removeProduct((await context.params).id,owner.id);
+    return Response.json({message:`${name} is removed from the shop.`},PRIVATE);
   } catch (error) { return errorResponse(error); }
 }
