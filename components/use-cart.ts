@@ -22,6 +22,10 @@ export function addToCart(id: string, quantity: number): boolean {
   return true;
 }
 
+const RELOAD = 'hidepot-cart-reload';
+/** Signing in or out changes the prices in a cart that is on screen. */
+export const reloadCart = () => window.dispatchEvent(new Event(RELOAD));
+
 let panel: { open: boolean; added: string } = { open: false, added: '' };
 const CLOSED = panel;
 const watchers = new Set<() => void>();
@@ -32,7 +36,7 @@ export function useCartPanel() {
   return useSyncExternalStore((watcher) => { watchers.add(watcher); return () => watchers.delete(watcher); }, () => panel, () => CLOSED);
 }
 
-export interface CartCustomer { name: string; email: string; discountPercent: number; levelName: string | null }
+export interface CartCustomer { name: string; email: string; phone: string; discountPercent: number; levelName: string | null }
 interface Loaded { items: Record<string, ShopItem>; customer: CartCustomer | null }
 
 /** The cart with today's products and prices. Products the store no longer sells are taken out and reported. */
@@ -43,6 +47,11 @@ export function useCartLines() {
   const [failed, setFailed] = useState(false);
   const [removed, setRemoved] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const again = () => { setFailed(false); setLoaded(null); setAttempt((count) => count + 1); };
+    window.addEventListener(RELOAD, again);
+    return () => window.removeEventListener(RELOAD, again);
+  }, []);
   const wanted = ids.filter((id) => !loaded?.items[id]).sort().join('\n');
   useEffect(() => {
     if (!wanted) return;

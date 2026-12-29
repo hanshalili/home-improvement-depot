@@ -28,11 +28,14 @@ async function signInOwner(browser: Browser) {
 }
 async function createAccount(page: Page, name: string, email: string) {
   await page.goto("/account");
+  await page.getByRole("button", { name: "Register", exact: true }).click();
   const form = page.getByRole("form", { name: "Create an account" });
   await form.getByLabel("Your name").fill(name);
   await form.getByLabel("Email address").fill(email);
-  await form.getByLabel(/^Password/).fill(randomBytes(12).toString("base64url"));
+  await form.getByLabel("Password", { exact: true }).fill(randomBytes(12).toString("base64url"));
   await form.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("link", { name: /\/account\/confirm#/ }).click();
+  await page.getByRole("button", { name: "Confirm my email" }).click();
   await expect(page.getByText("Regular prices", { exact: true })).toBeVisible();
 }
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);

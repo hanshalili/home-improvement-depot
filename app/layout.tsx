@@ -14,6 +14,7 @@ import { routeStructuredData, serializeStructuredData } from '@/lib/seo';
 import { measurementId } from '@/lib/analytics';
 import { CartDrawer } from '@/components/cart-drawer';
 import { AnalyticsConsentControl } from '@/components/analytics-consent';
+import { botCheckKey } from '@/lib/server/bot-check';
 import { currentCustomer } from '@/lib/server/customer-session';
 import { accountsEnabled, shopEnabled } from '@/lib/server/shop';
 import { getCatalog, getCategory, getProduct } from '@/lib/catalog';
@@ -45,7 +46,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale=await currentLocale(); const t=await serverT();
   const menu=productMenu(getCatalog());
   const settings=shopEnabled()?getStoreSettings():NO_SETTINGS, facts=await shownFacts();
-  const shop=shopEnabled()?{account:accountsEnabled()?(await currentCustomer()?t('My account'):t('Sign in')):null}:null;
+  const shop=shopEnabled()?{account:accountsEnabled()?{signedIn:Boolean(await currentCustomer()),botKey:botCheckKey()}:null}:null;
   const owner=await ownerView();
   const page=<><SiteHeader menu={menu} shop={shop} facts={facts}/>{children}<SiteFooter shop={Boolean(shop)} text={settings.textNumber} facts={facts}/></>;
 

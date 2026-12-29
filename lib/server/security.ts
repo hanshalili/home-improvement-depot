@@ -24,12 +24,13 @@ export function networkBucket(request: Request, scope: string): string | null {
   return digestIdentity(scope, `network:${address}`);
 }
 
-export function consumeRequestLimits(request: Request, scope: "inquiry" | "owner-login" | "owner-reset" | "customer-login" | "customer-signup" | "upload"): string {
+export function consumeRequestLimits(request: Request, scope: "inquiry" | "owner-login" | "owner-reset" | "customer-login" | "customer-signup" | "customer-reset" | "customer-link" | "customer-change" | "upload"): string {
   const visitorBucket = requestBucket(request, scope);
   const network = networkBucket(request, scope);
   // Network budgets are deliberately higher than per-visitor budgets, so a shared
   // household or office does not inherit another customer's small allowance.
-  if (network) consumeRateLimit(network, 120, 15 * 60 * 1000);
+  // Making accounts is what automated programs want most, so one network gets fewer of those.
+  if (network) consumeRateLimit(network, scope === "customer-signup" ? 30 : 120, 15 * 60 * 1000);
   consumeRateLimit(visitorBucket, scope === "upload" ? 30 : scope === "inquiry" ? 12 : 8, 15 * 60 * 1000);
   return visitorBucket;
 }

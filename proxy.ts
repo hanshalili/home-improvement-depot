@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { issueVisitorToken, visitorId, VISITOR_COOKIE, VISITOR_MAX_AGE_SECONDS } from "./lib/server/visitor";
+import { botCheckConfigured } from "./lib/server/bot-check";
 import { runtimeConfiguration } from "./lib/server/runtime-config";
 import { measurementId, analyticsAllowedPath } from "./lib/analytics";
 
@@ -9,9 +10,10 @@ export function proxy(request: NextRequest) {
   const nonce = randomBytes(18).toString("base64");
   const development = process.env.NODE_ENV !== "production";
   const analytics = Boolean(measurementId(process.env.GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID)) && analyticsAllowedPath(request.nextUrl.pathname);
+  const botCheck = botCheckConfigured() ? " https://challenges.cloudflare.com" : "";
   const policy = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}'${development ? " 'unsafe-eval'" : ""}${analytics ? " https://www.googletagmanager.com" : ""}`,
+    `script-src 'self' 'nonce-${nonce}'${development ? " 'unsafe-eval'" : ""}${botCheck}${analytics ? " https://www.googletagmanager.com" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
@@ -19,6 +21,8 @@ export function proxy(request: NextRequest) {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
+    // Cloudflare's bot check runs in its own frame, and only the account forms open it.
+    `frame-src${botCheck || " 'none'"}`,
     "frame-ancestors 'none'",
     ...(runtime.secure ? ["upgrade-insecure-requests"] : []),
   ].join("; ");

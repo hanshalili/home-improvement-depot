@@ -1,6 +1,7 @@
 import { priceFor } from "../shop";
 import type { ShopItem } from "../shop";
 import { asksForColor, colorOf, measuresFor, readRequestedId, takesRequestedSize, withRequest } from "../requested-size";
+import { botCheckConfigured } from "./bot-check";
 import { readPublishedProducts } from "./catalog";
 import { ApiError } from "./errors";
 import { codeId, getPriceRows, showsHiddenSizes } from "./price-list";
@@ -17,8 +18,11 @@ export function shopMode(environment: Environment = process.env): "preview" | "q
   return environment.SHOP_MODE === "quotes" ? "quotes" : null;
 }
 export function shopEnabled(environment?: Environment): boolean { return shopMode(environment) !== null; }
-/** Accounts only carry a discount, so they wait until the store has prices. */
-export function accountsEnabled(environment?: Environment): boolean { return shopMode(environment) === "preview"; }
+/** On the public site accounts need the switch, emails that reach customers, and the bot check. Without all three nobody could confirm an email. */
+export function accountsEnabled(environment: Environment = process.env): boolean {
+  const mode = shopMode(environment);
+  return mode === "preview" || (mode === "quotes" && environment.CUSTOMER_ACCOUNTS === "true" && environment.CUSTOMER_EMAILS === "true" && botCheckConfigured(environment));
+}
 
 const notAvailable = () => new ApiError(404, "This page is not available.");
 export function requireShop(): void { if (!shopEnabled()) throw notAvailable(); }

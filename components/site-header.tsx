@@ -9,7 +9,9 @@ import type { CSSProperties } from 'react';
 import { preload } from 'react-dom';
 import { MORE_LINKS, ORDER_LINKS } from '@/lib/menu';
 import type { MenuLink } from '@/lib/menu';
-import { AccountIcon, ArrowIcon, CartIcon, CloseIcon } from './icons';
+import { AccountMenu } from './account-menu';
+import type { AccountState } from './account-menu';
+import { ArrowIcon, CartIcon, CloseIcon } from './icons';
 import { LanguageSwitch, useT } from './language';
 import { HeaderSearch } from './header-search';
 import { ProductNav } from './product-nav';
@@ -20,7 +22,7 @@ import { openCart, useCartCount } from './use-cart';
 const SOLID_AFTER = 110;
 
 /** `shop` is null while the shop is off; then the saved list takes the cart's place. */
-export function SiteHeader({ menu, shop, facts }: { menu: MenuLink[]; shop: { account: string | null } | null; facts: ShownFacts }) {
+export function SiteHeader({ menu, shop, facts }: { menu: MenuLink[]; shop: { account: AccountState | null } | null; facts: ShownFacts }) {
   const pathname = usePathname();
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -30,8 +32,10 @@ export function SiteHeader({ menu, shop, facts }: { menu: MenuLink[]; shop: { ac
   const cartCount = useCartCount();
   const listCount = useQuote().ids.length;
   const [searching, setSearching] = useState(false);
+  const [signing, setSigning] = useState(false);
+  const openSigning = useCallback((shown: boolean) => { setSigning(shown); if (shown) setOpen(false); }, []);
   const onSearch = useCallback((shown: boolean) => { setSearching(shown); if (shown) setOpen(false); }, []);
-  const overPhoto = pathname === '/' && !open && !searching;
+  const overPhoto = pathname === '/' && !open && !searching && !signing;
   useEffect(() => {
     const read = () => setSolid(Math.round(Math.min(Math.max(window.scrollY / SOLID_AFTER, 0), 1) * 50) / 50);
     read();
@@ -69,7 +73,7 @@ export function SiteHeader({ menu, shop, facts }: { menu: MenuLink[]; shop: { ac
       <Link href="/quote?type=appointment" className="button button-primary header-cta">{t('Free design & quote')}</Link>
       <div className="header-links">
         <LanguageSwitch className="header-language"/>
-        {shop?.account && <Link href="/account" onClick={close}><AccountIcon/><span className="header-label">{shop.account}</span></Link>}
+        {shop?.account && <AccountMenu {...shop.account} open={signing} setOpen={openSigning} onLeave={close}/>}
         {/* The cart page already shows the whole cart, so there the button is an ordinary link. */}
         {shop && pathname !== '/cart' ? <button type="button" aria-label={basketName} aria-haspopup="dialog" onClick={() => { close(); openCart(); }}>{basket}</button> : <Link href={shop ? '/cart' : '/quote'} aria-label={basketName} onClick={close}>{basket}</Link>}
       </div>

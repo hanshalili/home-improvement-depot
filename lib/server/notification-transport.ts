@@ -1,4 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { randomUUID } from "node:crypto";
+import { runtimeConfiguration } from "./runtime-config";
 
 export interface StaffEmail {
   from: string;
@@ -126,6 +128,17 @@ export function sendCustomerConfirmation({id, reference, type, order, to}: Notic
 /** Sign-in emails for the dashboard owner, such as a link to choose a new password. */
 export function sendOwnerEmail({id, to, subject, text}: {id: string; to: string; subject: string; text: string}, send?: typeof fetch): Promise<void> {
   return deliver(id, to, subject, text, send);
+}
+
+export interface CustomerMail { to: string; subject: string; text: string }
+/**
+ * Account emails for a customer. The website on this computer never writes to anyone: it hands the email back,
+ * so the page can show it and the whole flow can be tried without a mail service.
+ */
+export async function sendAccountEmail(mail: CustomerMail, send?: typeof fetch): Promise<CustomerMail | undefined> {
+  if (runtimeConfiguration().loopback) return mail;
+  const address = notificationConfiguration().environment.CUSTOMER_EMAIL_ADDRESS;
+  await deliver(randomUUID(), mail.to, mail.subject, mail.text, send, mailbox(address) ? address : undefined);
 }
 
 async function deliver(id: string, to: string, subject: string, text: string, send: typeof fetch = globalThis.fetch, address?: string): Promise<void> {

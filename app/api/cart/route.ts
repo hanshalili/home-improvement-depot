@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const customer = customerOf(request);
     return Response.json({
       items: findShopItems(parsed.data.ids, customer?.discountPercent),
-      customer: customer && { name: customer.name, email: customer.email, discountPercent: customer.discountPercent, levelName: customer.levelName },
+      customer: customer && { name: customer.name, email: customer.email, phone: customer.phone, discountPercent: customer.discountPercent, levelName: customer.levelName },
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) { return errorResponse(error); }
 }

@@ -7,7 +7,7 @@ import { TRADE_KINDS } from '@/lib/trade';
 import { ArrowIcon } from './icons';
 
 /** Asks for trade prices. The page shows the answer after it is sent. */
-export function TradeForm() {
+export function TradeForm({ phone }: { phone: string }) {
   const router = useRouter();
   const [error, setError] = useState('');
   const [problems, setProblems] = useState<Record<string, string[]>>({});
@@ -35,7 +35,7 @@ export function TradeForm() {
     <p>Ask for a trade account. Our team sets your own discount, and every price on the website then shows it.</p>
     <label className="field"><span>Company name</span><input name="company" autoComplete="organization" required minLength={2} maxLength={120} {...invalid('company')}/>{problem('company')}</label>
     <label className="field"><span>What you do</span><select name="kind" required defaultValue="" {...invalid('kind')}><option value="" disabled>Choose one</option>{TRADE_KINDS.map((kind) => <option key={kind}>{kind}</option>)}</select>{problem('kind')}</label>
-    <label className="field"><span>Phone number</span><input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={40} {...invalid('phone')}/>{problem('phone')}</label>
+    <label className="field"><span>Phone number</span><input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={40} defaultValue={phone} {...invalid('phone')}/>{problem('phone')}</label>
     <label className="field"><span>License number <span className="optional">(optional)</span></span><input name="license" autoComplete="off" maxLength={60} {...invalid('license')}/>{problem('license')}</label>
     {error && <div className="form-error" role="alert">{error}</div>}
     <button className="button button-primary" disabled={pending}>{pending ? 'Sending…' : 'Ask for trade prices'}<ArrowIcon/></button>
