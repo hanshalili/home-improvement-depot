@@ -50,28 +50,50 @@ test("mobile navigation opens, supports Escape, and navigates", async ({ page, i
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
-test("product menus open by keyboard, close with Escape, and lead to a filtered list", async ({ page, isMobile }) => {
+test("the header links go straight to each page, and the page has the filters", async ({ page, isMobile }) => {
   test.skip(isMobile, "The product row is replaced by the phone menu");
   await page.goto("/");
   const row = page.getByRole("navigation", { name: "Main navigation" });
-  const button = row.getByRole("button", { name: "Cabinets menu" });
-  await button.focus();
-  await page.keyboard.press("Enter");
-  await expect(row.getByRole("link", { name: "Slim Shaker" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(row.getByRole("link", { name: "Slim Shaker" })).toBeHidden();
-  await expect(button).toBeFocused();
-  await row.getByRole("link", { name: "Cabinets", exact: true }).hover();
-  await row.getByRole("link", { name: "Slim Shaker" }).click();
-  await expect(page).toHaveURL(/\/collections\/cabinets\?style=Slim\+Shaker$/);
-  await expect(page.getByRole("button", { name: "Remove filter Slim Shaker" })).toBeVisible();
-  await expect(row.getByRole("link", { name: "Slim Shaker" })).toBeHidden();
+  await expect(row.getByRole("button")).toHaveCount(0);
+  await expect(row.getByRole("link")).toHaveCount(7);
+  await row.getByRole("link", { name: "Cabinets", exact: true }).click();
+  await expect(page).toHaveURL(/\/collections\/cabinets$/);
+  const filters = page.getByRole("main");
+  await expect(filters.getByText("Category", { exact: true })).toHaveCount(0);
+  await filters.getByRole("group", { name: "Style" }).getByRole("checkbox", { name: /^Slim Shaker/ }).check();
+  await expect(page).toHaveURL(/style=Slim\+Shaker/);
+  await expect(page.getByText("7 products found")).toBeVisible();
+  await row.getByRole("link", { name: "Showroom" }).click();
+  await expect(page).toHaveURL(/\/contact$/);
+});
+
+test("every collection can be filtered by color, and sinks by size", async ({ page, isMobile }) => {
+  for (const { slug } of catalog().categories) {
+    await page.goto(`/collections/${slug}`);
+    if (isMobile) await page.getByRole("button", { name: "Filters", exact: true }).click();
+    await expect(page.getByRole("group", { name: "Color" })).toBeVisible();
+  }
+  await page.goto("/collections/fixtures?color=Stainless+steel&width=36");
+  await expect(page.getByText("1 product found")).toBeVisible();
+  await expect(page.getByRole("link", { name: "View F-SAP3522S-RD", exact: true })).toBeVisible();
+});
+
+test("a handle sold in several colors asks for one and keeps it in the cart", async ({ page }) => {
+  await page.goto("/products/hardware-srz23-cabinet-handle");
+  const box = page.getByRole("complementary", { name: "Buy" });
+  await expect(box.getByRole("button", { name: "Choose a color" })).toBeVisible();
+  await page.getByRole("group", { name: "Color" }).getByRole("radio", { name: "Gold" }).check();
+  await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
+  const drawer = page.getByRole("dialog", { name: "Your cart" });
+  await expect(drawer.getByRole("link", { name: "SRZ23 Cabinet Handle, gold" }).first()).toBeVisible();
+  await page.goto("/products/hardware-srz23-cabinet-handle?size=hardware-srz23-cabinet-handle~cgold");
+  await expect(page.getByRole("radio", { name: "Gold" })).toBeChecked();
 });
 
 test("every header and home page link leads to a working page", async ({ page, request }) => {
   await page.goto("/");
   const links = await page.locator("header a, main a, footer a").evaluateAll((items) => [...new Set(items.map((item) => item.getAttribute("href")!))]);
-  expect(links.length).toBeGreaterThan(20);
+  expect(links.length).toBeGreaterThan(15);
   for (const link of links.filter((href) => href.startsWith("/"))) expect((await request.get(link)).status(), link).toBe(200);
 });
 
@@ -140,16 +162,47 @@ test("long lists load in steps", async ({ page }) => {
   await expect(page.getByRole("main").getByRole("article")).toHaveCount(48);
 });
 
-test("search works from any page, including the catalog itself", async ({ page }) => {
-  for (const [start, word] of [["/about", "walnut"], ["/products", "espresso"]]) {
-    await page.goto(start);
-    const box = page.getByRole("searchbox", { name: "Search all products" });
-    await box.fill(word);
-    await box.press("Enter");
-    await expect(page).toHaveURL(new RegExp(`q=${word}`));
-    await expect(page.getByRole("searchbox", { name: "Search products" })).toHaveValue(word);
-    await expect(page.getByRole("main").getByRole("article").first()).toContainText(new RegExp(word, "i"));
-  }
+test("the header search finishes the words, with photos, and opens a simple page of results", async ({ page }) => {
+  await page.goto("/about");
+  const box = page.getByRole("searchbox", { name: "Search all products" });
+  await box.fill("cabin");
+  const list = page.getByRole("list", { name: "Suggestions" });
+  await expect(list.getByRole("link")).toHaveCount(10);
+  await expect(list.getByRole("link").first()).toHaveText("cabinets");
+  await expect(list.getByRole("link", { name: "cabinet handles" }).locator("b").first()).toHaveText("et");
+  await box.press("ArrowDown");
+  await expect(list.getByRole("link").first()).toBeFocused();
+  await list.getByRole("link", { name: "cabinets in white" }).click();
+  await expect(page.getByText("4 products", { exact: true })).toBeVisible();
+  await page.goto("/about");
+  await box.fill("black faucet");
+  await expect(list).toBeVisible();
+  // The window hangs from the box, and no menu word shows half behind it.
+  const { attached, cut } = await page.evaluate(() => {
+    const box = document.querySelector(".header-search")!.getBoundingClientRect(), panel = document.querySelector(".search-panel")!.getBoundingClientRect();
+    const words = [...document.querySelectorAll<HTMLElement>(".product-nav a")].filter((word) => word.checkVisibility({ visibilityProperty: true }));
+    return { attached: Math.abs(panel.top - box.bottom) <= 2 && Math.abs(panel.width - box.width) <= 2, cut: words.filter((word) => { const { left, right, top } = word.getBoundingClientRect(); return top < panel.bottom && left < panel.right && right > panel.left; }).length };
+  });
+  expect(attached).toBe(true);
+  expect(cut).toBe(0);
+  await expect(page.locator(".search-shade")).toBeVisible();
+  await box.press("Escape");
+  await expect(list).toBeHidden();
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/search\?q=black%20faucet$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Results for “black faucet”");
+  await expect(list).toBeHidden();
+  await expect(box).toHaveValue("black faucet");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  await box.fill("walnut");
+  await list.getByRole("link", { name: /Midnight Walnut/ }).click();
+  await expect(page).toHaveURL(/\/products\/cabinets-midnight-walnut$/);
+  await expect(box).toHaveValue("");
+  await box.fill("zzzz");
+  await expect(page.getByText("Nothing found. Try another word.")).toBeVisible();
+  await box.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing found for “zzzz”");
+  await expect(page.getByRole("main").getByRole("link")).toHaveCount(6);
 });
 
 test("the header is clear over the first photo and fills in while scrolling", async ({ page }) => {
@@ -157,14 +210,16 @@ test("the header is clear over the first photo and fills in while scrolling", as
   await page.goto("/");
   expect(await fill()).toBe(0);
   const logo = page.getByRole("link", { name: "Home Improvement Depot home" }).locator("img");
-  await expect(logo).toHaveCount(2);
-  await expect(logo.first()).toHaveCSS("filter", "none");
-  await expect(logo.last()).toHaveCSS("filter", "none");
-  await page.evaluate(() => window.scrollTo({ top: 90, behavior: "instant" }));
+  const words = page.locator(".brand-words");
+  await expect(logo).toHaveCount(1);
+  await expect(logo).toHaveCSS("filter", "none");
+  // The name is white over the photo and turns green with the header.
+  await expect(words).toHaveCSS("background-color", /^(rgb\(255, 255, 255\)|color\(srgb 1 1 1\))$/);
+  await page.evaluate(() => window.scrollTo({ top: 55, behavior: "instant" }));
   await expect.poll(fill).toBeCloseTo(0.5, 1);
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
   await expect.poll(fill).toBe(1);
-  await expect(logo.last()).toHaveCSS("filter", "none");
+  await expect(words).toHaveCSS("background-color", /^(rgb\(32, 54, 33\)|color\(srgb 0\.125\d* 0\.211\d* 0\.129\d*\))$/);
   await page.goto("/products");
   expect(await fill()).toBe(1);
 });

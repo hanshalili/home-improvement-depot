@@ -1,28 +1,25 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import type { Category, ProductSummary } from '@/lib/types';
+import type { ProductSummary } from '@/lib/types';
 import { facetLabel, findRows, PAGE_SIZE, readBrowseState, readFacets, SORTS, sortRows, toggleFilter, VIEWS, writeBrowseState } from '@/lib/browse';
 import type { BrowseState, Facet, FacetName, Filters, Sort } from '@/lib/browse';
 import { CatalogItem } from './catalog-item';
 import styles from './catalog.module.css';
+import { SWATCHES } from './swatches';
 import { ArrowIcon, ChevronIcon, CloseIcon, SearchIcon } from './icons';
 
-const SWATCHES: Record<string, string> = { Gray: '#8b8f91', White: '#fff', Black: '#222', Blue: '#1f3a5c', Green: '#5f6e4c', Brown: '#4a3027', 'Wood tones': '#b5834f' };
-
 function FacetGroup({ facet, onToggle }: { facet: Facet; onToggle: (name: FacetName, value: string) => void }) {
-  const measure = facet.bySize && facet.name !== 'type';
   return <details open className={styles.facet}><summary>{facet.title}<ChevronIcon/></summary>
-    <div role="group" aria-label={facet.title} className={measure ? styles.sizes : `${styles.options} ${facet.name === 'color' ? styles.colors : ''}`}>{facet.options.map(({ value, label, count, checked }) => <label key={value} data-empty={count === 0 && !checked}>
+    <div role="group" aria-label={facet.title} className={facet.bySize ? styles.sizes : `${styles.options} ${facet.name === 'color' ? styles.colors : ''}`}>{facet.options.map(({ value, label, count, checked }) => <label key={value} data-empty={count === 0 && !checked} data-long={label.length > 11}>
       <input type="checkbox" checked={checked} onChange={() => onToggle(facet.name, value)}/>
       {facet.name === 'color' && <span className={styles.swatch} style={{ background: SWATCHES[value] }}/>}
-      <span>{label}</span>{!measure && facet.name !== 'color' && <span className={styles.number}><span className="sr-only">, </span>{count}</span>}
+      <span>{label}</span>{!facet.bySize && facet.name !== 'color' && <span className={styles.number}><span className="sr-only">, </span>{count}</span>}
     </label>)}</div>
   </details>;
 }
 
-export function CatalogBrowser({ products, categories, current = '' }: { products: ProductSummary[]; categories: (Pick<Category, 'slug' | 'name'> & { count: number })[]; current?: string }) {
+export function CatalogBrowser({ products }: { products: ProductSummary[] }) {
   const shop = products.some((product) => product.offer);
   const defaultView = shop ? 'list' : 'grid';
   const searchParams = useSearchParams();
@@ -56,10 +53,8 @@ export function CatalogBrowser({ products, categories, current = '' }: { product
   const chosen = (Object.entries(filters) as [FacetName, string[]][]).flatMap(([name, values]) => values.map((value) => ({ name, value })));
   const toggle = (name: FacetName, value: string, from: Filters = filters) => change({ filters: toggleFilter(from, name, value) });
   const reset = () => change({ q: '', filters: {}, sort: 'featured' });
-  const suffix = q.trim() ? `?${new URLSearchParams({ q: q.trim() })}` : '';
   return <div className={styles.browser}>
     <aside className={styles.side} aria-label="Filters" data-open={open}>
-      <details open className={styles.facet}><summary>Category<ChevronIcon/></summary><nav aria-label="Categories" className={styles.categories}>{categories.map(({ slug, name, count }) => <Link key={slug} href={`${slug ? `/collections/${slug}` : '/products'}${suffix}`} aria-current={slug === current ? 'page' : undefined}>{name}<span className={styles.number}><span className="sr-only">, </span>{count}</span></Link>)}</nav></details>
       {facets.map((facet) => <FacetGroup key={facet.name} facet={facet} onToggle={toggle}/>)}
     </aside>
     <div className={styles.main}>

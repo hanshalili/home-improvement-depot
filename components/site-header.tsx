@@ -1,30 +1,23 @@
 'use client';
 import { SiteImage } from '@/components/site-image';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import type { MenuItem } from '@/lib/menu';
-import { AccountIcon, ArrowIcon, CartIcon, CloseIcon, SearchIcon } from './icons';
+import { preload } from 'react-dom';
+import { MORE_LINKS } from '@/lib/menu';
+import type { MenuLink } from '@/lib/menu';
+import { AccountIcon, ArrowIcon, CartIcon, CloseIcon } from './icons';
+import { HeaderSearch } from './header-search';
 import { ProductNav } from './product-nav';
 import { useQuote } from './quote-provider';
 import { openCart, useCartCount } from './use-cart';
 
 // The home page opens with a full photo, so the header starts clear there and fills in over the first part of the scroll.
-const SOLID_AFTER = 180;
-
-function SearchForm({ onDone }: { onDone: () => void }) {
-  const router = useRouter();
-  return <form role="search" className="header-search" action="/products" onSubmit={(event) => {
-    event.preventDefault();
-    const query = String(new FormData(event.currentTarget).get('q') || '').trim();
-    router.push(query ? `/products?q=${encodeURIComponent(query)}` : '/products');
-    onDone();
-  }}><label className="sr-only" htmlFor="header-search">Search all products</label><input id="header-search" type="search" name="q" maxLength={200} placeholder="What are you looking for?"/><button type="submit" className="icon-button" aria-label="Search"><SearchIcon/></button></form>;
-}
+const SOLID_AFTER = 110;
 
 /** `shop` is null while the shop is off; then the saved list takes the cart's place. */
-export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { account: string | null } | null }) {
+export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: string | null } | null }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(0);
@@ -32,7 +25,9 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { account: 
   const trigger = useRef<HTMLButtonElement>(null);
   const cartCount = useCartCount();
   const listCount = useQuote().ids.length;
-  const overPhoto = pathname === '/' && !open;
+  const [searching, setSearching] = useState(false);
+  const onSearch = useCallback((shown: boolean) => { setSearching(shown); if (shown) setOpen(false); }, []);
+  const overPhoto = pathname === '/' && !open && !searching;
   useEffect(() => {
     const read = () => setSolid(Math.round(Math.min(Math.max(window.scrollY / SOLID_AFTER, 0), 1) * 50) / 50);
     read();
@@ -56,6 +51,7 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { account: 
     return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', handleKey); };
   }, [open]);
   if (pathname.startsWith('/admin')) return null;
+  preload('/media/logo-words.png', { as: 'image', fetchPriority: 'high' });
   const close = () => setOpen(false);
   const count = shop ? cartCount : listCount;
   const basketLabel = shop ? 'My cart' : 'My list';
@@ -64,8 +60,8 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { account: 
   const fill = overPhoto ? solid : 1;
   return <header ref={header} className={`site-header ${fill < .15 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
     <div className="header-top">
-      <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-mark.png" alt="Home Improvement Depot" width={215} height={281} sizes="66px" priority/><SiteImage className="brand-words" src="/media/logo-words.png" alt="" width={298} height={281} sizes="92px" priority/></Link>
-      <SearchForm onDone={close}/>
+      <Link href="/" className="brand" aria-label="Home Improvement Depot home" onClick={close}><SiteImage src="/media/logo-mark.png" alt="Home Improvement Depot" width={215} height={281} sizes="66px" priority/><span className="brand-words"/></Link>
+      <HeaderSearch onDone={close} onShown={onSearch}/>
       <Link href="/quote?type=appointment" className="button button-primary header-cta">Free design &amp; quote</Link>
       <div className="header-links">
         {shop?.account && <Link href="/account" onClick={close}><AccountIcon/><span className="header-label">{shop.account}</span></Link>}
@@ -74,9 +70,10 @@ export function SiteHeader({ menu, shop }: { menu: MenuItem[]; shop: { account: 
       </div>
       <button ref={trigger} type="button" className="menu-toggle icon-button" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <CloseIcon/> : <span className="menu-lines"><span/><span/><span/></span>}</button>
     </div>
-    <ProductNav items={menu}/>
+    <ProductNav links={menu}/>
+    {searching && <div className="search-shade"/>}
     <nav className="mobile-navigation" id="mobile-navigation" aria-label="Mobile navigation" hidden={!open}>
-      {menu.flatMap((item) => item.href.startsWith('/collections/') ? [item] : item.groups.flatMap((group) => group.links)).map(({ label, href }) => <Link key={href} href={href} onClick={close}>{label}<ArrowIcon/></Link>)}
+      {[...menu, ...MORE_LINKS].map(({ label, href }) => <Link key={href} href={href} onClick={close}>{label}<ArrowIcon/></Link>)}
       <Link href="/quote?type=appointment" className="button button-primary" onClick={close}>Free design &amp; quote<ArrowIcon/></Link>
       <p>3751 S Dogwood Rd, El Centro, California</p>
     </nav>

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getProduct, getProducts } from '@/lib/catalog';
 import { factsOf } from '@/lib/browse';
-import { readRequestedId } from '@/lib/requested-size';
+import { colorOf, readRequestedId } from '@/lib/requested-size';
 import { ProductView } from '@/components/product-view';
 import type { Finish } from '@/components/product-view';
 import type { Product } from '@/lib/types';
@@ -14,10 +14,10 @@ import { visitorItems } from '@/lib/server/customer-session';
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ size?: string | string[] }> };
 
 // Collections where the products differ mainly by how they look, so the others are offered as choices.
-const FINISH_LABELS: Record<string, string> = { cabinets: 'Finish', countertops: 'Pattern', flooring: 'Color' };
+const FINISH_LABELS: Record<string, string> = { cabinets: 'Color', countertops: 'Pattern', flooring: 'Color', fixtures: 'Color' };
 function finishesFor(product: Product): Finish[] {
-  if (!FINISH_LABELS[product.category]) return [];
-  return getProducts().filter((other) => other.category === product.category && other.style === product.style).map(({ slug, name, images }) => ({ slug, name, image: images[0] }));
+  if (!FINISH_LABELS[product.category] || (product.category === 'fixtures' && !product.family)) return [];
+  return getProducts().filter((other) => other.category === product.category && other.style === product.style && other.family === product.family).map(({ slug, name, images }) => ({ slug, name, image: images[0] }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> { const { slug } = await params; const product = getProduct(slug); return { title: product?.name || 'Product', description: product?.description, openGraph: product ? { images: [{ url: product.images[0], alt: product.name }] } : undefined }; }
@@ -27,10 +27,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const { size } = await searchParams;
   const { id, slug, name, description, images } = product;
   const items = (await visitorItems())?.filter((item) => item.productId === id) ?? null;
-  const startSize = items?.find((item) => item.option && item.id === size)?.id;
   const requested = typeof size === 'string' ? readRequestedId(size) : null;
+  const startSize = items?.find((item) => item.option && item.id === (requested?.productId ?? size))?.id;
+  const isThis = requested?.productId === id || startSize;
   return <main id="main-content" className="page-main"><div className={`section ${styles.page}`}>
     <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/products">All products</Link><span>/</span><Link href={`/collections/${product.category}`}>{product.categoryName}</Link><span>/</span><span aria-current="page">{name}</span></nav>
-    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={factsOf(product, items?.length === 1 ? items[0].size : null)} items={items} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photoSizes={Object.fromEntries(images.map((image) => [image, (photoSizes as unknown as Record<string, number[]>)[image]]))} startSize={startSize} startMeasures={requested?.productId === id ? requested.measures : undefined}/>
+    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={[...(product.colors?.length === 1 ? [{ label: 'Color', value: product.colors[0] }] : []), ...factsOf(product, items?.length === 1 ? items[0].size : null)]} items={items} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photoSizes={Object.fromEntries(images.map((image) => [image, (photoSizes as unknown as Record<string, number[]>)[image]]))} startSize={startSize} startMeasures={isThis ? requested?.measures : undefined} startColor={isThis && colorOf(product, requested?.color) ? requested?.color : undefined}/>
   </div></main>;
 }

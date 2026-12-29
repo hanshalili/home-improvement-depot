@@ -246,6 +246,15 @@ test("a quote is priced on the server, saved once, and cannot be bent by the bro
   assert.equal((await trapped.json()).reference, "HID-RECEIVED");
 });
 
+test("a product in several colors carries the chosen one, and colors it does not have are refused", () => {
+  const handle = "hardware-srz25-cabinet-handle", [base] = findShopItems([handle]);
+  const [gold] = findShopItems([`${base.id}~cgold`]);
+  assert.equal(gold.name, "SRZ25 Cabinet Handle, gold");
+  assert.deepEqual([gold.price, gold.stock], [base.price, base.stock], "a color does not change the price");
+  assert.equal(findShopItems([`${base.id}~l5-cgold`])[0].name, 'SRZ25 Cabinet Handle, gold, requested size 5"L');
+  for (const bad of [`${base.id}~cbronze`, `${base.id}~cgold-l5`, `${base.id}~cgold-cgold`, "cabinets-gray-shaker~cgray", "cabinets-gray-shaker~cblue"]) assert.deepEqual(findShopItems([bad]), [], bad);
+});
+
 test("a requested size reaches the quote without a price, and made-up ids are refused", async () => {
   const plain = "cabinets-gray-shaker";
   const id = `${plain}~w36-h34.5`;

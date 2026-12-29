@@ -25,7 +25,7 @@ export function InquiryForm({ products, shop, defaultType = 'quote' }: { product
   const formId = useId();
   const headingRef = useRef<HTMLDivElement>(null);
   const [{ today, latestDate }] = useState(() => { const start = new Date(); return { today: start.toISOString().slice(0, 10), latestDate: new Date(start.getTime() + 366 * 86400000).toISOString().slice(0, 10) }; });
-  useEffect(() => { if (success) headingRef.current?.focus(); }, [success]);
+  useEffect(() => { if (success) { headingRef.current?.focus({ preventScroll: true }); headingRef.current?.scrollIntoView({ block: 'start' }); } }, [success]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;

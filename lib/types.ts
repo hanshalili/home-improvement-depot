@@ -10,6 +10,12 @@ export interface Product {
   description: string;
   images: string[];
   specifications: { label: string; value: string }[];
+  /** The colors it comes in. With more than one, the customer picks. */
+  colors?: string[];
+  /** The maker's overall size in inches, for a product that only comes in one. */
+  size?: { width: number; depth: number; height: number };
+  /** The same model in another color shares this. */
+  family?: string;
   sourceUrl: string;
   sourceName?: string;
   needsOwnerReview?: boolean;
@@ -31,7 +37,7 @@ export interface Catalog {
 }
 
 /** The part of a product that listing pages send to the browser. */
-export type ProductSummary = Pick<Product, 'id' | 'slug' | 'name' | 'category' | 'categoryName' | 'style' | 'images'> & { color?: string; facts: string[]; offer?: Offer; sizes?: SizeChoice[] };
+export type ProductSummary = Pick<Product, 'id' | 'slug' | 'name' | 'category' | 'categoryName' | 'style' | 'images' | 'colors'> & { facts: string[]; offer?: Offer; sizes?: SizeChoice[] };
 
 export interface ProjectDetails {
   room?: string;

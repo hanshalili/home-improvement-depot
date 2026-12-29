@@ -5,6 +5,7 @@ import { findRows, readBrowseState, readFacets, sortRows, summarize, toggleFilte
 import { priceFor } from "../../lib/shop";
 import type { ShopItem } from "../../lib/shop";
 import type { Catalog } from "../../lib/types";
+import { SWATCHES } from "../../components/swatches";
 
 const catalog = JSON.parse(readFileSync("data/catalog.json", "utf8")) as Catalog;
 const products = summarize(catalog.products);
@@ -19,9 +20,12 @@ test("search matches every word in any order", () => {
   assert.ok(!names.includes("Black Shaker"));
 });
 
-test("every cabinet has a color and model-code collections have none", () => {
-  for (const product of products) assert.equal(Boolean(product.color), product.category === "cabinets", product.name);
-  const gray = namesOf("color=Gray");
+test("products have the colors the store shows, and unclear ones have none", () => {
+  assert.deepEqual(products.filter(({ colors }) => !colors?.length).map(({ name }) => name).sort(), ["F-16G-HWRD33224-BK", "FT-N10167-A9-BN"]);
+  for (const { name, colors } of products) for (const color of colors ?? []) assert.ok(SWATCHES[color], `${name}: ${color}`);
+  assert.equal(namesOf("color=Bronze").length, 16, "a product in several colors is found under each");
+  assert.ok(namesOf("color=White").includes("Elegant Glacier"), "white with gold veins is found under white");
+  const gray = find("color=Gray", products.filter(({ category }) => category === "cabinets")).map(({ product }) => product.name);
   assert.deepEqual(gray.sort(), ["Dark Gray Shaker", "Gray Shaker", "Light Gray Shaker", "Sky Gray Shaker", "Smokey Grey"]);
 });
 
@@ -44,21 +48,23 @@ test("size filters show the matching sizes, and only those", () => {
   assert.deepEqual(keys(""), [first.id, second.id]);
   assert.deepEqual(keys("width=30"), ["s30", "s30t"]);
   assert.deepEqual(keys("width=30&height=34.5"), ["s30"]);
-  assert.deepEqual(keys("width=12&stock=order-only"), []);
-  assert.deepEqual(keys("stock=order-only"), [first.id]);
+  assert.deepEqual(keys("width=12&height=84"), []);
   assert.deepEqual(keys("q=s30t"), ["s30t"]);
   // A product sold in one size, such as a sink, is found by its measurements too.
   const sink = summarize([second], new Map([[second.id, [{ ...size("sink", 32, 9, null, null), option: "", size: { width: 32, length: null, height: null, depth: 19, cabinet: null } }]]]));
   assert.equal(find("width=32&depth=19", sink).length, 1);
   assert.equal(find("height=9", sink).length, 0);
   assert.equal(sink[0].facts[0], '32"W x 19"D');
+  // Its filter goes by the whole inch, while its page keeps the exact size.
+  const exact = summarize([second], new Map([[second.id, [{ ...size("sink", 32.875, 9, null, null), option: "" }]]]));
+  assert.equal(find("width=33", exact).length, 1);
+  assert.match(exact[0].facts[0], /^32-7\/8"W/);
 });
 
 test("filters offer real values only, with the number of results", () => {
   const facets = readFacets(sized, state("height=34.5"));
   assert.deepEqual(facets.find(({ name }) => name === "width")?.options.map(({ label, count }) => [label, count]), [['12"', 1], ['30"', 1]]);
-  assert.ok(facets.some(({ name }) => name === "depth"), "one value narrows the list when other products have none");
-  assert.ok(!readFacets(sized.slice(0, 1), state("")).some(({ name }) => name === "depth"), "one value for everything cannot narrow the list");
+  assert.deepEqual([...new Set(readFacets(sized, state("")).map(({ name }) => name))], ["color", "style", "width", "height", "depth"], "colors, styles and sizes only");
   assert.ok(!readFacets(products, state("")).some(({ bySize }) => bySize), "no sizes, no size filter");
 });
 
