@@ -282,6 +282,13 @@ Cabinet sizes as buttons, the cart after one tap, and a faucet with its measurem
 
 <img src="docs/versions/v3.7.0.jpg" width="80%" alt="Version 3.7.0: size buttons, the cart, and faucet measurements">
 
+### 3.23.0
+
+The sign in panel on a computer, and registering on a phone.
+
+<img src="docs/versions/v3.23.0-computer.jpg" width="70%" alt="Version 3.23.0: the sign in panel on a computer">
+<img src="docs/versions/v3.23.0-phone.jpg" width="20%" alt="Version 3.23.0: registering on a phone">
+
 ## Go back
 
 ```sh
