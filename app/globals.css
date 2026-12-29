@@ -283,7 +283,7 @@ input,select,textarea{scroll-margin-top:calc(var(--header-height) + 48px)}
 .footer-grid>div:not(:first-child)>a{display:block;font-size:12px;line-height:1.9;margin-bottom:8px;width:fit-content}
 .footer-grid a:hover{text-decoration:underline;text-underline-offset:4px}
 .footer-bottom{border-top:1px solid var(--border);padding-top:11px;display:flex;justify-content:space-between;gap:20px;font-size:12px;color:var(--muted);letter-spacing:.02em}
-.footer-bottom>div{display:flex;gap:28px}
+.footer-bottom>div{display:flex;align-items:center;gap:28px}
 .footer-bottom a:hover,.footer-bottom button:hover{color:var(--ink)}
 .footer-bottom a{padding-block:12px}.footer-bottom{align-items:center}
 .footer-bottom button{padding:12px 0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-decoration:underline;text-underline-offset:3px}

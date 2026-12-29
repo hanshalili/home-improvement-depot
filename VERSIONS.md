@@ -62,6 +62,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.19.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.19.1) | Live on December 28, 2026, until 3.20.0 replaced it. The numbers on the home page collection pictures are gone | |
 | [3.19.2](https://github.com/hanshalili/home-improvement-depot/tree/v3.19.2) | The tab icon has no white background and the logo is larger, with a thin light edge so it shows on dark tabs | |
 | [3.20.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.20.0) | **Live since December 29, 2026.** The search box guesses the word: it finishes half-typed words and forgives typing mistakes, so "caa" suggests cabinets. Exact codes still come first, and words the shop does not use are left alone | |
+| [3.20.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.20.1) | The bottom row of the footer is lined up: El Centro · Imperial Valley sits level with Privacy and Owner workspace | |
 
 ## Pictures
 
