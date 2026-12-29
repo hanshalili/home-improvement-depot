@@ -30,7 +30,7 @@ export default function OwnerLogin({ email }: { email: string }) {
       } catch (problem) { setError(problem instanceof Error ? problem.message : "Please try again."); }
       finally { setPending(false); }
     }}>
-      <p className={workspace.small}>Check the email carefully. There is no password reset by email, so save the new password in a password manager.</p>
+      <p className={workspace.small}>Check the email carefully. The &quot;Forgot password&quot; link is sent there, so it must be an inbox you can open. If you change it, the new address first has to be confirmed in Cloudflare before it can receive the link.</p>
       <label>Sign-in email<input type="email" name="email" autoComplete="username" defaultValue={email} required maxLength={254} /></label>
       <label>Current password<input type="password" name="currentPassword" autoComplete="current-password" required maxLength={256} /></label>
       <label>New password (at least 14 characters)<input type="password" name="newPassword" autoComplete="new-password" required minLength={14} maxLength={256} /></label>

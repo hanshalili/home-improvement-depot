@@ -2,6 +2,7 @@ import handler from "vinext/server/fetch-handler";
 import { createCloudflareDatabase, type CloudflareDatabaseStorage } from "../lib/server/db-cloudflare";
 import { runWithDatabase, type Database } from "../lib/server/db";
 import { bootstrapOwner } from "../lib/server/bootstrap-owner";
+import { recoverOwner } from "../lib/server/owner-recovery";
 import { runtimeConfiguration } from "../lib/server/runtime-config";
 import { processNotificationOutbox } from "../lib/server/outbox";
 import { MAX_NOTIFICATION_ATTEMPTS } from "../lib/server/notification-state";
@@ -13,6 +14,8 @@ interface Environment {
   APP_ORIGIN?: string;
   DATA_ENCRYPTION_KEY?: string;
   BOOTSTRAP_OWNER?: string;
+  /** A new value of 16 or more characters lets a locked-out owner back in, once. */
+  OWNER_RECOVERY?: string;
   ADMIN_EMAIL?: string;
   ADMIN_PASSWORD_BASE64?: string;
   RESEND_API_KEY?: string;
@@ -77,6 +80,7 @@ export class Store {
       ADMIN_EMAIL: this.environment.ADMIN_EMAIL,
       ADMIN_PASSWORD_BASE64: this.environment.ADMIN_PASSWORD_BASE64,
     });
+    recoverOwner({ OWNER_RECOVERY: this.environment.OWNER_RECOVERY, ADMIN_EMAIL: this.environment.ADMIN_EMAIL, ADMIN_PASSWORD_BASE64: this.environment.ADMIN_PASSWORD_BASE64 });
     this.ready = true;
   }
 

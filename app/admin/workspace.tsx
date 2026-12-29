@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import OwnerLogin from "./owner-login";
+import OwnerSecondStep from "./owner-second-step";
+import OwnerSignIn from "./owner-sign-in";
 import type { Owner } from "@/lib/server/auth";
 import type { InquiryDetails, InquiryPage, InquiryQuery, InquiryStatus } from "@/lib/server/inquiries";
 import styles from "./workspace.module.css";
@@ -17,50 +19,18 @@ import OwnerPriceList from "./owner-price-list";
 import type { PriceListSummary } from "@/lib/server/price-list";
 
 type ProductRow = { id: string; name: string; category: string; published: boolean };
-type WorkspaceProps = { owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary } | null };
+type SecondStep = { active: boolean; backupCodesLeft: number };
+type WorkspaceProps = { secondStep: SecondStep; owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary } | null };
 const statuses: InquiryStatus[] = ["new", "contacted", "in-progress", "completed", "archived"];
 const statusLabel = (value: string) => value.replaceAll("-", " ");
 
-export default function OwnerWorkspace({ owner, inquiryPage, products, emailConfigured, shop }: WorkspaceProps) {
+export default function OwnerWorkspace({ secondStep, owner, inquiryPage, products, emailConfigured, shop }: WorkspaceProps) {
   return owner && inquiryPage
-    ? <AuthenticatedWorkspace owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} shop={shop} />
+    ? <AuthenticatedWorkspace secondStep={secondStep} owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} shop={shop} />
     : <OwnerSignIn />;
 }
 
-function OwnerSignIn() {
-  const router = useRouter();
-  const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
-  return <div className={styles.loginWrap}>
-    <Link className={styles.back} href="/">← Back to showroom</Link>
-    <div className={styles.loginPanel}>
-      <p className={styles.eyebrow}>HOME IMPROVEMENT DEPOT</p>
-      <h1>Owner workspace.</h1>
-      <p className={styles.muted}>A quieter place to keep every project moving.</p>
-      <form onSubmit={async (event) => {
-        event.preventDefault();
-        if (pending) return;
-        const form = new FormData(event.currentTarget);
-        setPending(true); setError("");
-        try {
-          const response = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: form.get("email"), password: form.get("password") }) });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.error || "Sign-in could not be completed.");
-          router.refresh();
-        } catch (problem) { setError(problem instanceof Error ? problem.message : "Please try again."); }
-        finally { setPending(false); }
-      }}>
-        <label>Email address<input autoComplete="username" type="email" name="email" required maxLength={254} /></label>
-        <label>Password<input autoComplete="current-password" type="password" name="password" required maxLength={256} /></label>
-        {error && <p role="alert" className={styles.error}>{error}</p>}
-        <button className={styles.primary} disabled={pending}>{pending ? "Signing in…" : "Sign in →"}</button>
-      </form>
-      <p className={styles.small}>Contact the person managing this preview for your owner sign-in details.</p>
-    </div>
-  </div>;
-}
-
-function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured, shop }: { owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean; shop: WorkspaceProps["shop"] }) {
+function AuthenticatedWorkspace({ secondStep, owner, initialPage, products, emailConfigured, shop }: { secondStep: SecondStep; owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean; shop: WorkspaceProps["shop"] }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -238,6 +208,7 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured,
       <div className={styles.productIntro}><h2>Keep the showroom current.</h2><p className={styles.muted}>Hide a product to remove it from public browsing and new quote requests. Existing inquiry details stay intact. Showing a product does not assert stock availability.</p></div>
       {!matchingProducts.length ? <p className={styles.empty}>No products match your search.</p> : <div className={styles.productTable}><table><thead><tr><th scope="col">Product</th><th scope="col">Collection</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody>{matchingProducts.map((product) => <tr key={product.id}><th scope="row">{product.name}</th><td>{product.category}</td><td><span className={styles.badge} data-status={product.published ? "new" : "archived"}>{product.published ? "Published" : "Hidden"}</span></td><td>{shop && <button className={styles.visibility} aria-label={`Edit ${product.name}`} onClick={() => { setError(""); setNotice(""); setEditing(product.id); }}>Edit</button>} <button className={styles.visibility} aria-label={`${product.published ? "Hide" : "Publish"} ${product.name}`} disabled={Boolean(busy)} onClick={() => void action(`/api/admin/products/${encodeURIComponent(product.id)}`, "PATCH", { published: !product.published })}>{busy.endsWith(product.id) ? "Saving…" : product.published ? "Hide product" : "Publish product"}</button></td></tr>)}</tbody></table></div>}</>}
     </section>}
+    <OwnerSecondStep status={secondStep} />
     <OwnerLogin email={owner.email} />
     <footer className={styles.footer}>Owner workspace · Appointments require confirmation · All saved requests remain searchable</footer>
   </div>;
