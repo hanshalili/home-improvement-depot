@@ -10,7 +10,7 @@ import styles from './shop.module.css';
 import { SiteImage } from './site-image';
 import type { CartState } from './use-cart';
 
-export interface CheckedContact { name: string; email: string; phone: string; receive: Receive; address: string; notes: string }
+export interface CheckedContact { name: string; email: string; phone: string; receive: Receive; address: string; job: string; notes: string }
 
 /** The last look before a request is sent: every code, size, color and quantity, and the small parts people forget. */
 export function OrderCheck({ cart, contact, extras, onExtras, pending, error, onSend, onClose }: { cart: CartState; contact: CheckedContact; extras: Extra[]; onExtras: (extras: Extra[]) => void; pending: boolean; error: string; onSend: () => void; onClose: () => void }) {
@@ -41,6 +41,7 @@ export function OrderCheck({ cart, contact, extras, onExtras, pending, error, on
           <div><dt>Email</dt><dd>{contact.email}</dd></div>
           {contact.phone && <div><dt>Phone</dt><dd>{contact.phone}</dd></div>}
           <div><dt>{RECEIVE_OPTIONS[contact.receive]}</dt><dd>{contact.receive === 'delivery' ? contact.address : '3751 S Dogwood Rd, El Centro'}</dd></div>
+          {contact.job && <div><dt>Job name or PO number</dt><dd>{contact.job}</dd></div>}
           {contact.notes && <div><dt>Notes</dt><dd>{contact.notes}</dd></div>}
         </dl>
       </div>

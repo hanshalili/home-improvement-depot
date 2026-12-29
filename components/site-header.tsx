@@ -55,8 +55,8 @@ export function SiteHeader({ menu, shop }: { menu: MenuLink[]; shop: { account: 
   const close = () => setOpen(false);
   const count = shop ? cartCount : listCount;
   const basketLabel = shop ? 'My cart' : 'My list';
-  const basketName = `${basketLabel}, ${count} ${count === 1 ? 'item' : 'items'}`;
-  const basket = <><CartIcon/><span className="header-label">{basketLabel}</span>{count > 0 && <span className="header-count">{count}</span>}</>;
+  const basketName = `${basketLabel} ${count} ${count === 1 ? 'item' : 'items'}`;
+  const basket = <><CartIcon/><span className="header-label">{basketLabel}</span>{' '}{count > 0 && <span className="header-count">{count}</span>}</>;
   const fill = overPhoto ? solid : 1;
   return <header ref={header} className={`site-header ${fill < .15 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
     <div className="header-top">

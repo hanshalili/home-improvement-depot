@@ -8,6 +8,8 @@ import { createStoredSelection, without } from '@/lib/stored-selection';
 const cart = createStoredSelection({ key: 'hidepot-cart-v2', legacyKey: 'hidepot-quote-v2', maxItems: MAX_CART_LINES });
 export const setCartQuantity = (id: string, quantity: number) => cart.update({ ...cart.read(), [id]: quantity });
 export const removeFromCart = (id: string) => cart.update(without(cart.read(), id));
+export const readCart = cart.read;
+export const replaceCart = cart.update;
 export const clearCart = () => cart.update({});
 export const useCart = cart.useSelection;
 export function useCartCount(): number { return Object.values(useCart()).reduce((sum, quantity) => sum + quantity, 0); }

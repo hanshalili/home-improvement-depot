@@ -26,6 +26,7 @@ test("a customer fills a cart and sends a quote request that the store can read"
   await form.getByLabel("Your name").fill(name);
   await form.getByLabel("Email address").fill("launch@example.test");
   await form.getByText("Pick up at the showroom").click();
+  await form.getByLabel(/^Job name or PO number/).fill("Smith kitchen");
   await form.getByRole("checkbox").check();
   await form.getByRole("button", { name: "Check my order" }).click();
   const check = page.getByRole("dialog", { name: "Check your order" });
@@ -44,6 +45,15 @@ test("a customer fills a cart and sends a quote request that the store can read"
   // The page is much shorter now, and the customer must land on the confirmation, not the footer.
   await expect(page.getByRole("heading", { name: "Your quote request is in." })).toBeInViewport();
 
+  // The order stays on this device under its job name, and one tap fills the cart again.
+  await page.getByRole("link", { name: "See your saved orders" }).click();
+  const saved = page.getByRole("main").locator("li").filter({ has: page.getByRole("heading", { name: "Smith kitchen" }) });
+  await expect(saved).toContainText(/Sent .*, reference HID-/);
+  await expect(saved).toContainText("Karatagin");
+  await saved.getByRole("button", { name: "Order again: Smith kitchen" }).click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await expect(page.getByRole("main").getByLabel(/^Quantity of .*Karatagin/)).toHaveValue("1");
+
   const owner = await (await browser.newContext()).newPage();
   const source = readFileSync(process.env.E2E_CREDENTIALS_PATH!, "utf8");
   await owner.goto("/admin");
@@ -56,6 +66,7 @@ test("a customer fills a cart and sends a quote request that the store can read"
   const request = owner.getByRole("region", { name: "Quote request" });
   await expect(request).toContainText("Gray Shaker");
   await expect(request).toContainText("Karatagin");
+  await expect(request).toContainText("Job name or PO number: Smith kitchen");
   await expect(request).toContainText("Also asked us to quote: Toe kick");
   await owner.context().close();
 });

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { EXTRAS, MAX_CART_LINES } from "../quote";
+import { EXTRAS, MAX_CART_LINES, MAX_JOB } from "../quote";
 import type { QuoteOrder } from "../quote";
 import { sizeNote } from "../requested-size";
 import { cartTotals } from "../shop";
@@ -18,6 +18,7 @@ const schema = z.object({
   receive: z.enum(["delivery", "pickup"], { error: "Choose delivery or pickup." }),
   address: z.string().trim().max(300).default(""),
   notes: z.string().trim().max(3000).default(""),
+  job: z.string().trim().max(MAX_JOB, `Use up to ${MAX_JOB} characters.`).default(""),
   extras: z.array(z.enum(EXTRAS)).max(EXTRAS.length).default([]).transform((extras) => EXTRAS.filter((extra) => extras.includes(extra))),
   items: quantities,
   shownTotalCents: z.number().int().min(0),
@@ -27,7 +28,7 @@ const schema = z.object({
 export function requestQuote(input: unknown, idempotencyKey: string, customer: Customer | null) {
   const parsed = schema.safeParse(input);
   if (!parsed.success) throw new ApiError(422, "Please check the highlighted fields.", z.flattenError(parsed.error).fieldErrors as Record<string, string[]>);
-  const { items: chosen, extras, shownTotalCents, website, receive, address, notes, name, email, phone } = parsed.data;
+  const { items: chosen, extras, job, shownTotalCents, website, receive, address, notes, name, email, phone } = parsed.data;
   const fingerprint = createHash("sha256").update(JSON.stringify([parsed.data, customer?.id ?? null])).digest("hex");
   return storeRequest(idempotencyKey, fingerprint, Boolean(website), () => {
     const available = new Map(findShopItems(Object.keys(chosen), customer?.discountPercent).map((item) => [item.id, item]));
@@ -38,7 +39,7 @@ export function requestQuote(input: unknown, idempotencyKey: string, customer: C
       return { id, code, name: itemName, size: sizeNote(item), quantity, price, stock, wait, sample };
     });
     if (cartTotals(lines).totalCents !== shownTotalCents) throw new ApiError(409, "Prices changed while your cart was open. Please check the new total and send again.");
-    const order: QuoteOrder = { lines, discountPercent: customer?.discountPercent ?? 0, discountName: customer?.levelName ?? "", receive, ...(receive === "delivery" ? { address } : {}), ...(extras.length ? { extras } : {}) };
+    const order: QuoteOrder = { lines, discountPercent: customer?.discountPercent ?? 0, discountName: customer?.levelName ?? "", receive, ...(receive === "delivery" ? { address } : {}), ...(job ? { job } : {}), ...(extras.length ? { extras } : {}) };
     return {
       type: "quote",
       payload: { name, email, phone, message: notes || "No notes were added.", quantities: chosen, order },

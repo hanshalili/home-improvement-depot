@@ -100,3 +100,7 @@
 .check .specs{margin-block:24px}
 .check .specs dd{overflow-wrap:anywhere;white-space:pre-line}
 .check .specs dt{flex-shrink:0}
+.saveCart{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.saveCart p{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.saveCart p a{text-decoration:underline;text-underline-offset:3px}
+.saveCart form .button{width:100%;margin-top:12px}

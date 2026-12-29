@@ -4,7 +4,7 @@ import { newRequestKey } from '@/lib/request-key';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { extrasFor, RECEIVE_OPTIONS } from '@/lib/quote';
+import { extrasFor, MAX_JOB, RECEIVE_OPTIONS } from '@/lib/quote';
 import type { Extra, Receive } from '@/lib/quote';
 import { cartTotals } from '@/lib/shop';
 import { CartLines, CartMessages, CartTotals } from './cart-lines';
@@ -12,12 +12,13 @@ import { ArrowIcon, CheckIcon } from './icons';
 import { OrderCheck } from './order-check';
 import type { CheckedContact } from './order-check';
 import styles from './shop.module.css';
-import { clearCart, useCartLines } from './use-cart';
+import { clearCart, readCart, useCartLines } from './use-cart';
+import { saveOrder } from './use-orders';
 import type { CartState } from './use-cart';
 
 type Sent = { reference: string; message: string };
 
-function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => void }) {
+function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent, job: string) => void }) {
   const [receive, setReceive] = useState<Receive>('delivery');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -30,7 +31,7 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => 
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
     setError(''); setProblems({});
-    setChecking({ name: data.name, email: data.email, phone: data.phone, receive, address: data.address || '', notes: data.notes, website: data.website, consent: data.consent === 'on' });
+    setChecking({ name: data.name, email: data.email, phone: data.phone, receive, address: data.address || '', job: data.job, notes: data.notes, website: data.website, consent: data.consent === 'on' });
   }
   async function send() {
     if (pending || !checking) return;
@@ -45,7 +46,7 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => 
     try {
       const response = await fetch('/api/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': sending.current.key }, body });
       const result = await response.json();
-      if (response.ok) { onSent(result); return; }
+      if (response.ok) { onSent(result, checking.job); return; }
       setError(result.error || 'We could not send your request. Please try again.');
       setProblems(result.fieldErrors || {});
       // A problem with the details or the cart is fixed on the page behind.
@@ -67,6 +68,7 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => 
     <label className="field"><span>Phone number <span className="optional">(optional)</span></span><input name="phone" type="tel" autoComplete="tel" maxLength={40} {...invalid('phone')}/>{problem('phone')}</label>
     <fieldset className={styles.receive}><legend>How would you like to get it?</legend>{Object.entries(RECEIVE_OPTIONS).map(([value, label]) => <label key={value}><input type="radio" name="receive" value={value} checked={receive === value} onChange={() => setReceive(value as Receive)}/>{label}</label>)}</fieldset>
     {receive === 'delivery' && <label className="field"><span>Delivery address, or city and ZIP code</span><input name="address" autoComplete="street-address" required minLength={5} maxLength={300} {...invalid('address')}/>{problem('address')}</label>}
+    <label className="field"><span>Job name or PO number <span className="optional">(optional)</span></span><input name="job" maxLength={MAX_JOB} autoComplete="off" {...invalid('job')}/>{problem('job')}</label>
     <label className="field"><span>Notes for our team <span className="optional">(optional)</span></span><textarea name="notes" rows={4} maxLength={3000} {...invalid('notes')}/>{problem('notes')}</label>
     <div className="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
     <label className="consent-field"><input type="checkbox" name="consent" required/><span>I agree that Home Improvement Depot may use these details to respond to my request. <Link href="/privacy">Read our privacy information.</Link></span></label>
@@ -78,17 +80,36 @@ function QuoteForm({ cart, onSent }: { cart: CartState; onSent: (sent: Sent) => 
   {checking && <OrderCheck cart={cart} contact={checking} extras={extras} onExtras={setExtras} pending={pending} error={error} onSend={send} onClose={() => setChecking(null)}/>}</>;
 }
 
+/** Keeps this cart under a job name, for people who work on several jobs at once. */
+function SaveCart() {
+  const [open, setOpen] = useState(false);
+  const [result, setResult] = useState('');
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = String(new FormData(event.currentTarget).get('job') || '').trim();
+    if (!name) return;
+    const saved = saveOrder(name, readCart());
+    setResult(saved ? `Saved as ${name}.` : 'This browser does not allow saving. Try a normal window instead of a private one.');
+    if (saved) setOpen(false);
+  }
+  return <div className={styles.saveCart}>
+    <p role="status">{result}{result.startsWith('Saved') && <> <Link href="/orders">See your saved orders</Link></>}</p>
+    {open ? <form onSubmit={save} aria-label="Save this cart"><label className="field"><span>Save it as</span><input name="job" required autoFocus maxLength={MAX_JOB} autoComplete="off" placeholder="Job name or PO number"/></label><button className="button button-primary">Save cart</button></form>
+      : <button type="button" className="text-link" onClick={() => { setResult(''); setOpen(true); }}>Save this cart for later</button>}
+  </div>;
+}
+
 export function CartView({ accounts }: { accounts: boolean }) {
   const cart = useCartLines();
   const [sent, setSent] = useState<Sent | null>(null);
   const done = useRef<HTMLDivElement>(null);
   useEffect(() => { if (sent) { done.current?.focus({ preventScroll: true }); done.current?.scrollIntoView({ block: 'start' }); } }, [sent]);
-  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>Your quote request is in.</h2><p>{sent.message}</p><div className="request-reference"><span>YOUR REFERENCE</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">Keep shopping <ArrowIcon/></Link><a href="tel:+17606884868" className="text-link">Call the showroom</a></div></div>;
-  if (cart.empty) return <><CartMessages cart={cart}/><div className="empty-state"><h2>Your cart is empty.</h2><Link href="/products" className="button button-primary">Shop all products <ArrowIcon/></Link><div className="button-row"><Link href="/order" className="text-link">Order by code</Link><Link href="/send-list" className="text-link">Send us your list</Link></div></div></>;
+  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>Your quote request is in.</h2><p>{sent.message}</p><div className="request-reference"><span>YOUR REFERENCE</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">Keep shopping <ArrowIcon/></Link><Link href="/orders" className="text-link">See your saved orders</Link><a href="tel:+17606884868" className="text-link">Call the showroom</a></div></div>;
+  if (cart.empty) return <><CartMessages cart={cart}/><div className="empty-state"><h2>Your cart is empty.</h2><Link href="/products" className="button button-primary">Shop all products <ArrowIcon/></Link><div className="button-row"><Link href="/order" className="text-link">Order by code</Link><Link href="/send-list" className="text-link">Send us your list</Link><Link href="/orders" className="text-link">Saved orders</Link></div></div></>;
   return <><CartMessages cart={cart}/><div className={styles.cart}>
     <CartLines lines={cart.lines}/>
-    <aside className={`${styles.box} ${styles.totals}`} aria-label="Order summary"><h2>Summary</h2><CartTotals lines={cart.lines} customer={cart.customer}/><p className={styles.small}>Tax and delivery are not included.</p>{accounts && !cart.customer && <p className={styles.small}><Link href="/account">Sign in</Link> to see your own prices.</p>}</aside>
+    <aside className={`${styles.box} ${styles.totals}`} aria-label="Order summary"><h2>Summary</h2><CartTotals lines={cart.lines} customer={cart.customer}/><p className={styles.small}>Tax and delivery are not included.</p>{accounts && !cart.customer && <p className={styles.small}><Link href="/account">Sign in</Link> to see your own prices.</p>}<SaveCart/></aside>
     {/* The account's name and email fill the form, so it waits for them. */}
-    {cart.lines.length > 0 && <QuoteForm cart={cart} onSent={(result) => { setSent(result); clearCart(); }}/>}
+    {cart.lines.length > 0 && <QuoteForm cart={cart} onSent={(result, job) => { saveOrder(job, readCart(), result.reference); setSent(result); clearCart(); }}/>}
   </div></>;
 }

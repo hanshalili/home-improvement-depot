@@ -119,7 +119,7 @@ test("two customers on different discounts each see and send their own prices", 
   await check.getByRole("button", { name: "Send quote request" }).click();
   await expect(page.getByRole("heading", { name: "Your quote request is in." })).toBeVisible();
   const reference = (await page.getByText(/^HID-\d{8}-[A-F0-9]{8}$/).textContent())!;
-  await expect(page.getByRole("link", { name: "My cart, 0 items" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "My cart 0 items" })).toBeVisible();
 
   await owner.getByRole("tab", { name: /^Inquiries/ }).click();
   await owner.getByLabel("Search inquiries").fill(reference);
@@ -149,11 +149,11 @@ test("the cart can be opened, changed and emptied from any page", async ({ page 
   await add.click();
   await expect(drawer.getByRole("spinbutton")).toHaveValue("2");
   await page.goto("/about");
-  await page.getByRole("button", { name: "My cart, 2 items" }).click();
+  await page.getByRole("button", { name: "My cart 2 items" }).click();
   await drawer.getByRole("button", { name: "Remove A001 Luxury Vinyl Plank from cart" }).click();
   await expect(drawer).toContainText("Your cart is empty.");
   await drawer.getByRole("button", { name: "Close cart" }).click();
-  await expect(page.getByRole("button", { name: "My cart, 0 items" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "My cart 0 items" })).toBeFocused();
 });
 
 test("sizes can be found by width, height and depth, then chosen on the product page", async ({ page, isMobile }) => {
@@ -315,7 +315,7 @@ test("the owner edits one product, with a photo, and sizes can stay hidden", asy
 for (const route of ["/", "/products/flooring-a001-luxury-vinyl-plank"]) test(`open cart accessibility on ${route}`, async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("hidepot-cart-v2", JSON.stringify({ "hid-ws-b12": 2, "flooring-a001-luxury-vinyl-plank": 1 })));
   await page.goto(route);
-  await page.getByRole("button", { name: "My cart, 3 items" }).click();
+  await page.getByRole("button", { name: "My cart 3 items" }).click();
   await expect(page.getByRole("dialog")).toContainText("$378.00");
   await page.waitForTimeout(400);
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
