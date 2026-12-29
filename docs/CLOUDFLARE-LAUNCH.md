@@ -72,9 +72,16 @@ Customers see their confirmation and reference number on the page. They do not g
 
 A page that was opened just before a publish still asks for the script files of the version it came from. Each publish therefore carries the files of earlier versions along for 30 days:
 
+Servers also get a publish a few seconds apart, so a new page can ask a server that still runs the old version for a new file. The publish therefore happens twice: first the live version again with the new files added, then the new version.
+
+Use the same `PUBLISHED_FILES_DIR=<a folder outside the repository>` for every step.
+
 1. `npm run cloudflare:build`
-2. `PUBLISHED_FILES_DIR=<a folder outside the repository> node scripts/keep-published-files.mjs restore`
-3. publish as usual
-4. `PUBLISHED_FILES_DIR=<the same folder> node scripts/keep-published-files.mjs save`
+2. `node scripts/keep-published-files.mjs restore`
+3. `node scripts/keep-published-files.mjs bridge`, then publish as usual and wait one minute. Customers still see the live version.
+4. `node scripts/keep-published-files.mjs next`, then publish as usual. Customers now see the new version.
+5. `node scripts/keep-published-files.mjs save`
+
+If step 3 says the live version was not remembered, skip it and step 4's `next`, publish once, and run `save`. To go back to an earlier version, build it and follow the same steps.
 
 A page that still misses a file loads itself again once and gets the new version.
