@@ -1,7 +1,7 @@
 import { sizeOf } from './shop';
 import type { ItemSize, ShopItem } from './shop';
 
-/** Where the store has not listed sizes yet, a customer types the size they need. It travels inside the cart id, such as "cabinets-white-shaker~w36-h30", and so does a chosen color, such as "~cgold". */
+/** Customers once typed the size they needed, and carts saved back then still hold those. A typed size travels inside the cart id, such as "cabinets-white-shaker~w36-h30", and so does a chosen color, such as "~cgold". */
 export const MEASURES = ['width', 'length', 'depth', 'height'] as const;
 export type Measure = (typeof MEASURES)[number];
 export type Measures = Partial<Record<Measure, number>>;
@@ -14,12 +14,10 @@ export const validInches = (value: number): boolean => value > 0 && value <= MAX
 /** Only a product with a single row and no size of its own takes a typed size. */
 export const takesRequestedSize = (item: ShopItem): boolean => !item.option && !item.size;
 
-/** Cabinets and countertops are made to a size, so the customer gives one or says they are not sure. */
-export const asksForSize = ({ category }: Pick<ShopItem, 'category'>): boolean => category === 'cabinets' || category === 'countertops';
 /** The size to show beside a product in the cart and the quote. A typed size is already part of the name. */
 export function sizeNote(item: Pick<ShopItem, 'id' | 'size' | 'category'>): string {
   if (Object.keys(readRequestedId(item.id)?.measures ?? {}).length) return '';
-  return item.size ? sizeOf(item.size) : asksForSize(item) ? 'Not sure yet' : '';
+  return item.size ? sizeOf(item.size) : '';
 }
 
 /** A product sold in several colors needs the customer to pick one. */

@@ -13,27 +13,8 @@ async function openSlowly(page: Page, path: string) {
 }
 const addButton = (page: Page) => page.getByRole("complementary", { name: "Buy" }).getByRole("button", { name: /^Add .* to cart$/ });
 
-test("a size answered while the page is still loading counts", async ({ page }) => {
-  const start = await openSlowly(page, "/products/cabinets-gray-shaker");
-  await page.getByLabel("Not sure, help me choose").check();
-  await expect(addButton(page)).toHaveCount(0);
-  start();
-  await addButton(page).click();
-  await expect(page.getByLabel("Not sure, help me choose")).toBeChecked();
-  await expect(page.getByRole("dialog")).toContainText("Not sure yet");
-});
-
-test("a size typed while the page is still loading counts", async ({ page }) => {
-  const start = await openSlowly(page, "/products/cabinets-gray-shaker");
-  await page.getByLabel("Width").fill("36");
-  await page.getByLabel("Height").fill("34.5");
-  start();
-  await addButton(page).click();
-  await expect(page.getByRole("dialog")).toContainText('36"W x 34-1/2"H');
-});
-
 test("a listed size tapped while the page is still loading counts", async ({ page }) => {
-  test.skip(process.env.SHOP_PREVIEW !== "true", "Listed sizes come from the sample price list.");
+  test.skip(process.env.SHOP_PREVIEW !== "true", "The test price list has made-up sizes, which only the preview shows.");
   const start = await openSlowly(page, "/products/cabinets-white-shaker");
   const size = page.getByRole("group", { name: "Width" }).getByRole("radio", { name: '12"' });
   await size.check();

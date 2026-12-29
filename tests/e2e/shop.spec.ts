@@ -206,29 +206,17 @@ test("a size is chosen like a color and stays with the product up to the cart", 
   expect(await fits(page)).toBe(true);
 });
 
-test("a product without listed sizes takes the size the customer needs", async ({ page }) => {
+test("no product asks the customer to type a size", async ({ page }) => {
   await page.goto("/products/cabinets-gray-shaker");
-  const add = page.getByRole("complementary", { name: "Buy" }).getByRole("button", { name: /^Add .* to cart$/ });
   const box = page.getByRole("complementary", { name: "Buy" });
-  await box.getByRole("button", { name: "Choose a size" }).click();
-  await expect(page.getByLabel("Width")).toBeFocused();
-  await page.getByLabel("Not sure, help me choose").check();
-  await expect(add).toBeEnabled();
-  await page.getByLabel("Width").fill("36.3");
-  await expect(page.getByLabel("Not sure, help me choose")).not.toBeChecked();
-  await expect(page.getByText("Use a number up to 300")).toBeVisible();
-  await expect(add).toBeDisabled();
-  await page.getByLabel("Width").fill("36");
-  await page.getByLabel("Height").fill("34.5");
+  await expect(page.getByRole("textbox", { name: /^(Width|Height|Depth|Length)$/ })).toHaveCount(0);
+  await expect(page.getByText("Not sure, help me choose")).toHaveCount(0);
+  // A product with no known size shows no size section and goes straight into the cart.
+  await expect(page.getByRole("group", { name: "Size" })).toHaveCount(0);
+  await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Gray Shaker");
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(results.violations.map(({ id }) => id)).toEqual([]);
-  await add.click();
-  const drawer = page.getByRole("dialog");
-  await expect(drawer).toContainText('requested size 36"W x 34-1/2"H');
-  await drawer.getByRole("link", { name: /requested size/ }).click();
-  await expect(page.getByLabel("Height")).toHaveValue("34.5");
-  await page.goto("/cart");
-  await expect(page.getByRole("main")).toContainText('requested size 36"W x 34-1/2"H');
   expect(await fits(page)).toBe(true);
 });
 

@@ -45,7 +45,8 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.5.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.5.0) | Live on December 28, 2026. Product editing in the dashboard: change a product's name, description, photos, prices and sizes, show or hide it, put the original back, and upload a spreadsheet that shows its changes first with undo. This adds database version 7, so once it is live, never publish anything older than this version. | Version 27 |
 | [3.6.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.6.0) | Safer dashboard sign-in: a second step with an authenticator app and backup codes, a forgot-password email link, and invitations so other people get their own sign-in. This adds database version 8, so once it is live, never publish anything older than this version. | Version 28 |
 | [3.6.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.6.1) | Fixes from a security review of the new sign-in: an old password reset link stops working after any sign-in change, and inviting people always needs the phone code. Use this version, not 3.6.0, when publishing. | Version 29 |
-| [3.6.2](https://github.com/hanshalili/home-improvement-depot/tree/v3.6.2) | **Live since December 28, 2026.** Dashboard polish: sign-in settings and people now have their own tab instead of sitting below every request, email notices use plain words, and product sizes are easy to edit on a phone. | Version 30 |
+| [3.6.2](https://github.com/hanshalili/home-improvement-depot/tree/v3.6.2) | Live on December 28, 2026. Dashboard polish: sign-in settings and people now have their own tab instead of sitting below every request, email notices use plain words, and product sizes are easy to edit on a phone. | Version 30 |
+| [3.7.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.7.0) | **Live since December 28, 2026.** Sizes are ready-made buttons: 22 cabinet lines list every standard size to tap, nobody types a size any more, products with no known size simply go in the cart, and 24 faucets, sinks and shower sets show their measurements. | |
 
 ## Pictures
 
@@ -255,6 +256,12 @@ The dashboard sign-in with "Forgot password?", and the page for choosing a new p
 The new Sign-in & people tab, and one size of a product on a phone. Sample data.
 
 <img src="docs/versions/version-30-dashboard-polish.jpg" width="80%" alt="Version 30: Sign-in and people tab, and a product size on a phone">
+
+### 3.7.0
+
+Cabinet sizes as buttons, the cart after one tap, and a faucet with its measurements. No sample data.
+
+<img src="docs/versions/v3.7.0.jpg" width="80%" alt="Version 3.7.0: size buttons, the cart, and faucet measurements">
 
 ## Go back
 

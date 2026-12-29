@@ -7,18 +7,17 @@ const fits = (width: number) => document.documentElement.scrollWidth <= width + 
 
 test("a customer fills a cart and sends a quote request that the store can read", async ({ page, browser }, testInfo) => {
   test.setTimeout(90_000);
-  await page.goto("/collections/cabinets");
-  await page.getByRole("link", { name: "Choose a size of Gray Shaker", exact: true }).click();
+  await page.goto("/products/cabinets-gray-shaker");
   const box = page.getByRole("complementary", { name: "Buy" });
   await expect(box).toContainText("Request price");
-  await page.getByLabel("Width").fill("36");
-  await page.getByLabel("Height").fill("34.5");
+  // Nothing to type: a product with no known size goes straight into the cart.
+  await expect(page.getByRole("textbox", { name: /^(Width|Height|Depth|Length)$/ })).toHaveCount(0);
   await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
-  await expect(page.getByRole("dialog")).toContainText('36"W x 34-1/2"H');
-  await page.goto("/products/cabinets-white-shaker");
-  await page.getByLabel("Not sure, help me choose").check();
+  await expect(page.getByRole("dialog")).toContainText("Gray Shaker");
+  await page.goto("/products/countertops-karatagin");
+  await expect(page.getByRole("group", { name: "Size" })).toHaveCount(0);
   await box.getByRole("button", { name: /^Add .* to cart$/ }).click();
-  await expect(page.getByRole("dialog")).toContainText("Size: Not sure yet");
+  await expect(page.getByRole("dialog")).toContainText("Karatagin");
   await page.goto("/cart");
   await expect(page.getByRole("complementary", { name: "Order summary" })).toContainText("To be quoted");
   await expect(page.getByRole("main")).not.toContainText(/sample|sign in/i);
@@ -43,8 +42,8 @@ test("a customer fills a cart and sends a quote request that the store can read"
   await expect(owner.getByRole("tab", { name: /^Customers/ })).toHaveCount(0);
   await owner.getByRole("button", { name: new RegExp(name) }).click();
   const request = owner.getByRole("region", { name: "Quote request" });
-  await expect(request).toContainText('requested size 36"W x 34-1/2"H');
-  await expect(request).toContainText("Size: Not sure yet");
+  await expect(request).toContainText("Gray Shaker");
+  await expect(request).toContainText("Karatagin");
   await owner.context().close();
 });
 

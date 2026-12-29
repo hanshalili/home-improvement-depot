@@ -151,10 +151,11 @@ test("the starting price list is valid and covers every product", () => {
   assert.equal(new Set(rows.map((row) => row.productId)).size, products.length);
   // Prices and stock may only be filled in on rows marked as samples until the store supplies real ones.
   assert.ok(rows.every((row) => row.sample || (row.listCents === null && row.stock === null)));
-  // Sizes are facts from the store's own website, which gives them for its flooring only.
+  // Flooring sizes come from the store's own website. Cabinet sizes are the standard sizes of the lines it sells.
   const sized = rows.filter((row) => row.size);
-  assert.equal(sized.length, 16);
-  assert.ok(sized.every((row) => row.productId.startsWith("flooring-") && sizeOf(row.size!) === '9"W x 60"L'));
+  assert.ok(sized.every((row) => row.productId.startsWith("cabinets-") ? row.option && row.size!.cabinet : row.productId.startsWith("flooring-") && sizeOf(row.size!) === '9"W x 60"L'));
+  assert.equal(sized.filter((row) => row.productId.startsWith("flooring-")).length, 16);
+  assert.equal(new Set(sized.filter((row) => row.size!.cabinet).map((row) => row.productId)).size, 22);
   const items = getShopItems();
   assert.equal(new Set(items.map(({ id }) => id)).size, items.length);
   assert.deepEqual(parseCsv('a,"b ""c"", d"\r\n"line\nbreak",\n'), [["a", 'b "c", d'], ["line\nbreak", ""]]);
