@@ -28,23 +28,20 @@ To check a preview, add its address at the end. The checks open public pages and
 
 ## Latest scores
 
-Live site, version 3.20.0, December 29, 2026, full check:
+Live site, version 3.22.0, December 29, 2026, full check:
 
 | Check | Result |
 | --- | --- |
-| Lighthouse, phone and computer | Speed 100, accessibility 100, best practices 100, search 92 |
-| Core Web Vitals, tested | Phone: main content in 1.0 to 1.1 seconds. Computer: 0.3 seconds. No movement, nothing blocked |
+| Lighthouse, phone and computer | Speed 100, accessibility 100, best practices 100, search 100 |
+| Core Web Vitals, tested | Phone: main content in 1.1 to 1.3 seconds. Computer: 0.3 seconds. No movement, blocked 15 ms at most |
 | Mozilla Observatory | A+ |
-| Pages and links | 143 pages and 192 links, scripts and photos all load |
-| Chrome and Safari engines, phone and computer | 11 pages open without errors |
+| Pages and links | 143 pages and 195 links, scripts and photos all load |
+| Chrome and Safari engines, phone and computer | 11 pages open without errors, and axe finds no problems |
 | Security holes in packages | None high or critical |
 
 Lighthouse and the vitals cover the home page, the cabinets page and one cabinet.
 
-**To fix:**
-
-1. **Page titles and descriptions** reach visitors and Google after the part of the page where they belong, on all 143 pages. This is why search scores 92.
-2. **Two "Add to cart" buttons on the products page** have a hidden name that differs from the words shown, so people who use their phone by voice may not be able to press them. Lighthouse missed this and axe caught it.
+Everything passed. The first check, on version 3.20.0, found two problems that are now fixed: page titles and descriptions were in the wrong part of every page (search was 92), and two "Add to cart" buttons did not suit people who use their phone by voice.
 
 ## What no tool can tell you
 
