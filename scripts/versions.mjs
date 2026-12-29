@@ -1,6 +1,6 @@
 // Saved versions of the website. Each one is a git tag on GitHub, listed in VERSIONS.md.
 //   node scripts/versions.mjs                     list them
-//   node scripts/versions.mjs restore v1.0.0      put that version back, as a new commit (older ones are named like version-2)
+//   node scripts/versions.mjs restore v3.5.0      put that version back, as a new commit (older ones are named like version-2)
 // Going back never removes history, and never touches the database, sign-ins, or settings.
 import { execFileSync } from "node:child_process";
 
@@ -15,12 +15,12 @@ function fail(message) {
 }
 
 const [action = "list", name = ""] = process.argv.slice(2);
-const tags = git("tag", "--list", "version-*", "v[0-9]*", "--sort=version:refname").split("\n").filter(Boolean);
+const tags = git("tag", "--list", "v[0-9]*", "--sort=version:refname").split("\n").filter(Boolean);
 
 if (action === "list") {
   for (const tag of tags) console.log(`${tag}  ${git("log", "-1", "--format=%ad", "--date=short", tag)}`);
 } else if (action === "restore") {
-  const matches = tags.filter((tag) => tag === name || tag.startsWith(`${name}-`));
+  const matches = tags.filter((tag) => tag === name || tag === `v${name}`);
   if (!name || matches.length !== 1) fail(`Choose one of these versions:\n${tags.join("\n")}`);
   if (git("status", "--porcelain")) fail("Save or commit the current changes first, so nothing is lost.");
   const [tag] = matches;
