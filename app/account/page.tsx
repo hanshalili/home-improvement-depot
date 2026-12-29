@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AccountForms, SignOutButton } from '@/components/account-forms';
+import { AccountsSoon } from '@/components/account-menu';
 import { AccountSettings } from '@/components/account-settings';
 import { TradeForm } from '@/components/trade-form';
 import { ArrowIcon } from '@/components/icons';
@@ -9,11 +10,12 @@ import styles from '@/components/shop.module.css';
 import { botCheckKey } from '@/lib/server/bot-check';
 import { openShop } from '@/lib/server/customer-session';
 import { serverT } from '@/lib/server/language';
-import { shopMode } from '@/lib/server/shop';
+import { accountsEnabled, shopMode } from '@/lib/server/shop';
 import { AccountPage } from './frame';
 
 export const metadata: Metadata = { title: 'Your account' };
 export default async function Page() {
+  if (!accountsEnabled()) return <AccountPage first="Your" second="account." soon><div className={account.card}><AccountsSoon/></div></AccountPage>;
   const { customer } = await openShop();
   const t = await serverT(), off = customer?.discountPercent ?? 0;
   // The public site has no prices yet, so it does not talk about regular ones.

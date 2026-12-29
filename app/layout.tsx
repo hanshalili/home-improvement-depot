@@ -46,7 +46,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale=await currentLocale(); const t=await serverT();
   const menu=productMenu(getCatalog());
   const settings=shopEnabled()?getStoreSettings():NO_SETTINGS, facts=await shownFacts();
-  const shop=shopEnabled()?{account:accountsEnabled()?{signedIn:Boolean(await currentCustomer()),botKey:botCheckKey()}:null}:null;
+  const shop=shopEnabled()?{account:accountsEnabled()?{signedIn:Boolean(await currentCustomer()),botKey:botCheckKey()}:{signedIn:false,botKey:null,soon:true}}:null;
   const owner=await ownerView();
   const page=<><SiteHeader menu={menu} shop={shop} facts={facts}/>{children}<SiteFooter shop={Boolean(shop)} text={settings.textNumber} facts={facts}/></>;
 
