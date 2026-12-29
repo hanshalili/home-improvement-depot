@@ -5,11 +5,12 @@ import styles from '@/components/catalog.module.css';
 import { getCatalog } from '@/lib/catalog';
 import { findProducts, toSearchItem } from '@/lib/search';
 
-export const metadata: Metadata = { title: 'Search', robots: { index: false } };
+type Props = { searchParams: Promise<{ q?: string | string[] }> };
+const read = (q?: string | string[]) => (typeof q === 'string' ? q : '').trim().slice(0, 200);
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> { const query = read((await searchParams).q); return { title: query ? `Results for ${query}` : 'Search', robots: { index: false } }; }
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const { q } = await searchParams;
-  const query = (typeof q === 'string' ? q : '').trim().slice(0, 200);
+export default async function SearchPage({ searchParams }: Props) {
+  const query = read((await searchParams).q);
   const { categories, products } = getCatalog();
   const found = findProducts(products.map(toSearchItem), query);
   return <main id="main-content" className="page-main"><div className={`section ${styles.page}`}>

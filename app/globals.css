@@ -155,6 +155,7 @@ summary::-webkit-details-marker{display:none}
 .empty-state p:not(.eyebrow){font-size:14px;color:var(--muted);margin-bottom:25px}
 .breadcrumbs{display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.7;flex-wrap:wrap;padding-block:20px}
 .breadcrumbs>a{border-bottom:1px solid transparent}
+@media(max-width:700px){.breadcrumbs{gap:4px 12px;padding-block:8px}.breadcrumbs>a{display:flex;align-items:center;min-height:44px;border:0}}
 .breadcrumbs>a:hover{border-color:currentColor}
 .breadcrumbs>span{opacity:.7}
 .product-main-image{height:600px;position:relative;background:var(--tile)}
@@ -210,7 +211,7 @@ summary::-webkit-details-marker{display:none}
 .form-footnote{font-size:12px;color:var(--muted);line-height:1.7;margin-top:18px;max-width:350px}
 .form-error{border:1px solid var(--error);border-radius:var(--radius);color:var(--error);font-size:14px;line-height:1.7;padding:14px;margin:20px 0}
 .honeypot{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.request-success{background:var(--panel);border-radius:var(--radius-panel);padding:60px;max-width:850px;margin-inline:auto}
+.request-success{scroll-margin-top:24px;background:var(--panel);border-radius:var(--radius-panel);padding:60px;max-width:850px;margin-inline:auto}
 .success-icon{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border:1px solid var(--border);border-radius:50%;margin-bottom:30px}
 .request-success h2{margin:24px 0}
 .request-success>p:not(.eyebrow){font-size:14px;line-height:1.8;max-width:600px}

@@ -39,7 +39,7 @@ export function findProducts(items: SearchItem[], query: string): SearchItem[] {
   let words = searchWords(query);
   if (!words.length) return [];
   const known = new Set(items.flatMap(({ text }) => searchWords(text)));
-  words = words.map((word) => word.length < 5 || items.some(({ text }) => text.includes(word)) ? word : [...known].find((other) => nearly(word, other)) ?? word);
+  words = words.map((word) => word.length < 4 || items.some(({ text }) => text.includes(word)) ? word : [...known].find((other) => nearly(word, other)) ?? word);
   const scored = items.map((item) => ({ item, score: words.filter((word) => item.text.includes(word)).length }));
   const best = Math.max(0, ...scored.map(({ score }) => score));
   if (!best) return [];

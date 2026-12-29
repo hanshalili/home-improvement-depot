@@ -30,6 +30,8 @@ test("a customer fills a cart and sends a quote request that the store can read"
   await form.getByRole("checkbox").check();
   await form.getByRole("button", { name: "Send quote request" }).click();
   await expect(page.getByRole("heading", { name: "Your quote request is in." })).toBeVisible();
+  // The page is much shorter now, and the customer must land on the confirmation, not the footer.
+  await expect(page.getByRole("heading", { name: "Your quote request is in." })).toBeInViewport();
 
   const owner = await (await browser.newContext()).newPage();
   const source = readFileSync(process.env.E2E_CREDENTIALS_PATH!, "utf8");

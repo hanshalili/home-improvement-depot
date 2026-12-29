@@ -23,6 +23,8 @@ test("everyday words find products that are named by model number", () => {
 test("small typing mistakes and extra words still find something", () => {
   assert.equal(count("cabnets"), count("cabinets"));
   assert.equal(count("fuacet"), count("faucet"));
+  assert.equal(count("snik"), count("sink"));
+  assert.equal(count("wite cabnets"), count("white cabinets"));
   assert.equal(count("bathroom sink"), 31);
   for (const query of ["cabinets", "gray cabinets"]) assert.ok(findProducts(items, query).slice(0, 5).every(({ note }) => note === "Cabinets"), query);
   assert.equal(findProducts(items, "white shaker")[0].name, "White Shaker");
