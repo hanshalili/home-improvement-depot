@@ -177,9 +177,15 @@ test("the header search finishes the words, with photos, and opens a simple page
   await page.goto("/about");
   await box.fill("black faucet");
   await expect(list).toBeVisible();
-  // The results open under the header, never over its words.
-  const edges = await page.evaluate(() => [document.querySelector(".site-header")!.getBoundingClientRect().bottom, document.querySelector(".search-panel")!.getBoundingClientRect().top]);
-  expect(edges[1]).toBeGreaterThanOrEqual(edges[0] - 2);
+  // The window hangs from the box, and no menu word shows half behind it.
+  const { attached, cut } = await page.evaluate(() => {
+    const box = document.querySelector(".header-search")!.getBoundingClientRect(), panel = document.querySelector(".search-panel")!.getBoundingClientRect();
+    const words = [...document.querySelectorAll<HTMLElement>(".product-nav a")].filter((word) => word.checkVisibility({ visibilityProperty: true }));
+    return { attached: Math.abs(panel.top - box.bottom) <= 2 && Math.abs(panel.width - box.width) <= 2, cut: words.filter((word) => { const { left, right, top } = word.getBoundingClientRect(); return top < panel.bottom && left < panel.right && right > panel.left; }).length };
+  });
+  expect(attached).toBe(true);
+  expect(cut).toBe(0);
+  await expect(page.locator(".search-shade")).toBeVisible();
   await box.press("Escape");
   await expect(list).toBeHidden();
   await box.press("Enter");

@@ -40,10 +40,24 @@ export function HeaderSearch({ onDone, onShown }: { onDone: () => void; onShown:
     if (!shown) return;
     const close = (event: PointerEvent) => { if (!form.current?.contains(event.target as Node)) setOpen(false); };
     document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
+    const view = window.visualViewport;
+    const links = [...document.querySelectorAll<HTMLElement>('.product-nav li')];
+    const fit = () => {
+      // Stays above a phone's keyboard, and hides menu words that the window would cut through.
+      form.current?.style.setProperty('--seen', `${view?.height ?? window.innerHeight}px`);
+      const box = form.current!.getBoundingClientRect();
+      for (const link of links) { const { left, right } = link.getBoundingClientRect(); link.dataset.cut = String(right > box.left - 8 && left < box.right + 8); }
+    };
+    fit();
+    view?.addEventListener('resize', fit);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      view?.removeEventListener('resize', fit);
+      for (const link of links) delete link.dataset.cut;
+    };
   }, [shown]);
   const finish = () => { setOpen(false); input.current?.blur(); onDone(); };
-  return <form ref={form} role="search" className="header-search" action="/search" onSubmit={(event) => {
+  return <form ref={form} role="search" data-open={shown} className="header-search" action="/search" onSubmit={(event) => {
     event.preventDefault();
     const words = input.current!.value.trim();
     if (!words) { input.current!.focus(); return; }
