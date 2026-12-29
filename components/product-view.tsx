@@ -19,10 +19,10 @@ import { ColorPicker, SizePicker } from './size-picker';
 import { useEarlyChoices } from './use-early-choices';
 
 export interface Finish { slug: string; name: string; image: string }
-interface Props { product: Pick<Product, 'id' | 'slug' | 'name' | 'description' | 'images'>; facts: Product['specifications']; items: ShopItem[] | null; finishes: Finish[]; finishLabel: string; photoSizes: PhotoSizes; startSize?: string; startMeasures?: Measures; startColor?: string }
+interface Props { product: Pick<Product, 'id' | 'slug' | 'name' | 'description' | 'images'>; facts: Product['specifications']; items: ShopItem[] | null; stockChecked?: string | null; finishes: Finish[]; finishLabel: string; photoSizes: PhotoSizes; startSize?: string; startMeasures?: Measures; startColor?: string }
 
 /** Photo on the left, choices and facts in the middle, and one box to buy from. */
-export function ProductView({ product, facts, items, finishes, finishLabel, photoSizes, startSize, startMeasures = {}, startColor }: Props) {
+export function ProductView({ product, facts, items, stockChecked, finishes, finishLabel, photoSizes, startSize, startMeasures = {}, startColor }: Props) {
   const [chosenId, setChosenId] = useState(startSize);
   const choices = useRef<HTMLDivElement>(null);
   useEarlyChoices(choices);
@@ -54,6 +54,7 @@ export function ProductView({ product, facts, items, finishes, finishLabel, phot
     <aside className={styles.box} aria-label="Buy">
       {!offer ? <><p>Save it to your list and ask for a quote.</p><QuoteButton product={product}/><Link href="/quote" className="text-link">View your list <ArrowIcon/></Link></> : <>
         <StockSummary stocks={offer.stocks} wait={offer.wait}/>
+        {stockChecked && offer.stocks.length > 0 && !(item ? [item] : items!).some(({ sample }) => sample) && <p className={styles.code}>Our team checked this on {stockChecked}.</p>}
         <PriceTag price={offer.price} from={offer.from}/>
         {item && !missing ? <AddToCart key={only ? product.id : chosen!.id} id={item.id} name={name}/> : <button type="button" className="button button-primary" onClick={() => { choices.current?.scrollIntoView({ block: 'center' }); choices.current?.querySelector('input')?.focus({ preventScroll: true }); }}>{missing}</button>}
         {!offer.price && <p className={styles.code}>Add it to your cart and we will include the price in your quote.</p>}

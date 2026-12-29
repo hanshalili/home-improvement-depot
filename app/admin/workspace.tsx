@@ -19,11 +19,13 @@ import type { CustomerData } from "./owner-customers";
 import OwnerOrder from "./owner-order";
 import OwnerProduct from "./owner-product";
 import OwnerPriceList from "./owner-price-list";
+import OwnerStock from "./owner-stock";
+import type { StockBoard } from "@/lib/server/stock";
 import type { PriceListSummary } from "@/lib/server/price-list";
 
 type ProductRow = { id: string; name: string; category: string; published: boolean };
 type SecondStep = { active: boolean; backupCodesLeft: number };
-type WorkspaceProps = { people: PeopleSummary | null; secondStep: SecondStep; owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary } | null };
+type WorkspaceProps = { people: PeopleSummary | null; secondStep: SecondStep; owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary; stock: StockBoard } | null };
 const statuses: InquiryStatus[] = ["new", "contacted", "in-progress", "completed", "archived"];
 const statusLabel = (value: string) => value.replaceAll("-", " ");
 
@@ -37,7 +39,7 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  const [tab, setTab] = useState<"inquiries" | "products" | "customers" | "price-list" | "account">("inquiries");
+  const [tab, setTab] = useState<"inquiries" | "products" | "customers" | "stock" | "price-list" | "account">("inquiries");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState("");
   const [productSearch, setProductSearch] = useState("");
@@ -152,7 +154,7 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
       <div className={styles.tabs} role="tablist" aria-label="Owner workspace sections">
         <button role="tab" aria-selected={tab === "inquiries"} onClick={() => setTab("inquiries")}>Inquiries <span>{result.stats.total}</span></button>
         <button role="tab" aria-selected={tab === "products"} onClick={() => setTab("products")}>Products <span>{products.length}</span></button>
-        {shop?.accounts && <button role="tab" aria-selected={tab === "customers"} onClick={() => setTab("customers")}>Customers <span>{shop.accounts.customers.length}</span></button>}{shop && <><button role="tab" aria-selected={tab === "price-list"} onClick={() => setTab("price-list")}>Price list</button></>}
+        {shop?.accounts && <button role="tab" aria-selected={tab === "customers"} onClick={() => setTab("customers")}>Customers <span>{shop.accounts.customers.length}</span></button>}{shop && <><button role="tab" aria-selected={tab === "stock"} onClick={() => setTab("stock")}>Stock</button><button role="tab" aria-selected={tab === "price-list"} onClick={() => setTab("price-list")}>Price list</button></>}
         <button role="tab" aria-selected={tab === "account"} onClick={() => setTab("account")}>Sign-in & people</button>
       </div>
       {(tab === "inquiries" || tab === "products") && <div className={styles.filters}>
@@ -210,7 +212,7 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
           </>}
         </section>
       </div>
-    </> : tab === "customers" && shop?.accounts ? <OwnerCustomers customers={shop.accounts.customers} levels={shop.accounts.levels} busy={Boolean(busy)} send={(path, method, body) => action(`/api/admin/${path}`, method, body)} /> : tab === "price-list" && shop ? <OwnerPriceList key={shop.priceList.listId} summary={shop.priceList} busy={Boolean(busy)} send={(method, body) => action("/api/admin/price-list", method, body)} /> : tab === "account" ? null : <section className={styles.panel} aria-label="Catalog visibility">
+    </> : tab === "customers" && shop?.accounts ? <OwnerCustomers customers={shop.accounts.customers} levels={shop.accounts.levels} busy={Boolean(busy)} send={(path, method, body) => action(`/api/admin/${path}`, method, body)} /> : tab === "stock" && shop ? <OwnerStock board={shop.stock} busy={Boolean(busy)} send={(body) => action("/api/admin/stock", "PUT", body)} /> : tab === "price-list" && shop ? <OwnerPriceList key={shop.priceList.listId} summary={shop.priceList} busy={Boolean(busy)} send={(method, body) => action("/api/admin/price-list", method, body)} /> : tab === "account" ? null : <section className={styles.panel} aria-label="Catalog visibility">
       {shop && editing ? <OwnerProduct key={editing} id={editing} busy={Boolean(busy)} close={() => setEditing("")} save={(body) => action(`/api/admin/products/${encodeURIComponent(editing)}`, "PUT", body)} /> : <>
       <div className={styles.productIntro}><h2>Keep the showroom current.</h2><p className={styles.muted}>Hide a product to remove it from public browsing and new quote requests. Existing inquiry details stay intact. Showing a product does not assert stock availability.</p></div>
       {!matchingProducts.length ? <p className={styles.empty}>No products match your search.</p> : <div className={styles.productTable}><table><thead><tr><th scope="col">Product</th><th scope="col">Collection</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody>{matchingProducts.map((product) => <tr key={product.id}><th scope="row">{product.name}</th><td>{product.category}</td><td><span className={styles.badge} data-status={product.published ? "new" : "archived"}>{product.published ? "Published" : "Hidden"}</span></td><td>{shop && <button className={styles.visibility} aria-label={`Edit ${product.name}`} onClick={() => { setError(""); setNotice(""); setEditing(product.id); }}>Edit</button>} <button className={styles.visibility} aria-label={`${product.published ? "Hide" : "Publish"} ${product.name}`} disabled={Boolean(busy)} onClick={() => void action(`/api/admin/products/${encodeURIComponent(product.id)}`, "PATCH", { published: !product.published })}>{busy.endsWith(product.id) ? "Saving…" : product.published ? "Hide product" : "Publish product"}</button></td></tr>)}</tbody></table></div>}</>}

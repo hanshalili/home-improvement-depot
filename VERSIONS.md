@@ -50,6 +50,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.8.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.8.0) | Order by code: paste a list such as B36 x2, W3030 x4 and add it all to the cart; the search box finds cabinet codes | |
 | [3.9.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.9.0) | Order check: every code, size and quantity is shown once more before a quote is sent, with a reminder for fillers, toe kick, panels and handles | |
 | [3.10.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.10.0) | Send us your list: a customer adds photos, a PDF or a sketch, and the store opens them in the dashboard | |
+| [3.11.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.11.0) | Stock and wait times: a Stock tab in the dashboard to update many products at once, and customers see the day it was last checked | |
 
 ## Pictures
 

@@ -5,6 +5,7 @@ import { getVisibilityMap, readSourceCatalog } from "@/lib/server/catalog";
 import { queryInquiries } from "@/lib/server/inquiries";
 import { notificationsConfigured } from "@/lib/server/notification-transport";
 import { listCustomers, listLevels } from "@/lib/server/customers";
+import { getStockBoard } from "@/lib/server/stock";
 import { priceListSummary } from "@/lib/server/price-list";
 import { accountsEnabled, shopEnabled } from "@/lib/server/shop";
 import { peopleSummary } from "@/lib/server/people";
@@ -19,6 +20,6 @@ export default async function AdminPage() {
   const catalog = owner ? readSourceCatalog() : null;
   const visibility = owner ? getVisibilityMap() : {};
   return <main id="main-content" className={styles.workspace}>
-    <OwnerWorkspace people={owner?.role === "owner" ? peopleSummary() : null} secondStep={owner ? secondStepStatus(owner.id) : { active: false, backupCodesLeft: 0 }} owner={owner} shop={owner && shopEnabled() ? { accounts: accountsEnabled() && owner.role === "owner" ? { customers: listCustomers(), levels: listLevels() } : null, priceList: priceListSummary() } : null} inquiryPage={owner ? queryInquiries() : null} products={catalog?.products.map((product) => ({id:product.id,name:product.name,category:product.categoryName,published:visibility[product.id] !== false})) || []} emailConfigured={notificationsConfigured()} />
+    <OwnerWorkspace people={owner?.role === "owner" ? peopleSummary() : null} secondStep={owner ? secondStepStatus(owner.id) : { active: false, backupCodesLeft: 0 }} owner={owner} shop={owner && shopEnabled() ? { accounts: accountsEnabled() && owner.role === "owner" ? { customers: listCustomers(), levels: listLevels() } : null, priceList: priceListSummary(), stock: getStockBoard() } : null} inquiryPage={owner ? queryInquiries() : null} products={catalog?.products.map((product) => ({id:product.id,name:product.name,category:product.categoryName,published:visibility[product.id] !== false})) || []} emailConfigured={notificationsConfigured()} />
   </main>;
 }
