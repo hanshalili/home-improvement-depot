@@ -1,9 +1,22 @@
 # Saved versions
 
-Each finished step of the website is saved here under a plain name, so going back is easy. Ask Claude to "go back to version 2", or run the command below.
+Each finished step of the website is saved here, so going back is easy. Ask Claude to "go back to version 1.0.0", or run the command below.
+
+## How versions are numbered
+
+Since December 28, 2026 a version has three numbers, such as **1.2.3**.
+
+| Number | Goes up when | Example |
+| --- | --- | --- |
+| First (1.x.x) | The website changes in a big way | A redesign, or paying online |
+| Second (x.2.x) | Something new is added | A new page or a new dashboard tool |
+| Third (x.x.3) | Something is fixed or polished | A typo, a color, a bug |
+
+Version 1.0.0 is the first complete website: the shop with quote requests, search, product editing and a safe dashboard sign-in. The 30 steps that led to it keep their old names below.
 
 | Version | What it is |
 | --- | --- |
+| [v1.0.0](https://github.com/hanshalili/home-improvement-depot/tree/v1.0.0) | **Live since December 28, 2026.** The first complete website. The same as version 30 below. |
 | [version-1-live-site](https://github.com/hanshalili/home-improvement-depot/tree/version-1-live-site) | The live website before the shop and the redesign |
 | [version-2-test-shop](https://github.com/hanshalili/home-improvement-depot/tree/version-2-test-shop) | Adds search, filters, faster photos, and a test shop with a cart, accounts, and a discount for each customer |
 | [version-3-black-redesign](https://github.com/hanshalili/home-improvement-depot/tree/version-3-black-redesign) | New header with search, cart and product menus, and a black design with full-screen photos |
@@ -30,7 +43,10 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-24-full-test-fixes](https://github.com/hanshalili/home-improvement-depot/tree/version-24-full-test-fixes) | Fixes from a full test: the quote confirmation is shown instead of the footer, short typos are forgiven in search, one-size products no longer show size buttons, and a quantity over 999 becomes 999. |
 | [version-25-white-logo-name](https://github.com/hanshalili/home-improvement-depot/tree/version-25-white-logo-name) | Live on December 28, 2026. The name beside the logo is white over the home photo and turns green as the header turns white. |
 | [version-26-shopper-fixes](https://github.com/hanshalili/home-improvement-depot/tree/version-26-shopper-fixes) | Fixes from shopper tests with Safari's engine: plain names for sinks and faucets with the model number underneath, one search box, a Show products button on phone filters, a searched color already chosen on the product, missing form fields brought into view, and a header that scrolls away on a sideways phone. Also quote alerts that name the products, daily backups and a site-down monitor. Customer confirmation emails stay off. |
-| [version-27-product-editing](https://github.com/hanshalili/home-improvement-depot/tree/version-27-product-editing) | **Live since December 28, 2026.** Product editing in the dashboard: change a product's name, description, photos, prices and sizes, show or hide it, put the original back, and upload a spreadsheet that shows its changes first with undo. This adds database version 7, so once it is live, never publish anything older than this version. |
+| [version-27-product-editing](https://github.com/hanshalili/home-improvement-depot/tree/version-27-product-editing) | Live on December 28, 2026. Product editing in the dashboard: change a product's name, description, photos, prices and sizes, show or hide it, put the original back, and upload a spreadsheet that shows its changes first with undo. This adds database version 7, so once it is live, never publish anything older than this version. |
+| [version-28-dashboard-sign-in](https://github.com/hanshalili/home-improvement-depot/tree/version-28-dashboard-sign-in) | Safer dashboard sign-in: a second step with an authenticator app and backup codes, a forgot-password email link, and invitations so other people get their own sign-in. This adds database version 8, so once it is live, never publish anything older than this version. |
+| [version-29-sign-in-review](https://github.com/hanshalili/home-improvement-depot/tree/version-29-sign-in-review) | Fixes from a security review of the new sign-in: an old password reset link stops working after any sign-in change, and inviting people always needs the phone code. Use this version, not version 28, when publishing. |
+| [version-30-dashboard-polish](https://github.com/hanshalili/home-improvement-depot/tree/version-30-dashboard-polish) | Dashboard polish: sign-in settings and people now have their own tab instead of sitting below every request, email notices use plain words, and product sizes are easy to edit on a phone. |
 
 ## Pictures
 
@@ -229,10 +245,22 @@ The new product editor in the owner dashboard, with sample data.
 
 <img src="docs/versions/version-27-product-editing.jpg" width="70%" alt="Version 27: Editing a product in the dashboard">
 
+### Version 28
+
+The dashboard sign-in with "Forgot password?", and the page for choosing a new password.
+
+<img src="docs/versions/version-28-dashboard-sign-in.jpg" width="80%" alt="Version 28: Dashboard sign-in and new password pages">
+
+### Version 30
+
+The new Sign-in & people tab, and one size of a product on a phone. Sample data.
+
+<img src="docs/versions/version-30-dashboard-polish.jpg" width="80%" alt="Version 30: Sign-in and people tab, and a product size on a phone">
+
 ## Go back
 
 ```sh
-node scripts/versions.mjs restore version-2
+node scripts/versions.mjs restore v1.0.0
 ```
 
 This puts that version's pages and code back as a new step. Later versions stay saved, so you can also go forward again. Customer requests, accounts, and settings are stored separately and are not changed.

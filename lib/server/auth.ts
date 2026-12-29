@@ -4,8 +4,12 @@ import { ApiError } from "./errors";
 
 export const SESSION_COOKIE = "hid_owner";
 export const SESSION_DURATION_SECONDS = 12 * 60 * 60;
-export interface Owner {id:string;email:string}
+/** Anyone who can open the dashboard. A member is a person the owner invited. */
+export interface Owner {id:string;email:string;role:"owner"|"member";name:string}
 type OwnerRecord = Owner & {password_hash:string};
+const FIELDS = "o.id,o.email,o.role,o.name";
+// SQLite returns null-prototype rows; normalize values crossing the React server boundary.
+const ownerFrom = ({id,email,role,name}: Owner): Owner => ({id,email,role,name});
 
 export function hashPassword(password: string): string {
   const salt = randomBytes(16);
@@ -25,9 +29,9 @@ export function upsertOwner(email: string, password: string): Owner {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) || normalized.length > 254) throw new Error("Enter a valid ADMIN_EMAIL.");
   if (password.length < 14 || password.length > 256) throw new Error("ADMIN_PASSWORD must contain between 14 and 256 characters.");
   return transaction((db) => {
-    const existing = db.prepare("SELECT id,email FROM owners WHERE email=?").get(normalized) as Owner | undefined;
-    const owner = existing || {id:randomUUID(),email:normalized};
-    db.prepare("INSERT INTO owners(id,email,password_hash,created_at) VALUES(?,?,?,?) ON CONFLICT(email) DO UPDATE SET password_hash=excluded.password_hash").run(owner.id,normalized,hashPassword(password),Date.now());
+    const existing = db.prepare(`SELECT ${FIELDS} FROM owners o WHERE email=?`).get(normalized) as Owner | undefined;
+    const owner: Owner = {id:existing?.id || randomUUID(),email:normalized,role:"owner",name:existing?.name || ""};
+    db.prepare("INSERT INTO owners(id,email,password_hash,created_at) VALUES(?,?,?,?) ON CONFLICT(email) DO UPDATE SET password_hash=excluded.password_hash,role='owner',removed_at=NULL").run(owner.id,normalized,hashPassword(password),Date.now());
     db.prepare("DELETE FROM sessions WHERE owner_id=?").run(owner.id);
     return owner;
   });
@@ -41,9 +45,9 @@ export function passwordMatches(password: string, stored: string | undefined): b
 }
 
 export function authenticateOwner(email: string, password: string): Owner {
-  const row = getDatabase().prepare("SELECT id,email,password_hash FROM owners WHERE email=?").get(email.trim().toLowerCase()) as OwnerRecord | undefined;
+  const row = getDatabase().prepare(`SELECT ${FIELDS},o.password_hash FROM owners o WHERE email=? AND removed_at IS NULL`).get(email.trim().toLowerCase()) as OwnerRecord | undefined;
   if (!passwordMatches(password,row?.password_hash) || !row) throw new ApiError(401,"The email or password is incorrect.");
-  return {id:row.id,email:row.email};
+  return ownerFrom(row);
 }
 
 export const tokenHash = (token: string): string => createHash("sha256").update(token).digest("hex");
@@ -58,9 +62,8 @@ export function createSession(ownerId: string, now = Date.now()): string {
 
 export function getSessionOwner(token: string | undefined, now = Date.now()): Owner | null {
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
-  const row = getDatabase().prepare("SELECT o.id,o.email FROM sessions s JOIN owners o ON o.id=s.owner_id WHERE s.token_hash=? AND s.expires_at>?").get(tokenHash(token),now) as Owner | undefined;
-  // SQLite returns null-prototype rows; normalize values crossing the React server boundary.
-  return row ? {id:row.id,email:row.email} : null;
+  const row = getDatabase().prepare(`SELECT ${FIELDS} FROM sessions s JOIN owners o ON o.id=s.owner_id WHERE s.token_hash=? AND s.expires_at>? AND o.removed_at IS NULL`).get(tokenHash(token),now) as Owner | undefined;
+  return row ? ownerFrom(row) : null;
 }
 
 export function tokenFromRequest(request: Request, name = SESSION_COOKIE): string | undefined {
@@ -70,6 +73,13 @@ export function tokenFromRequest(request: Request, name = SESSION_COOKIE): strin
 export function requireOwner(request: Request): Owner {
   const owner = getSessionOwner(tokenFromRequest(request));
   if (!owner) throw new ApiError(401,"Please sign in to the owner workspace.");
+  return owner;
+}
+
+/** For settings that an invited person must not change. */
+export function requireStoreOwner(request: Request): Owner {
+  const owner = requireOwner(request);
+  if (owner.role !== "owner") throw new ApiError(403,"Only the owner can change this.");
   return owner;
 }
 

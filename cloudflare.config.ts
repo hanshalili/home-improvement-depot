@@ -25,6 +25,8 @@ export default defineConfig((context) => ({
       GA_MEASUREMENT_ID: bindings.secret(),
       DATA_ENCRYPTION_KEY: bindings.secret(),
       BOOTSTRAP_OWNER: bindings.secret(),
+      // Last way back in for a locked-out owner: see docs/OWNER-HANDOVER.md. Empty in ordinary publishes.
+      OWNER_RECOVERY: bindings.text(process.env.OWNER_RECOVERY || ""),
       ADMIN_EMAIL: bindings.secret(),
       ADMIN_PASSWORD_BASE64: bindings.secret(),
       TRUST_PROXY: bindings.text("true"),

@@ -23,6 +23,7 @@ test("a new owner takes over the dashboard sign-in", async ({ page }) => {
   const email = /^Email: (.+)$/m.exec(source)![1], password = /^Password: (.+)$/m.exec(source)![1];
   const next = { email: "new-owner@example.test", password: `${password}-new` };
   await signIn(page, email, password);
+  await page.getByRole("tab", { name: "Sign-in & people" }).click();
   await page.getByText("Change sign-in email or password").click();
   await changeLogin(page, next.email, password, next.password, "a-different-password");
   await expect(page.getByText("The new passwords do not match.")).toBeVisible();
@@ -37,6 +38,7 @@ test("a new owner takes over the dashboard sign-in", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Good projects start here." })).toBeVisible();
   } finally {
     // Later tests in this run sign in with the original details.
+    await page.getByRole("tab", { name: "Sign-in & people" }).click();
     await page.getByText("Change sign-in email or password").click();
     await changeLogin(page, email, next.password, password);
     await expect(page.getByText(/^Saved\. Sign in with browser-owner@example\.test/)).toBeVisible();

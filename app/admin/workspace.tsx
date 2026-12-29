@@ -5,6 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import OwnerLogin from "./owner-login";
+import OwnerPeople from "./owner-people";
+import type { PeopleSummary } from "@/lib/server/people";
+import OwnerSecondStep from "./owner-second-step";
+import OwnerSignIn from "./owner-sign-in";
 import type { Owner } from "@/lib/server/auth";
 import type { InquiryDetails, InquiryPage, InquiryQuery, InquiryStatus } from "@/lib/server/inquiries";
 import styles from "./workspace.module.css";
@@ -17,54 +21,22 @@ import OwnerPriceList from "./owner-price-list";
 import type { PriceListSummary } from "@/lib/server/price-list";
 
 type ProductRow = { id: string; name: string; category: string; published: boolean };
-type WorkspaceProps = { owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary } | null };
+type SecondStep = { active: boolean; backupCodesLeft: number };
+type WorkspaceProps = { people: PeopleSummary | null; secondStep: SecondStep; owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary } | null };
 const statuses: InquiryStatus[] = ["new", "contacted", "in-progress", "completed", "archived"];
 const statusLabel = (value: string) => value.replaceAll("-", " ");
 
-export default function OwnerWorkspace({ owner, inquiryPage, products, emailConfigured, shop }: WorkspaceProps) {
+export default function OwnerWorkspace({ people, secondStep, owner, inquiryPage, products, emailConfigured, shop }: WorkspaceProps) {
   return owner && inquiryPage
-    ? <AuthenticatedWorkspace owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} shop={shop} />
+    ? <AuthenticatedWorkspace people={people} secondStep={secondStep} owner={owner} initialPage={inquiryPage} products={products} emailConfigured={emailConfigured} shop={shop} />
     : <OwnerSignIn />;
 }
 
-function OwnerSignIn() {
-  const router = useRouter();
-  const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
-  return <div className={styles.loginWrap}>
-    <Link className={styles.back} href="/">← Back to showroom</Link>
-    <div className={styles.loginPanel}>
-      <p className={styles.eyebrow}>HOME IMPROVEMENT DEPOT</p>
-      <h1>Owner workspace.</h1>
-      <p className={styles.muted}>A quieter place to keep every project moving.</p>
-      <form onSubmit={async (event) => {
-        event.preventDefault();
-        if (pending) return;
-        const form = new FormData(event.currentTarget);
-        setPending(true); setError("");
-        try {
-          const response = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: form.get("email"), password: form.get("password") }) });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.error || "Sign-in could not be completed.");
-          router.refresh();
-        } catch (problem) { setError(problem instanceof Error ? problem.message : "Please try again."); }
-        finally { setPending(false); }
-      }}>
-        <label>Email address<input autoComplete="username" type="email" name="email" required maxLength={254} /></label>
-        <label>Password<input autoComplete="current-password" type="password" name="password" required maxLength={256} /></label>
-        {error && <p role="alert" className={styles.error}>{error}</p>}
-        <button className={styles.primary} disabled={pending}>{pending ? "Signing in…" : "Sign in →"}</button>
-      </form>
-      <p className={styles.small}>Contact the person managing this preview for your owner sign-in details.</p>
-    </div>
-  </div>;
-}
-
-function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured, shop }: { owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean; shop: WorkspaceProps["shop"] }) {
+function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, products, emailConfigured, shop }: { people: PeopleSummary | null; secondStep: SecondStep; owner: Owner; initialPage: InquiryPage; products: ProductRow[]; emailConfigured: boolean; shop: WorkspaceProps["shop"] }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  const [tab, setTab] = useState<"inquiries" | "products" | "customers" | "price-list">("inquiries");
+  const [tab, setTab] = useState<"inquiries" | "products" | "customers" | "price-list" | "account">("inquiries");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState("");
   const [productSearch, setProductSearch] = useState("");
@@ -166,20 +138,21 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured,
       <div><span>Design requests</span><strong>{result.stats.designRequests.toString().padStart(2, "0")}</strong></div>
     </section>
     <aside className={styles.notice}>
-      <strong>{emailConfigured ? "Email delivery is configured." : "Email delivery needs configuration."}</strong>{" "}
-      {emailConfigured ? "Staff alerts are queued for the scheduled delivery worker. Provider acceptance is shown per request." : "Customer requests are saved here. Staff alerts stay queued until an email service is connected."}
-      <p className={styles.queueSummary}>{queue.queued} queued · {queue.inFlight} processing · {queue.accepted} accepted by provider</p>
+      <strong>{emailConfigured ? "Email alerts are on." : "Email alerts are not set up yet."}</strong>{" "}
+      {emailConfigured ? "Each new request is emailed to the team. Open a request to see whether its email went out." : "Customer requests are still saved here. The emails will go out once email is connected."}
+      <p className={styles.queueSummary}>{queue.queued} waiting · {queue.inFlight} sending · {queue.accepted} sent</p>
     </aside>
     {needsAttention > 0 && <aside role="alert" className={styles.attention}>
-      <strong>{needsAttention} staff {needsAttention === 1 ? "alert needs" : "alerts need"} attention.</strong>
-      <span>{queue.deadLetter} exhausted · {queue.stalled} interrupted. The customer requests remain safely saved.</span>
-      <button type="button" onClick={() => { setTab("inquiries"); changeQuery({ delivery: "needs-attention", status: "all", q: "", page: 1 }); }}>Show requests needing attention</button>
+      <strong>{needsAttention} email {needsAttention === 1 ? "alert" : "alerts"} did not go out.</strong>
+      <span>{queue.deadLetter} failed after several tries · {queue.stalled} interrupted. The customer requests are safely saved.</span>
+      <button type="button" onClick={() => { setTab("inquiries"); changeQuery({ delivery: "needs-attention", status: "all", q: "", page: 1 }); }}>Show these requests</button>
     </aside>}
     <div className={styles.toolbar}>
       <div className={styles.tabs} role="tablist" aria-label="Owner workspace sections">
         <button role="tab" aria-selected={tab === "inquiries"} onClick={() => setTab("inquiries")}>Inquiries <span>{result.stats.total}</span></button>
         <button role="tab" aria-selected={tab === "products"} onClick={() => setTab("products")}>Products <span>{products.length}</span></button>
         {shop?.accounts && <button role="tab" aria-selected={tab === "customers"} onClick={() => setTab("customers")}>Customers <span>{shop.accounts.customers.length}</span></button>}{shop && <><button role="tab" aria-selected={tab === "price-list"} onClick={() => setTab("price-list")}>Price list</button></>}
+        <button role="tab" aria-selected={tab === "account"} onClick={() => setTab("account")}>Sign-in & people</button>
       </div>
       {(tab === "inquiries" || tab === "products") && <div className={styles.filters}>
         <label className={styles.search}>Search<input aria-label={tab === "products" ? "Search products" : "Search inquiries"} value={tab === "products" ? productSearch : search} maxLength={200} onChange={(event) => { if (tab === "products") setProductSearch(event.target.value); else { changeQuery({ q: event.target.value, page: 1 }); } }} placeholder={tab === "products" ? "Name or collection" : "Name, email, or reference"} /></label>
@@ -189,7 +162,7 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured,
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {notice && <p role="status" className={styles.success}>{notice}</p>}
     {tab === "inquiries" ? <>
-      {delivery === "needs-attention" && <div className={styles.activeFilter}><p>Showing requests with interrupted or exhausted staff alerts.</p><button type="button" onClick={() => { changeQuery({ delivery: "all", page: 1 }); }}>Show all requests</button></div>}
+      {delivery === "needs-attention" && <div className={styles.activeFilter}><p>Showing requests whose email alert did not go out.</p><button type="button" onClick={() => { changeQuery({ delivery: "all", page: 1 }); }}>Show all requests</button></div>}
       {listError && <div role="alert" className={styles.error}>{listError} <button type="button" onClick={() => void refreshInquiries()}>Try loading again</button></div>}
       <div className={styles.inquiryLayout}>
         <section aria-label="Customer inquiries" aria-busy={loading} className={styles.panel}>
@@ -233,12 +206,17 @@ function AuthenticatedWorkspace({ owner, initialPage, products, emailConfigured,
           </>}
         </section>
       </div>
-    </> : tab === "customers" && shop?.accounts ? <OwnerCustomers customers={shop.accounts.customers} levels={shop.accounts.levels} busy={Boolean(busy)} send={(path, method, body) => action(`/api/admin/${path}`, method, body)} /> : tab === "price-list" && shop ? <OwnerPriceList key={shop.priceList.listId} summary={shop.priceList} busy={Boolean(busy)} send={(method, body) => action("/api/admin/price-list", method, body)} /> : <section className={styles.panel} aria-label="Catalog visibility">
+    </> : tab === "customers" && shop?.accounts ? <OwnerCustomers customers={shop.accounts.customers} levels={shop.accounts.levels} busy={Boolean(busy)} send={(path, method, body) => action(`/api/admin/${path}`, method, body)} /> : tab === "price-list" && shop ? <OwnerPriceList key={shop.priceList.listId} summary={shop.priceList} busy={Boolean(busy)} send={(method, body) => action("/api/admin/price-list", method, body)} /> : tab === "account" ? null : <section className={styles.panel} aria-label="Catalog visibility">
       {shop && editing ? <OwnerProduct key={editing} id={editing} busy={Boolean(busy)} close={() => setEditing("")} save={(body) => action(`/api/admin/products/${encodeURIComponent(editing)}`, "PUT", body)} /> : <>
       <div className={styles.productIntro}><h2>Keep the showroom current.</h2><p className={styles.muted}>Hide a product to remove it from public browsing and new quote requests. Existing inquiry details stay intact. Showing a product does not assert stock availability.</p></div>
       {!matchingProducts.length ? <p className={styles.empty}>No products match your search.</p> : <div className={styles.productTable}><table><thead><tr><th scope="col">Product</th><th scope="col">Collection</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody>{matchingProducts.map((product) => <tr key={product.id}><th scope="row">{product.name}</th><td>{product.category}</td><td><span className={styles.badge} data-status={product.published ? "new" : "archived"}>{product.published ? "Published" : "Hidden"}</span></td><td>{shop && <button className={styles.visibility} aria-label={`Edit ${product.name}`} onClick={() => { setError(""); setNotice(""); setEditing(product.id); }}>Edit</button>} <button className={styles.visibility} aria-label={`${product.published ? "Hide" : "Publish"} ${product.name}`} disabled={Boolean(busy)} onClick={() => void action(`/api/admin/products/${encodeURIComponent(product.id)}`, "PATCH", { published: !product.published })}>{busy.endsWith(product.id) ? "Saving…" : product.published ? "Hide product" : "Publish product"}</button></td></tr>)}</tbody></table></div>}</>}
     </section>}
-    <OwnerLogin email={owner.email} />
+    {tab === "account" && <>
+    <h2 className="sr-only">Sign-in and people</h2>
+    {people && <OwnerPeople summary={people} askCode={secondStep.active} />}
+    <OwnerSecondStep status={secondStep} />
+    <OwnerLogin email={owner.email} askCode={secondStep.active} />
+    </>}
     <footer className={styles.footer}>Owner workspace · Appointments require confirmation · All saved requests remain searchable</footer>
   </div>;
 }

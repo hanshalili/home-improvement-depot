@@ -123,6 +123,11 @@ export function sendCustomerConfirmation({id, reference, type, order, to}: Notic
     mailbox(environment.CUSTOMER_EMAIL_ADDRESS) ? environment.CUSTOMER_EMAIL_ADDRESS : undefined);
 }
 
+/** Sign-in emails for the dashboard owner, such as a link to choose a new password. */
+export function sendOwnerEmail({id, to, subject, text}: {id: string; to: string; subject: string; text: string}, send?: typeof fetch): Promise<void> {
+  return deliver(id, to, subject, text, send);
+}
+
 async function deliver(id: string, to: string, subject: string, text: string, send: typeof fetch = globalThis.fetch, address?: string): Promise<void> {
   const {provider, configured, environment} = notificationConfiguration();
   if (!configured) throw new Error("Notification transport is not configured.");
