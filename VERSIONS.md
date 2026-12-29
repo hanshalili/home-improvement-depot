@@ -16,11 +16,11 @@ Each finished step of the website is saved here under a plain name, so going bac
 | [version-10-logo-and-photo-boxes](https://github.com/hanshalili/home-improvement-depot/tree/version-10-logo-and-photo-boxes) | A larger logo whose H always stays green, collections as sharp-cornered photo boxes with the big heading, and a preview that always shows matching pages and styling in Safari |
 | [version-11-size-picker](https://github.com/hanshalili/home-improvement-depot/tree/version-11-size-picker) | A size picker on every product page: buttons for listed sizes, or boxes for the size a customer needs, carried into the cart and quote |
 | [version-12-cabinet-kinds](https://github.com/hanshalili/home-improvement-depot/tree/version-12-cabinet-kinds) | Cabinets with many sizes are chosen by type and kind first, then width and height, and price lists can hold the codes vendors use |
-| [version-13-ready-to-launch](https://github.com/hanshalili/home-improvement-depot/tree/version-13-ready-to-launch) | **Live since December 28, 2026.** One calm headline style, sharper photos and matching boxes on every page, full sizes in the cart and quote, and a launch setup for quote requests with no samples |
+| [version-13-ready-to-launch](https://github.com/hanshalili/home-improvement-depot/tree/version-13-ready-to-launch) | Live for a few hours on December 28, 2026. One calm headline style, sharper photos and matching boxes on every page, full sizes in the cart and quote, and a launch setup for quote requests with no samples |
 | [version-14-search-and-storefront](https://github.com/hanshalili/home-improvement-depot/tree/version-14-search-and-storefront) | No orange outline on the search box, and the whole store sign shows in the storefront photo on every screen |
 | [version-15-green](https://github.com/hanshalili/home-improvement-depot/tree/version-15-green) | Green instead of orange everywhere, and the opening screen with the location, the italic headline and the scroll line |
 | [version-16-clean-photos](https://github.com/hanshalili/home-improvement-depot/tree/version-16-clean-photos) | No green shadow or tint on the photos, and green menu words over them |
-| [version-17-warm-tint](https://github.com/hanshalili/home-improvement-depot/tree/version-17-warm-tint) | The home page photo has a soft neutral tint with a white menu over it, clearer words on every page, and better flooring descriptions |
+| [version-17-warm-tint](https://github.com/hanshalili/home-improvement-depot/tree/version-17-warm-tint) | **Live since December 28, 2026.** The home page photo has a soft neutral tint with a white menu over it, clearer words on every page, and better flooring descriptions |
 
 ## Pictures
 
