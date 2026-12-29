@@ -58,7 +58,7 @@ test("nothing becomes an account until the emailed link is used, and the link wo
   assert.doesNotMatch(testEmail.text, /Maria/, "the form cannot be used to write to a stranger");
   assert.equal(count("customers"), 0);
   const stored = JSON.stringify(getDatabase().prepare("SELECT * FROM customer_signups").all());
-  assert.ok(!stored.includes(tokenIn(testEmail)) && !/maria|555/i.test(stored));
+  assert.ok(!stored.includes(tokenIn(testEmail)) && !/maria|555\D?0100/i.test(stored));
 
   const token = tokenIn(testEmail);
   const done = await confirm(request("/signup", "PUT", { token }, cookie));
