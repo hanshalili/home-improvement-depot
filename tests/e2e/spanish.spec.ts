@@ -1,7 +1,20 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+const offered = process.env.SHOP_PREVIEW === "true" || process.env.SITE_SPANISH === "true";
+
+test("Spanish stays out of sight until the store switches it on", async ({ page, context, baseURL }) => {
+  test.skip(offered, "Spanish is offered in this run.");
+  await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
+  await page.goto("/products");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1, name: "All products" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Español" })).toHaveCount(0);
+  expect(await page.content()).not.toContain("Agregar al carrito");
+});
+
 test("a visitor switches the site to Spanish, shops in it, and switches back", async ({ page }) => {
+  test.skip(!offered, "Spanish is hidden in this run.");
   await page.goto("/products");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   const footer = page.getByRole("contentinfo");
@@ -30,7 +43,7 @@ test("a visitor switches the site to Spanish, shops in it, and switches back", a
 });
 
 test("a customer builds a cart and reaches the order check in Spanish", async ({ page, context, baseURL }) => {
-  test.skip(process.env.SHOP_MODE !== "quotes", "Only for the shop as customers will get it.");
+  test.skip(!offered || process.env.SHOP_MODE !== "quotes", "Only for the shop as customers will get it, with Spanish on.");
   await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
   await page.goto("/products/countertops-karatagin");
   await page.getByRole("complementary", { name: "Comprar" }).getByRole("button", { name: /^Agregar al carrito: / }).click();
@@ -52,6 +65,7 @@ test("a customer builds a cart and reaches the order check in Spanish", async ({
 });
 
 test("the home, design, contact, privacy and quote pages read in Spanish", async ({ page, context, baseURL }) => {
+  test.skip(!offered, "Spanish is hidden in this run.");
   await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
   for (const [path, heading] of [["/", "Un espacio para llamar suyo."], ["/about", "Un mejor hogar. Un poco más cerca."], ["/design-services", "Una visión. Un plan. Su hogar."], ["/contact", "Venga a ver. Váyase con ideas."], ["/privacy", "Privacidad, en pocas palabras."], ["/quote?type=appointment", "Un buen lugar para empezar."]]) {
     await page.goto(path);

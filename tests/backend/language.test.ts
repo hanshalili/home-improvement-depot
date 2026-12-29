@@ -3,7 +3,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import es from "../../lib/es";
-import { describe, translate, translator } from "../../lib/i18n";
+import { describe, english, translator } from "../../lib/i18n";
+
+const spanish = translator(es);
 import { availability, unpricedNote } from "../../lib/quote";
 import { promiseText } from "../../lib/store-settings";
 
@@ -17,11 +19,11 @@ function sources(folder: string): string[] {
 }
 
 test("a sentence without a translation stays in English, and values are filled in either language", () => {
-  assert.equal(translate("es", "A sentence nobody translated"), "A sentence nobody translated");
-  assert.equal(translate("en", "Add to cart"), "Add to cart");
-  assert.equal(translate("es", "Add to cart"), "Agregar al carrito");
-  assert.equal(translate("en", "Showing {shown} of {total}", { shown: 4, total: 9 }), "Showing 4 of 9");
-  assert.equal(translate("es", "Showing {shown} of {total}", { shown: 4, total: 9 }), "Mostrando 4 de 9");
+  assert.equal(spanish("A sentence nobody translated"), "A sentence nobody translated");
+  assert.equal(english("Add to cart"), "Add to cart");
+  assert.equal(spanish("Add to cart"), "Agregar al carrito");
+  assert.equal(english("Showing {shown} of {total}", { shown: 4, total: 9 }), "Showing 4 of 9");
+  assert.equal(spanish("Showing {shown} of {total}", { shown: 4, total: 9 }), "Mostrando 4 de 9");
 });
 
 test("every Spanish sentence keeps the same blanks as its English one", () => {
@@ -43,7 +45,7 @@ test("every sentence the customer pages ask for has a Spanish version", () => {
 });
 
 test("stock, prices to come and the store's promises read in Spanish", () => {
-  const t = translator("es");
+  const t = spanish;
   assert.equal(availability({ stock: "in-stock", wait: "" }, t), "En existencia");
   assert.equal(availability({ stock: null, wait: "" }, t), "Pregunte por disponibilidad");
   assert.equal(availability({ stock: "order-only", wait: "2 to 3 weeks" }, t), "Sobre pedido, normalmente 2 to 3 weeks");
@@ -56,7 +58,7 @@ test("stock, prices to come and the store's promises read in Spanish", () => {
 });
 
 test("every product description and collection has a Spanish version that keeps its codes", () => {
-  const t = translator("es");
+  const t = spanish;
   const { categories, products } = JSON.parse(readFileSync("data/catalog.json", "utf8")) as { categories: { name: string; description: string }[]; products: { slug: string; description: string; specifications: { label: string }[] }[] };
   for (const { name, description } of categories) { assert.notEqual(t(name), "", name); assert.notEqual(t(description), description, name); }
   for (const { slug, description, specifications } of products) {
@@ -65,5 +67,5 @@ test("every product description and collection has a Spanish version that keeps 
     for (const code of description.match(/\b[A-Z]+\d+\b/g) ?? []) assert.ok(spanish.includes(code), `${slug} ${code}`);
     for (const { label } of specifications) if (label !== "Source listing") assert.ok(label in es, label);
   }
-  assert.equal(describe(translator("en"), products[0].description), products[0].description);
+  assert.equal(describe(english, products[0].description), products[0].description);
 });

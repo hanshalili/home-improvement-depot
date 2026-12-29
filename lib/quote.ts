@@ -1,6 +1,6 @@
 import { cartTotals, formatMoney, STOCK_LABELS } from './shop';
 import type { Price, ShopItem, Stock } from './shop';
-import { translate } from './i18n';
+import { english as same } from './i18n';
 import type { Translate } from './i18n';
 
 export const MAX_CART_LINES = 100;
@@ -8,7 +8,6 @@ export const MAX_JOB = 80;
 export const RECEIVE_OPTIONS = { delivery: 'Delivery', pickup: 'Pick up at the showroom' } as const;
 export type Receive = keyof typeof RECEIVE_OPTIONS;
 
-const same: Translate = (text, values) => translate('en', text, values);
 /** Small parts that are often forgotten. The website does not sell them, so the store adds the ones a customer ticks to the quote. */
 export const EXTRAS = ['Fillers', 'Toe kick', 'End panels', 'Crown molding', 'Cabinet handles'] as const;
 export type Extra = (typeof EXTRAS)[number];

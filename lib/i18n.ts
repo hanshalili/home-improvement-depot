@@ -1,15 +1,15 @@
-import es from './es';
-
 export type Locale = 'en' | 'es';
 export const LANGUAGE_COOKIE = 'hid_lang';
 export type Translate = (text: string, values?: Record<string, string | number>) => string;
+/** The sentences of another language, by their English sentence. English needs none. */
+export type Words = Record<string, string> | null;
 
 /** The English words are the key, so a sentence with no translation yet simply stays in English. */
-export function translate(locale: Locale, text: string, values?: Record<string, string | number>): string {
-  const words = (locale === 'es' && (es as Record<string, string>)[text]) || text;
-  return values ? words.replace(/\{(\w+)\}/g, (whole, name: string) => name in values ? String(values[name]) : whole) : words;
-}
-export const translator = (locale: Locale): Translate => (text, values) => translate(locale, text, values);
+export const translator = (words: Words): Translate => (text, values) => {
+  const shown = words?.[text] || text;
+  return values ? shown.replace(/\{(\w+)\}/g, (whole, name: string) => name in values ? String(values[name]) : whole) : shown;
+};
+export const english = translator(null);
 
 // Product descriptions that differ only by a model number share one translation.
 const PATTERNS: [RegExp, string, string[]][] = [

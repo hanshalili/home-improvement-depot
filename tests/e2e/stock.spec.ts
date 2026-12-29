@@ -30,6 +30,6 @@ test("the store sets stock in the dashboard and customers see it with the day it
   await board.getByRole("button", { name: "Save 1 product" }).click();
   await expect(board.getByRole("button", { name: "Nothing to save yet" })).toBeVisible();
   await visitor.reload();
-  await expect(box).toContainText("Ask about availability");
+  await expect(box).not.toContainText("Order only");
   await visitor.context().close();
 });

@@ -17,7 +17,10 @@ import OwnerPayments from "./owner-payments";
 import OwnerCustomers from "./owner-customers";
 import type { CustomerData } from "./owner-customers";
 import OwnerOrder from "./owner-order";
+import OwnerNewProduct from "./owner-new-product";
 import OwnerProduct from "./owner-product";
+import OwnerProductSheet from "./owner-product-sheet";
+import type { SheetUndo } from "@/lib/server/products";
 import OwnerPriceList from "./owner-price-list";
 import OwnerReady from "./owner-ready";
 import OwnerStore from "./owner-store";
@@ -27,9 +30,9 @@ import OwnerStock from "./owner-stock";
 import type { StockBoard } from "@/lib/server/stock";
 import type { PriceListSummary } from "@/lib/server/price-list";
 
-type ProductRow = { id: string; name: string; category: string; published: boolean };
+type ProductRow = { id: string; name: string; category: string; categorySlug: string; published: boolean };
 type SecondStep = { active: boolean; backupCodesLeft: number };
-type WorkspaceProps = { people: PeopleSummary | null; secondStep: SecondStep; owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary; stock: StockBoard; settings: StoreSettings | null } | null };
+type WorkspaceProps = { people: PeopleSummary | null; secondStep: SecondStep; owner: Owner | null; inquiryPage: InquiryPage | null; products: ProductRow[]; emailConfigured: boolean; shop: { accounts: CustomerData | null; priceList: PriceListSummary; stock: StockBoard; settings: StoreSettings | null; collections: { slug: string; name: string }[]; sheetUndo: SheetUndo | null } | null };
 const statuses: InquiryStatus[] = ["new", "contacted", "in-progress", "completed", "archived"];
 const statusLabel = (value: string) => value.replaceAll("-", " ");
 
@@ -47,6 +50,7 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
   const [tab, setTab] = useState<"inquiries" | "products" | "customers" | "stock" | "price-list" | "store" | "account">("inquiries");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState("");
+  const [adding, setAdding] = useState(false);
   const [productSearch, setProductSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [delivery, setDelivery] = useState<"all" | "needs-attention">("all");
@@ -111,6 +115,21 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
     setDetail((current) => current?.id === id ? body.inquiry as InquiryDetails : current);
   }
 
+  /** Adds the product, then opens it so its photos and sizes can be filled in. */
+  async function createProduct(body: unknown) {
+    if (busy) return false;
+    setError(""); setNotice(""); setBusy("/api/admin/products");
+    try {
+      const response = await fetch("/api/admin/products", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "The product could not be added.");
+      setNotice(payload.message);
+      router.refresh();
+      setAdding(false); setEditing(payload.id);
+      return true;
+    } catch (problem) { setError(problem instanceof Error ? problem.message : "The product could not be added."); return false; }
+    finally { setBusy(""); }
+  }
   async function action(url: string, method: string, body?: unknown, extraHeaders: Record<string, string> = {}) {
     if (busy) return false;
     setError(""); setNotice(""); setBusy(url);
@@ -220,8 +239,8 @@ function AuthenticatedWorkspace({ people, secondStep, owner, initialPage, produc
         </section>
       </div>
     </> : tab === "customers" && shop?.accounts ? <OwnerCustomers customers={shop.accounts.customers} levels={shop.accounts.levels} busy={Boolean(busy)} send={(path, method, body) => action(`/api/admin/${path}`, method, body)} /> : tab === "stock" && shop ? <OwnerStock board={shop.stock} busy={Boolean(busy)} send={(body) => action("/api/admin/stock", "PUT", body)} /> : tab === "store" && shop?.settings ? <OwnerStore settings={shop.settings} busy={Boolean(busy)} send={(body) => action("/api/admin/store", "PUT", body)} /> : tab === "price-list" && shop ? <OwnerPriceList key={shop.priceList.listId} summary={shop.priceList} busy={Boolean(busy)} send={(method, body) => action("/api/admin/price-list", method, body)} /> : tab === "account" ? null : <section className={styles.panel} aria-label="Catalog visibility">
-      {shop && editing ? <OwnerProduct key={editing} id={editing} busy={Boolean(busy)} close={() => setEditing("")} save={(body) => action(`/api/admin/products/${encodeURIComponent(editing)}`, "PUT", body)} /> : <>
-      <div className={styles.productIntro}><h2>Keep the showroom current.</h2><p className={styles.muted}>Hide a product to remove it from public browsing and new quote requests. Existing inquiry details stay intact. Showing a product does not assert stock availability.</p></div>
+      {shop && adding ? <OwnerNewProduct collections={shop.collections} products={products} busy={Boolean(busy)} close={() => setAdding(false)} create={createProduct}/> : shop && editing ? <OwnerProduct key={editing} id={editing} busy={Boolean(busy)} close={() => setEditing("")} save={(body) => action(`/api/admin/products/${encodeURIComponent(editing)}`, "PUT", body)} remove={() => action(`/api/admin/products/${encodeURIComponent(editing)}`, "DELETE")} /> : <>
+      <div className={styles.productIntro}><h2>Keep the showroom current.</h2><p className={styles.muted}>Hide a product to remove it from public browsing and new quote requests. Existing inquiry details stay intact. Showing a product does not assert stock availability.</p>{shop && <><div className={styles.priceActions}><button type="button" className={styles.primary} onClick={() => { setError(""); setNotice(""); setAdding(true); }}>Add a product</button></div><OwnerProductSheet undo={shop.sheetUndo} busy={Boolean(busy)} send={(method, body) => action("/api/admin/products/sheet", method, body)}/></>}</div>
       {!matchingProducts.length ? <p className={styles.empty}>No products match your search.</p> : <div className={styles.productTable}><table><thead><tr><th scope="col">Product</th><th scope="col">Collection</th><th scope="col">Visibility</th><th scope="col">Action</th></tr></thead><tbody>{matchingProducts.map((product) => <tr key={product.id}><th scope="row">{product.name}</th><td>{product.category}</td><td><span className={styles.badge} data-status={product.published ? "new" : "archived"}>{product.published ? "Published" : "Hidden"}</span></td><td>{shop && <button className={styles.visibility} aria-label={`Edit ${product.name}`} onClick={() => { setError(""); setNotice(""); setEditing(product.id); }}>Edit</button>} <button className={styles.visibility} aria-label={`${product.published ? "Hide" : "Publish"} ${product.name}`} disabled={Boolean(busy)} onClick={() => void action(`/api/admin/products/${encodeURIComponent(product.id)}`, "PATCH", { published: !product.published })}>{busy.endsWith(product.id) ? "Saving…" : product.published ? "Hide product" : "Publish product"}</button></td></tr>)}</tbody></table></div>}</>}
     </section>}
     {tab === "account" && <>

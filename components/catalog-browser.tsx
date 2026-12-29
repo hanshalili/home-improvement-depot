@@ -7,7 +7,7 @@ import { facetLabel, findRows, PAGE_SIZE, readBrowseState, readFacets, SORTS, so
 import type { BrowseState, Facet, FacetName, Filters, Sort } from '@/lib/browse';
 import { CatalogItem } from './catalog-item';
 import styles from './catalog.module.css';
-import { SWATCHES } from './swatches';
+import { OTHER_COLOR, SWATCHES } from './swatches';
 import { ArrowIcon, ChevronIcon, CloseIcon } from './icons';
 
 function FacetGroup({ facet, onToggle }: { facet: Facet; onToggle: (name: FacetName, value: string) => void }) {
@@ -15,7 +15,7 @@ function FacetGroup({ facet, onToggle }: { facet: Facet; onToggle: (name: FacetN
   return <details open className={styles.facet}><summary>{facet.title}<ChevronIcon/></summary>
     <div role="group" aria-label={t(facet.title)} className={facet.bySize ? styles.sizes : `${styles.options} ${facet.name === 'color' ? styles.colors : ''}`}>{facet.options.map(({ value, label, count, checked }) => <label key={value} data-empty={count === 0 && !checked} data-long={label.length > 11}>
       <input type="checkbox" checked={checked} onChange={() => onToggle(facet.name, value)}/>
-      {facet.name === 'color' && <span className={styles.swatch} style={{ background: SWATCHES[value] }}/>}
+      {facet.name === 'color' && <span className={styles.swatch} style={{ background: SWATCHES[value] ?? OTHER_COLOR }}/>}
       <span>{facet.bySize ? label : t(label)}</span>{!facet.bySize && facet.name !== 'color' && <span className={styles.number}><span className="sr-only">, </span>{count}</span>}
     </label>)}</div>
   </details>;

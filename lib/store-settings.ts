@@ -1,4 +1,4 @@
-import { translate } from './i18n';
+import { english } from './i18n';
 import type { Translate } from './i18n';
 
 /** Facts and promises only the store can give. Nothing is shown to customers until they are filled in. */
@@ -8,7 +8,7 @@ export const MAX_QUOTE_DAYS = 10;
 export const MAX_HOLD_DAYS = 180;
 
 /** What a customer reads before and after asking for a quote, or nothing when the store has promised nothing. */
-export function promiseText({ quoteDays, holdDays }: Pick<StoreSettings, 'quoteDays' | 'holdDays'>, t: Translate = (text, values) => translate('en', text, values)): string {
+export function promiseText({ quoteDays, holdDays }: Pick<StoreSettings, 'quoteDays' | 'holdDays'>, t: Translate = english): string {
   const held = quoteDays ? 'The prices in it are held for' : 'Prices in a quote are held for';
   return [
     quoteDays && (quoteDays === 1 ? t('We send your quote within 1 business day.') : t('We send your quote within {count} business days.', { count: quoteDays })),

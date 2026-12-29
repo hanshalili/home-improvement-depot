@@ -6,7 +6,7 @@ import type { Measure } from '@/lib/requested-size';
 import { formatMoney, inches, kindOf, SHOP_GROUPS } from '@/lib/shop';
 import type { ShopGroup, ShopItem } from '@/lib/shop';
 import styles from './catalog.module.css';
-import { SWATCHES } from './swatches';
+import { OTHER_COLOR, SWATCHES } from './swatches';
 
 const LABELS: Record<Measure, string> = { width: 'Width', length: 'Length', depth: 'Depth', height: 'Height' };
 
@@ -56,5 +56,5 @@ export function SizePicker({ items, chosen, onChoose }: { items: ShopItem[]; cho
 /** For a product the store sells in several colors under one name. */
 export function ColorPicker({ colors, chosen, onChoose }: { colors: string[]; chosen?: string; onChoose: (key: string) => void }) {
   const t = useT();
-  return <fieldset className={styles.choice}><legend>{t('Color')}</legend><div className={styles.chips}>{colors.map((color) => <label key={color}><input type="radio" name="color" checked={colorKey(color) === chosen} onChange={() => onChoose(colorKey(color))}/><span className={styles.swatch} style={{ background: SWATCHES[color] }}/>{t(color)}</label>)}</div></fieldset>;
+  return <fieldset className={styles.choice}><legend>{t('Color')}</legend><div className={styles.chips}>{colors.map((color) => <label key={color}><input type="radio" name="color" checked={colorKey(color) === chosen} onChange={() => onChoose(colorKey(color))}/><span className={styles.swatch} style={{ background: SWATCHES[color] ?? OTHER_COLOR }}/>{t(color)}</label>)}</div></fieldset>;
 }

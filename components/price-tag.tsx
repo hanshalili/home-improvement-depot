@@ -19,7 +19,9 @@ export function PriceTag({ price, from = false, small = false }: { price: Price 
 
 export function StockTag({ stock, wait }: { stock: Stock | null; wait: string }) {
   const t = useT();
-  return <p className={styles.stock} data-stock={stock || 'unknown'}>{availability({ stock, wait }, t)}</p>;
+  // Nothing is better than a line on every product that says the store does not know.
+  if (!stock) return null;
+  return <p className={styles.stock} data-stock={stock}>{availability({ stock, wait }, t)}</p>;
 }
 
 /** For a product with several sizes, which can differ. */
