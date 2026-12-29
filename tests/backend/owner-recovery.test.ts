@@ -8,10 +8,12 @@ import { closeDatabases, getDatabase } from "../../lib/server/db";
 import { createSession, getSessionOwner, SESSION_COOKIE, tokenHash, upsertOwner } from "../../lib/server/auth";
 import { runWithNotificationEnvironment, type StaffEmail } from "../../lib/server/notification-transport";
 import { completePasswordReset, recoverOwner, requestPasswordReset } from "../../lib/server/owner-recovery";
-import { checkSecondStep, codeAt, confirmSecondStep, secondStepStatus, startSecondStep } from "../../lib/server/second-step";
+import { checkSecondStep, codeAt, confirmSecondStep, newBackupCodes, secondStepStatus, startSecondStep } from "../../lib/server/second-step";
 import { issueVisitorToken, VISITOR_COOKIE } from "../../lib/server/visitor";
 import { POST as login } from "../../app/api/admin/login/route";
 import { POST as secondStep } from "../../app/api/admin/second-step/route";
+import { POST as makeInvite } from "../../app/api/admin/people/route";
+import { PATCH as changeLogin } from "../../app/api/admin/account/route";
 import { POST as askReset, PUT as finishReset } from "../../app/api/admin/password-reset/route";
 
 const origin = "http://127.0.0.1:3000";
@@ -139,9 +141,30 @@ test("a reset link works once, expires, keeps the second step and says nothing a
   const old = /#(\S{43})/.exec(mail[0].text)![1];
   await assert.rejects(completePasswordReset(old, next), /expired/);
   await withMail(() => requestPasswordReset(owner.email, origin));
-  const replaced = /#(\S{43})/.exec(mail[1].text)![1];
   await withMail(() => requestPasswordReset(owner.email, origin));
-  await assert.rejects(completePasswordReset(replaced, next), /expired/, "a newer link replaces the earlier one");
+  const [earlier, later] = [mail[1], mail[2]].map(({ text }) => /#(\S{43})/.exec(text)![1]);
+  const final = randomBytes(24).toString("base64url");
+  await withMail(() => completePasswordReset(earlier, final));
+  owner.password = final;
+  await assert.rejects(completePasswordReset(later, next), /expired/, "using one link ends the others");
+});
+
+test("a stolen password with an open dashboard cannot invite people or change the sign-in without the code", async () => {
+  clearLimits(); mail = [];
+  const session = createSession(owner.id);
+  const invite = (extra: object = {}) => makeInvite(request("/api/admin/people", "POST", { name: "Sample Helper", email: "helper@example.test", password: owner.password, ...extra }, session));
+  const change = (extra: object = {}) => withMail(() => changeLogin(request("/api/admin/account", "PATCH", { email: "moved@example.test", currentPassword: owner.password, newPassword: `${owner.password}-new`, ...extra }, session)));
+  assert.equal((await invite()).status, 422);
+  assert.equal((await invite({ code: "000000" })).status, 401);
+  assert.equal((await change()).status, 422);
+  const codes = newBackupCodes(owner.id);
+  assert.equal((await invite({ code: codes[0] })).status, 200);
+  await withMail(() => requestPasswordReset(owner.email, origin));
+  const sentToOldAddress = /#(\S{43})/.exec(mail[0].text)![1];
+  assert.equal((await change({ code: codes[1] })).status, 200);
+  assert.deepEqual([mail[1].to, mail[1].subject], [owner.email, "Your dashboard sign-in was changed"]);
+  await assert.rejects(completePasswordReset(sentToOldAddress, owner.password), /expired/, "a link sent to the old address must stop working");
+  getDatabase().prepare("UPDATE owners SET email=? WHERE id=?").run(owner.email, owner.id);
 });
 
 test("a mail outage does not break a reset request", async () => {
@@ -156,6 +179,7 @@ test("publishing with a recovery value lets a fully locked-out owner back in, on
   const next = randomBytes(24).toString("base64url");
   const values = { OWNER_RECOVERY: randomBytes(16).toString("hex"), ADMIN_EMAIL: owner.email, ADMIN_PASSWORD_BASE64: Buffer.from(next).toString("base64") };
   assert.equal(recoverOwner(values), true);
+  for (const table of ["owner_invites", "owner_password_resets", "sessions"]) assert.equal(getDatabase().prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()!.n, 0);
   owner.password = next;
   assert.ok((await signIn()).headers.get("set-cookie"));
   const setup = startSecondStep(owner);

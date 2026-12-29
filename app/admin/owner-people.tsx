@@ -8,7 +8,7 @@ import styles from "./owner-login.module.css";
 
 const when = (time: number) => new Date(time).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Los_Angeles" });
 
-export default function OwnerPeople({ summary }: { summary: PeopleSummary }) {
+export default function OwnerPeople({ summary, askCode }: { summary: PeopleSummary; askCode: boolean }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -49,13 +49,14 @@ export default function OwnerPeople({ summary }: { summary: PeopleSummary }) {
       event.preventDefault();
       const form = event.currentTarget;
       const data = new FormData(form);
-      if (await send("POST", { name: data.get("name"), email: data.get("email"), password: data.get("password") })) form.reset();
+      if (await send("POST", { name: data.get("name"), email: data.get("email"), password: data.get("password"), ...(askCode ? { code: data.get("code") } : {}) })) form.reset();
     }}>
       <h3>Invite someone</h3>
       <p>They can manage products, prices and customer requests. They cannot change discounts, your sign-in or who has access. If someone forgets their password or loses their phone, invite the same email again.</p>
       <label>Their name<input name="name" autoComplete="off" required minLength={2} maxLength={80} /></label>
       <label>Their email<input type="email" name="email" autoComplete="off" required maxLength={254} /></label>
       <label>Your password<input type="password" name="password" autoComplete="current-password" required maxLength={256} /></label>
+      {askCode && <label>Code from your phone, or a backup code<input name="code" autoComplete="one-time-code" required maxLength={40} /></label>}
       <button className={workspace.primary} disabled={pending}>Make an invitation link</button>
     </form>
     <div className={styles.section}>
