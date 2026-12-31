@@ -31,6 +31,6 @@ export function RecentlyViewed({ slug }: { slug?: string }) {
     return () => observer.disconnect();
   }, [slug]);
   return <div ref={place}>{items.length > 0 && <section className={styles.viewed} aria-labelledby="viewed-title"><h2 id="viewed-title">{t('Recently viewed')}</h2>
-    <ul>{items.map(({ slug: one, name, image }) => <li key={one}><Link href={`/products/${one}`}><span className={styles.photo}><SiteImage src={image} alt="" fill sizes="(max-width: 800px) 40vw, 16vw"/></span>{name}</Link></li>)}</ul>
+    <ul>{items.map(({ slug: one, name, image, fills }) => <li key={one}><Link href={`/products/${one}`}><span className={styles.photo} data-fill={fills}><SiteImage src={image} alt="" fill sizes="(max-width: 800px) 40vw, 16vw"/></span>{name}</Link></li>)}</ul>
   </section>}</div>;
 }

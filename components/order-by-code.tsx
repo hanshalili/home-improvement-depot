@@ -7,17 +7,35 @@ import type { FormEvent } from 'react';
 import { MAX_ORDER_TEXT } from '@/lib/order-list';
 import type { OrderChoice, OrderRow } from '@/lib/order-list';
 import { asksForColor, colorKey, requestedId, sizeNote } from '@/lib/requested-size';
-import { formatMoney } from '@/lib/shop';
+import { cabinetOf, formatMoney } from '@/lib/shop';
 import type { ShopItem } from '@/lib/shop';
+import { CabinetDrawing } from './cabinet-drawing';
 import { ArrowIcon, CartIcon, CheckIcon } from './icons';
 import styles from './order-by-code.module.css';
 import { QuantityField } from './quantity-field';
 import { SiteImage } from './site-image';
 import { addToCart, openCart } from './use-cart';
+import { whole } from './whole';
 
 interface Line extends OrderRow { key: number; color: string }
 type Finish = { id: string; name: string };
 const isReady = (line: Line): line is Line & { item: ShopItem } => line.status === 'found' && Boolean(line.item) && (!asksForColor(line.item!) || Boolean(line.color));
+
+/** The same picture the cart shows: a drawing of the cabinet, or the photo. */
+function Picture({ item }: { item: ShopItem }) {
+  const cabinet = cabinetOf(item.size);
+  return <span className={styles.photo} data-fill={item.fills}>{cabinet ? <CabinetDrawing name="" size={cabinet}/> : <SiteImage src={item.image} alt="" fill sizes="64px"/>}</span>;
+}
+
+/** Shows what a list turns into, in the space the checked list will use. */
+function Example({ rows }: { rows: OrderRow[] }) {
+  const t = useT();
+  return <section className={styles.example} aria-labelledby="example-title">
+    <h2 id="example-title">{t('What you get back')}</h2>
+    <p>{t('Each code comes back with its name and size, so you can check it before it goes in your cart.')}</p>
+    <ul>{rows.map(({ text, item, quantity }) => item && <li key={text}><kbd>{text}</kbd><ArrowIcon/><Picture item={item}/><div><h3>{whole(item.name)}</h3><p>{whole(sizeNote(item) || `${t('Code')} ${item.code}`)}</p></div><strong>× {quantity}</strong></li>)}</ul>
+  </section>;
+}
 
 function Question({ line, finish }: { line: Line; finish: string }) {
   const t = useT();
@@ -29,7 +47,7 @@ function Question({ line, finish }: { line: Line; finish: string }) {
 }
 
 /** A whole order from a list of codes. Lines that are not exact are asked about, never guessed. */
-export function OrderByCode({ finishes }: { finishes: Finish[] }) {
+export function OrderByCode({ finishes, example }: { finishes: Finish[]; example: OrderRow[] }) {
   const t = useT();
   const [lines, setLines] = useState<Line[] | null>(null);
   const [finishName, setFinishName] = useState('');
@@ -79,17 +97,18 @@ export function OrderByCode({ finishes }: { finishes: Finish[] }) {
       {error && <div className="form-error" role="alert">{error}</div>}
       {added > 0 && <p className={styles.added} role="status"><CheckIcon/>{added === 1 ? t('1 line added to your cart.') : t('{count} lines added to your cart.', { count: added })} <button type="button" onClick={() => openCart()}>{t('View cart')}</button></p>}
     </form>
+    {!lines && example.length > 0 && <Example rows={example}/>}
     {lines && <section ref={results} tabIndex={-1} className={styles.results} aria-label={t('Your checked list')}>
       <h2>{!ready.length ? t('Nothing ready yet') : ready.length === 1 ? t('1 line ready') : t('{count} lines ready', { count: ready.length })}</h2>
       {waiting > 0 && <p className={styles.waiting}>{waiting === 1 ? t('1 line needs your answer.') : t('{count} lines need your answer.', { count: waiting })}</p>}
       <ul>{lines.map((line) => <li key={line.key} data-ready={isReady(line)}>
         {line.status === 'found' && line.item ? <>
-          <span className={styles.photo}><SiteImage src={line.item.image} alt="" fill sizes="64px"/></span>
+          <Picture item={line.item}/>
           <div>
-            <h3>{line.item.name}</h3>
-            <p>{[line.item.code && `${t('Code')} ${line.item.code}`, sizeNote(line.item)].filter(Boolean).join(' · ')}</p>
+            <h3>{whole(line.item.name)}</h3>
+            <p>{whole([line.item.code && `${t('Code')} ${line.item.code}`, sizeNote(line.item)].filter(Boolean).join(' · '))}</p>
             <p>{line.item.price ? `${formatMoney(line.item.price.priceCents)} ${t('each')}` : t('Request price')}</p>
-            {asksForColor(line.item) && <label className={styles.color}>{t('Color')}<select aria-label={t('Color of {name}', { name: line.item.name })} value={line.color} onChange={(event) => change(line.key, { color: event.target.value })}><option value="">{t('Choose a color')}</option>{line.item.colors!.map((color) => <option key={color} value={colorKey(color)}>{t(color)}</option>)}</select></label>}
+            {asksForColor(line.item) && <label className={styles.color}>{t('Color')}<select className="select" aria-label={t('Color of {name}', { name: line.item.name })} value={line.color} onChange={(event) => change(line.key, { color: event.target.value })}><option value="">{t('Choose a color')}</option>{line.item.colors!.map((color) => <option key={color} value={colorKey(color)}>{t(color)}</option>)}</select></label>}
             <QuantityField name={line.item.name} value={line.quantity} onChange={(quantity) => change(line.key, { quantity })}/>
             <BoxNote boxes={line.quantity} box={line.item.boxSquareFeet}/>
           </div>

@@ -40,7 +40,7 @@ export interface Catalog {
 }
 
 /** The part of a product that listing pages send to the browser. */
-export type ProductSummary = Pick<Product, 'id' | 'slug' | 'name' | 'category' | 'categoryName' | 'style' | 'images' | 'colors'> & { facts: string[]; offer?: Offer; sizes?: SizeChoice[] };
+export type ProductSummary = Pick<Product, 'id' | 'slug' | 'name' | 'category' | 'categoryName' | 'style' | 'images' | 'colors'> & { facts: string[]; offer?: Offer; sizes?: SizeChoice[]; /** Its photo is a floor, a slab or a room, so it fills its tile. */ fills?: boolean };
 
 export interface ProjectDetails {
   room?: string;

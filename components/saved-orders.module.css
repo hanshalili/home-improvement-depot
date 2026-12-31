@@ -1,4 +1,4 @@
-.heading p{max-width:640px;margin-top:18px}
+.heading>p{max-width:620px;margin-top:16px;color:var(--muted)}
 .orders{margin:0;padding:0;list-style:none;display:grid;gap:16px}
 .orders>li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;padding:28px;border-radius:var(--radius-panel);background:var(--panel)}
 .orders>li>div:first-child{flex:1 1 320px;min-width:0;overflow-wrap:anywhere}

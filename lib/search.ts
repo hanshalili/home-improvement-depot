@@ -4,7 +4,7 @@ import type { Product } from './types';
 
 type Searched = Pick<Product, 'name' | 'model' | 'category' | 'categoryName' | 'style' | 'colors'>;
 /** What a search shows: a photo, a name and one short line. */
-export interface SearchItem { slug: string; name: string; model?: string; colors?: string[]; note: string; kind: string; image: string; text: string }
+export interface SearchItem { slug: string; name: string; model?: string; colors?: string[]; note: string; kind: string; image: string; text: string; /** Its photo fills its frame. */ fills?: boolean }
 /** A search worth suggesting, such as "cabinets in white", with a photo of one of its products. */
 export interface SearchTerm { labels: string[]; image: string }
 /** A cabinet code, such as W3030, whatever the color. */
@@ -12,7 +12,7 @@ export interface SearchCode { code: string; option: string; image: string }
 /** A page of the website that answers a question, such as store hours. `words` are the other things people type for it. */
 export interface SearchPage { label: string; href: string; words: string }
 export interface SearchIndex { items: SearchItem[]; terms: SearchTerm[]; codes?: SearchCode[]; pages?: SearchPage[] }
-const PAGE_IMAGE = '/media/hero-showroom.jpg';
+export const PAGE_IMAGE = '/media/hero-showroom.jpg';
 /** The pages worth finding by search. `policies` is true once the store has written its delivery or returns terms. */
 export function sitePages(shop: boolean, policies: boolean): SearchPage[] {
   const service = 'delivery deliver shipping ship pickup pick up returns return refund exchange policy';

@@ -8,6 +8,8 @@ export const SORTS = { featured: 'Featured', 'price-asc': 'Price: low to high', 
 export type Sort = keyof typeof SORTS;
 export const VIEWS = ['list', 'grid'] as const;
 export type View = (typeof VIEWS)[number];
+/** Remembers whether a visitor likes the list or the grid. */
+export const VIEW_COOKIE = 'hid_view';
 
 /** One line in the list: a whole product, or one of its sizes once the customer filters or searches by size. */
 export interface CatalogRow { key: string; product: ProductSummary; choice?: SizeChoice }
@@ -37,14 +39,14 @@ export function factsOf(product: Pick<Product, 'specifications'>, size?: ItemSiz
   return product.specifications.filter((fact) => !(size && / dimensions$/.test(fact.label)) && fact.label !== 'Source listing' && fact.value !== 'Confirm with showroom');
 }
 
-export function summarize(products: Product[], items?: Map<string, ShopItem[]>): ProductSummary[] {
+export function summarize(products: Product[], items?: Map<string, ShopItem[]>, fills?: (category: string, image: string) => boolean): ProductSummary[] {
   return products.map((product) => {
     const choices = items?.get(product.id);
     const only = choices?.length === 1 ? choices[0].size : null;
     return {
-      id: product.id, slug: product.slug, name: product.name, category: product.category, categoryName: product.categoryName, style: product.style, images: product.images.slice(0, 1),
+      id: product.id, slug: product.slug, name: product.name, category: product.category, categoryName: product.categoryName, style: product.style, images: product.images.slice(0, 2),
       colors: product.colors, facts: [...(only ? [sizeOf(only)] : []), ...factsOf(product, only).map((fact) => `${fact.label}: ${fact.value}`)].slice(0, 4),
-      offer: choices && offerOf(choices),
+      offer: choices && offerOf(choices), fills: fills?.(product.category, product.images[0]) || undefined,
       sizes: choices && (choices.length > 1 || only) ? choices.map(({ id, code, option, size, details, stock, wait, sample, price }) => ({ id, code, option, size, details, stock, wait, sample, price })) : undefined,
     };
   });

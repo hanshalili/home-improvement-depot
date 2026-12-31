@@ -6,6 +6,8 @@ const config: NextConfig = {
   // The title, description and canonical link are always in the page head, for people, search engines and link previews.
   htmlLimitedBots: /.*/,
   output: "standalone",
+  // A page fetched ahead is kept for a minute, so prices and stock stay fresh.
+  experimental: { staleTimes: { static: 60 } },
   outputFileTracingIncludes: {
     "/*": ["./data/catalog.json", "./data/site-content.json"],
   },

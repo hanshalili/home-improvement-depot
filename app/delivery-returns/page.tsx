@@ -12,7 +12,7 @@ export default async function DeliveryReturnsPage() {
   const t = await serverT(), facts = await shownFacts();
   if (!facts.delivery && !facts.returns) notFound();
   const example = (key: 'delivery' | 'returns') => facts.examples.includes(key) && <p><ExampleTag/></p>;
-  return <main id="main-content" className="page-main"><article className="section prose-page"><p className="eyebrow">{t('GOOD TO KNOW')}</p><h1>{t('Delivery and returns')}</h1>
+  return <main id="main-content" className="page-main"><article className="section prose-page"><h1>{t('Delivery and returns')}</h1>
     {facts.delivery && <><h2>{t('Delivery')}</h2><p className="policy-text">{facts.delivery}</p>{example('delivery')}</>}
     {facts.returns && <><h2>{t('Returns')}</h2><p className="policy-text">{facts.returns}</p>{example('returns')}</>}
     <p><Link href="/contact" className="text-link">{t('Questions? Talk to our team')}</Link></p>

@@ -15,8 +15,20 @@
 .results li p{margin-top:5px;font-size:14px;line-height:1.5;color:var(--muted)}
 .photo{position:relative;height:76px;border-radius:var(--radius);background:var(--tile);overflow:hidden}
 .photo img{object-fit:contain;padding:6px;mix-blend-mode:multiply}
+.photo svg{width:100%;height:100%;padding:8px}
+.photo[data-fill=true] img{padding:0;object-fit:cover;mix-blend-mode:normal}
+.example{padding-top:34px}
+.example h2{font-size:var(--panel-heading)}
+.example>p{margin-top:12px;max-width:480px;line-height:1.6;color:var(--muted)}
+.example ul{margin:26px 0 0;padding:0;list-style:none}
+.example li{display:grid;grid-template-columns:104px 20px 64px minmax(0,1fr) auto;gap:18px;align-items:center;padding-block:14px;border-top:1px solid var(--border)}
+.example kbd{justify-self:start;padding:7px 12px;border-radius:8px;background:var(--panel);font:inherit;font-size:15px;white-space:nowrap}
+.example li>svg{width:20px;color:var(--muted)}
+.example h3{font-size:17px;line-height:1.35}
+.example li p{margin-top:4px;font-size:14px;line-height:1.5;color:var(--muted)}
+.example strong{font-size:17px;font-weight:600}
 .color{display:block;margin-top:12px;font-size:14px}
-.color select{display:block;width:100%;max-width:240px;min-height:48px;margin-top:6px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;color:var(--ink);font-size:16px}
+.color select{display:block;width:100%;max-width:240px;min-height:48px;margin-top:6px;padding-left:12px;border:1px solid var(--border);border-radius:var(--radius);color:var(--ink);font-size:16px}
 .results .remove{align-self:start;margin-top:-10px}
 .question{grid-column:1/3}
 .results .question p{color:var(--error)}
@@ -25,8 +37,7 @@
 .question small{font-size:13px;color:var(--muted)}
 .foot{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding-top:24px;border-top:1px solid var(--border)}
 .foot p{font-size:14px;color:var(--muted)}
-@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr);gap:40px}}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr);gap:40px}.example{display:none}}
 @media(max-width:550px){.form{padding:26px 20px}.foot>button{width:100%;justify-content:center}.results li{gap:14px}}
 .heading>p{margin-top:16px;max-width:620px;color:var(--muted)}
-.layout select{appearance:none;padding-right:44px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23263826' stroke-width='1.6'%3E%3Cpath d='m1 1 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center}
 .heading a{color:var(--ink);text-decoration:underline;text-underline-offset:4px}

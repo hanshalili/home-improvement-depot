@@ -24,6 +24,8 @@ export interface ShopItem {
   price: Price | null;
   /** Flooring is sold by the box, and this is the square feet one box covers. The quantity counts boxes. */
   boxSquareFeet?: number;
+  /** Its photo is a floor, a slab or a room, so it fills its frame. */
+  fills?: boolean;
 }
 /** The part of one size that lists and filters need. */
 export type SizeChoice = Pick<ShopItem, 'id' | 'code' | 'option' | 'size' | 'details' | 'stock' | 'wait' | 'sample' | 'price'>;

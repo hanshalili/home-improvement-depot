@@ -201,6 +201,7 @@ test("sizes can be found by width, height and depth, then chosen on the product 
   await page.getByRole("group", { name: "Height" }).getByLabel('15"', { exact: true }).check();
   await expect(page.getByText("1 product found")).toBeVisible();
   await expect(page).toHaveURL(/width=30&height=15/);
+  if (isMobile) await page.getByRole("button", { name: "Show 1 product", exact: true }).click();
   await page.getByRole("button", { name: 'Remove filter Height 15"' }).click();
   await page.getByRole("button", { name: "Clear all" }).click();
   await expect(page.getByText("22 products found")).toBeVisible();

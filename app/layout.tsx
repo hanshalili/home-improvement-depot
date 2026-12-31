@@ -8,6 +8,7 @@ import { ProblemReports } from '@/components/problem-reports';
 import { FreshFiles } from '@/components/fresh-files';
 import { PageProgress } from '@/components/page-progress';
 import { PageTop } from '@/components/page-top';
+import { SmoothLoading } from '@/components/smooth-loading';
 import { Suspense } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { getSiteOrigin, indexingEnabled, privatePath, publicPath } from '@/lib/site';
@@ -54,5 +55,5 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const owner=await ownerView();
   const page=<><SiteHeader menu={menu} shop={shop} facts={facts}/>{children}<SiteFooter shop={Boolean(shop)} text={settings.textNumber} facts={facts}/></>;
 
-  return <html lang={locale} data-scroll-behavior="smooth"><body><LanguageProvider locale={locale} words={wordsFor(locale)} offered={spanishEnabled()}><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">{t('Skip to content')}</a>{owner?<OwnerView data={owner}>{page}</OwnerView>:page}<ProblemReports/><FreshFiles/><PageTop/><Suspense><PageProgress/></Suspense>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></LanguageProvider></body></html>;
+  return <html lang={locale} data-scroll-behavior="smooth"><body><LanguageProvider locale={locale} words={wordsFor(locale)} offered={spanishEnabled()}><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">{t('Skip to content')}</a>{owner?<OwnerView data={owner}>{page}</OwnerView>:page}<ProblemReports/><FreshFiles/><SmoothLoading/><PageTop/><Suspense><PageProgress/></Suspense>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></LanguageProvider></body></html>;
 }

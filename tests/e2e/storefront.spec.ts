@@ -151,6 +151,7 @@ test("listing filters stay in the address and survive Back", async ({ page, isMo
   await page.getByRole("group", { name: "Color" }).getByRole("checkbox", { name: /^Gray/ }).check();
   await expect(page.getByText("5 products found")).toBeVisible();
   await expect(page).toHaveURL(/color=Gray/);
+  if (isMobile) await page.getByRole("button", { name: "Show 5 products" }).click();
   await page.getByRole("link", { name: "View Gray Shaker", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gray Shaker");
   await page.goBack();
