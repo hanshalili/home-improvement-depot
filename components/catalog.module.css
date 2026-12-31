@@ -81,6 +81,10 @@
 .sizeChoices>.choice+.choice{margin-top:32px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .chips label{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-width:64px;min-height:48px;padding-inline:16px;border:1px solid var(--border);border-radius:var(--radius);font-size:15px;font-weight:500;cursor:pointer}
+.sizeNote{margin-top:10px;padding:10px 14px;border-radius:var(--radius);background:var(--panel);color:var(--ink);font-size:14px;line-height:1.5}
+.sizeNote:empty{display:none}
+.picked{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:14px;font-size:14px;line-height:1.5}
+.picked span{color:var(--muted)}.picked strong{font-weight:600}
 @media(hover:hover){.chips label:hover{border-color:var(--ink)}}
 .chips label[data-other=true]{border-style:dashed;color:var(--muted)}
 .chips label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);color:var(--ink)}

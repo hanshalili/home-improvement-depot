@@ -10,6 +10,7 @@ import { extrasFor, MAX_JOB, RECEIVE_OPTIONS } from '@/lib/quote';
 import type { Extra, Receive } from '@/lib/quote';
 import { cartTotals } from '@/lib/shop';
 import { CartLines, CartMessages, CartTotals } from './cart-lines';
+import { EmailField } from './email-field';
 import { ArrowIcon, CheckIcon } from './icons';
 import { OrderSteps } from './order-steps';
 import { RecentlyViewed } from './recently-viewed';
@@ -68,7 +69,7 @@ function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string
     <p>{t('No payment now. Our team confirms prices, availability and delivery with you first.')}{promise && <strong> {promise}</strong>}</p>
     <div className="form-two-columns">
       <label className="field"><span>{t('Your name')}</span><input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={customer?.name} {...invalid('name')}/>{problem('name')}</label>
-      <label className="field"><span>{t('Email address')}</span><input name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={customer?.email} {...invalid('email')}/>{problem('email')}</label>
+      <EmailField label={t('Email address')} defaultValue={customer?.email} error={problems.email?.[0]}/>
     </div>
     <label className="field"><span>{t('Phone number')} <span className="optional">{t('(optional)')}</span></span><input name="phone" type="tel" autoComplete="tel" maxLength={40} defaultValue={customer?.phone} {...invalid('phone')}/>{problem('phone')}</label>
     <fieldset className={styles.receive}><legend>{t('How would you like to get it?')}</legend>{Object.entries(RECEIVE_OPTIONS).map(([value, label]) => <label key={value}><input type="radio" name="receive" value={value} checked={receive === value} onChange={() => setReceive(value as Receive)}/>{t(label)}</label>)}</fieldset>

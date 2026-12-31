@@ -67,6 +67,7 @@ export function ProductView({ product, facts, items, stockChecked, text, finishe
         <StockSummary stocks={offer.stocks} wait={offer.wait}/>
         {stockChecked && offer.stocks.length > 0 && !(item ? [item] : items!).some(({ sample }) => sample) && <p className={styles.code}>{t('Our team checked this on {day}.', { day: stockChecked })}</p>}
         <PriceTag price={offer.price} from={offer.from}/>
+        {several && item && !missing && <p className={styles.picked}><span>{t('Size')}</span> <strong>{item.size ? sizeOf(item.size) : item.option}</strong></p>}
         {item && !missing ? <AddToCart key={only ? product.id : chosen!.id} id={item.id} name={name} box={item.boxSquareFeet}/> : <button type="button" className="button button-primary" onClick={() => { choices.current?.scrollIntoView({ block: 'center' }); choices.current?.animate(ASK, 1400); choices.current?.querySelector('input')?.focus({ preventScroll: true }); }}>{missing}</button>}
         {!offer.price && <p className={styles.code}>{t('Add it to your cart and we will include the price in your quote.')}</p>}
         {(item ? [item] : items!).some(({ sample }) => sample) && <p className={styles.sample}>{several ? t('This size, price and stock status are samples for testing.') : t('This price and stock status are samples for testing.')}</p>}

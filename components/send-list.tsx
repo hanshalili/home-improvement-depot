@@ -9,6 +9,7 @@ import { newRequestKey } from '@/lib/request-key';
 import { showMissing } from '@/lib/show-missing';
 import { fileSize, MAX_FILE_BYTES, MAX_FILES } from '@/lib/uploads';
 import type { SentFile } from '@/lib/uploads';
+import { EmailField } from './email-field';
 import { ArrowIcon, CheckIcon, PlusIcon } from './icons';
 import styles from './send-list.module.css';
 
@@ -100,7 +101,7 @@ export function SendList({ name, email, promise, problem: reporting = false, ref
       <label className="field"><span>{t('Tell us what happened')}</span><textarea name="notes" rows={4} required minLength={10} maxLength={3000} placeholder={t('Which piece, and what is wrong with it')} {...invalid('message')}/>{problem('message')}</label></>}
       <div className="form-two-columns">
         <label className="field"><span>{t('Your name')}</span><input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={name} {...invalid('name')}/>{problem('name')}</label>
-        <label className="field"><span>{t('Email address')}</span><input name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={email} {...invalid('email')}/>{problem('email')}</label>
+        <EmailField label={t('Email address')} defaultValue={email} error={problems.email?.[0]}/>
       </div>
       <label className="field"><span>{t('Phone number')} <span className="optional">{t('(optional)')}</span></span><input name="phone" type="tel" autoComplete="tel" maxLength={40} {...invalid('phone')}/>{problem('phone')}</label>
       {!reporting && <label className="field"><span>{t('Anything we should know?')} <span className="optional">{t('(optional)')}</span></span><textarea name="notes" rows={4} maxLength={3000} placeholder={t('For example the cabinet color, and pickup or delivery')} {...invalid('message')}/>{problem('message')}</label>}
