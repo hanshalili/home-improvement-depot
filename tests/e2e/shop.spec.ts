@@ -196,6 +196,8 @@ test("sizes can be found by width, height and depth, then chosen on the product 
   if (isMobile) await page.getByRole("button", { name: "Filters", exact: true }).click();
   await page.getByRole("group", { name: "Width" }).getByLabel('30"').check();
   await expect(page.getByText("3 products found")).toBeVisible();
+  // Height is asked for least, so it starts closed.
+  await page.locator("summary", { hasText: "Height" }).click();
   await page.getByRole("group", { name: "Height" }).getByLabel('15"', { exact: true }).check();
   await expect(page.getByText("1 product found")).toBeVisible();
   await expect(page).toHaveURL(/width=30&height=15/);

@@ -26,15 +26,18 @@ const RELOAD = 'hidepot-cart-reload';
 /** Signing in or out changes the prices in a cart that is on screen. */
 export const reloadCart = () => window.dispatchEvent(new Event(RELOAD));
 
-let panel: { open: boolean; added: string } = { open: false, added: '' };
+let panel: { open: boolean; added: string; name: string } = { open: false, added: '', name: '' };
+/** How many times the cart closed after something was added. The number on the cart button pulses then, when it can be seen again. */
+let landed = 0;
 const CLOSED = panel;
 const watchers = new Set<() => void>();
 function setPanel(next: typeof panel) { panel = next; for (const watcher of watchers) watcher(); }
-export const openCart = (added = '') => setPanel({ open: true, added });
-export const closeCart = () => setPanel(CLOSED);
-export function useCartPanel() {
-  return useSyncExternalStore((watcher) => { watchers.add(watcher); return () => watchers.delete(watcher); }, () => panel, () => CLOSED);
-}
+/** `name` lets the cart say what was added right away, before its prices arrive. */
+export const openCart = (added = '', name = '') => setPanel({ open: true, added, name });
+export const closeCart = () => { if (panel.added) landed += 1; setPanel(CLOSED); };
+const watch = (watcher: () => void) => { watchers.add(watcher); return () => { watchers.delete(watcher); }; };
+export const useCartPanel = () => useSyncExternalStore(watch, () => panel, () => CLOSED);
+export const useCartLanded = () => useSyncExternalStore(watch, () => landed, () => 0);
 
 export interface CartCustomer { name: string; email: string; phone: string; discountPercent: number; levelName: string | null }
 interface Loaded { items: Record<string, ShopItem>; customer: CartCustomer | null }

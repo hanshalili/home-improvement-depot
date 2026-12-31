@@ -77,6 +77,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.28.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.28.0) | Live on December 29, 2026, until 3.28.1 replaced it. The A floors are now A+001 to A+006, and A001 still works in search and in an order by code. Each floor's page has a Series choice, A+, C or K with its thickness, above that series' own colors, and the square feet typed stay when the series changes | |
 | [3.28.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.28.1) | Live on December 29, 2026, until 3.29.0 replaced it. Square feet typed on a floor's page while the page is still loading are kept, and the boxes are worked out from them | |
 | [3.29.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.29.0) | **Live since December 29, 2026.** Easier orders for the store: the alert email is a clear table with the customer's name and phone, boxes for floors, what is left to do, and a button that opens the request. The dashboard shows the order first with Call, Text, Email the quote and Print, and on a phone an open request takes the place of the list | |
+| [3.30.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.30.0) | Smoother and easier to follow. A product's photo grows from the list into its page, photos can be swiped on a phone, the home page photos wipe in, and adding to the cart is confirmed at once. Three steps show how far a quote is, and the last page says what happens next. Long filters start short, recently viewed products are offered again, small links are easier to tap, and on a computer the cart's products are on the left with the summary beside them | |
 
 ## Pictures
 
@@ -311,6 +312,13 @@ Sign in before accounts open.
 The Website problems list in the dashboard. These problems were made on purpose in a test copy.
 
 <img src="docs/versions/v3.25.0-computer.jpg" width="60%" alt="Version 3.25.0: the Website problems list in the dashboard">
+
+### 3.30.0
+
+Three steps to a quote, and what happens after it is sent.
+
+<img src="docs/versions/v3.30.0-computer.jpg" width="70%" alt="Version 3.30.0: the cart with three steps on a computer">
+<img src="docs/versions/v3.30.0-phone.jpg" width="20%" alt="Version 3.30.0: a sent quote request on a phone">
 
 ## Go back
 

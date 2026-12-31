@@ -26,6 +26,9 @@ export interface Finish { slug: string; name: string; image: string }
 export interface Series { name: string; thickness: string; slug: string }
 interface Props { product: Pick<Product, 'id' | 'slug' | 'name' | 'description' | 'images'>; facts: Product['specifications']; items: ShopItem[] | null; stockChecked?: string | null; text?: string | null; finishes: Finish[]; series?: Series[]; finishLabel: string; photoSizes: PhotoSizes; startSize?: string; startMeasures?: Measures; startColor?: string }
 
+/** A soft ring around the choices still to make, so the eye lands there after the page moves. */
+const ASK = [{ boxShadow: '0 0 0 12px transparent' }, { boxShadow: '0 0 0 12px var(--panel)', offset: .25 }, { boxShadow: '0 0 0 12px var(--panel)', offset: .6 }, { boxShadow: '0 0 0 12px transparent' }].map((frame) => ({ ...frame, borderRadius: '4px' }));
+
 /** Photo on the left, choices and facts in the middle, and one box to buy from. */
 export function ProductView({ product, facts, items, stockChecked, text, finishes, series = [], finishLabel, photoSizes, startSize, startMeasures = {}, startColor }: Props) {
   const t = useT();
@@ -48,7 +51,7 @@ export function ProductView({ product, facts, items, stockChecked, text, finishe
     window.history.replaceState(null, '', `${window.location.pathname}?size=${id}`);
   }
   return <div className={styles.product}>
-    <div className={styles.gallery}><ProductGallery key={only ? product.id : chosen?.id} images={product.images} sizes={photoSizes} name={title} drawing={cabinet ? <CabinetDrawing name={name} size={cabinet} labels/> : undefined}/></div>
+    <div className={styles.gallery}><ProductGallery key={only ? product.id : chosen?.id} slug={product.slug} images={product.images} sizes={photoSizes} name={title} drawing={cabinet ? <CabinetDrawing name={name} size={cabinet} labels/> : undefined}/></div>
     <div className={styles.info}>
       <h1>{title}</h1>
       <EditButton id={product.id} name={product.name} size={several ? chosen?.option : undefined}/>
@@ -64,7 +67,7 @@ export function ProductView({ product, facts, items, stockChecked, text, finishe
         <StockSummary stocks={offer.stocks} wait={offer.wait}/>
         {stockChecked && offer.stocks.length > 0 && !(item ? [item] : items!).some(({ sample }) => sample) && <p className={styles.code}>{t('Our team checked this on {day}.', { day: stockChecked })}</p>}
         <PriceTag price={offer.price} from={offer.from}/>
-        {item && !missing ? <AddToCart key={only ? product.id : chosen!.id} id={item.id} name={name} box={item.boxSquareFeet}/> : <button type="button" className="button button-primary" onClick={() => { choices.current?.scrollIntoView({ block: 'center' }); choices.current?.querySelector('input')?.focus({ preventScroll: true }); }}>{missing}</button>}
+        {item && !missing ? <AddToCart key={only ? product.id : chosen!.id} id={item.id} name={name} box={item.boxSquareFeet}/> : <button type="button" className="button button-primary" onClick={() => { choices.current?.scrollIntoView({ block: 'center' }); choices.current?.animate(ASK, 1400); choices.current?.querySelector('input')?.focus({ preventScroll: true }); }}>{missing}</button>}
         {!offer.price && <p className={styles.code}>{t('Add it to your cart and we will include the price in your quote.')}</p>}
         {(item ? [item] : items!).some(({ sample }) => sample) && <p className={styles.sample}>{several ? t('This size, price and stock status are samples for testing.') : t('This price and stock status are samples for testing.')}</p>}
       </>}

@@ -7,14 +7,14 @@ import { ArrowIcon, CheckIcon, CloseIcon } from './icons';
 import styles from './shop.module.css';
 import { closeCart, useCartLines, useCartPanel } from './use-cart';
 
-function DrawerContent({ added }: { added: string }) {
+function DrawerContent({ added, name }: { added: string; name: string }) {
   const t = useT();
   const cart = useCartLines();
-  const justAdded = cart.lines.find(({ item }) => item.id === added);
+  const justAdded = cart.lines.find(({ item }) => item.id === added)?.item.name ?? name;
   return <>
     <div className={styles.drawerHead}><h2 id="cart-drawer-title">{t('Your cart')}</h2><button type="button" className="icon-button" aria-label={t('Close cart')} onClick={closeCart}><CloseIcon/></button></div>
     <div className={styles.drawerBody}>
-      <p className={styles.justAdded} role="status">{justAdded && <><CheckIcon/><span>{t('{name} is in your cart.', { name: justAdded.item.name })}</span></>}</p>
+      <p className={styles.justAdded} role="status">{justAdded && <><CheckIcon className="pulse"/><span>{t('{name} is in your cart.', { name: justAdded })}</span></>}</p>
       <CartMessages cart={cart}/>
       {cart.empty ? <p className={styles.empty}>{t('Your cart is empty.')}</p> : <CartLines lines={cart.lines} onLeave={closeCart}/>}
     </div>
@@ -27,7 +27,7 @@ function DrawerContent({ added }: { added: string }) {
 
 /** The browser's own dialog keeps the keyboard inside it, closes on Escape, and returns to the button that opened it. */
 export function CartDrawer() {
-  const { open, added } = useCartPanel();
+  const { open, added, name } = useCartPanel();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (open) dialog.current?.showModal(); else dialog.current?.close();
@@ -35,6 +35,6 @@ export function CartDrawer() {
     return () => document.documentElement.classList.remove('cart-open');
   }, [open]);
   return <dialog ref={dialog} className={styles.drawer} aria-labelledby="cart-drawer-title" onClose={closeCart} onClick={(event) => { if (event.target === event.currentTarget) closeCart(); }}>
-    <div className={styles.drawerPanel}>{open && <DrawerContent added={added}/>}</div>
+    <div className={styles.drawerPanel}>{open && <DrawerContent added={added} name={name}/>}</div>
   </dialog>;
 }

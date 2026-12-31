@@ -709,5 +709,17 @@ const es: Record<string, string> = {
   "We store your name, email, optional phone number, and any discount or trade details, all encrypted, so you can sign in and see your own prices. Your password is stored only in a form that nobody can read. A cookie keeps you signed in for 7 days. We email you to confirm your address, to help you choose a new password, and when something important about your account changes. An account that is never confirmed is not created.": "Guardamos su nombre, correo, teléfono opcional y cualquier descuento o dato comercial, todo cifrado, para que pueda iniciar sesión y ver sus propios precios. Su contraseña se guarda solo en una forma que nadie puede leer. Una cookie mantiene su sesión abierta durante 7 días. Le escribimos para confirmar su dirección, para ayudarle a elegir una contraseña nueva y cuando cambia algo importante de su cuenta. Una cuenta que nunca se confirma no se crea.",
   "To keep out automated sign-ups, the account forms use Cloudflare Turnstile, which looks at technical details of your browser and your internet address. New passwords are compared with a list of leaked passwords at Have I Been Pwned without sending your password or who you are.": "Para impedir registros automáticos, los formularios de cuenta usan Cloudflare Turnstile, que revisa datos técnicos de su navegador y su dirección de internet. Las contraseñas nuevas se comparan con una lista de contraseñas filtradas de Have I Been Pwned sin enviar su contraseña ni quién es usted.",
   "You can change your details or delete your account on your account page at any time. Deleting it removes it from the website right away. The store still has it in older encrypted backup copies, which are used only to recover the website, and requests you already sent stay with the store.": "Puede cambiar sus datos o eliminar su cuenta en la página de su cuenta cuando quiera. Al eliminarla, desaparece del sitio de inmediato. La tienda aún la conserva en copias de seguridad cifradas anteriores, que se usan solo para recuperar el sitio, y las solicitudes que ya envió se quedan con la tienda.",
+  "Steps to your quote": "Pasos para su cotización",
+  "Choose products": "Elija productos",
+  "Check and send": "Revise y envíe",
+  "done": "listo",
+  "What happens next": "Qué sigue ahora",
+  "Our team checks your sizes, prices and availability.": "Nuestro equipo revisa sus medidas, los precios y la disponibilidad.",
+  "We contact you with your quote.": "Le contactamos con su cotización.",
+  "You decide. Nothing is charged before you say yes.": "Usted decide. No se cobra nada antes de que usted diga que sí.",
+  "Recently viewed": "Vistos recientemente",
+  "Show fewer": "Mostrar menos",
+  "Show all {count}": "Mostrar los {count}",
+  "The products you looked at most recently are kept there too, so you can find them again. That list stays in your browser.": "Allí también se guardan los productos que vio más recientemente, para que pueda encontrarlos de nuevo. Esa lista se queda en su navegador.",
 };
 export default es;

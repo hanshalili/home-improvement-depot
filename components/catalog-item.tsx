@@ -1,5 +1,7 @@
 import { useT } from '@/components/language';
 import Link from 'next/link';
+import { ViewTransition } from 'react';
+import type { ReactNode } from 'react';
 import type { CatalogRow, View } from '@/lib/browse';
 import { asksForColor } from '@/lib/requested-size';
 import { cabinetOf, offerOf, sizeOf } from '@/lib/shop';
@@ -10,6 +12,11 @@ import { EditButton } from './owner-view';
 import { PriceTag, StockSummary } from './price-tag';
 import { QuoteButton } from './quote-button';
 import { SiteImage } from './site-image';
+
+/** The photo grows into the one on the product's page. A name may be on a page only once, so the many sizes of one product stay as they are. */
+function Photo({ slug, single, children }: { slug: string; single: boolean; children: ReactNode }) {
+  return single ? <ViewTransition name={`photo-${slug}`} share="grow" default="none">{children}</ViewTransition> : children;
+}
 
 /** One product or size, as a wide row or a card. Without the shop it can only be saved to a list. */
 export function CatalogItem({ row: { product, choice }, view, priority = false }: { row: CatalogRow; view: View; priority?: boolean }) {
@@ -23,7 +30,7 @@ export function CatalogItem({ row: { product, choice }, view, priority = false }
   const choose = asksForColor(product) ? t('Choose a color') : t('Choose a size');
   const chooseName = asksForColor(product) ? t('Choose a color of {name}', { name }) : t('Choose a size of {name}', { name });
   return <article className={list ? styles.row : styles.card}>
-    <Link href={href} className={styles.photo} aria-label={t('View {name}', { name })}>{cabinet ? <CabinetDrawing name={name} size={cabinet}/> : <SiteImage src={product.images[0]} alt="" fill sizes={list ? '240px' : '(max-width: 800px) 50vw, 30vw'} priority={priority}/>}</Link>
+    <Link href={href} className={styles.photo} aria-label={t('View {name}', { name })}>{cabinet ? <CabinetDrawing name={name} size={cabinet}/> : <Photo slug={product.slug} single={!choice?.option}><SiteImage src={product.images[0]} alt="" fill sizes={list ? '240px' : '(max-width: 800px) 50vw, 30vw'} priority={priority}/></Photo>}</Link>
     <div className={styles.about}>
       <p className={styles.kind}>{t(product.style || product.categoryName)}</p>
       <h2><Link href={href}>{name}</Link></h2>

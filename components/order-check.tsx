@@ -6,6 +6,7 @@ import { extrasFor, orderQuestions, RECEIVE_OPTIONS } from '@/lib/quote';
 import type { Extra, Receive } from '@/lib/quote';
 import { sizeNote } from '@/lib/requested-size';
 import { formatMoney } from '@/lib/shop';
+import { OrderSteps } from './order-steps';
 import { CartTotals } from './cart-lines';
 import { ArrowIcon, CloseIcon } from './icons';
 import styles from './shop.module.css';
@@ -30,6 +31,7 @@ export function OrderCheck({ cart, contact, extras, onExtras, pending, error, on
     <div className={styles.drawerPanel}>
       <div className={styles.drawerHead}><h2 id="order-check-title">{t('Check your order')}</h2><button type="button" className="icon-button" aria-label={t('Go back to your cart')} disabled={pending} onClick={() => dialog.current?.close()}><CloseIcon/></button></div>
       <div className={styles.drawerBody}>
+        <OrderSteps at={3}/>
         <h3 className={styles.checkHeading}>{pieces === 1 ? t('1 piece') : t('{count} pieces', { count: pieces })}</h3>
         {questions.map((question) => <p key={question} className={styles.checkQuestion}>{question}</p>)}
         {offered.length > 0 && <fieldset className={styles.extras}><legend>{t('Did you forget anything?')}</legend><p>{t('Tick what you need and we will include it in your quote.')}</p><div>{offered.map((extra) => <label key={extra}><input type="checkbox" checked={extras.includes(extra)} onChange={(event) => onExtras(event.target.checked ? [...extras, extra] : extras.filter((one) => one !== extra))}/>{t(extra)}</label>)}</div></fieldset>}

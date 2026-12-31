@@ -485,3 +485,44 @@ input,select,textarea{scroll-margin-top:calc(var(--header-height) + 48px)}
   body:has([data-print]) :has([data-print]){display:block;margin:0;padding:0;background:none}
   [data-print]{border:0!important;padding:0!important}
 }
+
+/* Motion. Things done again and again, such as typing a search, changing a quantity or a filter, stay instant. */
+.button,.icon-button{transition:background .2s,color .2s,border-color .2s,transform .16s var(--ease)}
+.button:active:not(:disabled),.icon-button:active{transform:scale(.97)}
+.pulse{animation:pulse .32s var(--ease)}
+@keyframes pulse{from{transform:scale(.8)}45%{transform:scale(1.22)}}
+.icon-swap{display:inline-grid;flex-shrink:0;place-items:center}
+.icon-swap>span{grid-area:1/1;display:grid;place-items:center;transition:opacity .2s,transform .2s var(--ease),filter .2s}
+.icon-swap[data-on=false]>:last-child,.icon-swap[data-on=true]>:first-child{opacity:0;transform:scale(.6);filter:blur(4px)}
+.search-shade{animation:fade .18s}
+@keyframes fade{from{opacity:0}}
+/* The tile stays, with its name, while its photo wipes up into it. */
+.collection-card>img{clip-path:inset(0);transition:transform .5s var(--ease),clip-path .7s var(--ease)}
+.will-reveal.collection-card>img{clip-path:inset(100% 0 0)}
+@media(min-width:801px){.collection-card:nth-child(3n+2)>img{transition-delay:0s,.07s}.collection-card:nth-child(3n)>img{transition-delay:0s,.14s}}
+.product-slide{position:absolute;inset:0;transition:transform .3s var(--ease)}
+.product-slide[data-from]{animation:slide-in .24s var(--ease)}
+.product-slide[data-from='1']{--from:36px}.product-slide[data-from='-1']{--from:-36px}
+@keyframes slide-in{from{opacity:0;transform:translateX(var(--from))}}
+.product-main-image[data-swipe=true]{touch-action:pan-y;user-select:none}
+/* A question opens by growing, where the browser can do it. Elsewhere it just opens. */
+@supports(interpolate-size:allow-keywords){
+  .faq-list details{interpolate-size:allow-keywords}
+  .faq-list details::details-content{height:0;overflow:clip;transition:height .25s var(--ease),content-visibility .25s allow-discrete}
+  .faq-list details[open]::details-content{height:auto}
+}
+.page-progress{position:fixed;inset:0 0 auto;z-index:300;height:3px;background:var(--green);box-shadow:0 1px 0 rgba(255,255,255,.7);transform-origin:left;animation:progress 8s cubic-bezier(.05,.7,.2,1) both}
+@keyframes progress{from{transform:scaleX(.04)}to{transform:scaleX(.94)}}
+/* A product's photo grows from the list into its page. The header stays above it. */
+.site-header{view-transition-name:site-header}
+::view-transition-group(site-header){z-index:2;animation:none}
+::view-transition-old(site-header){display:none}
+::view-transition-new(site-header){animation:none}
+::view-transition-group(.grow){animation-duration:.32s;animation-timing-function:var(--ease)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+.empty-state .button-row{justify-content:center;margin-top:22px}
+/* Easier to tap: every link in the footer and above a page title is at least a finger tall on a phone. */
+.footer-grid>div:not(:first-child) a{display:flex;align-items:center;min-height:34px;margin-bottom:0;line-height:1.5}
+.footer-grid>div:not(:first-child) .social-links a{display:grid}
+@media(max-width:1000px){.footer-grid>div:not(:first-child) a{min-height:44px}}

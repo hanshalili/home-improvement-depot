@@ -16,7 +16,8 @@ import { LanguageSwitch, useT } from './language';
 import { HeaderSearch } from './header-search';
 import { ProductNav } from './product-nav';
 import { useQuote } from './quote-provider';
-import { openCart, useCartCount } from './use-cart';
+import { IconSwap } from './icon-swap';
+import { openCart, useCartCount, useCartLanded } from './use-cart';
 
 // The home page opens with a full photo, so the header starts clear there and fills in over the first part of the scroll.
 const SOLID_AFTER = 110;
@@ -29,7 +30,7 @@ export function SiteHeader({ menu, shop, facts }: { menu: MenuLink[]; shop: { ac
   const [solid, setSolid] = useState(0);
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const cartCount = useCartCount();
+  const cartCount = useCartCount(), landed = useCartLanded();
   const listCount = useQuote().ids.length;
   const [searching, setSearching] = useState(false);
   const [signing, setSigning] = useState(false);
@@ -64,7 +65,7 @@ export function SiteHeader({ menu, shop, facts }: { menu: MenuLink[]; shop: { ac
   const count = shop ? cartCount : listCount;
   const basketLabel = shop ? t('My cart') : t('My list');
   const basketName = `${basketLabel} ${count} ${count === 1 ? t('item') : t('items')}`;
-  const basket = <><CartIcon/><span className="header-label">{basketLabel}</span>{' '}{count > 0 && <span className="header-count">{count}</span>}</>;
+  const basket = <><CartIcon/><span className="header-label">{basketLabel}</span>{' '}{count > 0 && <span key={landed} className={`header-count ${landed ? 'pulse' : ''}`}>{count}</span>}</>;
   const fill = overPhoto ? solid : 1;
   return <header ref={header} className={`site-header ${fill < .15 ? 'is-clear' : ''}`} style={{ '--solid': fill } as CSSProperties}>
     <div className="header-top" data-account={Boolean(shop?.account)}>
@@ -77,7 +78,7 @@ export function SiteHeader({ menu, shop, facts }: { menu: MenuLink[]; shop: { ac
         {/* The cart page already shows the whole cart, so there the button is an ordinary link. */}
         {shop && pathname !== '/cart' ? <button type="button" aria-label={basketName} aria-haspopup="dialog" onClick={() => { close(); openCart(); }}>{basket}</button> : <Link href={shop ? '/cart' : '/quote'} aria-label={basketName} onClick={close}>{basket}</Link>}
       </div>
-      <button ref={trigger} type="button" className="menu-toggle icon-button" aria-label={open ? t('Close navigation menu') : t('Open navigation menu')} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}>{open ? <CloseIcon/> : <span className="menu-lines"><span/><span/><span/></span>}</button>
+      <button ref={trigger} type="button" className="menu-toggle icon-button" aria-label={open ? t('Close navigation menu') : t('Open navigation menu')} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(!open)}><IconSwap on={open} from={<span className="menu-lines"><span/><span/><span/></span>} to={<CloseIcon/>}/></button>
     </div>
     <ProductNav links={menu.map(({ label, href }) => ({ href, label: t(label) }))}/>
     {searching && <div className="search-shade"/>}
