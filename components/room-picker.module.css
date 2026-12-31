@@ -26,7 +26,8 @@
 @media(max-width:1000px){.planks{height:clamp(200px,30vh,300px)}}
 @media(max-width:800px){
   .picker{grid-template-columns:minmax(0,1fr);min-height:0}
-  .room{aspect-ratio:1/1.04;max-height:54svh}
+  /* The width is said out loud: with only a shape and a limit on height, a short screen makes the room narrower than the page. */
+  .room{width:100%;aspect-ratio:1/1.04;max-height:54svh}
   .side{padding:28px 0 56px}
   .side h2,.lead,.chosen{margin-inline:var(--page-gutter)}
   .lead{margin-top:10px;font-size:16px}

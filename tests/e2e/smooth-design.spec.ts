@@ -100,6 +100,13 @@ test("the home page lays any floor in a room", async ({ page }) => {
   const picker = page.getByRole("region", { name: "See it in a room." });
   await picker.scrollIntoViewIfNeeded();
   await expect(picker.getByRole("radio")).toHaveCount(17);
+  // On a phone or an upright tablet the room reaches both sides of the screen, however short the screen is.
+  const size = page.viewportSize()!;
+  for (const [width, height] of [[390, 664], [768, 954]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => picker.locator(":scope > div").first().evaluate((room) => Math.round(room.getBoundingClientRect().width) - document.documentElement.clientWidth)).toBe(0);
+  }
+  await page.setViewportSize(size);
   await picker.getByRole("radio", { name: /^K005/ }).check({ force: true });
   const room = picker.getByRole("img", { name: /^K005 .* in a room$/ });
   // Pressed without pointing at it first, as on a phone.
