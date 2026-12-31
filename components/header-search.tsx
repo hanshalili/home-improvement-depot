@@ -2,8 +2,8 @@
 import { useT } from '@/components/language';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { markTyped, searchHref, suggest } from '@/lib/search';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { markTyped, PAGE_IMAGE, searchHref, suggest } from '@/lib/search';
 import type { SearchIndex } from '@/lib/search';
 import { CloseIcon, SearchIcon } from './icons';
 import { SiteImage } from './site-image';
@@ -33,6 +33,8 @@ export function HeaderSearch({ onDone, onShown }: { onDone: () => void; onShown:
     if (document.activeElement === box) { load(); setQuery(box.value); setOpen(true); }
     else { box.value = pathname === '/search' ? new URLSearchParams(window.location.search).get('q') ?? '' : ''; setQuery(box.value); }
   }, [pathname]);
+  // Photos of a floor, a countertop or a room fill their square.
+  const full = useMemo(() => new Set([PAGE_IMAGE, ...index?.items.flatMap(({ fills, image }) => fills ? [image] : []) ?? []]), [index]);
   const text = query.trim();
   const found = open && text && index ? suggest(index, text, SHOWN) : null;
   const shown = Boolean(found);
@@ -85,7 +87,7 @@ export function HeaderSearch({ onDone, onShown }: { onDone: () => void; onShown:
     <span className="sr-only" role="status">{found && `${found.length} ${found.length === 1 ? t('suggestion') : t('suggestions')}`}</span>
     {/* Keeps the box focused on a press, so the list is still there when the press lands. */}
     {found && <div className="search-panel" onPointerDown={(event) => event.pointerType === 'mouse' && event.preventDefault()}>{found.length ?
-      <ul aria-label={t('Suggestions')}>{found.map(({ label, image, href }) => <li key={href}><Link href={href} onClick={finish}><span className="search-photo"><SiteImage src={image} alt="" width={46} height={46} sizes="46px"/></span><span>{markTyped(label, text).map(({ text: part, added }, index) => added ? <b key={index}>{part}</b> : part)}</span></Link></li>)}</ul>
+      <ul aria-label={t('Suggestions')}>{found.map(({ label, image, href }) => <li key={href}><Link href={href} onClick={finish}><span className="search-photo" data-fill={full.has(image)}><SiteImage src={image} alt="" width={46} height={46} sizes="46px"/></span><span>{markTyped(label, text).map(({ text: part, added }, index) => added ? <b key={index}>{part}</b> : part)}</span></Link></li>)}</ul>
       : <p>{t('Nothing found. Try another word.')}</p>}</div>}
   </form>;
 }

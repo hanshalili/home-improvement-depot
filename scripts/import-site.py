@@ -243,7 +243,7 @@ def build(pages):
                     # Source groups some models with two shared images, so preserve
                     # that association without pretending to identify their finishes.
                     seen_images.discard((category, pending[-1]))
-                    product(model + " Cabinet Handle", category, category_name, pending[-2:], url, specs=[{"label": "Model", "value": model}, {"label": "Source listing", "value": text}], description="Cabinet hardware model " + model + ". " + ("The source groups this model with " + ", ".join(m for m in models if m != model) + "; the shared source photos show the listed range. Confirm the exact finish and dimensions with the showroom." if len(models) > 1 else "Confirm available finishes and dimensions with the showroom."), source_name=text)
+                    product(model + " Cabinet Handle", category, category_name, pending[-2:], url, specs=[{"label": "Model", "value": model}, {"label": "Source listing", "value": text}], description="Cabinet hardware model " + model + ". " + ("It belongs with " + ", ".join(m for m in models if m != model) + ", and the photos show both. Confirm the exact finish and dimensions with the showroom." if len(models) > 1 else "Confirm available finishes and dimensions with the showroom."), source_name=text)
             else:
                 name = text if category == "fixtures" else text.title()
                 if category == "flooring":
@@ -256,11 +256,11 @@ def build(pages):
 
     outdoor_url, outdoor_page = page_map["copy-of-countertops"]
     outdoor_rows = [
-        ("Outdoor Set", ["37bc82_55b1dc828e814aab9d0f8c5e2882fdab"], "Outdoor seating set. The source lists beige or gray color options. Confirm current availability with the showroom.", [{"label": "Source color options", "value": "Beige or gray"}]),
+        ("Outdoor Set", ["37bc82_55b1dc828e814aab9d0f8c5e2882fdab"], "Outdoor seating set in beige or gray. Confirm current availability with the showroom.", [{"label": "Color options", "value": "Beige or gray"}]),
         ("Outdoor Swivel Set", ["37bc82_ec02b16ab9fc47ab95edcbf7d3a63caf"], "Outdoor swivel seating set from the showroom's outdoor collection. Confirm dimensions, included pieces and finishes with the showroom.", []),
         ("Outdoor Couch Set", ["37bc82_212feac002cd42589af90646faeafa02"], "Outdoor couch set from the Home Improvement Depot collection, designed for gathering outdoors. Confirm included pieces and dimensions with the showroom.", []),
-        ("Outdoor Sectional Couch Set (6 Piece)", ["37bc82_f9cef504b987414ca34a962ba5358b2d"], "A six-piece outdoor sectional couch set. The source describes a modern, waterproof seating collection for hosting family outdoors.", [{"label": "Set size", "value": "6 pieces"}]),
-        ("Modern Gazebo", ["37bc82_b4f7846df5d04e5e88edc8e8dd6d7b3d"], "A modern gazebo for shade and comfort outdoors. The source specifies a black finish and iron structure; confirm dimensions and installation requirements with the showroom.", [{"label": "Source finish", "value": "Black"}, {"label": "Source material", "value": "Iron"}]),
+        ("Outdoor Sectional Couch Set (6 Piece)", ["37bc82_f9cef504b987414ca34a962ba5358b2d"], "A six-piece outdoor sectional couch set. Modern, waterproof seating for hosting family outdoors.", [{"label": "Set size", "value": "6 pieces"}]),
+        ("Modern Gazebo", ["37bc82_b4f7846df5d04e5e88edc8e8dd6d7b3d"], "A modern gazebo for shade and comfort outdoors, with a black finish and an iron structure. Confirm dimensions and installation requirements with the showroom.", [{"label": "Finish", "value": "Black"}, {"label": "Material", "value": "Iron"}]),
         ("Outdoor Table with Self-Standing Shade", ["37bc82_4a5d889bb0fc49109e42290f3863ea0c"], "An outdoor dining table and self-standing shade set designed for gathering and dining outdoors. Confirm included pieces and dimensions with the showroom.", []),
     ]
     for name, prefixes, description, specs in outdoor_rows:

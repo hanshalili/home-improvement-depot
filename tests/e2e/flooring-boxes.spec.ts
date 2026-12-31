@@ -38,7 +38,7 @@ test("a customer types the square feet needed and gets whole boxes, in the cart 
   await buy.getByLabel("Square feet needed").fill("100");
   await expect(buy).toContainText("4 boxes cover 120.68 sq ft");
   const series = page.getByRole("region", { name: "Series" });
-  await expect(series.getByRole("link")).toHaveText(["A+5.5 mm thickness", "C6.5 mm thickness", "K8 mm thickness"]);
+  await expect(series.getByRole("link")).toHaveText(["A+5.5 mm thick", "C6.5 mm thick", "K8 mm thick"]);
   await expect(series.getByRole("link", { name: /^A\+/ })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("region", { name: "Color" }).getByRole("link")).toHaveCount(6);
   await series.getByRole("link", { name: /^K/ }).click();

@@ -76,7 +76,11 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.27.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.27.1) | On a phone with items in the cart, the menu button stays on the top row | |
 | [3.28.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.28.0) | Live on December 29, 2026, until 3.28.1 replaced it. The A floors are now A+001 to A+006, and A001 still works in search and in an order by code. Each floor's page has a Series choice, A+, C or K with its thickness, above that series' own colors, and the square feet typed stay when the series changes | |
 | [3.28.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.28.1) | Live on December 29, 2026, until 3.29.0 replaced it. Square feet typed on a floor's page while the page is still loading are kept, and the boxes are worked out from them | |
-| [3.29.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.29.0) | **Live since December 29, 2026.** Easier orders for the store: the alert email is a clear table with the customer's name and phone, boxes for floors, what is left to do, and a button that opens the request. The dashboard shows the order first with Call, Text, Email the quote and Print, and on a phone an open request takes the place of the list | |
+| [3.29.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.29.0) | Live from December 29 to December 31, 2026, until 3.31.1 replaced it. Easier orders for the store: the alert email is a clear table with the customer's name and phone, boxes for floors, what is left to do, and a button that opens the request. The dashboard shows the order first with Call, Text, Email the quote and Print, and on a phone an open request takes the place of the list | |
+| [3.30.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.30.0) | Smoother and easier to follow. A product's photo grows from the list into its page, photos can be swiped on a phone, the home page photos wipe in, and adding to the cart is confirmed at once. Three steps show how far a quote is, and the last page says what happens next. Long filters start short, recently viewed products are offered again, small links are easier to tap, and on a computer the cart's products are on the left with the summary beside them | |
+| [3.30.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.30.1) | Choosing a cabinet size keeps the width. A height that width is not made in changes nothing and says which heights it comes in, any other change is said in words, and the chosen size is shown beside Add to cart. A wrong email address, such as test@bad, is caught at the email box | |
+| [3.31.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.31.0) | Smoother and more beautiful pages. The home page has a rack of 17 real floors, and the room beside it changes to the one picked. Each collection opens with its own photo, floors and countertops fill their pictures, and large monitors show four products in a row. The menu, cart, search window and phone filters open and close smoothly, photos fade in, and a page loads ahead when the mouse rests on its link. On a phone Add to cart stays in reach, and the lists download far less. A removed product can be put back, and list or grid is remembered. The cart no longer says it is empty while it loads, and a quote form keeps what was typed when a product stops being available at the last step | |
+| [3.31.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.31.1) | **Live since December 31, 2026**, together with 3.30.0, 3.30.1 and 3.31.0. The room photo on the home page reaches both sides of the screen on phones and upright tablets. In 3.31.0 it stopped short and left a white strip on the right | |
 
 ## Pictures
 
@@ -311,6 +315,20 @@ Sign in before accounts open.
 The Website problems list in the dashboard. These problems were made on purpose in a test copy.
 
 <img src="docs/versions/v3.25.0-computer.jpg" width="60%" alt="Version 3.25.0: the Website problems list in the dashboard">
+
+### 3.30.0
+
+Three steps to a quote, and what happens after it is sent.
+
+<img src="docs/versions/v3.30.0-computer.jpg" width="70%" alt="Version 3.30.0: the cart with three steps on a computer">
+<img src="docs/versions/v3.30.0-phone.jpg" width="20%" alt="Version 3.30.0: a sent quote request on a phone">
+
+### 3.31.0
+
+Trying real floors in a room on a computer, and a floor's page on a phone with Add to cart in reach.
+
+<img src="docs/versions/v3.31.0-computer.jpg" width="70%" alt="Version 3.31.0: a rack of 17 floors beside the room they are shown in, on a computer">
+<img src="docs/versions/v3.31.0-phone.jpg" width="20%" alt="Version 3.31.0: a floor's page with Add to cart at the bottom of a phone">
 
 ## Go back
 

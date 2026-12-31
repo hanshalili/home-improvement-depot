@@ -5,16 +5,20 @@ import { showMissing } from '@/lib/show-missing';
 import { newRequestKey } from '@/lib/request-key';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
+import { CART_GLANCE, PLACES } from '@/lib/cart-glance';
 import { extrasFor, MAX_JOB, RECEIVE_OPTIONS } from '@/lib/quote';
 import type { Extra, Receive } from '@/lib/quote';
 import { cartTotals } from '@/lib/shop';
 import { CartLines, CartMessages, CartTotals } from './cart-lines';
+import { EmailField } from './email-field';
 import { ArrowIcon, CheckIcon } from './icons';
+import { OrderSteps } from './order-steps';
+import { RecentlyViewed } from './recently-viewed';
 import { OrderCheck } from './order-check';
 import type { CheckedContact } from './order-check';
 import styles from './shop.module.css';
-import { clearCart, readCart, useCartLines } from './use-cart';
+import { clearCart, forgetTakenOut, readCart, useCartLines } from './use-cart';
 import { saveOrder } from './use-orders';
 import type { CartState } from './use-cart';
 
@@ -66,7 +70,7 @@ function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string
     <p>{t('No payment now. Our team confirms prices, availability and delivery with you first.')}{promise && <strong> {promise}</strong>}</p>
     <div className="form-two-columns">
       <label className="field"><span>{t('Your name')}</span><input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={customer?.name} {...invalid('name')}/>{problem('name')}</label>
-      <label className="field"><span>{t('Email address')}</span><input name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={customer?.email} {...invalid('email')}/>{problem('email')}</label>
+      <EmailField label={t('Email address')} defaultValue={customer?.email} error={problems.email?.[0]}/>
     </div>
     <label className="field"><span>{t('Phone number')} <span className="optional">{t('(optional)')}</span></span><input name="phone" type="tel" autoComplete="tel" maxLength={40} defaultValue={customer?.phone} {...invalid('phone')}/>{problem('phone')}</label>
     <fieldset className={styles.receive}><legend>{t('How would you like to get it?')}</legend>{Object.entries(RECEIVE_OPTIONS).map(([value, label]) => <label key={value}><input type="radio" name="receive" value={value} checked={receive === value} onChange={() => setReceive(value as Receive)}/>{t(label)}</label>)}</fieldset>
@@ -104,19 +108,46 @@ function SaveCart() {
   </div>;
 }
 
-export function CartView({ accounts, promise, reviewUrl = null }: { accounts: boolean; promise: string; reviewUrl?: string | null }) {
+function EmptyCart() {
+  const t = useT();
+  return <div className="empty-state"><h2>{t('Your cart is empty.')}</h2><Link href="/products" className="button button-primary">{t('Shop all products')} <ArrowIcon/></Link><div className="button-row"><Link href="/order" className="text-link">{t('Order by code')}</Link><Link href="/send-list" className="text-link">{t('Send us your list')}</Link><Link href="/orders" className="text-link">{t('Saved orders')}</Link></div></div>;
+}
+
+type Shown = Pick<CartState, 'lines' | 'waiting' | 'customer' | 'checked' | 'failed' | 'loading' | 'removed' | 'reload'>;
+function FullCart({ cart, accounts, children }: { cart: Shown; accounts: boolean; children?: ReactNode }) {
+  const t = useT();
+  return <><OrderSteps at={2}/><CartMessages cart={cart}/>{cart.lines.length + cart.waiting.length > 0 && <div className={styles.cart}>
+    <h2 className="sr-only">{t('Products in your cart')}</h2>
+    <CartLines lines={cart.lines} waiting={cart.waiting}/>
+    <aside className={`${styles.box} ${styles.totals}`} aria-label={t('Order summary')}><h2>{t('Summary')}</h2><CartTotals lines={cart.lines} customer={cart.customer} waiting={cart.waiting.length > 0}/><p className={styles.small}>{t('Tax and delivery are not included.')}</p>{accounts && cart.checked && !cart.customer && <p className={styles.small}><Link href="/account">{t('Sign in')}</Link> {t('to see your own prices.')}</p>}<SaveCart/></aside>
+    {children}
+  </div>}</>;
+}
+
+/** Only this browser knows what is in the cart, so the page comes with both answers. A line of code inside it shows the right one at once, before the rest of the page runs. */
+const GUESS: Shown = { lines: [], waiting: Array.from({ length: PLACES }, (_, index) => `place-${index}`), customer: null, checked: false, failed: false, loading: true, removed: 0, reload: () => {} };
+function UnreadCart({ accounts, nonce }: { accounts: boolean; nonce?: string }) {
+  const t = useT();
+  return <div className={styles.unread} suppressHydrationWarning>
+    <script nonce={nonce} dangerouslySetInnerHTML={{ __html: CART_GLANCE }}/>
+    <div data-when="empty"><EmptyCart/></div>
+    <div data-when="full"><FullCart cart={GUESS} accounts={accounts}/></div>
+    <p className={styles.opening} role="status">{t('Loading your cart…')}</p>
+  </div>;
+}
+
+export function CartView({ accounts, promise, reviewUrl = null, nonce }: { accounts: boolean; promise: string; reviewUrl?: string | null; nonce?: string }) {
   const t = useT();
   const cart = useCartLines();
   const [sent, setSent] = useState<Sent | null>(null);
   const done = useRef<HTMLDivElement>(null);
+  useEffect(() => forgetTakenOut, []);
   useEffect(() => { if (sent) { done.current?.focus({ preventScroll: true }); done.current?.scrollIntoView({ block: 'start' }); } }, [sent]);
-  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>{t('Your quote request is in.')}</h2><p>{t(sent.message)}{promise && ` ${promise}`}</p><div className="request-reference"><span>{t('YOUR REFERENCE')}</span><strong>{sent.reference}</strong></div>{reviewUrl && <p><a className="text-link" href={reviewUrl} target="_blank" rel="noopener noreferrer">{t('Leave us a Google review')} ↗</a></p>}<div className="button-row"><Link href="/products" className="button button-primary">{t('Keep shopping')} <ArrowIcon/></Link><Link href="/orders" className="text-link">{t('See your saved orders')}</Link><a href="tel:+17606884868" className="text-link">{t('Call the showroom')}</a></div></div>;
-  if (cart.empty) return <><CartMessages cart={cart}/><div className="empty-state"><h2>{t('Your cart is empty.')}</h2><Link href="/products" className="button button-primary">{t('Shop all products')} <ArrowIcon/></Link><div className="button-row"><Link href="/order" className="text-link">{t('Order by code')}</Link><Link href="/send-list" className="text-link">{t('Send us your list')}</Link><Link href="/orders" className="text-link">{t('Saved orders')}</Link></div></div></>;
-  return <><CartMessages cart={cart}/><div className={styles.cart}>
-    <h2 className="sr-only">{t('Products in your cart')}</h2>
-    <CartLines lines={cart.lines}/>
-    <aside className={`${styles.box} ${styles.totals}`} aria-label={t('Order summary')}><h2>{t('Summary')}</h2><CartTotals lines={cart.lines} customer={cart.customer}/><p className={styles.small}>{t('Tax and delivery are not included.')}</p>{accounts && !cart.customer && <p className={styles.small}><Link href="/account">{t('Sign in')}</Link> {t('to see your own prices.')}</p>}<SaveCart/></aside>
+  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><OrderSteps at={4}/><span className="success-icon pulse"><CheckIcon/></span><h2>{t('Your quote request is in.')}</h2><p>{t(sent.message)}{promise && ` ${promise}`}</p><div className="request-reference"><span>{t('Your reference')}</span><strong>{sent.reference}</strong></div><h3>{t('What happens next')}</h3><ol className={styles.next}><li>{t('Our team checks your sizes, prices and availability.')}</li><li>{t('We contact you with your quote.')}</li><li>{t('You decide. Nothing is charged before you say yes.')}</li></ol>{reviewUrl && <p><a className="text-link" href={reviewUrl} target="_blank" rel="noopener noreferrer">{t('Leave us a Google review')} ↗</a></p>}<div className="button-row"><Link href="/products" className="button button-primary">{t('Keep shopping')} <ArrowIcon/></Link><Link href="/orders" className="text-link">{t('See your saved orders')}</Link><a href="tel:+17606884868" className="text-link">{t('Call the showroom')}</a></div></div>;
+  if (!cart.read) return <UnreadCart accounts={accounts} nonce={nonce}/>;
+  if (cart.empty) return <><CartMessages cart={cart}/><CartLines lines={cart.lines}/><EmptyCart/><RecentlyViewed/></>;
+  return <FullCart cart={cart} accounts={accounts}>
     {/* The account's name and email fill the form, so it waits for them. */}
-    {cart.lines.length > 0 && <QuoteForm cart={cart} promise={promise} onSent={(result, job) => { saveOrder(job, readCart(), result.reference); setSent(result); clearCart(); }}/>}
-  </div></>;
+    {cart.checked && cart.lines.length > 0 && <QuoteForm cart={cart} promise={promise} onSent={(result, job) => { saveOrder(job, readCart(), result.reference); setSent(result); clearCart(); }}/>}
+  </FullCart>;
 }

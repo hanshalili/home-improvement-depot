@@ -15,7 +15,7 @@ export const english = translator(null);
 const PATTERNS: [RegExp, string, string[]][] = [
   [/^Luxury vinyl plank flooring, model (\S+)\. Waterproof and resistant to scratches, stains and dents, with a real-wood look\.$/, 'Luxury vinyl plank flooring, model {model}. Waterproof and resistant to scratches, stains and dents, with a real-wood look.', ['model']],
   [/^Cabinet hardware model (\S+)\. Confirm available finishes and dimensions with the showroom\.$/, 'Cabinet hardware model {model}. Confirm available finishes and dimensions with the showroom.', ['model']],
-  [/^Cabinet hardware model (\S+)\. The source groups this model with (\S+); the shared source photos show the listed range\. Confirm the exact finish and dimensions with the showroom\.$/, 'Cabinet hardware model {model}. The source groups this model with {other}; the shared source photos show the listed range. Confirm the exact finish and dimensions with the showroom.', ['model', 'other']],
+  [/^Cabinet hardware model (\S+)\. It belongs with (\S+), and the photos show both\. Confirm the exact finish and dimensions with the showroom\.$/, 'Cabinet hardware model {model}. It belongs with {other}, and the photos show both. Confirm the exact finish and dimensions with the showroom.', ['model', 'other']],
 ];
 /** A product description in the visitor's language. Codes and measurements stay exactly as they are. */
 export function describe(t: Translate, text: string): string {

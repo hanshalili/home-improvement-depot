@@ -3,6 +3,8 @@ import { useSyncExternalStore } from 'react';
 export const MAX_QUANTITY = 999;
 export type Selection = Record<string, number>;
 const EMPTY: Selection = {};
+/** What the server shows. It cannot know what this browser kept, so this is not the same as an empty list. */
+export const UNREAD: Selection = {};
 function clampQuantity(value: unknown): number { return Math.min(MAX_QUANTITY, Math.max(1, Math.floor(Number(value)) || 1)); }
 
 /** A list of ids and quantities kept in this browser and in step across its tabs. */
@@ -34,6 +36,6 @@ export function createStoredSelection({ key, legacyKey, maxItems }: { key: strin
     try { localStorage.setItem(key, JSON.stringify(current)); if (legacyKey) localStorage.removeItem(legacyKey); } catch { /* The selection remains available for the current tab. */ }
     notify();
   }
-  return { read, update, useSelection: () => useSyncExternalStore(subscribe, read, () => EMPTY) };
+  return { read, update, useSelection: () => useSyncExternalStore(subscribe, read, () => UNREAD) };
 }
 export function without(selection: Selection, id: string): Selection { return Object.fromEntries(Object.entries(selection).filter(([key]) => key !== id)); }

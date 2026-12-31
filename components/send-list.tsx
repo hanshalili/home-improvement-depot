@@ -9,6 +9,7 @@ import { newRequestKey } from '@/lib/request-key';
 import { showMissing } from '@/lib/show-missing';
 import { fileSize, MAX_FILE_BYTES, MAX_FILES } from '@/lib/uploads';
 import type { SentFile } from '@/lib/uploads';
+import { EmailField } from './email-field';
 import { ArrowIcon, CheckIcon, PlusIcon } from './icons';
 import styles from './send-list.module.css';
 
@@ -78,7 +79,7 @@ export function SendList({ name, email, promise, problem: reporting = false, ref
   const problem = (field: string) => problems[field]?.[0] && <span className="field-error" id={`list-${field}-error`}>{t(problems[field][0])}</span>;
   const invalid = (field: string) => problems[field] ? { 'aria-invalid': true, 'aria-describedby': `list-${field}-error` } : {};
 
-  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>{reporting ? t('We have your report.') : t('We have your list.')}</h2><p>{reporting ? t('Our team will look at it and contact you about what happens next.') : <>{t('Our team will read it and contact you with a quote. Nothing is ordered until you agree.')}{promise && ` ${promise}`}</>}</p><div className="request-reference"><span>{t('YOUR REFERENCE')}</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">{t('Keep shopping')} <ArrowIcon/></Link><a href="tel:+17606884868" className="text-link">{t('Call the showroom')}</a></div></div>;
+  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>{reporting ? t('We have your report.') : t('We have your list.')}</h2><p>{reporting ? t('Our team will look at it and contact you about what happens next.') : <>{t('Our team will read it and contact you with a quote. Nothing is ordered until you agree.')}{promise && ` ${promise}`}</>}</p><div className="request-reference"><span>{t('Your reference')}</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">{t('Keep shopping')} <ArrowIcon/></Link><a href="tel:+17606884868" className="text-link">{t('Call the showroom')}</a></div></div>;
   return <form className={styles.form} onSubmit={submit} onInvalidCapture={showMissing} aria-label={reporting ? t('Report a problem') : t('Send us your list')}>
     <div className={styles.files}>
       <h2>{reporting ? t('Photos') : t('Your list')}</h2>
@@ -100,7 +101,7 @@ export function SendList({ name, email, promise, problem: reporting = false, ref
       <label className="field"><span>{t('Tell us what happened')}</span><textarea name="notes" rows={4} required minLength={10} maxLength={3000} placeholder={t('Which piece, and what is wrong with it')} {...invalid('message')}/>{problem('message')}</label></>}
       <div className="form-two-columns">
         <label className="field"><span>{t('Your name')}</span><input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={name} {...invalid('name')}/>{problem('name')}</label>
-        <label className="field"><span>{t('Email address')}</span><input name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={email} {...invalid('email')}/>{problem('email')}</label>
+        <EmailField label={t('Email address')} defaultValue={email} error={problems.email?.[0]}/>
       </div>
       <label className="field"><span>{t('Phone number')} <span className="optional">{t('(optional)')}</span></span><input name="phone" type="tel" autoComplete="tel" maxLength={40} {...invalid('phone')}/>{problem('phone')}</label>
       {!reporting && <label className="field"><span>{t('Anything we should know?')} <span className="optional">{t('(optional)')}</span></span><textarea name="notes" rows={4} maxLength={3000} placeholder={t('For example the cabinet color, and pickup or delivery')} {...invalid('message')}/>{problem('message')}</label>}

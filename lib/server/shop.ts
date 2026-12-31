@@ -1,3 +1,4 @@
+import { fillsFrame } from "../photos";
 import { priceFor } from "../shop";
 import type { ShopItem } from "../shop";
 import { asksForColor, colorOf, measuresFor, readRequestedId, takesRequestedSize, withRequest } from "../requested-size";
@@ -61,6 +62,7 @@ export function getShopItems(discountPercent = 0): ShopItem[] {
         image: product.images[0],
         price: listCents ? priceFor(listCents, discountPercent) : null,
         ...(product.boxSquareFeet ? { boxSquareFeet: product.boxSquareFeet } : {}),
+        ...(fillsFrame(product.category, product.images[0]) ? { fills: true } : {}),
       };
     });
   });

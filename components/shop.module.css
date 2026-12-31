@@ -2,6 +2,7 @@
 .added button,.small a{text-decoration:underline;text-underline-offset:4px}
 .sample{color:var(--error)}
 .empty{padding-block:48px;font-size:16px}
+.empty>p{margin-bottom:18px}
 .picture{overflow:hidden;border-radius:var(--radius);display:block;position:relative;height:200px;background:var(--tile);padding:14px}
 .picture svg{width:100%;height:100%}
 .price strong{font-size:30px;font-weight:400;letter-spacing:-.03em}
@@ -20,13 +21,19 @@
 .specs dd{margin:0;text-align:right}
 .cart{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:60px;align-items:start}
 .lines{list-style:none;margin:0;padding:0}
-.lines>li{display:grid;grid-template-columns:110px 1fr auto;gap:24px;padding-block:24px;border-bottom:1px solid var(--border)}
-.lines .picture{height:120px;padding:8px}
+.lines>li{display:grid;grid-template-columns:110px 1fr auto;grid-template-rows:auto 1fr;gap:24px;padding-block:24px;border-bottom:1px solid var(--border)}
+.lines .picture{grid-row:1/span 2;height:120px;padding:8px}
 .lines h3{font-size:20px;line-height:1.3}
 .unit{margin-top:6px;font-size:14px;color:var(--muted)}
 .lineTotal{text-align:right;font-size:18px}
 .lineTotal s{display:block;font-size:14px;color:var(--muted)}
-.remove{display:inline-flex;align-items:center;min-height:44px;margin-left:16px;border:0;background:none;font-size:13px;text-decoration:underline;text-underline-offset:4px}
+.lineTotal[data-open=true]{font-size:15px;color:var(--muted)}
+.amount{grid-column:2/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 16px;margin-top:-10px}
+.amount>div{margin-top:0}
+.amount .unit{flex-basis:100%}
+.lines>.gone{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:8px;font-size:14px;color:var(--muted)}
+.gone button{min-height:44px;padding-inline:0;border:0;background:none;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.remove{display:inline-flex;align-items:center;min-height:44px;padding-inline:0;border:0;background:none;font-size:13px;text-decoration:underline;text-underline-offset:4px}
 .totals h2{font-size:var(--panel-heading);margin-bottom:18px}
 .totals .specs{margin-top:0}
 .totals .grand{font-size:20px}
@@ -39,6 +46,7 @@
 .profile{max-width:620px}
 .discount{font-size:clamp(42px,5.4vw,84px);letter-spacing:-.045em;line-height:1.1}
 .picture img{object-fit:contain;padding:8px;mix-blend-mode:multiply}
+.picture[data-fill=true] img,.checkPhoto[data-fill=true] img{padding:0!important;object-fit:cover;mix-blend-mode:normal}
 .added button{border:0;background:none;padding:4px 0}
 .small.sample{color:var(--error)}
 .quick{margin-top:0}
@@ -50,7 +58,7 @@
 .price .request{font-size:22px}
 .smallPrice strong,.smallPrice .request{font-size:18px;font-weight:500;letter-spacing:-.01em}
 .from{font-size:14px;color:var(--muted)}
-.cart>:nth-child(2){grid-column:2;grid-row:1/span 2;position:sticky;top:calc(var(--header-height) + 24px)}
+.cart>.totals{grid-column:2;grid-row:1/span 2;position:sticky;top:calc(var(--header-height) + 24px)}
 .quoteForm{border-radius:var(--radius-panel);background:var(--panel);padding:34px}
 .quoteForm h2{font-size:var(--panel-heading)}
 .quoteForm h2+p{margin:10px 0 26px;font-size:15px;color:var(--muted)}
@@ -58,30 +66,38 @@
 .receive legend{margin-bottom:8px;font-size:14px}
 .receive label{border-radius:var(--radius);display:flex;flex:1;align-items:center;gap:10px;min-height:50px;padding:0 16px;border:1px solid var(--border);background:#fff;font-size:15px}
 .receive input{width:18px;height:18px;accent-color:var(--green)}
-.drawer{position:fixed;inset:0 0 0 auto;width:min(480px,100vw);height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:var(--ink)}
-.drawer::backdrop{background:rgba(0,0,0,.45)}
-.drawer[open]{animation:slide .25s var(--ease)}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(480px,100vw);height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:var(--ink);transition:transform .22s cubic-bezier(.32,.72,0,1)}
+.drawer::backdrop{background:rgba(0,0,0,.45);transition:opacity .22s}
+.drawer[open]{animation:slide .28s cubic-bezier(.32,.72,0,1)}
+.drawer[data-leaving=true]{transform:translateX(100%)}
+.drawer[data-leaving=true]::backdrop{opacity:0}
 @keyframes slide{from{transform:translateX(100%)}}
 .drawerPanel{display:flex;flex-direction:column;height:100%}
 .drawerHead{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;background:var(--green);color:#fff}
 .drawerHead :focus-visible{outline-color:#fff}
 .drawerHead h2{font-size:26px}
 .drawerBody{flex:1;overflow-y:auto;padding:0 24px}
-.drawerBody .lines>li{grid-template-columns:80px 1fr auto;gap:16px}
-.drawerBody .picture{height:90px}
-.drawerBody .lineTotal{grid-column:auto;text-align:right;font-size:16px}
+.drawerBody .lines>li:not(.gone){grid-template:auto auto 1fr/80px minmax(0,1fr);gap:16px}
+.drawerBody .picture{grid-row:1/span 3;height:90px}
+.drawerBody .lineTotal{margin-top:-10px;text-align:left;font-size:16px}
+.drawerBody .lineTotal[data-open=true]{font-size:14px}
+.drawerBody .lineTotal s{display:inline;margin-right:8px}
 .drawerBody .lines h3{font-size:17px}
+.drawerBody .lines>li:last-child{border-bottom:0}
+.drawerFoot .specs>div:first-child{padding-top:0;border-top:0}
+.drawerFoot>:global(.text-link){display:flex;min-height:44px;margin-inline:auto;padding-inline:0;border-bottom:0;font-weight:400;text-decoration:underline;text-underline-offset:4px}
 .justAdded{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
 .justAdded svg{flex-shrink:0;width:18px}
 .justAdded:not(:empty){padding-top:18px}
 .drawerFoot{padding:18px 24px max(18px,env(safe-area-inset-bottom));border-top:1px solid var(--border)}
 .drawerFoot .specs{margin-top:0}
-.drawerFoot>a{width:100%;margin-block:14px 6px}
+.drawerFoot .small{margin-top:0}
+.drawerFoot>a{width:100%;margin-block:14px 6px;justify-content:center;gap:14px}
 @media(prefers-reduced-motion:reduce){.drawer[open]{animation:none}}
-@media(max-width:1000px){.picture{height:150px}.add{max-width:440px}.cart{grid-template-columns:minmax(0,1fr);gap:36px}.cart>:nth-child(2){grid-column:auto;grid-row:auto;position:static}}
+@media(max-width:1000px){.picture{height:150px}.add{max-width:440px}.cart{grid-template-columns:minmax(0,1fr);gap:36px}.cart>.totals{grid-column:auto;grid-row:auto;position:static}}
 @media(max-width:800px){.account{grid-template-columns:1fr;gap:30px}}
-@media(max-width:550px){.picture{height:120px;padding:6px}.lines>li{grid-template-columns:80px 1fr;gap:16px}.lines .picture{height:90px}.lineTotal{grid-column:2;text-align:left}.receive label{flex:1 1 100%}.quoteForm{padding:26px 20px}.drawerBody .remove{margin-left:0}.drawerBody{padding-inline:20px}.account form{padding:24px 20px}.box{padding:22px}}
-.drawerFoot>button:first-of-type:not(:last-child){width:100%;margin-block:0 10px;justify-content:center}
+@media(max-width:550px){.picture{height:120px;padding:6px}.lines>li:not(.gone){grid-template:auto auto 1fr/80px minmax(0,1fr);gap:16px}.lines .picture{grid-row:1/span 3;height:90px}.lineTotal{margin-top:-10px;text-align:left;font-size:16px}.lineTotal[data-open=true]{font-size:14px}.lineTotal s{display:inline;margin-right:8px}.receive label{flex:1 1 100%}.quoteForm{padding:26px 20px}.drawerBody{padding-inline:20px}.account form{padding:24px 20px}.box{padding:22px}}
+.drawerFoot>button:first-of-type:not(:last-child){width:100%;margin-block:0 10px;justify-content:center;gap:14px}
 .checkHeading{padding-top:22px;font-size:19px}
 .checkQuestion{margin-top:12px;padding:12px 16px;border-radius:var(--radius);background:var(--panel);font-size:15px;line-height:1.5}
 .checkLines{margin:14px 0 0;padding:0;list-style:none}
@@ -97,10 +113,12 @@
 .extras>div{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
 .extras label{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px}
 .extras input{width:20px;height:20px;accent-color:var(--green)}
-.check .specs{margin-block:24px}
+.check .specs{margin-top:24px}
+.check .drawerBody>:last-child{margin-bottom:28px}
 .check .specs dd{overflow-wrap:anywhere;white-space:pre-line}
 .check .specs dt{flex-shrink:0}
 .saveCart{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.saveCart>button{min-height:44px;padding-block:0;border-bottom:0;font-size:14px;font-weight:400;text-decoration:underline;text-underline-offset:4px}
 .saveCart p{font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 .saveCart p a{text-decoration:underline;text-underline-offset:3px}
 .saveCart form .button{width:100%;margin-top:12px}
@@ -118,3 +136,36 @@
 .boxes p{margin-top:8px;font-size:14px;color:var(--muted)}
 .boxesLabel{flex-basis:100%;margin:6px 0 -6px;font-size:14px;font-weight:500}
 .covers{flex-basis:100%;height:auto!important;min-height:22px;display:block!important;font-size:14px;font-weight:500}
+.drawer[open]::backdrop{animation:shade .25s}
+@media(prefers-reduced-motion:reduce){.drawer[open]::backdrop{animation:none}}
+@keyframes shade{from{background:transparent}}
+.steps{display:flex;max-width:620px;margin:0 0 36px;padding:0;list-style:none;font-size:14px;line-height:1.4;color:var(--muted)}
+.steps li{position:relative;flex:1;padding-right:12px}
+.steps li>span:first-child{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;margin-bottom:8px;border:1px solid var(--muted);border-radius:50%;background:#fff;font-size:13px;font-weight:600}
+.steps li:not(:last-child):after{content:'';position:absolute;top:13px;left:28px;right:0;height:2px;background:var(--border)}
+.steps li[data-done=true]:not(:last-child):after{background:var(--green)}
+.steps li[data-done=true]>span:first-child,.steps li[aria-current]>span:first-child{border-color:var(--green);background:var(--green);color:#fff}
+.steps li[aria-current]{color:var(--ink);font-weight:600}
+.steps svg{width:16px;height:16px}
+.drawerBody .steps{margin:22px 0 4px;font-size:13px}
+@media(max-width:550px){.steps{font-size:13px}}
+.next{margin:14px 0 0;padding:0;list-style:none;counter-reset:next}
+.next li{position:relative;padding:0 0 18px 42px;line-height:1.6;counter-increment:next}
+.next li:before{content:counter(next);position:absolute;left:0;top:-1px;z-index:1;display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--green);border-radius:50%;background:#fff;font-size:13px;font-weight:600}
+.next li:not(:last-child):after{content:'';position:absolute;left:13px;top:27px;bottom:1px;width:2px;background:var(--border)}
+/* The cart page before it runs: a line inside it counts the products and shows the part that fits. */
+.unread>*{display:none}
+.unread[data-cart='0']>[data-when=empty],.unread[data-cart]:not([data-cart='0'])>[data-when=full],.unread:not([data-cart])>.opening{display:block}
+.unread[data-cart='1'] .waiting:nth-child(n+2),.unread[data-cart='2'] .waiting:nth-child(n+3){display:none}
+.opening{font-size:16px;color:var(--muted);animation:arrive .3s .4s both}
+.waiting{min-height:220px;align-items:start}
+.waiting>p{display:grid;gap:12px;padding-top:4px}
+.waiting i,.bar{display:block;border-radius:6px;background:var(--tile)}
+.waiting i{width:110px;height:14px}
+.waiting i:first-child{width:min(80%,250px);height:20px}
+.waiting i:last-child{width:138px;height:46px;margin-top:4px;border-radius:12px}
+.bar{width:5.4em;height:1.3em;margin-block:.15em;background:rgba(39,56,37,.1)}
+.drawerBody .waiting>*,.drawerFoot .bar{animation:arrive .25s .12s both}
+.drawerBody .waiting{min-height:240px}
+@media(max-width:550px){.waiting{min-height:240px}}
+@keyframes arrive{from{opacity:0}}

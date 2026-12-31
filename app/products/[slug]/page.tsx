@@ -2,13 +2,15 @@ import Link from 'next/link';
 import { serverT } from '@/lib/server/language';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getProduct, getProducts } from '@/lib/catalog';
+import { getCategory, getProduct, getProducts } from '@/lib/catalog';
 import { factsOf } from '@/lib/browse';
 import { colorOf, readRequestedId } from '@/lib/requested-size';
 import { ProductView } from '@/components/product-view';
+import { CollectionRow } from '@/components/collection-row';
+import { RecentlyViewed } from '@/components/recently-viewed';
 import type { Finish, Series } from '@/components/product-view';
 import type { Product } from '@/lib/types';
-import photoSizes from '@/data/photo-sizes.json';
+import { fillsFrame, PHOTO_SIZES } from '@/lib/photos';
 import styles from '@/components/catalog.module.css';
 import { getStoreSettings } from '@/lib/server/store-settings';
 import { shownFacts, seesExamples } from '@/lib/server/store-examples';
@@ -22,7 +24,7 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ size?:
 const FINISH_LABELS: Record<string, string> = { cabinets: 'Color', countertops: 'Pattern', flooring: 'Color', fixtures: 'Color' };
 function finishesFor(product: Product): Finish[] {
   if (!FINISH_LABELS[product.category] || (product.category === 'fixtures' && !product.family)) return [];
-  return getProducts().filter((other) => other.category === product.category && other.style === product.style && other.family === product.family).map(({ slug, name, images }) => ({ slug, name, image: images[0] }));
+  return getProducts().filter((other) => other.category === product.category && other.style === product.style && other.family === product.family).map(({ slug, name, category, images }) => ({ slug, name, image: images[0], fills: fillsFrame(category, images[0]) }));
 }
 
 /** Flooring comes in series of different thickness. Each series has its own colors, so choosing one opens its first floor. */
@@ -41,7 +43,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (!product) notFound();
   const { size } = await searchParams;
   const t = await serverT();
-  const { id, slug, name, description, images } = product;
+  const { id, slug, name, images } = product;
+  // A product without words of its own has its collection's, which say nothing about it.
+  const description = product.description === getCategory(product.category)?.description ? '' : product.description;
   const store = await shownFacts(), unit = sellingUnit(product.category, store);
   // The store's own people see where a price will go on a product that has none yet.
   const examplePrice = await seesExamples();
@@ -51,6 +55,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const isThis = requested?.productId === id || startSize;
   return <main id="main-content" className="page-main"><div className={`section ${styles.page}`}>
     <nav className="breadcrumbs" aria-label={t('Breadcrumb')}><Link href="/products">{t('All products')}</Link><span>/</span><Link href={`/collections/${product.category}`}>{t(product.categoryName)}</Link><span>/</span><span aria-current="page">{name}</span></nav>
-    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={[...(product.colors?.length === 1 ? [{ label: 'Color', value: product.colors[0] }] : []), ...factsOf(product, items?.length === 1 ? items[0].size : null), ...(unit ? [{ label: 'Sold by the', value: store.examples.some((key) => key.endsWith('Unit')) && unit.startsWith('[') ? `${unit} (${EXAMPLE_LABEL})` : unit }] : []), ...(examplePrice ? [{ label: 'Price', value: `$000.00, trade price $000.00 (${EXAMPLE_LABEL})` }] : [])]} items={items} stockChecked={items && stockCheckedOn(id)} text={items && getStoreSettings().textNumber} series={seriesFor(product)} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photoSizes={Object.fromEntries(images.map((image) => [image, (photoSizes as unknown as Record<string, number[]>)[image]]))} startSize={startSize} startMeasures={isThis ? requested?.measures : undefined} startColor={isThis && colorOf(product, requested?.color) ? requested?.color : undefined}/>
+    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={[...(product.colors?.length === 1 ? [{ label: 'Color', value: product.colors[0] }] : []), ...factsOf(product, items?.length === 1 ? items[0].size : null), ...(unit ? [{ label: 'Sold by the', value: store.examples.some((key) => key.endsWith('Unit')) && unit.startsWith('[') ? `${unit} (${EXAMPLE_LABEL})` : unit }] : []), ...(examplePrice ? [{ label: 'Price', value: `$000.00, trade price $000.00 (${EXAMPLE_LABEL})` }] : [])]} items={items} stockChecked={items && stockCheckedOn(id)} text={items && getStoreSettings().textNumber} series={seriesFor(product)} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photos={images.map((src) => ({ src, size: PHOTO_SIZES[src]?.slice(0, 2), fills: fillsFrame(product.category, src) }))} startSize={startSize} startMeasures={isThis ? requested?.measures : undefined} startColor={isThis && colorOf(product, requested?.color) ? requested?.color : undefined}/>
+    <CollectionRow title={t('Other collections')} without={product.category}/>
+    {/* Last, because it is only known once the page runs, and nothing should move when it arrives. */}
+    <RecentlyViewed slug={slug}/>
   </div></main>;
 }

@@ -2,10 +2,12 @@ import { colorKey, requestedId } from '@/lib/requested-size';
 import { serverT } from '@/lib/server/language';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ViewTransition } from 'react';
 import { SiteImage } from '@/components/site-image';
 import styles from '@/components/catalog.module.css';
 import { getCatalog } from '@/lib/catalog';
 import { findByCode } from '@/lib/order-list';
+import { fillsFrame } from '@/lib/photos';
 import { visitorItems } from '@/lib/server/customer-session';
 import { findNamed, findPages, findProducts, meantQuery, searchCodes, sitePages, toSearchItem, searchWords } from '@/lib/search';
 import { shopEnabled } from '@/lib/server/shop';
@@ -29,7 +31,7 @@ export default async function SearchPage({ searchParams }: Props) {
   // A cabinet code opens that exact cabinet, once for each color it comes in.
   const shopItems = await visitorItems() ?? [];
   const coded = findByCode(shopItems, query).filter(({ option }) => option);
-  const items = products.map(toSearchItem);
+  const items = products.map((product) => ({ ...toSearchItem(product), fills: fillsFrame(product.category, product.images[0]) }));
   const found = coded.length ? [] : findProducts(items, query);
   // Pages that answer a question, such as "hours", and cabinet sizes called what was typed, such as "vanity".
   const index = { items, terms: [], codes: searchCodes(shopItems), pages: sitePages(shopEnabled(), Boolean(shopEnabled() && (getStoreSettings().delivery || getStoreSettings().returns))) };
@@ -39,8 +41,8 @@ export default async function SearchPage({ searchParams }: Props) {
   return <main id="main-content" className="page-main"><div className={`section ${styles.page}`}>
     <header className={styles.heading}><h1>{!query ? t('Search') : count ? t('Results for “{query}”', { query }) : t('Nothing found for “{query}”', { query })}</h1><p>{coded.length ? (coded.length === 1 ? t('{name} comes in 1 color.', { name: coded[0].option }) : t('{name} comes in {count} colors.', { name: coded[0].option, count: coded.length })) : found.length ? (found.length === 1 ? t('1 product') : t('{count} products', { count: found.length })) : named.length ? t('Choose a size to see the colors it comes in.') : answers.length ? '' : <>{t('Try another word, or choose a collection.')} <Link href="/quote?type=general" className="text-link">{t('Or ask us if we carry it')}</Link></>}</p></header>
     {answers.length > 0 && <ul className={styles.answers} aria-label={t('Pages')}>{answers.map(({ label, href }) => <li key={href}><Link href={href} className="button button-outline">{t(label)}</Link></li>)}</ul>}
-    {coded.length ? <><ul className={`${styles.grid} ${styles.results}`}>{coded.map(({ id, href, productName, option, code, image }, index) => <li key={id}><Link href={href} className={styles.result}><span className={styles.photo}><SiteImage src={image} alt="" fill sizes="(max-width: 700px) 46vw, 300px" priority={index < 2}/></span><h2>{productName}</h2><p className={styles.kind}>{option}<br/>{code}</p></Link></li>)}</ul><p className={styles.code}><Link href="/order" className="text-link">{t('Have a whole list? Order by code')}</Link></p></>
-      : found.length ? <ul className={`${styles.grid} ${styles.results}`}>{found.map(({ slug, name, model, colors = [], note, image }, index) => <li key={slug}><Link href={hrefFor(slug, colors, query)} className={styles.result}><span className={styles.photo}><SiteImage src={image} alt="" fill sizes="(max-width: 700px) 46vw, 300px" priority={index < 2}/></span><h2>{name}</h2><p className={styles.kind}>{model ?? note}</p></Link></li>)}</ul>
+    {coded.length ? <><ul className={`${styles.grid} ${styles.results}`}>{coded.map(({ id, href, productName, option, code, image }, index) => <li key={id}><Link href={href} className={styles.result}><span className={styles.photo}><SiteImage src={image} alt="" fill sizes="(max-width: 800px) 32vw, 20vw" priority={index < 2}/></span><h2>{productName}</h2><p className={styles.kind}>{option}<br/>{code}</p></Link></li>)}</ul><p className={styles.after}><Link href="/order" className="text-link">{t('Have a whole list? Order by code')}</Link></p></>
+      : found.length ? <ul className={`${styles.grid} ${styles.results}`}>{found.map(({ slug, name, model, colors = [], note, image, fills }, index) => <li key={slug}><Link href={hrefFor(slug, colors, query)} className={styles.result}><ViewTransition name={`photo-${slug}`} share="grow" default="none"><span className={styles.photo} data-fill={fills}><SiteImage src={image} alt="" fill sizes={fills ? '(max-width: 800px) 44vw, 22vw' : '(max-width: 800px) 32vw, 20vw'} priority={index < 2}/></span></ViewTransition><h2>{name}</h2><p className={styles.kind}>{model ?? note}</p></Link></li>)}</ul>
       : named.length ? <ul className={styles.answers}>{named.map(({ code, option }) => <li key={code}><Link href={`/search?q=${encodeURIComponent(code)}`} className="button button-outline">{code} {option}</Link></li>)}</ul>
       : answers.length ? null
       : <ul className={`${styles.grid} ${styles.results}`}>{categories.map(({ slug, name }) => <li key={slug}><Link href={`/collections/${slug}`} className="button button-outline">{t(name)}</Link></li>)}</ul>}
