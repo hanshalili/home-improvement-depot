@@ -83,6 +83,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.31.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.31.1) | Live on December 31, 2026, until 3.31.2 replaced it, together with 3.30.0, 3.30.1 and 3.31.0. The room photo on the home page reaches both sides of the screen on phones and upright tablets. In 3.31.0 it stopped short and left a white strip on the right | |
 | [3.31.2](https://github.com/hanshalili/home-improvement-depot/tree/v3.31.2) | **Live since December 31, 2026.** Every floor plank in the home page rack is the same length, and a small check marks the one picked. The A+ floors are written A001+ to A006+ everywhere, and A001 or A+001 still finds them. On upright tablets the room is above the planks, so each plank is wide enough to tap. The year at the bottom of each page follows the store's clock | |
 | [3.32.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.32.0) | The Spanish website, checked line by line against the English. 61 sentences are reworded and 134 that were still English now have Spanish: product names, sizes, kinds of cabinet, messages when something is wrong, the note beside an empty box, page titles and dates. Every thing has one Spanish word on every page, such as fregadero for a kitchen sink and lavabo for a bathroom sink. The search box finds and suggests products in Spanish, and a pasted order list may say 2 piezas or Cantidad. Longer Spanish words fit their places on phones, tablets and computers. The English website, and what the store receives, stay as they were. No Spanish speaker has read it yet | |
+| [3.32.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.32.1) | The 18 problems found by a full test of the website are fixed. All 17 floors on the home page can be reached in every browser, and a phone number with an extension is accepted. Search understands a cabinet size in words, such as 30 inch base cabinet. A saved order asks before it adds to a cart that already has products. Order by code and the square feet box ask again when they cannot read an amount, and never guess. A form keeps what was typed until it is sent, and a tap on Add to cart counts while the page is still loading. Filtered lists count sizes and products apart, and sorting by price waits until there are prices. A file that could not be sent is named on the last page. Every collection opens at its short address, such as /flooring, each product page has its own title, and quote numbers go by the store's calendar | |
 
 ## Pictures
 
@@ -338,6 +339,13 @@ A Spanish search that finds its products, and a cart with every name and size in
 
 <img src="docs/versions/v3.32.0-computer.jpg" width="70%" alt="Version 3.32.0: the faucets found by a Spanish search, on a computer">
 <img src="docs/versions/v3.32.0-phone.jpg" width="20%" alt="Version 3.32.0: the cart in Spanish on a phone">
+
+### 3.32.1
+
+A cabinet size found by its words, and a saved order that asks before it adds to a cart that already has products.
+
+<img src="docs/versions/v3.32.1-computer.jpg" width="70%" alt="Version 3.32.1: the sizes found by searching for a 30 inch base cabinet, on a computer">
+<img src="docs/versions/v3.32.1-phone.jpg" width="20%" alt="Version 3.32.1: a saved order on a phone, asking whether to add to the cart or replace it">
 
 ## Go back
 
