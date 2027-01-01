@@ -44,7 +44,7 @@ export function RoomPicker({ floors, start }: { floors: RoomFloor[]; start: stri
             <SiteImage src={stripOf(floor.color)} alt="" fill sizes="60px"/>
             {floor === chosen && <CheckIcon className={styles.mark}/>}
           </label>)}</div>
-          <p><strong>{letter}</strong> <span>{t('{thickness} thick', { thickness: own[0].thickness })}</span></p>
+          <p><strong>{t(letter)}</strong> <span>{t('{thickness} thick', { thickness: own[0].thickness })}</span></p>
         </div>)}
       </fieldset>
       <div className={styles.chosen}><p>{productName(t, chosen.name)}</p><div>

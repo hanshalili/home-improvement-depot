@@ -468,6 +468,8 @@ input,select,textarea{scroll-margin-top:calc(var(--header-height) + 48px)}
   .header-links{--pad:12px}
   .product-nav>ul>li>a{font-size:13px}
 }
+/* Spanish words are longer, so in a narrow window the account and the cart are only pictures there, and the search box keeps its room. */
+@media(min-width:1001px) and (max-width:1160px){[lang=es] .header-links .header-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media(max-width:1000px){
   :root{--header-height:138px}
   /* It moves out of the way on the way down a page and returns with the first move up, unless it is in use. */

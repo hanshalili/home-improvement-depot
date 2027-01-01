@@ -18,7 +18,7 @@ const PAGES = [
 /** The same in both languages: the business, its address, and the names of cabinet and countertop colors. */
 const NAMES = ["Home Improvement Depot", "3751 S Dogwood Rd", "Google Maps", "Google", ...catalog.products.filter(({ category }) => ["cabinets", "countertops"].includes(category)).map(({ name }) => name)].sort((left, right) => right.length - left.length);
 /** Words that are not Spanish and that our English uses all the time. */
-const ENGLISH = /(?<!\p{L})(?:the|this|that|these|and|or|of|with|without|for|from|your|our|you|we|us|it|is|are|was|be|will|can|not|to|in|on|at|by|an|all|any|one|new|more|view|image|gallery|previous|next|front|drawing|close|open|search|results?|found|add|remove|cart|order|orders|quote|request|price|sale|save|size|sizes|wide|deep|long|high|tall|wall|height|width|depth|length|choose|finish|black|white|gold|nickel|chrome|gray|grey|brown|blue|green|cabinets?|vanity|drawer|door|corner|shelf|rack|sinks?|faucets?|basin|shower|handles?|flooring|floors?|plank|waterproof|countertops?|outdoor|table|shade|set|piece|pieces|box|boxes|sq ft|feet|inches|weeks?|days?|stock|available|page|products?|showroom|visit|call|delivery|pickup|returns|contact|home|story|help|details|sample|customer|store|valley)(?!\p{L})/iu;
+const ENGLISH = /(?<!\p{L})(?:the|this|that|these|and|or|of|with|without|for|from|your|our|you|we|us|it|is|are|was|be|will|can|not|to|in|on|at|by|an|all|any|one|new|more|view|image|gallery|previous|next|front|drawing|close|open|search|results?|found|add|remove|cart|order|orders|quote|request|price|sale|save|size|sizes|wide|deep|long|high|tall|wall|height|width|depth|length|choose|finish|black|white|gold|nickel|chrome|gray|grey|brown|blue|green|cabinets?|vanity|drawer|door|corner|shelf|rack|sinks?|faucets?|basin|shower|handles?|flooring|floors?|plank|waterproof|countertops?|outdoor|table|shade|set|piece|pieces|box|boxes|sq ft|feet|inches|weeks?|days?|stock|available|page|products?|showroom|visit|call|delivery|pickup|returns|contact|home|story|help|details|sample|customer|store|valley|[a-z]\+? series)(?!\p{L})/iu;
 
 /** Everything a page says, in its tab, on screen or to a screen reader. The button that leads back to English is in English on purpose. */
 async function englishOn(page: Page): Promise<string[]> {
@@ -32,6 +32,14 @@ async function englishOn(page: Page): Promise<string[]> {
   // A model number such as F-AC-RD3219S-BLACK-18G is not a word.
   return [...new Set(said)].filter((line) => ENGLISH.test(NAMES.reduce((text, name) => text.replaceAll(name, ""), line).replace(/\b[A-Z]+(?:-[A-Z0-9]+)+\b/g, "")));
 }
+
+/** What the page cuts off: choices longer than the room beside a drop-down's arrow, and the hint in a search box that is too narrow for it. */
+const cutOff = (page: Page): Promise<string[]> => page.locator("select, input[type=search]").evaluateAll((fields) => (fields as (HTMLSelectElement | HTMLInputElement)[]).filter(({ clientWidth }) => clientWidth).flatMap((field) => {
+  const style = getComputedStyle(field), ruler = document.createElement("canvas").getContext("2d")!;
+  ruler.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const room = field.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  return ("options" in field ? [...field.options].map(({ text }) => text) : [field.placeholder]).filter((text) => ruler.measureText(text).width > room);
+}));
 
 test("Spanish stays out of sight until the store switches it on", async ({ page, context, baseURL }) => {
   test.skip(offered, "Spanish is offered in this run.");
@@ -75,12 +83,14 @@ test("a visitor switches the site to Spanish, shops in it, and switches back", a
 test("a customer builds a cart and reaches the order check in Spanish", async ({ page, context, baseURL }) => {
   test.skip(!offered || process.env.SHOP_MODE !== "quotes", "Only for the shop as customers will get it, with Spanish on.");
   await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
-  await page.goto("/products/countertops-karatagin");
+  await page.goto("/products/cabinets-slim-shaker-oak?size=cabinets-slim-shaker-oak.w2730");
   await page.getByRole("complementary", { name: "Comprar" }).getByRole("button", { name: /^Agregar al carrito: / }).click();
   const drawer = page.getByRole("dialog", { name: "Su carrito" });
   await expect(drawer.getByText(/está en su carrito\.$/)).toBeVisible();
   await drawer.getByRole("link", { name: "Revisar y pedir cotización" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Su carrito." })).toBeVisible();
+  // The page behind takes no typing until the cart window has finished closing.
+  await expect(drawer).toBeHidden();
   const form = page.getByRole("form", { name: "Pedir una cotización" });
   await form.getByLabel("Su nombre").fill("Cliente de prueba");
   await form.getByLabel("Correo electrónico").fill("cliente@example.test");
@@ -92,6 +102,10 @@ test("a customer builds a cart and reaches the order check in Spanish", async ({
   const check = page.getByRole("dialog", { name: "Revise su pedido" });
   await expect(check.getByRole("button", { name: "Enviar solicitud de cotización" })).toBeVisible();
   await expect(check.getByText("1 pieza")).toBeVisible();
+  // A long Spanish name leaves its check box as big as the others.
+  const extras = check.getByRole("group", { name: "¿Olvidó algo?" }).getByRole("checkbox");
+  await expect(extras).toHaveCount(5);
+  expect(await extras.evaluateAll((boxes) => boxes.map((box) => Math.round(box.getBoundingClientRect().width)))).toEqual(Array(5).fill(20));
 });
 
 test("the home, design, contact, privacy and quote pages read in Spanish", async ({ page, context, baseURL }) => {
@@ -108,6 +122,29 @@ test("the home, design, contact, privacy and quote pages read in Spanish", async
   await page.goto("/products/flooring-a001-luxury-vinyl-plank");
   await expect(page.getByRole("main")).toContainText("Piso de vinil de lujo en tablones, modelo A001+.");
   await expect(page.getByRole("main")).toContainText("Grosor total");
+});
+
+test("Spanish words fit in the drop-downs, the search box and the color filter", async ({ page, context, baseURL }) => {
+  test.skip(!offered, "Spanish is hidden in this run.");
+  await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
+  const size = page.viewportSize()!;
+  for (const path of ["/quote", "/report-problem", "/order", "/products"]) {
+    await page.goto(path);
+    await expect(page.locator("main select").first()).toBeVisible();
+    // The boxes are narrowest on a small phone, on a tablet held upright or sideways, and in a narrow window on a computer.
+    for (const width of [360, 600, 1024, 1180]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await cutOff(page), `${path} at ${width}`).toEqual([]);
+    }
+  }
+  await page.setViewportSize(size);
+  await page.goto("/collections/cabinets");
+  const filters = page.getByRole("button", { name: /^Filtros/ });
+  if (await filters.isVisible()) await filters.click();
+  const colors = page.getByRole("group", { name: "Color" }).locator("label");
+  await expect(colors.first()).toBeVisible();
+  // Every color takes one line.
+  expect(await colors.evaluateAll((labels) => labels.filter((label) => label.lastElementChild!.getBoundingClientRect().height > 30).map(({ textContent }) => textContent))).toEqual([]);
 });
 
 test("a search understands Spanish and answers in it, in the box and on its page", async ({ page, context, baseURL }) => {
