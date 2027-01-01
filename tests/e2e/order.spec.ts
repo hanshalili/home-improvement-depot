@@ -69,3 +69,23 @@ test("searching for a cabinet code opens that cabinet with its size chosen", asy
   await expect(page).toHaveURL(/\/products\/cabinets-slim-shaker-oak\?size=/);
   await expect(page.getByLabel(/^Quantity of Slim Shaker Oak .*27" x 30"/)).toHaveValue("1");
 });
+
+test("searching for a cabinet in words shows its size first, then the cabinets", async ({ page }) => {
+  const main = page.getByRole("main"), links = main.getByRole("link");
+  for (const [typed, size] of [["36 inch base cabinet", 'B36 Base Cabinet 36"'], ['wall cabinet 27" x 30"', 'W2730 Wall Cabinet 27" x 30"']]) {
+    await page.goto(`/search?q=${encodeURIComponent(typed)}`);
+    await expect(main.getByText("Choose a size to see the colors it comes in.")).toBeVisible();
+    await expect(links.first(), typed).toHaveText(size);
+    await expect(main.getByText("22 products", { exact: true })).toBeVisible();
+    await expect(main.getByRole("link", { name: /^White Shaker/ })).toBeVisible();
+  }
+  expect(await page.evaluate(fits, page.viewportSize()!.width)).toBe(true);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await links.first().click();
+  await expect(main.getByText('Wall Cabinet 27" x 30" comes in 2 colors.')).toBeVisible();
+  // A word for many sizes shows the cabinets themselves, and something the store does not list finds nothing.
+  await page.goto("/search?q=white%20cabinet");
+  await expect(main.getByText("4 products", { exact: true })).toBeVisible();
+  await page.goto("/search?q=tile");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing found for “tile”");
+});

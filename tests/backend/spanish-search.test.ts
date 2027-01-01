@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { findNamed, findProducts, markTyped, meantQuery, sitePages, suggest, toSearchIndex } from "../../lib/search";
+import { markTyped, meantQuery, type SearchCode, type SearchItem, searchResults, sitePages, suggest, toSearchIndex } from "../../lib/search";
 import { askedColors, codesInSpanish, pagesInSpanish, SPANISH } from "../../lib/server/search-es";
 import type { Catalog } from "../../lib/types";
 
@@ -12,6 +12,8 @@ const codes = codesInSpanish([
 ]);
 const index = { ...toSearchIndex(products, SPANISH), codes, pages: pagesInSpanish(sitePages(true, false)) };
 const english = toSearchIndex(products);
+const findProducts = (items: SearchItem[], query: string) => searchResults({ items, terms: [] }, query).products;
+const findNamed = (codes: SearchCode[], query: string) => searchResults({ items: [], terms: [], codes }, query).sizes;
 const slugs = (query: string, items = index.items) => findProducts(items, query).map(({ slug }) => slug).sort();
 const labels = (query: string) => suggest(index, query, 10).map(({ label }) => label);
 
@@ -84,7 +86,7 @@ test("questions find the page that answers them", () => {
   const first = (typed: string, pages = index.pages) => suggest({ ...index, pages }, typed, 8)[0];
   for (const typed of ["horario", "horarios", "abierto", "dirección", "direccion", "ubicación", "teléfono", "entrega", "envío", "devoluciones", "dónde están", "hours"]) assert.equal(first(typed)?.href, "/contact", typed);
   for (const typed of ["entrega", "envios", "devolución", "delivery"]) assert.equal(first(typed, pagesInSpanish(sitePages(true, true)))?.href, "/delivery-returns", typed);
-  for (const [typed, href] of [["cotización", "/quote"], ["precios", "/quote"], ["presupuesto", "/quote"], ["cuanto cuesta", "/quote"], ["diseño gratis", "/design-services"], ["cita", "/design-services"], ["dañado", "/report-problem"], ["pedidos guardados", "/orders"], ["pedir por código", "/order"], ["enviar mi lista", "/send-list"], ["quiénes son", "/about"]]) assert.equal(first(typed)?.href, href, typed);
+  for (const [typed, href] of [["cotización", "/quote"], ["precios", "/quote"], ["presupuesto", "/quote"], ["cuanto cuesta", "/quote"], ["diseño gratis", "/design-services"], ["cita", "/design-services"], ["dañado", "/report-problem"], ["pedidos guardados", "/orders"], ["pedir por código", "/order"], ["enviar mi lista", "/send-list"], ["quiénes son", "/about"], ["número de teléfono", "/contact"], ["¿a qué hora abren?", "/contact"], ["¿dónde están ubicados?", "/contact"], ["¿abren los domingos?", "/contact"], ["¿hacen entregas?", "/contact"], ["¿cuánto cuesta?", "/quote"], ["isla de cocina", "/design-services"]]) assert.equal(first(typed)?.href, href, typed);
   assert.equal(first("horario")?.label, "Horario y cómo llegar");
 });
 
@@ -95,8 +97,26 @@ test("a cabinet size is found by what it is called in either language", () => {
   assert.ok(labels("tocador").includes('VSD4821D Gabinete de baño para lavabo con cajones 48"'));
 });
 
+test("a cabinet described in Spanish finds its size first, then the closest products", () => {
+  const sizes = codesInSpanish([
+    ...[30, 36].map((width) => ({ code: `B${width}`, option: `Base Cabinet ${width}"`, image: "/b.jpg" })), ...[30, 36].map((width) => ({ code: `SB${width}`, option: `Sink Base ${width}"`, image: "/s.jpg" })),
+    ...[30, 36].map((width) => ({ code: `VSB${width}`, option: `Vanity Sink Base ${width}"`, image: "/v.jpg" })), ...[18, 30].map((width) => ({ code: `DB${width}-3`, option: `Three-Drawer Base ${width}"`, image: "/d.jpg" })),
+    { code: "W3036", option: 'Wall Cabinet 30" x 36"', image: "/w.jpg" }, { code: "WR3015", option: 'Wine Rack 30" x 15"', image: "/r.jpg" }, { code: "BT09", option: 'Full Door Base Cabinet 9"', image: "/t.jpg" },
+  ]);
+  const found = (typed: string) => searchResults({ ...index, codes: sizes }, typed).sizes.map(({ code }) => code).join(" ");
+  for (const typed of ["gabinete base de 36 pulgadas", 'gabinete base 36"', "gabinete base 36x24"]) assert.equal(found(typed).split(" ")[0], "B36", typed);
+  for (const typed of ["gabinete de pared 30x36", "gabinete de pared 30 por 36"]) assert.equal(found(typed), "W3036", typed);
+  // On this site a vanity is a "gabinete de baño", and many people say "mueble de baño".
+  for (const typed of ["gabinete de baño 30", "mueble de baño 30", "tocador 30"]) assert.equal(found(typed), "VSB30", typed);
+  assert.equal(found("mueble de baño"), "VSB30 VSB36");
+  for (const typed of ["cajones", "gabinete de cajones", "3 cajones", "tres cajones"]) assert.equal(found(typed), "DB18-3 DB30-3", typed);
+  for (const typed of ["estante", "porta vinos"]) assert.equal(found(typed), "WR3015", typed);
+  for (const typed of ["gabinetes", "fregadero", "jaladeras para cajones", "puerta", "puertas"]) assert.equal(found(typed), "", typed);
+  assert.equal(slugs("jaladeras para cajones").length, 18);
+});
+
 test("something the store does not sell is never bent into something else", () => {
-  for (const typed of ["azulejo", "azulejos", "mármol", "granito", "cuarzo", "ventanas", "lámparas", "espejos", "inodoro", "pintura", "alfombra", "estufa", "zzzz"]) assert.deepEqual(labels(typed), [], typed);
+  for (const typed of ["azulejo", "azulejos", "mármol", "granito", "cuarzo", "ventanas", "lámparas", "espejos", "espejo de baño", "campana de cocina", "inodoro", "pintura", "alfombra", "estufa", "muestra", "muestras", "sol", "piedra", "silla", "zzzz"]) assert.deepEqual(labels(typed), [], typed);
   // One or two letters away from a word the shop uses, and still another thing: "cortina" is a curtain and "cocina" a kitchen.
   const bent = ["ayuda", "bañera", "cama", "campana", "cerca", "cerradura", "clavos", "cobre", "cortinas", "dueño", "estantes", "focos", "horno", "losetas", "macetas", "malla", "morado", "parrilla", "pasto", "pino", "reja", "rojo", "rosa", "sierra", "tablero", "tarjeta", "tina"].filter((typed) => labels(typed).length || slugs(typed).length);
   assert.deepEqual(bent, []);

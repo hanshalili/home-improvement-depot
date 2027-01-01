@@ -54,7 +54,7 @@ export const SPANISH: SearchNames = {
 
 const SERVICE = 'entregas envíos domicilio recoger devoluciones devolver reembolsos cambios políticas';
 const PAGE_WORDS: Record<string, string> = {
-  '/contact': 'horarios horas abierto abren cerrado cierran dirección ubicación ubicados dónde mapa teléfono llamar correo contacto sala de exhibición visitar tienda',
+  '/contact': 'horarios horas abierto abren cerrado cierran hoy sábados domingos dirección ubicación ubicados dónde mapa número teléfono llamar correo contacto sala de exhibición visitar tienda',
   '/delivery-returns': SERVICE,
   '/design-services': 'diseñador cocinas baños planos medidas medir remodelar remodelación citas consultas asesoría',
   '/quote': 'cotizaciones cotizar precios costos cuesta cuestan vale valen presupuestos estimados',
