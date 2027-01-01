@@ -26,7 +26,7 @@ function readLine(text: string): Guess[] {
     const match = pattern.exec(text);
     if (match) return [guess(match[code], match[count])];
   }
-  const after = /^(.+?)\s+(\d{1,3})$/.exec(text), before = /^(\d{1,3})\s+(.+)$/.exec(text), joined = /^(.+?\d)x(\d{1,3})$/i.exec(text);
+  const after = /^(.+?)\s+(\d{1,3})$/.exec(text), before = /^(\d{1,3})\s+(.+)$/.exec(text), joined = /^(.+?\d\+?)x(\d{1,3})$/i.exec(text);
   return [
     ...(after ? [guess(after[1], after[2])] : []), ...(before ? [guess(before[2], before[1])] : []), ...(joined ? [guess(joined[1], joined[2])] : []),
     guess(text, 1, !after && !before),

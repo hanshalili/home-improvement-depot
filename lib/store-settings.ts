@@ -51,6 +51,8 @@ export function promiseText({ quoteDays, holdDays }: Pick<StoreSettings, 'quoteD
 const storeClock = { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric' } as const;
 export const storeDay = (time: number): string => new Date(time).toLocaleDateString('en-US', storeClock);
 export const storeTime = (time: number): string => new Date(time).toLocaleString('en-US', { ...storeClock, hour: 'numeric', minute: '2-digit' });
+/** The server's clock is hours ahead of the store's, so on New Year's Eve the two would write a different year on the same page. */
+export const storeYear = (now = new Date()): string => now.toLocaleDateString('en-US', { timeZone: storeClock.timeZone, year: 'numeric' });
 
 const pacific = (time: number) => {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(time).map(({ type, value }) => [type, Number(value)]));

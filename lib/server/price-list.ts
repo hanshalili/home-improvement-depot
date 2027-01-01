@@ -62,9 +62,12 @@ function readSize(cells: Cells, problem: (text: string) => void): ItemSize | nul
 /** A cabinet sold as a door and a box has both codes, such as "DOOR-36 + BOX-36". */
 export const codeId = (code: string): string => code.toLowerCase().replaceAll(" + ", "-");
 
+/** The store writes its A floors as A001+. A list that still says A001 or A+001 is read as if it said A001+. */
+const withFloorCodes = (csv: string): string => csv.replace(/^.*\bflooring-a\d{3}-.*$/gm, (row) => row.replace(/(?<![^,"])A\+?(\d{3})\+?(?![^,"])/i, "A$1+"));
+
 /** Good rows are returned even when others have problems; saving a list refuses any problem. */
 export function readPriceList(csv: string, productIds: Set<string>): { rows: PriceRow[]; problems: string[] } {
-  const [header = [], ...lines] = parseCsv(csv.replace(/^\uFEFF/, ""));
+  const [header = [], ...lines] = parseCsv(withFloorCodes(csv).replace(/^\uFEFF/, ""));
   const names = header.map((name) => name.trim().toLowerCase());
   const missing = COLUMNS.filter((name) => name !== "show" && !names.includes(name));
   if (missing.length) return { rows: [], problems: [`The first row must have these column names too: ${missing.join(", ")}.`] };
@@ -104,7 +107,7 @@ export function readPriceList(csv: string, productIds: Set<string>): { rows: Pri
 
 /** The list as a table with every column in the usual order, whatever order the spreadsheet had. */
 export function priceListCells(csv = currentPriceListCsv()): Cells[] {
-  const [header = [], ...lines] = parseCsv(csv.replace(/^\uFEFF/, ""));
+  const [header = [], ...lines] = parseCsv(withFloorCodes(csv).replace(/^\uFEFF/, ""));
   const names = header.map((name) => name.trim().toLowerCase());
   return lines.filter((line) => line.some((cell) => cell.trim())).map((line) => Object.fromEntries(COLUMNS.map((name) => [name, (line[names.indexOf(name)] || "").trim()])) as Cells);
 }
@@ -123,7 +126,7 @@ function readList(id: string): string {
   if (!row) throw new ApiError(404, "That saved copy was not found.");
   return row.csv;
 }
-export function currentPriceListCsv(): string { return readList(currentPriceListId()); }
+export function currentPriceListCsv(): string { return withFloorCodes(readList(currentPriceListId())); }
 let cache: { key: string; rows: PriceRow[] } | undefined;
 
 /** The list is read again only after the store saves a new one. */

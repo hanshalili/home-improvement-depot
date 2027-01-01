@@ -68,7 +68,7 @@ test("a product taken out of the cart by accident comes back with one press", as
   // What was just added comes first, right under the words that say so.
   await expect(drawer.getByRole("listitem").first()).toContainText("Stainless steel sink");
   await page.goto("/cart");
-  const main = page.getByRole("main"), name = "A+001 Luxury Vinyl Plank";
+  const main = page.getByRole("main"), name = "A001+ Luxury Vinyl Plank";
   await expect(main.getByRole("spinbutton")).toHaveCount(2);
   const quantity = main.getByRole("spinbutton", { name: `Quantity of ${name}` });
   await quantity.fill("7");
@@ -102,7 +102,7 @@ test("the home page lays any floor in a room", async ({ page }) => {
   await expect(picker.getByRole("radio")).toHaveCount(17);
   // On a phone or an upright tablet the room reaches both sides of the screen, however short the screen is.
   const size = page.viewportSize()!;
-  for (const [width, height] of [[390, 664], [768, 954]]) {
+  for (const [width, height] of [[390, 664], [768, 954], [820, 1106]]) {
     await page.setViewportSize({ width, height });
     await expect.poll(() => picker.locator(":scope > div").first().evaluate((room) => Math.round(room.getBoundingClientRect().width) - document.documentElement.clientWidth)).toBe(0);
   }
@@ -118,6 +118,34 @@ test("the home page lays any floor in a room", async ({ page }) => {
   // Back brings the same floor.
   await page.goBack();
   await expect(picker.getByRole("radio", { name: /^K005/ })).toBeChecked();
+});
+
+test("every floor in the rack is the same length, and a check marks the chosen one", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const picker = page.getByRole("region", { name: "See it in a room." }), floors = picker.getByRole("radio");
+  const marked = picker.locator("label").filter({ has: page.locator("svg") }).getByRole("radio");
+  // Where the planks begin and end, once nothing moves any more. One answer means one length.
+  const ends = async () => {
+    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
+    return floors.evaluateAll((all) => [...new Set(all.map((radio) => radio.parentElement!.getBoundingClientRect()).map(({ top, bottom }) => `${Math.round(top)} to ${Math.round(bottom)}`))]);
+  };
+  await floors.first().scrollIntoViewIfNeeded();
+  await expect(floors).toHaveCount(17);
+  expect(await ends()).toHaveLength(1);
+  await expect(marked).toHaveCount(1);
+  await expect(marked).toBeChecked();
+  // Pointed at, chosen, and reached with the keyboard.
+  if (!isMobile) {
+    await floors.nth(9).hover({ force: true });
+    expect(await ends()).toHaveLength(1);
+  }
+  await floors.nth(9).check({ force: true });
+  expect(await ends()).toHaveLength(1);
+  await page.keyboard.press("ArrowRight");
+  await expect(floors.nth(10)).toBeChecked();
+  expect(await ends()).toHaveLength(1);
+  await expect(marked).toHaveCount(1);
+  await expect(marked).toBeChecked();
 });
 
 test("a collection opens with its photo and leads on to the others", async ({ page }) => {
@@ -169,7 +197,7 @@ test("a page is fetched while the mouse rests on its link, and only once", async
   await link.hover();
   await expect.poll(() => asked.length).toBe(1);
   await link.click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("A+003");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("A003+");
   expect(asked).toHaveLength(1);
 });
 
@@ -207,7 +235,7 @@ test("nothing jumps when the products of a cart arrive", async ({ page }) => {
   const places = async () => Promise.all([summary, row].map(async (part) => (await part.boundingBox())!));
   const [summaryBefore, rowBefore] = await places();
   arrive();
-  await expect(page.getByRole("main").getByLabel(/^Quantity of A\+001/)).toHaveValue("2");
+  await expect(page.getByRole("main").getByLabel(/^Quantity of A001\+/)).toHaveValue("2");
   await expect(page.getByRole("form", { name: "Request a quote" })).toBeVisible();
   const [summaryAfter, rowAfter] = await places();
   expect(summaryAfter.x).toBe(summaryBefore.x);
@@ -220,18 +248,18 @@ test("a cart opened again is there at once, while its prices are asked for again
   await page.goto("/collections/flooring");
   const open = page.getByRole("button", { name: "My cart 3 items" }), cart = page.getByRole("dialog", { name: "Your cart" });
   await open.click();
-  await expect(cart.getByLabel(/^Quantity of A\+001/)).toHaveValue("2");
+  await expect(cart.getByLabel(/^Quantity of A001\+/)).toHaveValue("2");
   await page.keyboard.press("Escape");
   await expect(cart).toBeHidden();
   const arrive = await hold(page, "**/api/cart");
   const asked = page.waitForRequest("**/api/cart");
   await open.click();
-  await expect(cart.getByLabel(/^Quantity of A\+001/)).toHaveValue("2");
+  await expect(cart.getByLabel(/^Quantity of A001\+/)).toHaveValue("2");
   await asked;
   // The way on does not wait either.
   await cart.getByRole("link", { name: "Review and request a quote" }).click();
   await expect(page).toHaveURL(/\/cart$/);
-  await expect(page.getByRole("main").getByLabel(/^Quantity of A\+001/)).toHaveValue("2");
+  await expect(page.getByRole("main").getByLabel(/^Quantity of A001\+/)).toHaveValue("2");
   arrive();
   await expect(page.getByRole("button", { name: "Check my order" })).toBeEnabled();
 });

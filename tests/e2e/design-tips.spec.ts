@@ -14,7 +14,7 @@ test("adding to the cart is confirmed at once, even while the cart is still load
   const add = page.getByRole("button", { name: /^Add to cart: / });
   await add.click();
   const drawer = page.getByRole("dialog", { name: "Your cart" });
-  await expect(drawer).toContainText("A+001 Luxury Vinyl Plank is in your cart.", { timeout: 1000 });
+  await expect(drawer).toContainText("A001+ Luxury Vinyl Plank is in your cart.", { timeout: 1000 });
   await expect(add.locator(".icon-swap")).toHaveAttribute("data-on", "true");
   release();
   await expect(drawer.getByRole("spinbutton")).toHaveValue("1");

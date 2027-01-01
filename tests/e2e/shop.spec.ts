@@ -175,7 +175,7 @@ test("two customers on different discounts each see and send their own prices", 
 
 test("the cart can be opened, changed and emptied from any page", async ({ page }) => {
   await page.goto("/collections/flooring");
-  const add = page.getByRole("button", { name: "Add to cart: A+001 Luxury Vinyl Plank" });
+  const add = page.getByRole("button", { name: "Add to cart: A001+ Luxury Vinyl Plank" });
   await add.click();
   const drawer = page.getByRole("dialog", { name: "Your cart" });
   await expect(drawer).toContainText("To be quoted");
@@ -184,7 +184,7 @@ test("the cart can be opened, changed and emptied from any page", async ({ page 
   await expect(drawer.getByRole("spinbutton")).toHaveValue("2");
   await page.goto("/about");
   await page.getByRole("button", { name: "My cart 2 items" }).click();
-  await drawer.getByRole("button", { name: "Remove A+001 Luxury Vinyl Plank from cart" }).click();
+  await drawer.getByRole("button", { name: "Remove A001+ Luxury Vinyl Plank from cart" }).click();
   await expect(drawer).toContainText("Your cart is empty.");
   await drawer.getByRole("button", { name: "Close cart" }).click();
   await expect(page.getByRole("button", { name: "My cart 0 items" })).toBeFocused();

@@ -51,7 +51,7 @@ export function packed({ name, code, size = '', quantity }: Pick<QuoteLine, 'nam
     title: cover ? `${quantity} ${quantity === 1 ? 'box' : 'boxes'} of ${name}` : `${quantity} x ${name}`,
     size: cover ? size.slice(0, cover.index) : size,
     covers: cover?.[1] ?? '',
-    // Some names already hold the code, as in "A+001 Luxury Vinyl Plank".
+    // Some names already hold the code, as in "A001+ Luxury Vinyl Plank".
     code: code && !` ${name} `.includes(` ${code} `) ? code : '',
   };
 }
