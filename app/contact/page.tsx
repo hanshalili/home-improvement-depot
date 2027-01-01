@@ -1,6 +1,7 @@
 import { serverT, titled } from '@/lib/server/language';
 import Link from 'next/link';
 import { SiteImage } from '@/components/site-image';
+import { StoreEmail } from '@/components/store-email';
 import { ArrowIcon } from '@/components/icons';
 import { shownFacts } from '@/lib/server/store-examples';
 import { ExampleTag } from '@/components/example-tag';
@@ -20,7 +21,7 @@ export default async function ContactPage() {
         <h2>{t('Find us')}<br/>{t('in El Centro.')}</h2>
         <address>{t('3751 S Dogwood Rd')}<br/>{t('El Centro, CA 92243')}</address>
         <a className="text-link" href="https://www.google.com/maps/search/?api=1&query=3751+S+Dogwood+Rd+El+Centro+CA+92243" target="_blank" rel="noopener noreferrer">{t('Get directions')} <ArrowIcon/></a>
-        <div className="contact-block"><h3>{t('Let’s talk.')}</h3><a href="tel:+17606884868">(760) 688-4868</a><a href="mailto:hello@thehomeimprovementdepot.com">hello@thehomeimprovementdepot.com</a></div>
+        <div className="contact-block"><h3>{t('Let’s talk.')}</h3><a href="tel:+17606884868">(760) 688-4868</a><StoreEmail/></div>
         {facts.hours ? <div className="contact-block"><h3>{t('Store hours')}</h3><p className="store-hours">{facts.hours}</p>{example('hours')}</div> : <div className="contact-block"><h3>{t('Plan your visit.')}</h3><p>{t('Call our team for current showroom hours before you head over. We serve El Centro and the Imperial Valley.')}</p></div>}
         {facts.reviewUrl && <div className="contact-block"><h3>{t('Been here before?')}</h3><a href={facts.reviewUrl} target="_blank" rel="noopener noreferrer">{t('Leave us a Google review')} ↗</a></div>}
         {facts.examples.length > 0 && <div className="contact-block example-box"><h3>Customer reviews</h3><p>Real reviews from Google can go here once the store has them. None are shown until then. <ExampleTag/></p></div>}

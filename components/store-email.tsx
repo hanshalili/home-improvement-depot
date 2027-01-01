@@ -1,0 +1,4 @@
+/** The store's email address. Where there is no room for all of it, it goes onto a second line between its words. The span keeps it in one piece where a link is laid out as a row. */
+export function StoreEmail() {
+  return <a href="mailto:hello@thehomeimprovementdepot.com"><span>hello@<wbr/>thehome<wbr/>improvementdepot.com</span></a>;
+}

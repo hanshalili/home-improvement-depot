@@ -41,3 +41,37 @@ test("the flooring calculator reads 1,500, and asks when it cannot read the squa
   await add.click();
   await expect(page.getByRole("dialog")).toContainText("50 boxes cover 1508.5 sq ft");
 });
+
+test("no page slides sideways on the narrowest phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ["/", "/collections/cabinets", "/products/flooring-a003-luxury-vinyl-plank", "/cart", "/contact", "/privacy"]) {
+    await page.goto(path);
+    // A long page is only laid out down to where someone has read.
+    await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+  }
+});
+
+test("the store's email address is read as one, and goes onto a second line only between its words", async ({ page }) => {
+  await page.goto("/contact");
+  const links = page.getByRole("link", { name: "hello@thehomeimprovementdepot.com" });
+  await expect(links).toHaveCount(2);
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 640 });
+    // Every letter in the order it is seen: line by line, from left to right.
+    const seen = await links.evaluateAll((all) => all.map((link) => {
+      const letters: { letter: string; top: number; left: number }[] = [];
+      const texts = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+      while (texts.nextNode()) for (const [at, letter] of [...texts.currentNode.nodeValue!].entries()) {
+        const range = document.createRange();
+        range.setStart(texts.currentNode, at);
+        range.setEnd(texts.currentNode, at + 1);
+        const { top, left } = range.getBoundingClientRect();
+        letters.push({ letter, top: Math.round(top), left });
+      }
+      letters.sort((one, other) => one.top - other.top || one.left - other.left);
+      return letters.map(({ letter, top }, at) => `${at && top !== letters[at - 1].top ? "\n" : ""}${letter}`).join("");
+    }));
+    for (const address of seen) expect(address, `${width} pixels wide`).toMatch(/^hello@\n?thehome\n?improvementdepot\.com$/);
+  }
+});
