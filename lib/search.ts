@@ -40,13 +40,13 @@ function findPages(pages: SearchPage[], query: string): SearchPage[] {
   return typed.length ? pages.filter(({ label, words }) => { const own = wordsIn(`${label} ${words}`); return typed.every((part) => own.some((word) => word.startsWith(part))); }) : [];
 }
 /** Everyday names for a kind of cabinet size. */
-const SIZES_ALSO: [RegExp, string][] = [[/\bWall\b/, 'upper'], [/\bBase\b/, 'lower'], [/\bPantry\b/, 'tall'], [/\bVanity\b/, 'bathroom'], [/\bWaste Bin\b/, 'trash can garbage rollout'], [/\bSpice Rack\b/, 'rollout'], [/\bFarm Sink\b/, 'farmhouse apron']];
+const SIZES_ALSO: [RegExp, string][] = [[/\bWall\b/, 'upper'], [/\bBase\b/, 'lower'], [/\bPantry\b/, 'tall'], [/\bVanity\b/, 'bathroom'], [/\bWaste Bin\b/, 'trash can garbage rollout'], [/\bSpice Rack\b/, 'rollout'], [/\bFarm Sink\b/, 'farmhouse apron'], [/\bLazy Susan\b/, 'corner']];
 /** Everything a size is called. All of them are cabinets, also a "Sink Base". */
 const sizeNames = ({ option, words = '' }: SearchCode) => plain(`${option} ${words} cabinet ${SIZES_ALSO.flatMap(([kind, also]) => kind.test(`${option} ${words}`) ? [also] : []).join(' ')}`);
 /** Words that say how a size is measured or where it goes, so its name does not need them. */
-const AROUND = new Set('inch inche wide width size kitchen bathroom bath pulgada ancho tamano medida cocina bano'.split(' '));
-/** Words in the name of a size that on their own mean another thing. A screen door shares only the door with a "Full Door Base". */
-const NOT_ALONE = new Set(['blind', 'door', 'puerta']);
+const AROUND = new Set('inch inche wide width size kitchen bathroom bath pulgada pulg ancho tamano medida cocina bano'.split(' '));
+/** Words in the name of a size that on their own mean another thing. A screen door shares only the door with a "Full Door Base", and "piso" is a floor before it is a "gabinete de piso". */
+const NOT_ALONE = new Set(['blind', 'door', 'puerta', 'piso']);
 /** A width, a height or a depth. Longer numbers belong to a code. */
 const isSize = (word: string) => /^\d{1,2}$/.test(word);
 /** "30x36", `30" x 36"` and "30 by 36" are two numbers, and "30in" is one. */
@@ -112,7 +112,7 @@ export function searchWords(query: string): string[] {
 }
 
 /** Words for other things, in English and in Spanish, a letter or two away from the shop's own. They are never taken for a mistake, so "cortina", a curtain, does not find "cocina". */
-const OTHER_THINGS = new Set('back bar big blind block cap cast clay closet coat door flood floating garage gas glass good hall long mat mop more mud pole pool pot red rock rod satin shell shoe spa spc tan tar tin toe tree vase wax wire aire ayuda banera cama campana cerca cerradura clavo cobre cortina dueno estante foco hora horno lona loseta maceta malla morado muestra pala parrilla pasto pino reja rojo rosa sierra sol tablero tarjeta tina'.split(' '));
+const OTHER_THINGS = new Set('back bar big blind block cap cast clay closet coat door flood floating garage gas glass good hall long mat mop more mud pole pool pot red rock rod satin shell shoe spa spc tan tar tin toe tree vase wax wire aire ayuda banco banera barro caja cama campana cerca cerradura cinta clavo cobre codo cortina cristal cristale cuenta dueno estante foco hora horno interior interiore lona loseta maceta malla morado muestra pala parrilla pasto perfil perfile pino planta reja repuesto rojo rosa sierra sol sueldo tablero tarjeta tina'.split(' '));
 /** How many typing mistakes are forgiven in a word of this length. */
 const forgiven = (length: number) => length < 3 ? 0 : length < 8 ? 1 : 2;
 /** Pairs of letters that sound alike, as in "pizo" for "piso", and pairs that are next to each other on the keyboard. */
@@ -158,6 +158,8 @@ export function meant(typed: string, words: Vocabulary): string {
   let best = typed, bestScore = Infinity;
   for (const [word, uses] of words) {
     if (word.startsWith(typed)) return typed;
+    // The h is silent in Spanish, so "orario" is "horario", and "oras" are hours before they are "oro", gold.
+    if (word === `h${typed}`) { best = word; bestScore = 0; }
     if (/\d/.test(word) || word.length < typed.length - most) continue;
     const { whole, start } = mistakes(typed, word, most), count = Math.min(whole, start);
     // The first letter is right, sounds the same, as in "kabinet", or changed places with the second one.

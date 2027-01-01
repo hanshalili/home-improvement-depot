@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { markTyped, meantQuery, type SearchCode, type SearchItem, searchResults, sitePages, suggest, toSearchIndex } from "../../lib/search";
+import startingPriceList from "../../data/starting-price-list";
+import { markTyped, meantQuery, type SearchCode, type SearchIndex, type SearchItem, searchCodes, searchResults, sitePages, suggest, toSearchIndex } from "../../lib/search";
+import { parseCsv } from "../../lib/server/price-list";
 import { askedColors, codesInSpanish, pagesInSpanish, SPANISH } from "../../lib/server/search-es";
+import type { ShopItem } from "../../lib/shop";
 import type { Catalog } from "../../lib/types";
 
 const { products } = JSON.parse(readFileSync("data/catalog.json", "utf8")) as Catalog;
@@ -53,8 +56,10 @@ test("a color is found in every form, so blanco, blanca, blancos and blancas are
 });
 
 test("accents and small typing mistakes do not matter", () => {
-  for (const [typed, word] of [["gavinetes", "gabinetes"], ["gabinetes blncos", "gabinetes blancos"], ["yave", "llave"], ["pizos", "pisos"], ["fregadro", "fregadero"], ["jaladras", "jaladeras"], ["regadra", "regadera"], ["lababo", "lavabo"], ["niquel", "níquel"], ["gabinetes cafes", "gabinetes cafés"]]) assert.deepEqual(slugs(typed), slugs(word), typed);
+  for (const [typed, word] of [["gavinetes", "gabinetes"], ["gabinetes blncos", "gabinetes blancos"], ["yave", "llave"], ["pizos", "pisos"], ["fregadro", "fregadero"], ["jaladras", "jaladeras"], ["regadra", "regadera"], ["lababo", "lavabo"], ["niquel", "níquel"], ["gabinetes cafes", "gabinetes cafés"], ["errajes", "herrajes"]]) assert.deepEqual(slugs(typed), slugs(word), typed);
   assert.equal(meantQuery(index, "gavinetes para cocina"), "gabinete para cocina");
+  // The h is silent, so it is easily left out.
+  for (const typed of ["orario", "oras", "a que ora abren"]) assert.deepEqual(searchResults(index, typed).pages.map(({ href }) => href), ["/contact"], typed);
 });
 
 test("English words still work for someone who reads Spanish", () => {
@@ -115,12 +120,51 @@ test("a cabinet described in Spanish finds its size first, then the closest prod
   assert.equal(slugs("jaladeras para cajones").length, 18);
 });
 
+// The sizes in the store's own list, searched in English and in Spanish.
+const sizes = searchCodes(parseCsv(startingPriceList).slice(1).map(([, code, option]) => ({ code, option, image: "/size.jpg" }) as ShopItem));
+const shop: SearchIndex = { ...index, codes: codesInSpanish(sizes) }, englishShop: SearchIndex = { ...english, codes: sizes, pages: sitePages(true, false) };
+const sizesIn = (list: SearchIndex, typed: string) => searchResults(list, typed).sizes.map(({ code }) => code).sort().join(" ");
+
+test("the everyday names for a kind of cabinet find the same sizes in Spanish as in English", () => {
+  for (const [word, ...same] of [
+    ["upper cabinet 30", "gabinete superior 30", "gabinetes superiores de 30 pulgadas", "gabinete de arriba 30", "gabinete de pared 30"],
+    ["lower cabinet 30", "gabinete inferior 30", "gabinete de abajo 30", "gabinete bajo 30", "gabinete de piso 30", "gabinete base 30"],
+    ["tall cabinet", "gabinete alto", "gabinetes altos", "torre"], ["tall cabinet 24", "gabinete alto 24"], ["pantry 24", "despensa 24", "gabinete de despensa 24"],
+    ["corner cabinet", "gabinete esquinero", "gabinetes esquineros", "gabinete de esquina", "mueble esquinero", "esquinero"], ["lazy susan", "esquinero giratorio"],
+    ["three drawer base", "gabinete de 3 cajones", "cajonera de 3 cajones", "gabinete de tres gavetas"], ["drawer base 24", "cajonera 24", "gabinete con gavetas 24", "gabinete de cajones 24"],
+    ["vanity 30", "tocador 30", "gabinete para lavamanos 30", "mueble para lavamanos 30", "mueble de baño 30"],
+    ["trash can", "bote de basura", "basurero", "gabinete para basurero", "bote de basura extraíble"], ["spice rack", "especiero", "gabinete para especias", "especiero extraíble"], ["pull out", "extraíble"],
+    ["wine rack", "estante para vinos", "gabinete para vinos", "vinera", "cava de vinos"], ["shelf", "repisa", "repisas"], ["microwave cabinet", "gabinete para microondas", "mueble para microondas"],
+    ["30 in cabinet", "gabinete 30 pulg", "gabinete de 30 pulg.", "gabinete de 30 pulgadas", "mueble de 30 pulgadas"],
+  ]) for (const typed of same) { assert.ok(sizesIn(englishShop, word), word); assert.equal(sizesIn(shop, typed), sizesIn(englishShop, word), typed); }
+  // Under a kitchen sink in Spanish is only the kitchen. In English a vanity has a sink too.
+  for (const typed of ["gabinete para fregadero 36", "gabinete para tarja 36", "mueble para tarja 36", "base para tarja 36", "gabinete para lavaplatos 36"]) assert.equal(sizesIn(shop, typed), "FSB36 SB36", typed);
+  // An alacena hangs on the wall or is a pantry, depending on whom you ask.
+  assert.equal(sizesIn(shop, "alacena de pared 30x36"), sizesIn(englishShop, "wall cabinet 30x36"));
+  for (const size of ["W3036", "PC3054"]) assert.ok(sizesIn(shop, "alacena 30").split(" ").includes(size), size);
+  // There is no cabinet with four drawers, so the ones with drawers are the closest, and never the handles.
+  assert.ok(sizesIn(shop, "cajonera").split(" ").includes("DB24-3"));
+  assert.equal(sizesIn(shop, "cajonera de 4 cajones"), sizesIn(shop, "cajonera"));
+  assert.ok(searchResults(shop, "gabinete de cuatro cajones").products.every(({ slug }) => slug.startsWith("cabinets-")));
+});
+
+test("those names do not get in the way of the products", () => {
+  for (const typed of ["alacenas", "gabinetes superiores", "gabinetes de arriba", "gabinetes de abajo"]) assert.deepEqual([sizesIn(shop, typed), searchResults(shop, typed).products.length], ["", 22], typed);
+  // "Gabinete de piso" is a base cabinet, and "piso" alone is a floor.
+  for (const typed of ["piso", "pisos", "piso 12", "piso 9x60", "pisos de 12 mm", "cajas de piso"]) assert.deepEqual([sizesIn(shop, typed), searchResults(shop, typed).products.length], ["", 17], typed);
+  // "Alto brillo" is a glossy finish, not a tall cabinet.
+  for (const typed of ["alto brillo", "gabinetes alto brillo", "gabinete blanco brillante"]) assert.deepEqual([sizesIn(shop, typed), searchResults(shop, typed).products.map(({ name }) => name)], ["", ["Gloss White"]], typed);
+  for (const [typed, count] of [["tarja", 20], ["lavaplatos", 20], ["lavamanos", 11], ["jaladeras para cajones", 18], ["jaladeras para gavetas", 18], ["muebles de exterior", 6]] as const) assert.deepEqual([sizesIn(shop, typed), searchResults(shop, typed).products.length], ["", count], typed);
+});
+
 test("something the store does not sell is never bent into something else", () => {
   for (const typed of ["azulejo", "azulejos", "mármol", "granito", "cuarzo", "ventanas", "lámparas", "espejos", "espejo de baño", "campana de cocina", "inodoro", "pintura", "alfombra", "estufa", "muestra", "muestras", "sol", "piedra", "silla", "zzzz"]) assert.deepEqual(labels(typed), [], typed);
   // One or two letters away from a word the shop uses, and still another thing: "cortina" is a curtain and "cocina" a kitchen.
-  const bent = ["ayuda", "bañera", "cama", "campana", "cerca", "cerradura", "clavos", "cobre", "cortinas", "dueño", "estantes", "focos", "horno", "losetas", "macetas", "malla", "morado", "parrilla", "pasto", "pino", "reja", "rojo", "rosa", "sierra", "tablero", "tarjeta", "tina"].filter((typed) => labels(typed).length || slugs(typed).length);
+  const bent = ["ayuda", "bancos", "bañera", "barro", "caja", "cama", "campana", "cerca", "cerradura", "cinta", "clavos", "cobre", "codos", "cortinas", "cristal", "cuenta", "dueño", "estantes", "focos", "horno", "losetas", "macetas", "malla", "morado", "parrilla", "pasto", "perfiles", "pino", "plantas", "reja", "repuestos", "rojo", "rosa", "sierra", "sueldo", "tablero", "tarjeta", "tina"].filter((typed) => labels(typed).length || slugs(typed).length);
   assert.deepEqual(bent, []);
   assert.deepEqual(slugs("horas"), [], "only the page with the store hours");
+  // "Interior" is not "exterior", and a door that slides is not a drawer that does.
+  for (const typed of ["interior", "interiores", "pintura interior", "puertas interiores", "puerta interior 30", "puerta corrediza", "puerta deslizante", "lámpara colgante", "interior doors", "precios especiales", "botella", "caja", "air conditioner"]) { const { pages, sizes, products } = searchResults(shop, typed); assert.equal(pages.length + sizes.length + products.length, 0, typed); }
 });
 
 test("a color in the search opens the product with that color chosen", () => {

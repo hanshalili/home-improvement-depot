@@ -119,6 +119,8 @@ test("a cabinet described in words finds its size first, then the closest produc
   for (const typed of ["sink base 36", "36 sink base", "sink base cabinet 36", "sink bse 36"]) assert.equal(results(typed)[0], "SB36 FSB36 VSB36", typed);
   for (const typed of ["vanity", "bathroom vanity", "bath vanity", "vanities"]) assert.deepEqual(results(typed), ["VSB30 VSB36 VSD4821D", ""], typed);
   assert.deepEqual(results("vanity 30"), ["VSB30", ""]);
+  // A lazy Susan goes in a corner too.
+  for (const typed of ["corner cabinet", "corner cabinets"]) assert.deepEqual(results(typed), ["BBC36 LSB36 WDC2430", "22 Cabinets"], typed);
   // The width comes first, as in the codes.
   for (const typed of ["wall cabinet 30x36", "30 x 36 wall cabinet", 'wall cabinet 30" x 36"', "30 by 36 wall cabinet", "upper cabinet 30x36"]) assert.deepEqual(results(typed), ["W3036", "22 Cabinets"], typed);
   assert.deepEqual(results("36x30 wall cabinet"), ["W3630", "22 Cabinets"]);

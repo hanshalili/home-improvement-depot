@@ -15,7 +15,7 @@ const THINGS: Record<string, Thing> = {
   cabinets: { many: 'gabinetes', same: 'alacenas', near: 'cocinas integrales muebles baños estilo' },
   countertops: { many: 'cubiertas', feminine: true, same: 'encimeras barras topes', near: 'cocinas baños' },
   flooring: { many: 'pisos', same: 'suelos duelas', near: 'vinilo vinílicos tablones tablas serie' },
-  hardware: { many: 'jaladeras', feminine: true, same: 'jaladores manijas tiradores agarraderas perillas herrajes', near: 'gabinetes cajones' },
+  hardware: { many: 'jaladeras', feminine: true, same: 'jaladores manijas tiradores agarraderas perillas herrajes', near: 'gabinetes' },
   'outdoor-living': { many: 'muebles de exterior', same: 'exteriores patio jardín terraza', near: 'salas' },
   sink: { many: 'fregaderos', same: 'tarjas lavaplatos lavatrastes', near: 'cocinas' },
   basin: { many: 'lavabos', same: 'lavamanos ovalín ovalines', near: 'baños' },
@@ -37,14 +37,15 @@ const COLORS: Record<string, [masculine: string, feminine: string, also?: string
 };
 /** "White and gold" is two colors. One the store made up itself keeps its own name. */
 const wordsFor = (color: string): string => color.split(' and ').map((one) => COLORS[one[0].toUpperCase() + one.slice(1)]?.join(' ') ?? t(one)).join(' ');
-const WOODS: [RegExp, string][] = [[/\bOak\b/, 'roble'], [/\bWalnut\b/, 'nogal']];
+/** English words in the names of products. */
+const NAMED: [RegExp, string][] = [[/\bOak\b/, 'roble'], [/\bWalnut\b/, 'nogal'], [/\bGloss\b/, 'brillo brillantes']];
 
 export const SPANISH: SearchNames = {
   item(product) {
     const english = toSearchItem(product), { many, same, near } = thingOf(product), name = productName(t, product.name), { colors = [], style = '' } = product;
     return {
       ...english, name, note: product.model ? name.split(',')[0] : t(english.note), kind: `${many} ${same} ${english.kind}`,
-      text: plain([english.text, name, t(style), many, same, near, ...colors.map(wordsFor), ...WOODS.flatMap(([wood, word]) => wood.test(product.name) ? [word] : [])].join(' ')),
+      text: plain([english.text, name, t(style), many, same, near, ...colors.map(wordsFor), ...NAMED.flatMap(([word, words]) => word.test(product.name) ? [words] : [])].join(' ')),
     };
   },
   noun: (product) => thingOf(product).many,
@@ -68,10 +69,15 @@ export const pagesInSpanish = (pages: SearchPage[]): SearchPage[] => pages.map((
   label: t(label), href, words: `${label} ${words} ${PAGE_WORDS[href] ?? ''} ${href === '/contact' && !pages.some((page) => page.href === '/delivery-returns') ? SERVICE : ''}`,
 }));
 
-/** Other names for a kind of cabinet. */
-const SIZES_ALSO: [RegExp, string][] = [[/^Vanity/, 'tocadores muebles'], [/^Pantry/, 'alacenas']];
+/** Everyday names for a kind of cabinet size. An "alacena" hangs on the wall or is a pantry, depending on whom you ask. */
+const SIZES_ALSO: [RegExp, string][] = [
+  [/\bWall\b/, 'superiores arriba alacenas'], [/\bBase\b/, 'inferiores abajo bajos piso'], [/^(Pantry|Tall)\b/, 'altos torres alacenas'], [/^Vanity\b/, 'tocadores'], [/^Vanity Sink\b/, 'lavamanos'],
+  [/^(Farm )?Sink\b/, 'tarjas lavaplatos lavatrastes'], [/\b(Corner|Lazy Susan)\b/, 'esquineros esquinas'], [/\bDrawer\b/, 'cajoneras gavetas'],
+  [/\bWaste Bin\b/, 'basureros extraíbles'], [/\bSpice Rack\b/, 'extraíbles'], [/\bWine Rack\b/, 'vineras'], [/\bShelf\b/, 'repisas'],
+];
+/** Every size is a "gabinete" and a "mueble", also one that is not named so, such as "Estante para vinos". */
 export const codesInSpanish = (codes: SearchCode[]): SearchCode[] => codes.map((code) => ({
-  ...code, option: optionName(t, code.option), words: [code.option, ...SIZES_ALSO.flatMap(([kind, words]) => kind.test(code.option) ? [words] : [])].join(' '),
+  ...code, option: optionName(t, code.option), words: [code.option, 'gabinetes muebles', ...SIZES_ALSO.flatMap(([kind, words]) => kind.test(code.option) ? [words] : [])].join(' '),
 }));
 
 /** The colors of a product that someone asked for, so "jaladera dorada" opens the handle in gold. */
