@@ -28,7 +28,7 @@ const realFetch = globalThis.fetch;
 /** A stand-in for Shopify that adds up draft orders as the real one does. */
 interface Line { title: string; quantity: number; originalUnitPriceWithCurrency: { amount: string }; appliedDiscount?: { value: number }; requiresShipping: boolean }
 interface Draft { lineItems: Line[]; shippingLine?: { priceWithCurrency: { amount: string } }; shippingAddress?: { zip: string }; email?: string; tags: string[] }
-const shop = { development: true, drafts: new Map<string, Draft>(), paid: new Set<string>(), calls: [] as string[], invoice: `https://${store}/1/invoices/abc`, skew: 0 };
+const shop = { development: true, test: true, drafts: new Map<string, Draft>(), paid: new Set<string>(), calls: [] as string[], invoice: `https://${store}/1/invoices/abc`, skew: 0 };
 const set = (value: number) => ({ shopMoney: { amount: value.toFixed(2) } });
 function sums(draft: Draft) {
   const goods = draft.lineItems.reduce((sum, line) => sum + line.quantity * (Number(line.originalUnitPriceWithCurrency.amount) - (line.appliedDiscount?.value ?? 0)), 0) + shop.skew;
@@ -42,11 +42,11 @@ globalThis.fetch = (async (url: string, init: RequestInit) => {
   const { query, variables } = body as { query: string; variables: { input: Draft & { id: string }; id: string } };
   const name = /draftOrder\w*|shop/.exec(query)![0];
   shop.calls.push(name);
-  const data = name === "shop" ? { shop: { plan: { partnerDevelopment: shop.development } } }
+  const data = name === "shop" ? { shop: { myshopifyDomain: store, plan: { partnerDevelopment: shop.development } } }
     : name === "draftOrderCalculate" ? { [name]: { userErrors: [], calculatedDraftOrder: { ...sums(variables.input), availableShippingRates: variables.input.shippingAddress!.zip === "00000" ? [] : [{ title: "Express", price: { amount: "90.0" } }, { title: "Local", price: { amount: "45.5" } }] } } }
     : name === "draftOrderCreate" ? (() => { const id = `gid://shopify/DraftOrder/${shop.drafts.size + 1}`; shop.drafts.set(id, variables.input); return { [name]: { userErrors: [], draftOrder: { id, invoiceUrl: shop.invoice, ...sums(variables.input) } } }; })()
     : name === "draftOrderDelete" ? { [name]: { userErrors: [], deletedId: variables.input.id } }
-    : { draftOrder: { ...sums(shop.drafts.get(variables.id)!), order: shop.paid.has(variables.id) ? { name: "#1001", displayFinancialStatus: "PAID", ...sums(shop.drafts.get(variables.id)!) } : null } };
+    : { draftOrder: { ...sums(shop.drafts.get(variables.id)!), order: shop.paid.has(variables.id) ? { name: "#1001", test: shop.test, displayFinancialStatus: "PAID", ...sums(shop.drafts.get(variables.id)!) } : null } };
   return Response.json({ data });
 }) as typeof fetch;
 
@@ -67,9 +67,9 @@ before(() => {
   assert.equal(quoteReason(findShopItems([ready])), null, "the test price list needs a product that can be paid for");
 });
 beforeEach(() => {
-  Object.assign(process.env, { SHOP_PREVIEW: "true", SHOP_MODE: "", APP_ORIGIN: origin, SHOPIFY_CHECKOUT: "test", SHOPIFY_STORE: store, SHOPIFY_CLIENT_ID: "synthetic-id", SHOPIFY_CLIENT_SECRET: "synthetic-secret" });
+  Object.assign(process.env, { SHOP_PREVIEW: "true", SHOP_MODE: "", APP_ORIGIN: origin, SHOPIFY_CHECKOUT: "test", SHOPIFY_STORE: store, SHOPIFY_TEST_STORE: "", SHOPIFY_CLIENT_ID: "synthetic-id", SHOPIFY_CLIENT_SECRET: "synthetic-secret" });
   forgetShopifyPass();
-  Object.assign(shop, { development: true, invoice: `https://${store}/1/invoices/abc`, skew: 0, calls: [] });
+  Object.assign(shop, { development: true, test: true, invoice: `https://${store}/1/invoices/abc`, skew: 0, calls: [] });
   getDatabase().exec("DELETE FROM rate_limits");
 });
 after(() => { globalThis.fetch = realFetch; closeDatabases(); rmSync(directory, { recursive: true, force: true }); });
@@ -90,6 +90,24 @@ test("a store that can take real money is refused before any order is made", asy
   const items = { [ready]: 1 };
   assert.equal((await checkOut(request("/api/checkout", { items, receive: "delivery", shownTotalCents: total(items) }))).status, 503);
   assert.deepEqual(shop.calls, ["token", "shop"]);
+});
+
+test("the real store works only when it is named, and only for orders Shopify marks as tests", async () => {
+  shop.development = false;
+  const items = { [ready]: 1 }, buy = () => checkOut(request("/api/checkout", { items, receive: "delivery", shownTotalCents: total(items) }));
+  process.env.SHOPIFY_TEST_STORE = "another-store.myshopify.com";
+  assert.equal((await buy()).status, 503);
+  process.env.SHOPIFY_TEST_STORE = store;
+  const made = await buy();
+  assert.equal(made.status, 200);
+  const { receipt } = await made.json() as { receipt: string };
+  shop.paid.add([...shop.drafts.keys()].at(-1)!);
+  const state = () => readReceipt(request("/api/checkout/status", { receipt }));
+  assert.equal(((await (await state()).json()) as { paid: boolean }).paid, true);
+  shop.test = false;
+  assert.equal((await state()).status, 409);
+  Object.assign(process.env, { SHOP_PREVIEW: "", SHOP_MODE: "quotes" });
+  assert.equal(checkoutAvailable(), false);
 });
 
 test("kitchens, products without a price and unchecked stock go through a quote", async () => {

@@ -11,6 +11,7 @@ const unavailable = () => new ApiError(502, "The payment page could not be opene
 interface Connection { store: string; id: string; secret: string }
 /**
  * Test checkout only. It needs the preview shop, which refuses to run on a public address, so the live site can never use it.
+ * It works with a Shopify test store, or with the one real store named in SHOPIFY_TEST_STORE for orders made with Shopify's test gateway.
  * Paying for real needs its own switch, real prices and the store's approval. None of those exist yet.
  */
 function connection(): Connection | null {
@@ -38,9 +39,9 @@ async function connect(at: Connection): Promise<string> {
   if (pass?.key === key && pass.until > Date.now()) return pass.token;
   const given = await post(`https://${at.store}/admin/oauth/access_token`, {}, { grant_type: "client_credentials", client_id: at.id, client_secret: at.secret }) as { access_token?: string; expires_in?: number };
   if (!given.access_token) throw new Error("Shopify gave no access");
-  // Made-up prices may only ever reach a store that cannot take real money.
-  const { shop } = await ask<{ shop: { plan: { partnerDevelopment: boolean } } }>(at, given.access_token, "{ shop { plan { partnerDevelopment } } }", {});
-  if (!shop.plan.partnerDevelopment) throw new ApiError(503, "Test checkout only works with a Shopify test store.");
+  const { shop } = await ask<{ shop: { myshopifyDomain: string; plan: { partnerDevelopment: boolean } } }>(at, given.access_token, "{ shop { myshopifyDomain plan { partnerDevelopment } } }", {});
+  const chosen = process.env.SHOPIFY_TEST_STORE === at.store && shop.myshopifyDomain === at.store;
+  if (!shop.plan.partnerDevelopment && !chosen) throw new ApiError(503, "Test checkout is not set up for this Shopify store.");
   pass = { key, token: given.access_token, until: Date.now() + (Number(given.expires_in) || 0) * 1000 - 300_000 };
   return pass.token;
 }
@@ -111,10 +112,12 @@ export interface PaymentState { paid: boolean; orderName: string; totalCents: nu
 /** Asks Shopify itself. Coming back to our website never counts as having paid. */
 export async function paymentState(draftId: string): Promise<PaymentState> {
   if (!z.string().regex(/^gid:\/\/shopify\/DraftOrder\/\d+$/).safeParse(draftId).success) throw new ApiError(422, "That payment could not be found.");
-  const { draftOrder } = await shopify<{ draftOrder: { totalPriceSet: Sums["totalPriceSet"]; order: { name: string; displayFinancialStatus: string; totalPriceSet: Sums["totalPriceSet"] } | null } | null }>(
-    "query($id: ID!) { draftOrder(id: $id) { totalPriceSet { shopMoney { amount } } order { name displayFinancialStatus totalPriceSet { shopMoney { amount } } } } }", { id: draftId });
+  const { draftOrder } = await shopify<{ draftOrder: { totalPriceSet: Sums["totalPriceSet"]; order: { name: string; test: boolean; displayFinancialStatus: string; totalPriceSet: Sums["totalPriceSet"] } | null } | null }>(
+    "query($id: ID!) { draftOrder(id: $id) { totalPriceSet { shopMoney { amount } } order { name test displayFinancialStatus totalPriceSet { shopMoney { amount } } } } }", { id: draftId });
   if (!draftOrder) throw new ApiError(404, "That payment could not be found.");
   const { order } = draftOrder;
+  // Shopify marks orders from its test gateway. Anything else is real money, which test checkout must never report as a finished test.
+  if (order && !order.test) throw new ApiError(409, "This order was not paid as a test. Check it in Shopify before doing anything else.");
   return { paid: order?.displayFinancialStatus === "PAID", orderName: order?.name ?? "", totalCents: cents((order ?? draftOrder).totalPriceSet) };
 }
 
