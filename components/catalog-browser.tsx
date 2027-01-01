@@ -24,7 +24,7 @@ function FacetGroup({ facet, common, onToggle }: { facet: Facet; common: string[
   const long = facet.options.length > LONG;
   const options = long && !all ? facet.options.filter(({ value, checked }) => checked || common.includes(value)) : facet.options;
   return <details open={startOpen} className={styles.facet}><summary>{t(facet.title)}<ChevronIcon/></summary>
-    <div role="group" aria-label={t(facet.title)} className={facet.bySize ? styles.sizes : `${styles.options} ${facet.name === 'color' ? styles.colors : ''}`}>{options.map(({ value, label, count, checked }) => <label key={value} data-empty={count === 0 && !checked} data-long={label.length > 11}>
+    <div role="group" aria-label={t(facet.title)} className={facet.bySize ? styles.sizes : `${styles.options} ${facet.name === 'color' ? styles.colors : ''}`}>{options.map(({ value, label, count, checked }) => <label key={value} data-empty={count === 0 && !checked} data-long={(facet.bySize ? label : t(label)).length > 11}>
       <input type="checkbox" checked={checked} onChange={() => onToggle(facet.name, value)}/>
       {facet.name === 'color' && <span className={styles.swatch} style={{ background: SWATCHES[value] ?? OTHER_COLOR }}/>}
       <span>{facet.bySize ? label : t(label)}</span>{!facet.bySize && facet.name !== 'color' && <span className={styles.number}><span className="sr-only">, </span>{count}</span>}

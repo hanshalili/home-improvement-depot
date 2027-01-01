@@ -112,7 +112,7 @@
 .extras legend+p{clear:both;padding-top:4px;margin-bottom:8px;font-size:14px;color:var(--muted)}
 .extras>div{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
 .extras label{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px}
-.extras input{width:20px;height:20px;accent-color:var(--green)}
+.extras input{flex-shrink:0;width:20px;height:20px;accent-color:var(--green)}
 .check .specs{margin-top:24px}
 .check .drawerBody>:last-child{margin-bottom:28px}
 .check .specs dd{overflow-wrap:anywhere;white-space:pre-line}
