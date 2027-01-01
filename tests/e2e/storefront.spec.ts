@@ -119,7 +119,7 @@ test("every imported product and collection has a working public page and local 
   test.setTimeout(180000);
   const content = catalog();
   expect(content.products.length).toBeGreaterThan(100);
-  const seen = new Set<string>();
+  const seen = new Set<string>(), titles = new Map<string, string[]>();
   for (const product of content.products) {
     expect(seen.has(product.slug), `Duplicate product slug: ${product.slug}`).toBe(false);
     seen.add(product.slug);
@@ -128,8 +128,12 @@ test("every imported product and collection has a working public page and local 
     const response = await request.get(`/products/${product.slug}`);
     expect(response.status(), product.slug).toBe(200);
     const escapedName = product.name.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" })[character]!);
-    expect(await response.text()).toContain(escapedName);
+    const html = await response.text(), title = /<title>([^<]*)</.exec(html)![1];
+    expect(html).toContain(escapedName);
+    titles.set(title, [...titles.get(title) ?? [], product.slug]);
   }
+  // Eleven nickel faucets have one plain name, so their tabs and Google also say the model.
+  expect([...titles].filter(([, pages]) => pages.length > 1)).toEqual([]);
   for (const category of content.categories) {
     const response = await request.get(`/collections/${category.slug}`);
     expect(response.status(), category.slug).toBe(200);

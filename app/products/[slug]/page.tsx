@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCategory, getProduct, getProducts } from '@/lib/catalog';
 import { factsOf } from '@/lib/browse';
-import { productName } from '@/lib/names';
+import { pageTitle, productName } from '@/lib/names';
 import { colorOf, readRequestedId } from '@/lib/requested-size';
 import { ProductView } from '@/components/product-view';
 import { CollectionRow } from '@/components/collection-row';
@@ -38,7 +38,7 @@ function seriesFor(product: Product): Series[] {
   });
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> { const { slug } = await params; const product = getProduct(slug); const t = await serverT(); return { title: product ? productName(t, product.name) : t('Product'), description: product?.description, openGraph: product ? { images: [{ url: product.images[0], alt: product.name }] } : undefined }; }
+export async function generateMetadata({ params }: Props): Promise<Metadata> { const { slug } = await params; const product = getProduct(slug); const t = await serverT(); return { title: product ? pageTitle(t, product) : t('Product'), description: product?.description, openGraph: product ? { images: [{ url: product.images[0], alt: product.name }] } : undefined }; }
 export default async function ProductPage({ params, searchParams }: Props) {
   const product = getProduct((await params).slug);
   if (!product) notFound();

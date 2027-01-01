@@ -3,11 +3,18 @@ import type { Translate } from './i18n';
 import { colorOf, readRequestedId } from './requested-size';
 import { kindOf, sizeOf } from './shop';
 import type { ShopItem } from './shop';
+import type { Product } from './types';
 
 // Names, sizes and facts in the visitor's language. They are only for showing: orders, emails and the dashboard keep the store's own English.
 
 /** "A001+ Luxury Vinyl Plank". A color such as "White Shaker" is a name of its own and stays as it is. */
 export const productName = (t: Translate, name: string): string => describe(t, name);
+
+/** What a browser tab and Google say. Many faucets share one plain name, so the model number tells them apart. */
+export function pageTitle(t: Translate, { name, specifications }: Pick<Product, 'name' | 'specifications'>): string {
+  const model = specifications.find(({ label }) => label === 'Model')?.value;
+  return model && !name.includes(model) ? `${productName(t, name)}, ${model}` : productName(t, name);
+}
 
 /** `Wall Cabinet 12" x 30"`, without the color. */
 export function optionName(t: Translate, option: string): string {

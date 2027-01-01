@@ -48,7 +48,7 @@ export function RoomPicker({ floors, start }: { floors: RoomFloor[]; start: stri
         </div>)}
       </fieldset>
       <div className={styles.chosen}><p>{productName(t, chosen.name)}</p><div>
-        <Link href={`/products/${chosen.slug}`} className="button button-primary" aria-label={t('View {name}', { name: productName(t, chosen.name) })} onClick={() => carryPhoto(1)}>{t('View this floor')} <ArrowIcon/></Link>
+        <Link href={`/products/${chosen.slug}`} className="button button-primary" aria-label={`${t('View this floor')}: ${productName(t, chosen.name)}`} onClick={() => carryPhoto(1)}>{t('View this floor')} <ArrowIcon/></Link>
         <Link href="/collections/flooring" className="text-link">{t('All flooring')} <ArrowIcon/></Link>
       </div></div>
     </div>
