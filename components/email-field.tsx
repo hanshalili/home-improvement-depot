@@ -12,8 +12,8 @@ export function EmailField({ label, defaultValue, error }: { label: ReactNode; d
   const [wrong, setWrong] = useState(false);
   const sentence = t('Enter a valid email address.');
   const isWrong = (value: string) => Boolean(value) && !validEmail(value);
-  // The browser itself accepts "test@bad", so the form is told not to.
-  const check = (field: HTMLInputElement) => { const bad = isWrong(field.value); field.setCustomValidity(bad ? sentence : ''); return bad; };
+  // The browser itself accepts "test@bad", so the form is told not to. Any other note on the box is not ours to take away.
+  const check = (field: HTMLInputElement) => { const bad = isWrong(field.value); if (bad || field.validationMessage === sentence) field.setCustomValidity(bad ? sentence : ''); return bad; };
   useEffect(() => { if (input.current) check(input.current); });
   const message = wrong ? sentence : error && t(error);
   return <label className="field"><span>{label}</span>
