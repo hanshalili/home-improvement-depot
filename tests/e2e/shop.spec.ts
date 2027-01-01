@@ -195,7 +195,9 @@ test("sizes can be found by width, height and depth, then chosen on the product 
   const main = page.getByRole("main");
   if (isMobile) await page.getByRole("button", { name: "Filters", exact: true }).click();
   await page.getByRole("group", { name: "Width" }).getByLabel('30"').check();
-  await expect(page.getByText("3 products found")).toBeVisible();
+  // Three sizes of one cabinet are not three products.
+  await expect(page.getByText("3 sizes in 1 product")).toBeVisible();
+  if (isMobile) await expect(page.getByRole("button", { name: "Show 3 sizes", exact: true })).toBeVisible();
   // Height is asked for least, so it starts closed.
   await page.locator("summary", { hasText: "Height" }).click();
   await page.getByRole("group", { name: "Height" }).getByLabel('15"', { exact: true }).check();

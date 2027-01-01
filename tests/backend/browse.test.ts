@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { findRows, readBrowseState, readFacets, sortRows, summarize, toggleFilter, writeBrowseState } from "../../lib/browse";
+import { countRows, findRows, readBrowseState, readFacets, sortRows, sortsFor, summarize, toggleFilter, writeBrowseState } from "../../lib/browse";
 import { priceFor } from "../../lib/shop";
 import type { ShopItem } from "../../lib/shop";
 import type { Catalog } from "../../lib/types";
@@ -74,6 +74,20 @@ test("price sorting puts products without a price last", () => {
   assert.deepEqual(keys("sort=price-desc"), [second.id, first.id]);
 });
 
+test("sorting by price is offered once something has a price", () => {
+  assert.deepEqual(sortsFor(sized), ["featured", "price-asc", "price-desc", "name-asc", "name-desc"]);
+  const quotes = summarize([first, second], new Map([[first.id, [size("s12", 12, 34.5, null, null), size("s30", 30, 34.5, null, null)]]]));
+  assert.deepEqual(sortsFor(quotes), ["featured", "name-asc", "name-desc"]);
+  assert.deepEqual(sortsFor(products), ["featured", "name-asc", "name-desc"]);
+});
+
+test("a list of sizes is counted as sizes of a product, not as products", () => {
+  assert.deepEqual(countRows(find("", sized)), { products: 2, sizes: 0 });
+  assert.deepEqual(countRows(find("width=30", sized)), { products: 1, sizes: 2 });
+  assert.deepEqual(countRows(find("width=12", sized)), { products: 1, sizes: 0 }, "one line is one product");
+  assert.deepEqual(countRows([]), { products: 0, sizes: 0 });
+});
+
 test("a filter can be switched on and off again", () => {
   const on = toggleFilter({}, "color", "Gray");
   assert.deepEqual(on, { color: ["Gray"] });
@@ -85,6 +99,7 @@ test("unusual address values fall back safely", () => {
   assert.equal(parsed.sort, "featured");
   assert.equal(parsed.pages, 1);
   assert.equal(state("pages=1e9").pages, 100);
+  assert.deepEqual(state("width=abc&width=30&height=&depth=1e3&length=-4&color=Gray").filters, { color: ["Gray"], width: ["30"] }, "a size is a number");
 });
 
 test("sorting keeps the original list untouched", () => {

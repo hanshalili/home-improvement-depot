@@ -4,7 +4,7 @@ import { addTransitionType, startTransition, useEffect, useMemo, useRef, useStat
 import { useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 import type { ProductSummary } from '@/lib/types';
-import { facetLabel, findRows, PAGE_SIZE, readBrowseState, readFacets, SORTS, sortRows, toggleFilter, VIEW_COOKIE, VIEWS, writeBrowseState } from '@/lib/browse';
+import { countRows, facetLabel, findRows, PAGE_SIZE, readBrowseState, readFacets, SORTS, sortRows, sortsFor, toggleFilter, VIEW_COOKIE, VIEWS, writeBrowseState } from '@/lib/browse';
 import type { BrowseState, Facet, FacetName, Filters, Sort, View } from '@/lib/browse';
 import { CatalogItem } from './catalog-item';
 import styles from './catalog.module.css';
@@ -100,6 +100,7 @@ export function CatalogBrowser({ products, liked }: { products: ProductSummary[]
   // Worked out before any filter, so the choices shown do not move while someone filters.
   const common = useMemo(() => Object.fromEntries(readFacets(products, { q: '', filters: {} }).map(({ name, options }) => [name, options.toSorted((left, right) => right.count - left.count).slice(0, FIRST).map(({ value }) => value)])), [products]);
   const rows = useMemo(() => sortRows(findRows(products, { q, filters }), sort, t), [products, q, filters, sort, t]);
+  const count = countRows(rows);
   const visible = rows.slice(0, state.pages * PAGE_SIZE);
   const chosen = (Object.entries(filters) as [FacetName, string[]][]).flatMap(([name, values]) => values.map((value) => ({ name, value })));
   // A size keeps its numbers; a color or style is put in the visitor's language.
@@ -108,12 +109,12 @@ export function CatalogBrowser({ products, liked }: { products: ProductSummary[]
   const reset = () => { toTop(); change({ q: '', filters: {}, sort: 'featured' }); };
   const groups = facets.map((facet) => <FacetGroup key={facet.name} facet={facet} common={common[facet.name] ?? []} onToggle={toggle}/>);
   return <div className={styles.browser}>
-    {open ? <FilterSheet clear={chosen.length ? reset : undefined} done={rows.length === 1 ? t('Show 1 product') : t('Show {count} products', { count: rows.length })} onDone={toTop} onClose={() => setOpen(false)}>{groups}</FilterSheet> : <aside className={styles.side} aria-label={t('Filters')}>{groups}</aside>}
+    {open ? <FilterSheet clear={chosen.length ? reset : undefined} done={count.sizes ? t('Show {count} sizes', { count: count.sizes }) : count.products === 1 ? t('Show 1 product') : t('Show {count} products', { count: count.products })} onDone={toTop} onClose={() => setOpen(false)}>{groups}</FilterSheet> : <aside className={styles.side} aria-label={t('Filters')}>{groups}</aside>}
     <div className={styles.main} ref={results}>
       <div className={styles.bar}>
-        <p role="status"><strong>{rows.length}</strong> {rows.length === 1 ? t('product found') : t('products found')}</p>
+        <p role="status"><strong>{rows.length}</strong> {count.sizes ? count.products === 1 ? t('sizes in 1 product') : t('sizes in {count} products', { count: count.products }) : count.products === 1 ? t('product found') : t('products found')}</p>
         <button type="button" className={styles.filterButton} aria-haspopup="dialog" onClick={() => setOpen(true)}>{t('Filters')}{chosen.length > 0 && ` (${chosen.length})`}</button>
-        <label className={styles.sort}><span className="sr-only">{t('Sort products')}</span><select value={sort} onChange={(event) => { toTop(); change({ sort: event.target.value as Sort }); }}>{Object.entries(SORTS).filter(([value]) => shop || !value.startsWith('price')).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select></label>
+        <label className={styles.sort}><span className="sr-only">{t('Sort products')}</span><select value={sort} onChange={(event) => { toTop(); change({ sort: event.target.value as Sort }); }}>{sortsFor(products).map((value) => <option key={value} value={value}>{t(SORTS[value])}</option>)}</select></label>
         <div className={styles.views} role="group" aria-label={t('View')}>{VIEWS.map((view) => <button key={view} type="button" aria-pressed={state.view === view} onClick={() => look(view)}>{view === 'list' ? <><ListIcon/><span>{t('List')}</span></> : <><GridIcon/><span>{t('Grid')}</span></>}</button>)}</div>
       </div>
       {chosen.length > 0 && <div className={styles.chosen}>{chosen.map(({ name, value }) => <button key={`${name}-${value}`} type="button" aria-label={t('Remove filter {name}', { name: shownFilter(name, value) })} onClick={() => toggle(name, value)}>{shownFilter(name, value)}<CloseIcon/></button>)}<button type="button" className={styles.clear} onClick={reset}>{t('Clear all')}</button></div>}

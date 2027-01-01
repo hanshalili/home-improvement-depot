@@ -59,7 +59,8 @@ export function readBrowseState(params: { get(name: string): string | null; getA
   const sort = params.get('sort'), view = params.get('view');
   const pages = Number(params.get('pages'));
   const filters: Filters = {};
-  for (const name of FACET_NAMES) { const values = [...new Set(params.getAll(name))].slice(0, 30); if (values.length) filters[name] = values; }
+  // A size is a number of inches. Anything else in an address is left out.
+  for (const name of FACET_NAMES) { const values = [...new Set(params.getAll(name))].filter((value) => !FACETS[name].bySize || /^\d{1,3}(\.\d{1,4})?$/.test(value)).slice(0, 30); if (values.length) filters[name] = values; }
   return {
     q: (params.get('q') || '').slice(0, 200), filters,
     sort: sort && Object.hasOwn(SORTS, sort) ? sort as Sort : 'featured',
@@ -102,6 +103,14 @@ export function findRows(products: ProductSummary[], { q, filters }: Pick<Browse
   });
 }
 
+/** Once someone filters by size, each line is one size of a product, so a count of products would be wrong. */
+export function countRows(rows: CatalogRow[]): { products: number; sizes: number } {
+  const products = new Set(rows.map(({ product }) => product.id)).size;
+  return { products, sizes: rows.length > products ? rows.length : 0 };
+}
+
+/** Sorting by price does nothing until something here has a price. */
+export const sortsFor = (products: ProductSummary[]): Sort[] => (Object.keys(SORTS) as Sort[]).filter((sort) => !sort.startsWith('price') || products.some(({ offer }) => offer?.price));
 const priceOf = ({ product, choice }: CatalogRow) => (choice ? choice.price : product.offer?.price)?.priceCents;
 /** `t` sorts the names as the visitor reads them. */
 export function sortRows(rows: CatalogRow[], sort: Sort, t: Translate = english): CatalogRow[] {

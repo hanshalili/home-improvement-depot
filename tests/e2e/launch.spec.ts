@@ -83,6 +83,11 @@ test("a customer fills a cart and sends a quote request that the store can read"
   await owner.context().close();
 });
 
+test("nothing is sorted by price while the store shows no prices", async ({ page }) => {
+  await page.goto("/collections/hardware");
+  await expect(page.getByLabel("Sort products").locator("option")).toHaveText(["Featured", "Name: A to Z", "Name: Z to A"]);
+});
+
 test("no page shows a sample, a price or an account, and every page passes the accessibility check", async ({ page }) => {
   test.setTimeout(120_000);
   expect((await page.goto("/account/confirm"))!.status()).toBe(404);
