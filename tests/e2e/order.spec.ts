@@ -40,6 +40,29 @@ test("lines without an answer stay on the page when the rest is added", async ({
   await expect(list.getByRole("button", { name: /^Add/ })).toHaveCount(0);
 });
 
+test("a quantity that cannot be read is asked for, and boxes are read", async ({ page }) => {
+  await page.goto("/order");
+  const form = page.getByRole("form", { name: "Order by code" }), list = page.getByRole("region", { name: "Your checked list" });
+  await form.getByLabel("Your list").fill("A001+ 12 boxes\nA002+ 250 sq ft");
+  await form.getByRole("button", { name: "Check my list" }).click();
+  await expect(list.getByRole("heading", { name: "1 line ready" })).toBeVisible();
+  await expect(list.getByLabel("Quantity of A001+ Luxury Vinyl Plank", { exact: true })).toHaveValue("12");
+  const floor = list.getByRole("button", { name: /A002\+ Luxury Vinyl Plank/ });
+  await expect(floor).toHaveText(/^A002\+ Luxury Vinyl Plank/);
+  await floor.click();
+  const quantity = list.getByLabel("Quantity of A002+ Luxury Vinyl Plank", { exact: true });
+  await expect(list.getByText("Type the quantity.")).toBeVisible();
+  await expect(quantity).toBeFocused();
+  await expect(quantity).toHaveValue("");
+  await expect(list.getByRole("button", { name: "Add 1 line to cart" })).toBeVisible();
+  expect(await page.evaluate(fits, page.viewportSize()!.width)).toBe(true);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await quantity.fill("9");
+  await expect(list).toContainText("9 boxes cover 271.53 sq ft");
+  await expect(list.getByText("Type the quantity.")).toHaveCount(0);
+  await expect(list.getByRole("button", { name: "Add 2 lines to cart" })).toBeVisible();
+});
+
 test("searching for a cabinet code opens that cabinet with its size chosen", async ({ page }) => {
   await page.goto("/search?q=w2730");
   await page.getByRole("main").getByRole("link", { name: /^Slim Shaker Oak/ }).click();

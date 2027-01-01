@@ -133,7 +133,9 @@
 .boxes{flex-basis:100%;height:auto!important;display:block!important}
 .boxes label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}
 .boxes input{width:100%;height:52px;padding:0 16px;border:1px solid var(--border);border-radius:12px;background:#fff;font-size:16px;color:var(--ink)}
+.boxes input[aria-invalid=true]{border-color:var(--error)}
 .boxes p{margin-top:8px;font-size:14px;color:var(--muted)}
+.boxes [data-unclear]{color:var(--error)}
 .boxesLabel{flex-basis:100%;margin:6px 0 -6px;font-size:14px;font-weight:500}
 .covers{flex-basis:100%;height:auto!important;min-height:22px;display:block!important;font-size:14px;font-weight:500}
 .drawer[open]::backdrop{animation:shade .25s}

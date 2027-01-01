@@ -22,7 +22,7 @@ em{font-style:normal}
 .button-primary:hover{background:var(--green-hover)}
 /* Over a photo, a thin light edge keeps the green button easy to see. */
 .home-hero .button-primary,.editorial-hero .button-primary{border-color:rgba(255,255,255,.55)}
-.button-outline{border-color:currentColor}
+.button-outline{border-color:currentColor;background:none}
 .button-outline:hover{border-color:var(--green);background:var(--green);color:#fff}
 .photo-panel .button-outline:hover{border-color:#fff;background:#fff;color:var(--green)}
 

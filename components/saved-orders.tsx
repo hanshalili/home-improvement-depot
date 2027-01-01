@@ -23,7 +23,7 @@ export function SavedOrders() {
   const router = useRouter();
   const [known, setKnown] = useState<Record<string, ShopItem>>({});
   const [error, setError] = useState('');
-  const [asking, setAsking] = useState('');
+  const [asking, setAsking] = useState(''), [adding, setAdding] = useState('');
   const wanted = [...new Set((orders ?? []).flatMap(({ items }) => Object.keys(items).slice(0, SHOWN)))].slice(0, MAX_CART_LINES).join('\n');
   useEffect(() => {
     if (!wanted) return;
@@ -35,8 +35,11 @@ export function SavedOrders() {
       .catch(() => { /* The orders can still be used without the names. */ });
     return () => controller.abort();
   }, [wanted]);
-  function again({ items }: SavedOrder) {
-    const next = cartWith(readCart(), items);
+  /** A cart that already holds something is asked about first, so nobody doubles an order or mixes two jobs without knowing. */
+  function again({ id, items }: SavedOrder, answer?: 'add' | 'replace') {
+    const cart = readCart();
+    if (!answer && Object.keys(cart).length) { setError(''); setAdding(id); return; }
+    const next = answer === 'replace' ? items : cartWith(cart, items);
     if (!next) { setError(t('Your cart can hold up to {count} different products. Send or empty it first.', { count: MAX_CART_LINES })); return; }
     replaceCart(next);
     router.push('/cart');
@@ -57,7 +60,9 @@ export function SavedOrders() {
           {lines.length > 0 && <ul>{lines.map(([id, quantity]) => <li key={id}>{quantity} × {itemName(t, known[id])}</li>)}{more > 0 && <li>{t('and {count} more', { count: more })}</li>}</ul>}
         </div>
         <div className={styles.actions}>
-          <button type="button" className="button button-primary" aria-label={`${order.reference ? t('Order again') : t('Add to cart')}: ${title}`} onClick={() => again(order)}>{order.reference ? t('Order again') : t('Add to cart')}<ArrowIcon/></button>
+          {adding === order.id
+            ? <div role="group" aria-labelledby={`full-${order.id}`} className={styles.full}><p id={`full-${order.id}`}>{t('Your cart already has products.')}</p><button type="button" autoFocus className="button button-outline" onClick={() => again(order, 'add')}>{t('Add to my cart')}</button><button type="button" className="button button-outline" onClick={() => again(order, 'replace')}>{t('Replace my cart')}</button></div>
+            : <button type="button" className="button button-primary" aria-label={`${order.reference ? t('Order again') : t('Add to cart')}: ${title}`} onClick={() => again(order)}>{order.reference ? t('Order again') : t('Add to cart')}<ArrowIcon/></button>}
           {asking === order.id
             ? <span><button type="button" className="text-link" onClick={() => { setAsking(''); removeOrder(order.id); }}>{t('Yes, remove it')}</button><button type="button" className="text-link" onClick={() => setAsking('')}>{t('Keep it')}</button></span>
             : <>{order.reference && <Link className="text-link" href={`/report-problem?order=${encodeURIComponent(order.reference)}`} aria-label={t('Report a problem with {name}', { name: title })}>{t('Report a problem')}</Link>}<button type="button" className="text-link" aria-label={t('Remove {name}', { name: title })} onClick={() => setAsking(order.id)}>{t('Remove')}</button></>}

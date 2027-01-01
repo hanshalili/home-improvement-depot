@@ -15,3 +15,29 @@ test("a finger can reach every floor in the rack", async ({ page }) => {
   }).map((floor) => floor.getAttribute("aria-label")));
   expect(covered).toEqual([]);
 });
+
+test("the flooring calculator reads 1,500, and asks when it cannot read the square feet", async ({ page }) => {
+  await page.goto("/products/flooring-a003-luxury-vinyl-plank");
+  const buy = page.getByRole("complementary", { name: "Buy" }), area = buy.getByLabel("Square feet needed"), boxes = buy.getByLabel(/^Quantity of /);
+  const ask = buy.getByText("Type the square feet as one number, such as 250."), add = buy.getByRole("button", { name: /^Add to cart: / });
+  const type = async (text: string) => { await area.click(); await page.keyboard.press("ControlOrMeta+A"); await page.keyboard.type(text); };
+  await type("1,500 sq ft");
+  await expect(boxes).toHaveValue("50");
+  await expect(buy).toContainText("50 boxes cover 1508.5 sq ft");
+  await expect(ask).toHaveCount(0);
+  for (const unclear of ["12x14", "0", "-50"]) {
+    await type(unclear);
+    await expect(ask).toBeVisible();
+    await expect(area).toHaveAttribute("aria-invalid", "true");
+    await expect(area).toHaveAccessibleDescription("Type the square feet as one number, such as 250.");
+  }
+  // One box is never added in place of what could not be read.
+  await add.click();
+  await expect(area).toBeFocused();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("hidepot-cart-v2"))).toBeNull();
+  await type("1,500");
+  await expect(ask).toHaveCount(0);
+  await add.click();
+  await expect(page.getByRole("dialog")).toContainText("50 boxes cover 1508.5 sq ft");
+});

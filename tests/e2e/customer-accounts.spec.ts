@@ -47,7 +47,16 @@ test("a customer registers, confirms, signs out, forgets the password and gets b
   await expect(page.getByText(`Maria Lopez, ${email}`)).toBeVisible();
   await expect(page.getByRole("link", { name: "My account" })).toBeVisible();
 
+  // What someone typed in a form does not stay for the next person.
+  const notes = page.getByLabel(/^Anything we should know/);
+  await page.goto("/send-list");
+  await notes.fill("The gate code is 4411.");
+  await page.goto("/account");
   await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("form", { name: "Sign in" })).toBeVisible();
+  await page.goto("/send-list");
+  await expect(notes).toHaveValue("");
+  await page.goto("/account");
   await page.getByRole("button", { name: "Forgot your password?" }).click();
   await page.getByRole("form", { name: "Forgot your password?" }).getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Send me a link" }).click();

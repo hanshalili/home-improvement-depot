@@ -35,6 +35,16 @@ export interface CartLine { item: ShopItem; quantity: number }
 
 /** Whole boxes that cover the square feet needed, never fewer than one. A room of exactly two boxes needs two, not three. */
 export const boxesFor = (squareFeet: number, box: number): number => Math.max(1, Math.ceil(Math.round(squareFeet / box * 1e6) / 1e6));
+// "sq. ft." and its other spellings, without spaces and dots, in English and in Spanish.
+const SQUARE_FEET = ['squarefeet', 'squarefoot', 'sqft', 'sqfeet', 'sf', 'ft2', 'ft²', 'feet2', 'feet²', 'piescuadrados', 'pies2', 'pies²'];
+/** The square feet in what a customer typed, such as "1,500" or "1500 sq ft". 0 when it is not one plain number, such as "12x14", so the page can ask. */
+export function readSquareFeet(text: string): number {
+  const [, number, unit] = /^([\d.,]+)\s*(\D*[2²]?)$/.exec(text.trim().toLowerCase()) ?? [];
+  // While someone is still typing the unit, the number already counts.
+  if (!number || !SQUARE_FEET.some((spelling) => spelling.startsWith(unit.replace(/[\s.]/g, '')))) return 0;
+  const plain = /^\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(number) ? number.replaceAll(',', '') : number.replace(/^(\d+),(\d{0,2})$/, '$1.$2');
+  return Number(plain) || 0;
+}
 /** The square feet a number of boxes covers, to the hundredth as on the box. */
 export const squareFeetOf = (boxes: number, box: number): number => Math.round(boxes * box * 100) / 100;
 /** For the quote and its emails, which the store reads in English. */

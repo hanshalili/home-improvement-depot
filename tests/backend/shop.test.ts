@@ -436,6 +436,16 @@ test("flooring boxes are rounded up from the square feet needed", async () => {
   assert.equal(coverNote(9, 30.17), "9 boxes cover 271.53 sq ft");
 });
 
+test("square feet are read however they are typed, and never guessed from anything else", async () => {
+  const { readSquareFeet } = await import("../../lib/shop");
+  const all = { "250": 250, "60.34": 60.34, "1,500": 1500, "1,500.5": 1500.5, "12,000": 12000, " 1500 sq ft ": 1500, "1500sqft": 1500, "1,500 Sq. Ft.": 1500, "1500 SF": 1500, "1500 square feet": 1500, "1500 ft²": 1500, "1500 ft2": 1500, "1500 pies cuadrados": 1500, "1500 pies²": 1500, ".5": .5, "60,34": 60.34 };
+  for (const [typed, feet] of Object.entries(all)) assert.equal(readSquareFeet(typed), feet, typed);
+  // What is in the box while "1,500 sq ft" is still being typed.
+  const halfway = { "1,": 1, "1,5": 1.5, "1,50": 1.5, "250.": 250, "1500 s": 1500, "1500 sq f": 1500 };
+  for (const [typed, feet] of Object.entries(halfway)) assert.equal(readSquareFeet(typed), feet, typed);
+  for (const typed of ["", " ", "0", "0.0", "-50", "12x14", "12 x 14", "12 14", "12 ft x 14 ft", "1,5000", "12,34,567", "1.2.3", "1500 m2", "250 sq yd", "20 boxes", "1e3", "about 1500", "250-300", "many", ".", ","]) assert.equal(readSquareFeet(typed), 0, typed);
+});
+
 test("only flooring is sold by the box", () => {
   const items = getShopItems();
   const floors = items.filter(({ category }) => category === "flooring");

@@ -7,4 +7,6 @@
 .orders ul{margin:14px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.7}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
 .actions span{display:flex;gap:18px}
+.full{display:flex;flex-wrap:wrap;gap:10px 12px}
+.orders .full p{flex-basis:100%;margin:0;font-size:15px;color:var(--ink)}
 @media(max-width:700px){.orders>li{padding:22px}.actions{width:100%;justify-content:space-between}}

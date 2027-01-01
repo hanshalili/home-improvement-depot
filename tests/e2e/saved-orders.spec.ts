@@ -23,9 +23,26 @@ test("a cart is saved under a job name, added again and removed", async ({ page 
   await expect(saved).toContainText(/2 × Slim Shaker Oak/);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await page.evaluate((width) => document.documentElement.scrollWidth <= width + 1, page.viewportSize()!.width)).toBe(true);
+  // The cart still has these products, so the page asks instead of doubling them.
+  const wall = page.getByLabel(/^Quantity of Slim Shaker Oak .*27" x 30"/);
+  for (const [answer, quantity] of [["Replace my cart", "4"], ["Add to my cart", "8"]]) {
+    await saved.getByRole("button", { name: "Add to cart: PO 118" }).click();
+    await expect(saved.getByText("Your cart already has products.")).toBeVisible();
+    await expect(saved.getByRole("button", { name: "Add to my cart" })).toBeFocused();
+    await expect(saved.getByRole("button", { name: "Replace my cart" })).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate((width) => document.documentElement.scrollWidth <= width + 1, page.viewportSize()!.width)).toBe(true);
+    await saved.getByRole("button", { name: answer }).click();
+    await expect(page).toHaveURL(/\/cart$/);
+    await expect(wall).toHaveValue(quantity);
+    await page.goto("/orders");
+  }
+  // An empty cart needs no question.
+  await page.evaluate(() => localStorage.removeItem("hidepot-cart-v2"));
+  await page.reload();
   await saved.getByRole("button", { name: "Add to cart: PO 118" }).click();
   await expect(page).toHaveURL(/\/cart$/);
-  await expect(page.getByLabel(/^Quantity of Slim Shaker Oak .*27" x 30"/)).toHaveValue("8");
+  await expect(wall).toHaveValue("4");
   await page.goto("/orders");
   await saved.getByRole("button", { name: "Remove PO 118" }).click();
   await saved.getByRole("button", { name: "Yes, remove it" }).click();

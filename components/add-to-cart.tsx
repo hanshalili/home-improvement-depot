@@ -1,7 +1,7 @@
 'use client';
 import { useT } from '@/components/language';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
-import { boxesFor } from '@/lib/shop';
+import { boxesFor, readSquareFeet } from '@/lib/shop';
 import { MAX_QUANTITY } from '@/lib/stored-selection';
 import { BoxNote } from './box-note';
 import { CartIcon, CheckIcon } from './icons';
@@ -28,8 +28,8 @@ export function AddToCart({ id, name, quick = false, disabled = false, box }: { 
   useEffect(() => { if (!done) return; const timer = setTimeout(() => setDone(false), 1800); return () => clearTimeout(timer); }, [done]);
   const areaId = useId();
   const kept = useSyncExternalStore(watchArea, readArea, () => '');
-  const area = box && !quick ? kept : '';
-  const needed = box && Number(area) > 0 ? boxesFor(Number(area), box) : 0;
+  const area = box && !quick ? kept : '', feet = readSquareFeet(area), unclear = Boolean(area.trim()) && !feet;
+  const needed = box && feet ? boxesFor(feet, box) : 0;
   const quantity = needed >= 1 && needed <= MAX_QUANTITY ? needed : typed;
   const inCart = useCart()[id] || 0;
   // The box is not driven by React, so a number typed while the page is still loading is kept, not wiped, once the page wakes up.
@@ -38,9 +38,10 @@ export function AddToCart({ id, name, quick = false, disabled = false, box }: { 
     const field = input.current;
     if (!field) return;
     if (!woke.current) { woke.current = true; if (field.value && field.value !== area) { keepArea(field.value); return; } }
-    if (field.value !== area && !(field.validity.badInput && !area)) field.value = area;
+    if (field.value !== area) field.value = area;
   }, [area]);
   function add() {
+    if (unclear) { input.current?.focus(); return; }
     if (!addToCart(id, quantity)) { setFull(true); return; }
     setQuantity(1);
     if (area) keepArea('');
@@ -50,8 +51,8 @@ export function AddToCart({ id, name, quick = false, disabled = false, box }: { 
   return <div className={`${styles.add} ${quick ? styles.quick : ''}`}>
     {!quick && box && <div className={styles.boxes}>
       <label htmlFor={areaId}>{t('Square feet needed')}</label>
-      <input id={areaId} type="number" inputMode="decimal" min={1} step="any" placeholder={t('For example, 250')} ref={input} defaultValue="" onChange={(event) => keepArea(event.target.value)}/>
-      <p>{t('We round up to whole boxes. One box covers {area} sq ft.', { area: box })}</p>
+      <input id={areaId} type="text" inputMode="decimal" autoComplete="off" placeholder={t('For example, 250')} ref={input} defaultValue="" aria-invalid={unclear || undefined} aria-describedby={`${areaId}-help`} onChange={(event) => keepArea(event.target.value)}/>
+      <p id={`${areaId}-help`} role="status" data-unclear={unclear || undefined}>{unclear ? t('Type the square feet as one number, such as 250.') : t('We round up to whole boxes. One box covers {area} sq ft.', { area: box })}</p>
     </div>}
     {!quick && box && <p className={styles.boxesLabel}>{t('Boxes')}</p>}
     {!quick && <QuantityField name={name} value={quantity} onChange={(next) => { setQuantity(next); if (area) keepArea(''); }}/>}

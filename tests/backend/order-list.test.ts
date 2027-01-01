@@ -26,6 +26,44 @@ test("a floor's code ends with a plus, and its older ways to write it still work
   assert.deepEqual(read("A001+ x3, C001 x2"), [["found", "a-floor", 3], ["found", "c-floor", 2]]);
 });
 
+const withFloor = [item("a-floor", "a-floor", "A001+", "flooring"), ...items];
+const choices = (text: string) => { const [row] = matchOrder(readOrderText(text), withFloor, "white"); return [row.status, row.choices.map(({ item, quantity }) => [item.id, quantity])]; };
+
+test("floors are ordered in boxes, in English and in Spanish", () => {
+  for (const text of ["A001+ 12 boxes", "A001+ x12 boxes", "A001+ x 12 box", "12 boxes A001+", "12 boxes of A001+", "A001+, 12 boxes", "A001+ (12 boxes)", "A001+\t12 boxes", "A001+ 12 cajas", "12 cajas de A001+", "A001+: 12 cajas"]) {
+    assert.deepEqual(matchOrder(readOrderText(text), withFloor, "").map((row) => [row.status, row.item?.id, row.quantity]), [["found", "a-floor", 12]], text);
+  }
+});
+
+test("a quantity in front of the code, in brackets or after an at sign is read, and so is a size written with an x", () => {
+  for (const text of ["2xB36", "2XB36", "2×B36", "2*B36", "(2) B36", "(2)B36", "(2x) B36", "2 @ B36", "2@B36", "x2 B36", "qty 2 B36", "qty: 2 B36", "B36 (2 pcs)"]) assert.deepEqual(read(text), [["found", "white-b36", 2]], text);
+  for (const text of ["W30x30 x4", "W30x30x4", "W30 x 30 x4", "4 x W30x30", "W30X30, 4"]) assert.deepEqual(read(text), [["found", "white-w3030", 4]], text);
+  assert.deepEqual(read("W30x30"), [["found", "white-w3030", 1]]);
+  assert.deepEqual(choices("W30 x 30"), ["unclear", [["white-w3030", 1]]]);
+  // 24 of a cabinet, or the same cabinet made 24 inches deep.
+  assert.deepEqual(choices("W3618x24"), ["unclear", [["white-w3618", 24], ["white-w361824", 1]]]);
+});
+
+test("a number after a dash is asked about with that number, unless the dash is part of a code", () => {
+  assert.deepEqual(choices("W3030-4"), ["unclear", [["white-w3030", 4]]]);
+  assert.deepEqual(choices("B36-2"), ["unclear", [["white-b36", 2]]]);
+  assert.deepEqual(read("DB15-3-2"), [["unclear", null, 2]]);
+  assert.deepEqual(read("SRZ-25 x2"), [["found", "handle", 2]]);
+});
+
+test("when the quantity cannot be read, it is asked for and never becomes one", () => {
+  for (const text of ["A001+ 250 sq ft", "250 sq ft A001+", "A001+ 250sqft", "250 sf of A001+", "A001+ 250 pies cuadrados", "A001+\t250 sq ft", "A001+ x 1000", "A001+ x3 for the hall", "A001+ @ 3", "A001+@3", "A001+/3", "A001+ @ $3", "A001+ 250 sq ft of A001+"]) assert.deepEqual(choices(text), ["unclear", [["a-floor", null]]], text);
+  // The last digits can be the quantity, typed without a space.
+  assert.deepEqual(choices("B362"), ["missing", [["white-b36", null]]]);
+  // The store's own list can have a third column with a description.
+  assert.deepEqual(read("B36\tBase cabinet"), [["found", "white-b36", 1]]);
+  assert.deepEqual(read("B36\t2\tBase cabinet 36 in"), [["found", "white-b36", 2]]);
+  assert.deepEqual(choices("B36\tBase cabinet 36 in"), ["unclear", [["white-b36", null]]]);
+  // A misspelled code alone is still one of them, and a number that was read stays.
+  assert.deepEqual(choices("W3003"), ["missing", [["white-w3030", 1]]]);
+  assert.deepEqual(choices("White Shaker B36 x3"), ["missing", [["white-b36", 3]]]);
+});
+
 test("a list can be on one line, on many, or copied from a spreadsheet", () => {
   const expected = [["found", "white-b36", 2], ["found", "white-w3030", 4], ["found", "handle", 20]];
   assert.deepEqual(read("B36 x2, W3030 x4, SRZ25 x20"), expected);
