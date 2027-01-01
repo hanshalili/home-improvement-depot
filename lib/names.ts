@@ -10,9 +10,12 @@ import type { Product } from './types';
 /** "A001+ Luxury Vinyl Plank". A color such as "White Shaker" is a name of its own and stays as it is. */
 export const productName = (t: Translate, name: string): string => describe(t, name);
 
+/** What the product list says where the store has not given a fact yet. Customers never see it. */
+export const NOT_GIVEN = 'Confirm with showroom';
+
 /** What a browser tab and Google say. Many faucets share one plain name, so the model number tells them apart. */
 export function pageTitle(t: Translate, { name, specifications }: Pick<Product, 'name' | 'specifications'>): string {
-  const model = specifications.find(({ label }) => label === 'Model')?.value;
+  const model = specifications.find(({ label, value }) => label === 'Model' && value !== NOT_GIVEN)?.value;
   return model && !name.includes(model) ? `${productName(t, name)}, ${model}` : productName(t, name);
 }
 

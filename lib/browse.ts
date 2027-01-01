@@ -1,6 +1,6 @@
 import { english } from './i18n';
 import type { Translate } from './i18n';
-import { itemName } from './names';
+import { itemName, NOT_GIVEN } from './names';
 import { searchText, searchWords } from './search';
 import { inches, offerOf, sizeOf } from './shop';
 import type { ItemSize, ShopItem, SizeChoice } from './shop';
@@ -39,7 +39,7 @@ export interface Facet { name: FacetName; title: string; bySize: boolean; option
 
 /** Facts worth showing in a list. The importer's own notes are left out, and so are dimensions already shown as a size. */
 export function factsOf(product: Pick<Product, 'specifications'>, size?: ItemSize | null) {
-  return product.specifications.filter((fact) => !(size && / dimensions$/.test(fact.label)) && fact.label !== 'Source listing' && fact.value !== 'Confirm with showroom');
+  return product.specifications.filter((fact) => !(size && / dimensions$/.test(fact.label)) && fact.label !== 'Source listing' && fact.value !== NOT_GIVEN);
 }
 
 export function summarize(products: Product[], items?: Map<string, ShopItem[]>, fills?: (category: string, image: string) => boolean): ProductSummary[] {

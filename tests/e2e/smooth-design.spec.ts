@@ -113,7 +113,7 @@ test("the home page lays any floor in a room", async ({ page }) => {
   await expect(room).toBeVisible();
   await expect(room).toHaveJSProperty("complete", true);
   await noViolations(page, "section[aria-labelledby=see-in-room]");
-  await picker.getByRole("link", { name: /^View K005/ }).click();
+  await picker.getByRole("link", { name: /^View this floor: K005/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("K005");
   // Back brings the same floor.
   await page.goBack();

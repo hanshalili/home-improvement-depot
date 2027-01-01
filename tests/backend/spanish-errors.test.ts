@@ -17,16 +17,17 @@ const NOT_ON_A_PAGE = [
 ];
 const sentences = (path: string) => [...readFileSync(path, "utf8").matchAll(/"([A-Z][a-z'-]* [^"\n]*[.?])"/g)].map(([, text]) => text);
 
-test("everything the server can answer a customer has Spanish words", () => {
-  const files = [...ANSWERS, ...globSync("app/api/{account,cart,inquiries,order-list,quotes,uploads}/**/route.ts")];
+test("everything the server or the photo reader can answer a customer has Spanish words", () => {
+  const files = [...ANSWERS, "lib/photo-canvas.ts", ...globSync("app/api/{account,cart,inquiries,order-list,quotes,uploads}/**/route.ts")];
   assert.ok(files.length >= 20, `${files.length} files`);
   const missing = files.flatMap((path) => sentences(path).filter((text) => !(text in es) && !NOT_ON_A_PAGE.includes(text)).map((text) => `${path}: ${text}`));
   assert.deepEqual(missing, []);
 });
 
-test("what the browser itself says about a file has Spanish words", () => {
-  const missing = ["components/send-list.tsx", "lib/photo-canvas.ts"].flatMap((path) => [...readFileSync(path, "utf8").matchAll(/(?:new Error\(|: )(["'])([A-Z][^"'\n]*\.)\1/g)].map(([, , text]) => text).filter((text) => !(text in es)).map((text) => `${path}: ${text}`));
-  assert.deepEqual(missing, []);
+test("what the form itself says about a file has Spanish words", () => {
+  const said = [...readFileSync("components/send-list.tsx", "utf8").matchAll(/(?:new Error\(|: )'([A-Z][^'\n]*\.)'/g)].map(([, text]) => text);
+  assert.ok(said.length >= 3, said.join("\n"));
+  assert.deepEqual(said.filter((text) => !(text in es)), []);
 });
 
 test("answers with a number in them have Spanish words for the number we use", () => {

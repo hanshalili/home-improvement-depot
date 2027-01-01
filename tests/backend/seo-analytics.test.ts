@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { analyticsAllowedPath, analyticsPage, measurementId, readAnalyticsConsent } from '../../lib/analytics';
 import { indexingEnabled, privatePath, publicPath } from '../../lib/site';
 import { routeStructuredData, serializeStructuredData } from '../../lib/seo';
+import { english } from '../../lib/i18n';
+import { pageTitle } from '../../lib/names';
 import type { Catalog } from '../../lib/types';
 
 test('indexing stays disabled until a verified public HTTPS domain is explicitly enabled',()=>{
@@ -43,6 +45,14 @@ test('real product JSON-LD and breadcrumbs use the configured domain without inv
   assert.equal('offers' in description,false);assert.equal('aggregateRating' in description,false);
   const breadcrumbs=schema.find(item=>item['@type']==='BreadcrumbList')!;
   assert.equal((breadcrumbs.itemListElement as unknown[]).length,4);
+});
+test('a product page is titled with its model number, and with its name alone while the store has none',()=>{
+  const {products}=JSON.parse(readFileSync('data/catalog.json','utf8')) as Catalog;
+  const titles=new Map(products.map((product)=>[product.slug,pageTitle(english,product)]));
+  assert.equal(titles.get('fixtures-ft-n88421-s-bn'),'Nickel faucet, FT-N88421-S-BN');
+  assert.equal(titles.get('fixtures-oval-vessel-basin'),'Oval Vessel Basin');
+  assert.equal(titles.get('hardware-srz12-cabinet-handle'),'SRZ12 Cabinet Handle');
+  assert.equal(new Set(titles.values()).size,products.length,'no two pages share a title');
 });
 test('JSON-LD serialization cannot terminate its script element',()=>{
   const value=serializeStructuredData({name:'</script><script>alert(1)</script>'});
