@@ -1,3 +1,4 @@
+import { callLink } from "../phone-number";
 import { packed, quoteSteps, RECEIVE_OPTIONS, storeStock } from "../quote";
 import type { QuoteOrder } from "../quote";
 import { cartTotals, formatMoney } from "../shop";
@@ -47,7 +48,7 @@ export function staffEmailHtml({ title, reference, received, dueBy, contact, lin
 <h1 style="margin:0 0 6px;font-size:26px;line-height:1.25;font-weight:normal;color:${INK}">${safe(title)}</h1>
 <p style="margin:0;font-size:14px;line-height:1.6;color:${MUTED}">${safe(reference)}${received ? `<br>Received ${safe(received)}` : ""}</p>
 ${dueBy ? `<p style="margin:12px 0 0;font-size:15px;line-height:1.5;font-weight:bold">Quote promised by ${safe(dueBy)}</p>` : ""}
-${contact ? `<p style="margin:18px 0 0;font-size:18px;line-height:1.5"><strong>${safe(contact.name)}</strong><br>${contact.phone ? `<a href="tel:${contact.phone.replace(/[^+\d]/g, "")}" style="color:${INK}">${safe(contact.phone)}</a>` : `<span style="font-size:15px;color:${MUTED}">No phone number given</span>`}</p>` : ""}
+${contact ? `<p style="margin:18px 0 0;font-size:18px;line-height:1.5"><strong>${safe(contact.name)}</strong><br>${contact.phone ? `<a href="${callLink(contact.phone)}" style="color:${INK}">${safe(contact.phone)}</a>` : `<span style="font-size:15px;color:${MUTED}">No phone number given</span>`}</p>` : ""}
 <p style="margin:20px 0 26px"><a href="${safe(link)}" style="display:inline-block;padding:14px 22px;background:${INK};color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none;border-radius:8px">Open this request</a></p>
 ${order ? orderHtml(order) : items.length ? `${heading("What they chose")}${list(items)}` : ""}
 <p style="margin:28px 0 0;padding-top:16px;border-top:1px solid ${LINE};font-size:13px;line-height:1.6;color:${MUTED}">${safe(STAFF_FOOTER)}</p>

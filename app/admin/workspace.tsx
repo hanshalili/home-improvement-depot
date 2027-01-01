@@ -26,6 +26,7 @@ import type { SheetUndo } from "@/lib/server/products";
 import OwnerPriceList from "./owner-price-list";
 import OwnerReady from "./owner-ready";
 import OwnerStore from "./owner-store";
+import { callLink } from "@/lib/phone-number";
 import { readyDay, textNumber } from "@/lib/ready";
 import { orderSummary, quoteReply } from "@/lib/quote";
 import { storeDay, storeTime } from "@/lib/store-settings";
@@ -250,9 +251,9 @@ function AuthenticatedWorkspace({ problems, people, secondStep, owner, initialPa
           {!detail ? <div className={styles.empty}><span>↖</span><h2>A little attention goes a long way.</h2><p>Select an inquiry to see the project, selected products, and next steps.</p></div> : <>
             <button type="button" className={`${styles.visibility} ${styles.backToList}`} data-print-hide onClick={closeRequest}>← All requests</button>
             <p className={styles.eyebrow}>{detail.reference}</p><h2>{detail.name}</h2><p className={styles.muted}>{kinds[detail.type]} · Received {storeTime(detail.created_at)}</p>
-            <div className={styles.contacts}><a href={`mailto:${detail.email}`}>{detail.email}</a>{detail.phone && <a href={`tel:${detail.phone.replace(/[^+\d]/g, "")}`}>{detail.phone}</a>}</div>
+            <div className={styles.contacts}><a href={`mailto:${detail.email}`}>{detail.email}</a>{detail.phone && <a href={callLink(detail.phone)}>{detail.phone}</a>}</div>
             <div className={styles.readyActions} data-print-hide>
-              {detail.phone && <a className={styles.visibility} href={`tel:${detail.phone.replace(/[^+\d]/g, "")}`}>Call</a>}
+              {detail.phone && <a className={styles.visibility} href={callLink(detail.phone)}>Call</a>}
               {texting && <a className={styles.visibility} href={`sms:${texting}?&body=${encodeURIComponent(`Hi ${detail.name}, this is Home Improvement Depot about your request ${detail.reference}. `)}`}>Text</a>}
               <a className={styles.visibility} href={`mailto:${detail.email}?subject=${encodeURIComponent(mail!.subject)}&body=${encodeURIComponent(mail!.body)}`}>{mail!.label}</a>
               <button type="button" className={styles.visibility} onClick={() => window.print()}>Print</button>

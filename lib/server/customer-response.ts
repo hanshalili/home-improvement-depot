@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validPhone } from "../phone-number";
 import { runtimeConfiguration } from "./runtime-config";
 import { NextResponse } from "next/server";
 import { createCustomerSession, CUSTOMER_COOKIE, CUSTOMER_SESSION_SECONDS } from "./customers";
@@ -6,7 +7,7 @@ import { createCustomerSession, CUSTOMER_COOKIE, CUSTOMER_SESSION_SECONDS } from
 /** What a customer tells us about themselves. The phone number is optional and is not checked with a text. */
 export const customerDetails = {
   name: z.string().trim().min(2, "Enter your name.").max(120),
-  phone: z.string().trim().max(40).regex(/^(?:(?:\D*\d){7,15}\D*)?$/, "Enter a full phone number, or leave it empty.").default(""),
+  phone: z.string().trim().max(40).refine((value) => !value || validPhone(value), "Enter a full phone number, or leave it empty.").default(""),
 };
 
 export function customerResponse(customerId: string | null, body: Record<string, unknown>, status = 200): NextResponse {

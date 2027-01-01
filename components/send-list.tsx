@@ -6,10 +6,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { photoCanvas } from '@/lib/photo-canvas';
 import { newRequestKey } from '@/lib/request-key';
-import { showMissing } from '@/lib/show-missing';
+import { showMissing, showRefused } from '@/lib/show-missing';
 import { fileSize, MAX_FILE_BYTES, MAX_FILES } from '@/lib/uploads';
 import type { SentFile } from '@/lib/uploads';
-import { EmailField } from './email-field';
+import { EmailField, PhoneField } from './contact-fields';
 import { ArrowIcon, CheckIcon, PlusIcon } from './icons';
 import styles from './send-list.module.css';
 
@@ -40,7 +40,8 @@ export function SendList({ name, email, promise, problem: reporting = false, ref
   const [problems, setProblems] = useState<Record<string, string[]>>({});
   const [sent, setSent] = useState<{ reference: string } | null>(null);
   const sending = useRef({ body: '', key: '' });
-  const done = useRef<HTMLDivElement>(null);
+  const done = useRef<HTMLDivElement>(null), form = useRef<HTMLFormElement>(null);
+  useEffect(() => { if (Object.keys(problems).length) showRefused(form.current); }, [problems]);
   useEffect(() => { if (sent) { done.current?.focus({ preventScroll: true }); done.current?.scrollIntoView({ block: 'start' }); } }, [sent]);
   const ready = files.flatMap((file) => file.sent ?? []), waiting = files.some((file) => !file.sent && !file.problem);
 
@@ -80,7 +81,7 @@ export function SendList({ name, email, promise, problem: reporting = false, ref
   const invalid = (field: string) => problems[field] ? { 'aria-invalid': true, 'aria-describedby': `list-${field}-error` } : {};
 
   if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>{reporting ? t('We have your report.') : t('We have your list.')}</h2><p>{reporting ? t('Our team will look at it and contact you about what happens next.') : <>{t('Our team will read it and contact you with a quote. Nothing is ordered until you agree.')}{promise && ` ${promise}`}</>}</p><div className="request-reference"><span>{t('Your reference')}</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">{t('Keep shopping')} <ArrowIcon/></Link><a href="tel:+17606884868" className="text-link">{t('Call the showroom')}</a></div></div>;
-  return <form className={styles.form} onSubmit={submit} onInvalidCapture={showMissing} aria-label={reporting ? t('Report a problem') : t('Send us your list')}>
+  return <form ref={form} className={styles.form} onSubmit={submit} onInvalidCapture={showMissing} aria-label={reporting ? t('Report a problem') : t('Send us your list')}>
     <div className={styles.files}>
       <h2>{reporting ? t('Photos') : t('Your list')}</h2>
       {files.length < MAX_FILES && <label className={styles.pick}>
@@ -103,7 +104,7 @@ export function SendList({ name, email, promise, problem: reporting = false, ref
         <label className="field"><span>{t('Your name')}</span><input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={name} {...invalid('name')}/>{problem('name')}</label>
         <EmailField label={t('Email address')} defaultValue={email} error={problems.email?.[0]}/>
       </div>
-      <label className="field"><span>{t('Phone number')} <span className="optional">{t('(optional)')}</span></span><input name="phone" type="tel" autoComplete="tel" maxLength={40} {...invalid('phone')}/>{problem('phone')}</label>
+      <PhoneField error={problems.phone?.[0]}/>
       {!reporting && <label className="field"><span>{t('Anything we should know?')} <span className="optional">{t('(optional)')}</span></span><textarea name="notes" rows={4} maxLength={3000} placeholder={t('For example the cabinet color, and pickup or delivery')} {...invalid('message')}/>{problem('message')}</label>}
       <div className="honeypot" aria-hidden="true"><label>{t('Leave this field empty')}<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
       <label className="consent-field"><input type="checkbox" name="consent" required/><span>{t('I agree that Home Improvement Depot may use these details and files to respond to my request.')} <Link href="/privacy">{t('Read our privacy information.')}</Link></span></label>

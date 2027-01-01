@@ -1,7 +1,7 @@
 'use client';
 import { sendForm } from '@/lib/problem-report';
 import { useT } from '@/components/language';
-import { showMissing } from '@/lib/show-missing';
+import { showMissing, showRefused } from '@/lib/show-missing';
 import { newRequestKey } from '@/lib/request-key';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -11,7 +11,7 @@ import { extrasFor, MAX_JOB, RECEIVE_OPTIONS } from '@/lib/quote';
 import type { Extra, Receive } from '@/lib/quote';
 import { cartTotals } from '@/lib/shop';
 import { CartLines, CartMessages, CartTotals } from './cart-lines';
-import { EmailField } from './email-field';
+import { EmailField, PhoneField } from './contact-fields';
 import { ArrowIcon, CheckIcon } from './icons';
 import { OrderSteps } from './order-steps';
 import { RecentlyViewed } from './recently-viewed';
@@ -30,6 +30,8 @@ function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [problems, setProblems] = useState<Record<string, string[]>>({});
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => { if (Object.keys(problems).length) showRefused(form.current); }, [problems]);
   // The same request keeps the same key, so pressing Send again after a lost connection cannot send it twice.
   const sending = useRef({ body: '', key: '' });
   const [checking, setChecking] = useState<(CheckedContact & { website: string; consent: boolean }) | null>(null);
@@ -65,14 +67,14 @@ function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string
   const problem = (name: string) => problems[name]?.[0] && <span className="field-error" id={`quote-${name}-error`}>{t(problems[name][0])}</span>;
   const invalid = (name: string) => problems[name] ? { 'aria-invalid': true, 'aria-describedby': `quote-${name}-error` } : {};
   const { customer } = cart;
-  return <><form className={styles.quoteForm} onSubmit={check} onInvalidCapture={showMissing} aria-label={t('Request a quote')}>
+  return <><form ref={form} className={styles.quoteForm} onSubmit={check} onInvalidCapture={showMissing} aria-label={t('Request a quote')}>
     <h2>{t('Request your quote')}</h2>
     <p>{t('No payment now. Our team confirms prices, availability and delivery with you first.')}{promise && <strong> {promise}</strong>}</p>
     <div className="form-two-columns">
       <label className="field"><span>{t('Your name')}</span><input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={customer?.name} {...invalid('name')}/>{problem('name')}</label>
       <EmailField label={t('Email address')} defaultValue={customer?.email} error={problems.email?.[0]}/>
     </div>
-    <label className="field"><span>{t('Phone number')} <span className="optional">{t('(optional)')}</span></span><input name="phone" type="tel" autoComplete="tel" maxLength={40} defaultValue={customer?.phone} {...invalid('phone')}/>{problem('phone')}</label>
+    <PhoneField defaultValue={customer?.phone} error={problems.phone?.[0]}/>
     <fieldset className={styles.receive}><legend>{t('How would you like to get it?')}</legend>{Object.entries(RECEIVE_OPTIONS).map(([value, label]) => <label key={value}><input type="radio" name="receive" value={value} checked={receive === value} onChange={() => setReceive(value as Receive)}/>{t(label)}</label>)}</fieldset>
     {receive === 'delivery' && <label className="field"><span>{t('Delivery address, or city and ZIP code')}</span><input name="address" autoComplete="street-address" required minLength={5} maxLength={300} {...invalid('address')}/>{problem('address')}</label>}
     <label className="field"><span>{t('Job name or PO number')} <span className="optional">{t('(optional)')}</span></span><input name="job" maxLength={MAX_JOB} autoComplete="off" {...invalid('job')}/>{problem('job')}</label>

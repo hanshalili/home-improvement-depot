@@ -245,7 +245,6 @@ const es: Record<string, string> = {
   "This is {size}. Choose {another} above if you need it.": "Este es de {size}. Elija {another} arriba si lo necesita.",
   "We changed it to {size}, the closest size we list.": "Lo cambiamos a {size}, el tamaño más cercano que tenemos.",
   "Enter a valid email address.": "Escriba un correo electrónico válido.",
-  "Enter a valid phone number.": "Escriba un teléfono válido.",
   "Enter the delivery address, or at least the city and ZIP code.": "Escriba la dirección de entrega, o al menos la ciudad y el código postal.",
   "Please agree to be contacted about your request.": "Acepte que nos comuniquemos con usted sobre su solicitud.",
   "Choose delivery or pickup.": "Elija entrega a domicilio o recoger en la sala de exhibición.",

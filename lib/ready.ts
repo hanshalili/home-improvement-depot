@@ -1,3 +1,5 @@
+import { readPhone } from './phone-number';
+
 /** When an order can be picked up or will be delivered. The store sets it, then sends the message from its own phone or email. */
 export interface ReadyNotice { kind: 'pickup' | 'delivery'; day: string; from: string; to: string }
 
@@ -12,8 +14,8 @@ export function readyMessage(reference: string, notice: ReadyNotice): string {
     ? `Home Improvement Depot: your order ${reference} is ready. Pick it up on ${when} at 3751 S Dogwood Rd, El Centro. Questions? Call (760) 688-4868.`
     : `Home Improvement Depot: your order ${reference} is set for delivery on ${when}. Questions? Call (760) 688-4868.`;
 }
-/** A number a phone can text, or nothing when it is not a full number. */
+/** A number a phone can text, or nothing when it is not a full number. One with an extension is an office line, which cannot be texted. */
 export function textNumber(phone: string | undefined): string | null {
-  const digits = (phone ?? '').replace(/\D/g, '');
-  return digits.length === 10 ? `+1${digits}` : digits.length === 11 && digits.startsWith('1') ? `+${digits}` : phone?.trim().startsWith('+') && digits.length >= 8 ? `+${digits}` : null;
+  const { number, extension } = readPhone(phone ?? ''), digits = number.replace('+', '');
+  return extension ? null : digits.length === 10 ? `+1${digits}` : digits.length === 11 && digits.startsWith('1') ? `+${digits}` : number.startsWith('+') && digits.length >= 8 ? `+${digits}` : null;
 }

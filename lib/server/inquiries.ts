@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { InquiryInput } from "../types";
 import type { QuoteOrder } from "../quote";
+import { validPhone } from "../phone-number";
 import { ROOMS, TIMELINES } from "../project-options";
 import { readPublishedProducts } from "./catalog";
 import { getDatabase, transaction } from "./db";
@@ -21,7 +22,7 @@ import type { NotificationDetails, NotificationQueueStats } from "./notification
 const inputSchema = z.object({
   name: z.string().trim().min(2,"Enter your full name.").max(120),
   email: z.email("Enter a valid email address.").max(254).transform((value) => value.toLowerCase()),
-  phone: z.string().trim().max(40).refine((value) => !value || (value.replace(/\D/g,"").length >= 7 && /^[+\d().\s-]+$/.test(value)), "Enter a valid phone number.").optional(),
+  phone: z.string().trim().max(40).refine((value) => !value || validPhone(value), "Enter a full phone number, or leave it empty.").optional(),
   message: z.string().trim().min(10,"Tell us a little more about your project (at least 10 characters).").max(5000),
   type: z.enum(["quote","appointment","general"]),
   productIds: z.array(z.string().min(1).max(180)).max(30).default([]).transform((ids) => [...new Set(ids)]),
