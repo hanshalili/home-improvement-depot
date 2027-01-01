@@ -75,13 +75,15 @@ test("searching for a cabinet in words shows its size first, then the cabinets",
   for (const [typed, size] of [["36 inch base cabinet", 'B36 Base Cabinet 36"'], ['wall cabinet 27" x 30"', 'W2730 Wall Cabinet 27" x 30"']]) {
     await page.goto(`/search?q=${encodeURIComponent(typed)}`);
     await expect(main.getByText("Choose a size to see the colors it comes in.")).toBeVisible();
-    await expect(links.first(), typed).toHaveText(size);
+    // The preview's sample cabinet has codes of its own, such as HID-WS-B36, for the same sizes.
+    await expect(links.first(), typed).toContainText(size);
+    await expect(main.getByRole("link", { name: size, exact: true })).toBeVisible();
     await expect(main.getByText("22 products", { exact: true })).toBeVisible();
     await expect(main.getByRole("link", { name: /^White Shaker/ })).toBeVisible();
   }
   expect(await page.evaluate(fits, page.viewportSize()!.width)).toBe(true);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await links.first().click();
+  await main.getByRole("link", { name: 'W2730 Wall Cabinet 27" x 30"', exact: true }).click();
   await expect(main.getByText('Wall Cabinet 27" x 30" comes in 2 colors.')).toBeVisible();
   // A word for many sizes shows the cabinets themselves, and something the store does not list finds nothing.
   await page.goto("/search?q=white%20cabinet");
