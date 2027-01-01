@@ -24,6 +24,11 @@ test("everything the server can answer a customer has Spanish words", () => {
   assert.deepEqual(missing, []);
 });
 
+test("what the browser itself says about a file has Spanish words", () => {
+  const missing = ["components/send-list.tsx", "lib/photo-canvas.ts"].flatMap((path) => [...readFileSync(path, "utf8").matchAll(/(?:new Error\(|: )(["'])([A-Z][^"'\n]*\.)\1/g)].map(([, , text]) => text).filter((text) => !(text in es)).map((text) => `${path}: ${text}`));
+  assert.deepEqual(missing, []);
+});
+
 test("answers with a number in them have Spanish words for the number we use", () => {
   for (const text of [
     `This file is too large. The limit is ${fileSize(MAX_FILE_BYTES)}.`, `Use up to ${MAX_JOB} characters.`, `Choose up to ${MAX_CART_LINES} different products.`, `Please check up to ${MAX_ORDER_ROWS} lines at a time.`,

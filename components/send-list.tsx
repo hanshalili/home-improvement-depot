@@ -12,6 +12,7 @@ import type { SentFile } from '@/lib/uploads';
 import { EmailField, PhoneField } from './contact-fields';
 import { ArrowIcon, CheckIcon, PlusIcon } from './icons';
 import styles from './send-list.module.css';
+import { StoreEmail } from './store-email';
 import { forgetForm, useKeptForm } from './use-kept-form';
 
 // Large enough to read small handwriting.
@@ -19,9 +20,11 @@ const PHOTO_EDGE = 2400;
 const PROBLEMS = ['It arrived damaged', 'Pieces are missing', 'It is the wrong item', 'Something else'];
 interface Picked { key: string; name: string; size: number; sent: SentFile | null; problem: string }
 
+/** Some phones and computers give a photo no type, so its name counts too. */
+const isPhoto = ({ type, name }: File) => type.startsWith('image/') || /\.(hei[cf]|jpe?g|png|webp|gif|avif|bmp|tiff?)$/i.test(name);
 async function prepare(file: File): Promise<Blob> {
   if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) return file;
-  const canvas = await photoCanvas(file, PHOTO_EDGE);
+  const canvas = await photoCanvas(file, PHOTO_EDGE).catch((problem: Error) => { throw isPhoto(file) ? problem : new Error('This is not a photo or a PDF. Save it as a PDF, or take a photo of it.'); });
   return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('This photo could not be read.')), 'image/jpeg', .85));
 }
 async function upload(file: File): Promise<SentFile> {
@@ -47,6 +50,7 @@ export function SendList({ name, email, promise, problem: reporting = false, ref
   const formName = reporting ? `problem ${reference}` : 'list';
   useKeptForm(form, formName);
   useEffect(() => { if (sent) { done.current?.focus({ preventScroll: true }); done.current?.scrollIntoView({ block: 'start' }); } }, [sent]);
+  const lost = files.filter((file) => !file.sent).map((file) => file.name).join(', ');
   const ready = files.flatMap((file) => file.sent ?? []), waiting = files.some((file) => !file.sent && !file.problem);
 
   async function add(list: FileList) {
@@ -84,7 +88,7 @@ export function SendList({ name, email, promise, problem: reporting = false, ref
   const problem = (field: string) => problems[field]?.[0] && <span className="field-error" id={`list-${field}-error`}>{t(problems[field][0])}</span>;
   const invalid = (field: string) => problems[field] ? { 'aria-invalid': true, 'aria-describedby': `list-${field}-error` } : {};
 
-  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>{reporting ? t('We have your report.') : t('We have your list.')}</h2><p>{reporting ? t('Our team will look at it and contact you about what happens next.') : <>{t('Our team will read it and contact you with a quote. Nothing is ordered until you agree.')}{promise && ` ${promise}`}</>}</p><div className="request-reference"><span>{t('Your reference')}</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">{t('Keep shopping')} <ArrowIcon/></Link><a href="tel:+17606884868" className="text-link">{t('Call the showroom')}</a></div></div>;
+  if (sent) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon"><CheckIcon/></span><h2>{reporting ? t('We have your report.') : t('We have your list.')}</h2><p>{reporting ? t('Our team will look at it and contact you about what happens next.') : <>{t('Our team will read it and contact you with a quote. Nothing is ordered until you agree.')}{promise && ` ${promise}`}</>}</p>{lost && <p className={`form-error ${styles.lost}`}>{t('We did not get {names}. Please email what is missing, with the reference below, to', { names: lost })} <StoreEmail subject={sent.reference}/></p>}<div className="request-reference"><span>{t('Your reference')}</span><strong>{sent.reference}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">{t('Keep shopping')} <ArrowIcon/></Link><a href="tel:+17606884868" className="text-link">{t('Call the showroom')}</a></div></div>;
   return <form ref={form} className={styles.form} onSubmit={submit} onInvalidCapture={showMissing} aria-label={reporting ? t('Report a problem') : t('Send us your list')}>
     <div className={styles.files}>
       <h2>{reporting ? t('Photos') : t('Your list')}</h2>

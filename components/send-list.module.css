@@ -15,4 +15,6 @@
 .files li button{min-height:44px;border:0;background:none;padding:0;color:var(--ink);font-size:14px;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:1000px){.form{grid-template-columns:minmax(0,1fr);gap:30px}}
 @media(max-width:550px){.form{padding:22px 20px 26px}.pick{min-height:180px}.form :global(.button){width:100%;justify-content:center}}
+.lost{margin:24px 0;overflow-wrap:anywhere}
+.lost a{text-decoration:underline;text-underline-offset:3px}
 .promise{margin:0 0 18px;font-size:15px;font-weight:500;line-height:1.6}
