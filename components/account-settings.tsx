@@ -7,6 +7,7 @@ import { SubmitButton } from './account-forms';
 import styles from './account.module.css';
 import { useT } from './language';
 import { reloadCart } from './use-cart';
+import { forgetForm } from './use-kept-form';
 
 function Section({ title, button, done, change, children }: { title: string; button: string; done: string; change: 'details' | 'email' | 'password'; children: (problems: Record<string, string[]>) => React.ReactNode }) {
   const router = useRouter();
@@ -45,7 +46,7 @@ export function AccountSettings({ name, email, phone }: { name: string; email: s
       <PasswordField fresh label={t('New password')} problems={problems}/>
     </>}</Section>
     <details className={styles.setting}><summary>{t('Delete account')}</summary><form aria-label={t('Delete account')} onSubmit={async (event) => {
-      if ((await send('DELETE', '', formValues(event)))?.ok) { reloadCart(); router.refresh(); }
+      if ((await send('DELETE', '', formValues(event)))?.ok) { forgetForm(); reloadCart(); router.refresh(); }
     }}>
       <p>{t('This removes your account, your discount and your trade request for good. Requests you already sent stay with the store.')}</p>
       <PasswordField name="currentPassword" label={t('Current password')} problems={problems}/>

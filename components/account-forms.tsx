@@ -10,6 +10,7 @@ import type { BotCheckHandle } from './bot-check';
 import { ArrowIcon } from './icons';
 import { useT } from './language';
 import { reloadCart } from './use-cart';
+import { forgetForm } from './use-kept-form';
 
 export type AccountView = 'signin' | 'register' | 'forgot';
 type Sent = { why: 'register' | 'forgot'; email: string; mail?: TestMail };
@@ -81,5 +82,5 @@ export function AccountForms({ botKey, start = 'signin', focus = false, onDone }
 export function SignOutButton() {
   const t = useT(), router = useRouter();
   const { send, pending, error } = useAccountSend();
-  return <><button type="button" className="text-link" disabled={pending} onClick={async () => { if ((await send('POST', '/logout'))?.ok) { reloadCart(); router.refresh(); } }}>{t('Sign out')}</button>{error && <p role="alert">{error}</p>}</>;
+  return <><button type="button" className="text-link" disabled={pending} onClick={async () => { if ((await send('POST', '/logout'))?.ok) { forgetForm(); reloadCart(); router.refresh(); } }}>{t('Sign out')}</button>{error && <p role="alert">{error}</p>}</>;
 }

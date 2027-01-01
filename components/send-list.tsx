@@ -12,6 +12,7 @@ import type { SentFile } from '@/lib/uploads';
 import { EmailField, PhoneField } from './contact-fields';
 import { ArrowIcon, CheckIcon, PlusIcon } from './icons';
 import styles from './send-list.module.css';
+import { forgetForm, useKeptForm } from './use-kept-form';
 
 // Large enough to read small handwriting.
 const PHOTO_EDGE = 2400;
@@ -42,6 +43,9 @@ export function SendList({ name, email, promise, problem: reporting = false, ref
   const sending = useRef({ body: '', key: '' });
   const done = useRef<HTMLDivElement>(null), form = useRef<HTMLFormElement>(null);
   useEffect(() => { if (Object.keys(problems).length) showRefused(form.current); }, [problems]);
+  // A report about another order starts empty.
+  const formName = reporting ? `problem ${reference}` : 'list';
+  useKeptForm(form, formName);
   useEffect(() => { if (sent) { done.current?.focus({ preventScroll: true }); done.current?.scrollIntoView({ block: 'start' }); } }, [sent]);
   const ready = files.flatMap((file) => file.sent ?? []), waiting = files.some((file) => !file.sent && !file.problem);
 
@@ -71,7 +75,7 @@ export function SendList({ name, email, promise, problem: reporting = false, ref
     try {
       const response = await sendForm('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': sending.current.key }, body });
       const result = await response.json();
-      if (response.ok) { setSent(result); return; }
+      if (response.ok) { forgetForm(formName); setSent(result); return; }
       setError(result.error ? t(result.error) : reporting ? t('We could not send your report. Please try again.') : t('We could not send your list. Please try again.'));
       setProblems(result.fieldErrors || {});
     } catch { setError(reporting ? t('We could not connect, so your report may not have been sent. Please try again or call (760) 688-4868.') : t('We could not connect, so your list may not have been sent. Please try again or call (760) 688-4868.')); }

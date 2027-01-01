@@ -148,3 +148,25 @@ test("the browser reports failures a customer cannot fix, and ignores extensions
     assert.deepEqual(reports, [{ kind: "form", place: "/api/quotes", status: 503 }, { kind: "form", place: "/api/inquiries", status: 0 }]);
   } finally { globalThis.fetch = original; }
 });
+
+test("a form from a page that was left open for a day gets a new pass and goes out once more", async () => {
+  const original = globalThis.fetch, calls: string[] = [], reports: unknown[] = [];
+  let pass = false, allowed = true;
+  globalThis.fetch = (async (url: string, init: RequestInit = {}) => {
+    if (url === "/api/problems") { reports.push(JSON.parse(String(init.body))); return new Response(); }
+    calls.push(`${init.method ?? "GET"} ${url}`);
+    // Like the website: any page brings a pass, and a form without one is refused.
+    if (!init.method) { pass = allowed; return new Response("<html>"); }
+    return pass ? Response.json({ reference: "HID-1" }, { status: 201 }) : Response.json({ error: "Please refresh" }, { status: 428 });
+  }) as typeof fetch;
+  try {
+    assert.equal((await sendForm("/api/uploads", { method: "POST", body: "{}" })).status, 201);
+    assert.deepEqual(calls, ["POST /api/uploads", "GET /privacy", "POST /api/uploads"]);
+    assert.deepEqual(reports, []);
+    // A browser that refuses cookies never gets a pass: one more try, then the customer is told.
+    pass = allowed = false; calls.length = 0;
+    assert.equal((await sendForm("/api/uploads", { method: "POST", body: "{}" })).status, 428);
+    assert.equal(calls.length, 3);
+    assert.deepEqual(reports, [{ kind: "form", place: "/api/uploads", status: 428 }]);
+  } finally { globalThis.fetch = original; }
+});

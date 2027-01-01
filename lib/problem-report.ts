@@ -24,7 +24,11 @@ export function reportProblem(report: ProblemReport): void {
 /** fetch() for the forms customers send: a failure the customer cannot fix is also reported. */
 export async function sendForm(url: string, init: RequestInit): Promise<Response> {
   let response: Response;
-  try { response = await fetch(url, init); }
+  try {
+    response = await fetch(url, init);
+    // The pass that protects the forms lasts a day and comes with any page. A page left open longer gets a new one here, so nothing has to be typed again.
+    if (response.status === 428) { await fetch("/privacy", { cache: "no-store" }); response = await fetch(url, init); }
+  }
   catch (error) { reportProblem({ kind: "form", place: url, status: 0 }); throw error; }
   // The server records its own failures, which it answers as JSON. Anything else comes from in front of it.
   const recorded = response.status >= 500 && response.headers.get("content-type")?.includes("application/json");

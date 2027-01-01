@@ -28,6 +28,7 @@ const es: Record<string, string> = {
   "Free kitchen and bathroom design with our El Centro team.": "Diseño gratis de cocinas y baños con nuestro equipo de El Centro.",
   "Bright bathroom with a wood vanity and a glass shower": "Baño luminoso con gabinete de madera para lavabo y regadera con cancel de vidrio",
   "Close filters": "Cerrar filtros",
+  "What you type in a form is kept in the same browser tab until you send it or close the tab, so you do not have to type it again.": "Lo que escribe en un formulario se guarda en la misma pestaña del navegador hasta que lo envía o cierra la pestaña, para que no tenga que escribirlo de nuevo.",
   "The website also remembers your language and whether you like products as a list or a grid.": "El sitio también recuerda su idioma y si prefiere ver los productos en lista o en cuadrícula.",
   "All flooring": "Todos los pisos",
   "Ask a question": "Hacer una pregunta",

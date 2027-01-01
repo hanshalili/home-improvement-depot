@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { CART_GLANCE, PLACES } from '@/lib/cart-glance';
-import { extrasFor, MAX_JOB, RECEIVE_OPTIONS } from '@/lib/quote';
+import { EXTRAS, extrasFor, MAX_JOB, RECEIVE_OPTIONS } from '@/lib/quote';
 import type { Extra, Receive } from '@/lib/quote';
 import { cartTotals } from '@/lib/shop';
 import { CartLines, CartMessages, CartTotals } from './cart-lines';
@@ -19,23 +19,26 @@ import { OrderCheck } from './order-check';
 import type { CheckedContact } from './order-check';
 import styles from './shop.module.css';
 import { clearCart, forgetTakenOut, readCart, useCartLines } from './use-cart';
+import { forgetForm, keep, readKept, useKeptForm } from './use-kept-form';
 import { saveOrder } from './use-orders';
 import type { CartState } from './use-cart';
 
 type Sent = { reference: string; message: string };
+const FORM = 'quote';
 
 function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string; onSent: (sent: Sent, job: string) => void }) {
   const t = useT();
-  const [receive, setReceive] = useState<Receive>('delivery');
+  const [receive, setReceive] = useState<Receive>(() => readKept(FORM).receive === 'pickup' ? 'pickup' : 'delivery');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [problems, setProblems] = useState<Record<string, string[]>>({});
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => { if (Object.keys(problems).length) showRefused(form.current); }, [problems]);
+  useKeptForm(form, FORM);
   // The same request keeps the same key, so pressing Send again after a lost connection cannot send it twice.
   const sending = useRef({ body: '', key: '' });
   const [checking, setChecking] = useState<(CheckedContact & { website: string; consent: boolean }) | null>(null);
-  const [extras, setExtras] = useState<Extra[]>([]);
+  const [extras, setExtras] = useState<Extra[]>(() => EXTRAS.filter((extra) => readKept(FORM).extras?.split(', ').includes(extra)));
   function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
@@ -55,7 +58,7 @@ function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string
     try {
       const response = await sendForm('/api/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': sending.current.key }, body });
       const result = await response.json();
-      if (response.ok) { onSent(result, checking.job); return; }
+      if (response.ok) { forgetForm(FORM); onSent(result, checking.job); return; }
       setError(result.error ? t(result.error) : t('We could not send your request. Please try again.'));
       setProblems(result.fieldErrors || {});
       // A problem with the details or the cart is fixed on the page behind.
@@ -75,7 +78,7 @@ function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string
       <EmailField label={t('Email address')} defaultValue={customer?.email} error={problems.email?.[0]}/>
     </div>
     <PhoneField defaultValue={customer?.phone} error={problems.phone?.[0]}/>
-    <fieldset className={styles.receive}><legend>{t('How would you like to get it?')}</legend>{Object.entries(RECEIVE_OPTIONS).map(([value, label]) => <label key={value}><input type="radio" name="receive" value={value} checked={receive === value} onChange={() => setReceive(value as Receive)}/>{t(label)}</label>)}</fieldset>
+    <fieldset className={styles.receive}><legend>{t('How would you like to get it?')}</legend>{Object.entries(RECEIVE_OPTIONS).map(([value, label]) => <label key={value}><input type="radio" name="receive" value={value} checked={receive === value} onChange={() => { setReceive(value as Receive); keep(FORM, { receive: value }); }}/>{t(label)}</label>)}</fieldset>
     {receive === 'delivery' && <label className="field"><span>{t('Delivery address, or city and ZIP code')}</span><input name="address" autoComplete="street-address" required minLength={5} maxLength={300} {...invalid('address')}/>{problem('address')}</label>}
     <label className="field"><span>{t('Job name or PO number')} <span className="optional">{t('(optional)')}</span></span><input name="job" maxLength={MAX_JOB} autoComplete="off" {...invalid('job')}/>{problem('job')}</label>
     <label className="field"><span>{t('Notes for our team')} <span className="optional">{t('(optional)')}</span></span><textarea name="notes" rows={4} maxLength={3000} {...invalid('notes')}/>{problem('notes')}</label>
@@ -86,7 +89,7 @@ function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string
     <button className="button button-primary" disabled={!cart.lines.length || cart.loading}>{t('Check my order')}<ArrowIcon/></button>
     <p className={styles.small}>{t('You will see everything once more before it is sent.')}</p>
   </form>
-  {checking && <OrderCheck cart={cart} contact={checking} extras={extras} onExtras={setExtras} pending={pending} error={error} onSend={send} onClose={() => setChecking(null)}/>}</>;
+  {checking && <OrderCheck cart={cart} contact={checking} extras={extras} onExtras={(next) => { setExtras(next); keep(FORM, { extras: next.join(', ') }); }} pending={pending} error={error} onSend={send} onClose={() => setChecking(null)}/>}</>;
 }
 
 /** Keeps this cart under a job name, for people who work on several jobs at once. */
