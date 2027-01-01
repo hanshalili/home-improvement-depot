@@ -9,7 +9,7 @@ import { createSession, SESSION_COOKIE, upsertOwner } from "../../lib/server/aut
 import { closeDatabases } from "../../lib/server/db";
 import { getInquiry, saveInquiry } from "../../lib/server/inquiries";
 import { getStoreSettings } from "../../lib/server/store-settings";
-import { factsOf, NO_FACTS, NO_SETTINGS, promiseText, quoteDueAt, sellingUnit, shownNumber, textLink } from "../../lib/store-settings";
+import { factsOf, NO_FACTS, NO_SETTINGS, promiseText, quoteDueAt, sellingUnit, shownNumber, storeYear, textLink } from "../../lib/store-settings";
 
 const origin = "http://127.0.0.1:3000";
 let directory = "", cookie = "";
@@ -29,6 +29,11 @@ test("business days skip the weekend and follow the store's clock", () => {
   assert.equal(due("2027-01-02T01:00:00Z", 1), "2027-01-05T07:59:59.000Z", "Friday evening to the end of Monday");
   assert.equal(due("2027-01-02T20:00:00Z", 2), "2027-01-06T07:59:59.000Z", "Saturday counts from Monday");
   assert.equal(due("2027-03-12T20:00:00Z", 1), "2027-03-16T06:59:59.000Z", "over the clock change in March");
+});
+test("the year at the bottom of a page is the store's, on the server and in the browser", () => {
+  // At 10 PM on New Year's Eve in El Centro it is already the next year in most of the world.
+  assert.equal(storeYear(new Date("2027-01-01T06:00:00Z")), "2026");
+  assert.equal(storeYear(new Date("2027-01-01T08:00:00Z")), "2027");
 });
 test("nothing is promised until the store says so, and a given promise never moves", async () => {
   assert.deepEqual(getStoreSettings(), NO_SETTINGS);

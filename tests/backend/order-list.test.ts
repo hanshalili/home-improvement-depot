@@ -16,6 +16,16 @@ test("a quantity is read however it is written", () => {
   assert.deepEqual(read("B36"), [["found", "white-b36", 1]]);
 });
 
+test("a floor's code ends with a plus, and its older ways to write it still work", () => {
+  const floors = [item("a-floor", "a-floor", "A001+", "flooring"), item("c-floor", "c-floor", "C001", "flooring"), ...items];
+  const read = (text: string) => matchOrder(readOrderText(text), floors, "").map((row) => [row.status, row.item?.id ?? null, row.quantity]);
+  for (const code of ["A001+", "a001+", "A+001", "A001"]) {
+    for (const text of [`${code} x3`, `${code}x3`, `${code} 3`, `3 x ${code}`, `3 ${code}`, `${code}, 3`, `${code} (3)`, `${code}: 3`, `${code}\t3`]) assert.deepEqual(read(text), [["found", "a-floor", 3]], text);
+    assert.deepEqual(read(code), [["found", "a-floor", 1]], code);
+  }
+  assert.deepEqual(read("A001+ x3, C001 x2"), [["found", "a-floor", 3], ["found", "c-floor", 2]]);
+});
+
 test("a list can be on one line, on many, or copied from a spreadsheet", () => {
   const expected = [["found", "white-b36", 2], ["found", "white-w3030", 4], ["found", "handle", 20]];
   assert.deepEqual(read("B36 x2, W3030 x4, SRZ25 x20"), expected);
@@ -70,15 +80,17 @@ test("the order check asks about forgotten parts, mixed colors and missing sizes
   assert.match(orderText({ lines: [line], discountPercent: 0, discountName: "", receive: "pickup", extras: ["Fillers", "Toe kick"] }), /Also asked us to quote: Fillers, Toe kick/);
 });
 
-const floor = { id: "f", code: "A+001", name: "A+001 Luxury Vinyl Plank", size: '9"W x 60"L, 9 boxes cover 271.53 sq ft', quantity: 9, price: null, stock: null, wait: "", sample: false };
+const floor = { id: "f", code: "A001+", name: "A001+ Luxury Vinyl Plank", size: '9"W x 60"L, 9 boxes cover 271.53 sq ft', quantity: 9, price: null, stock: null, wait: "", sample: false };
 const base = { id: "b", code: "B36", name: 'White Base Cabinet 36"', size: '36"W', quantity: 2, price: { listCents: 10000, priceCents: 10000, saveCents: 0, percent: 0 }, stock: "in-stock" as const, wait: "", sample: false };
 const order = { lines: [floor, base], discountPercent: 0, discountName: "", receive: "pickup" as const };
 
 test("the store reads boxes, what they cover, and each code once", () => {
-  assert.deepEqual(packed(floor), { count: "9 boxes", title: "9 boxes of A+001 Luxury Vinyl Plank", size: '9"W x 60"L', covers: "271.53 sq ft", code: "" });
-  assert.equal(packed({ ...floor, quantity: 1, size: "1 box covers 30.17 sq ft" }).title, "1 box of A+001 Luxury Vinyl Plank");
+  assert.deepEqual(packed(floor), { count: "9 boxes", title: "9 boxes of A001+ Luxury Vinyl Plank", size: '9"W x 60"L', covers: "271.53 sq ft", code: "" });
+  assert.equal(packed({ ...floor, quantity: 1, size: "1 box covers 30.17 sq ft" }).title, "1 box of A001+ Luxury Vinyl Plank");
+  // A request from before the code was written this way stays as it was sent, and still says it once.
+  assert.deepEqual(packed({ ...floor, code: "A+001", name: "A+001 Luxury Vinyl Plank" }), { ...packed(floor), title: "9 boxes of A+001 Luxury Vinyl Plank" });
   assert.deepEqual(packed(base), { count: "2", title: '2 x White Base Cabinet 36"', size: '36"W', covers: "", code: "B36" });
-  assert.equal(orderSummary(order), "9 boxes of A+001 Luxury Vinyl Plank + 1 more");
+  assert.equal(orderSummary(order), "9 boxes of A001+ Luxury Vinyl Plank + 1 more");
 });
 
 test("the steps before a quote name only what is really missing", () => {

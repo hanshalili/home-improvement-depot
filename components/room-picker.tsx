@@ -2,7 +2,7 @@
 import { useT } from '@/components/language';
 import Link from 'next/link';
 import { useId, useState, ViewTransition } from 'react';
-import { ArrowIcon } from './icons';
+import { ArrowIcon, CheckIcon } from './icons';
 import { carryPhoto, keepFloor, keptFloor } from './photo-view';
 import styles from './room-picker.module.css';
 import { photoSources, SiteImage, stripOf } from './site-image';
@@ -10,7 +10,7 @@ import { photoSources, SiteImage, stripOf } from './site-image';
 export interface RoomFloor { slug: string; name: string; series: string; thickness: string; color: string; room: string }
 interface Layer { floor: RoomFloor; ready: boolean }
 
-const ROOM_SIZES = '(max-width: 800px) 100vw, 50vw';
+const ROOM_SIZES = '(max-width: 900px) 100vw, 50vw';
 
 /** Every floor as a plank in a rack, like in the showroom. Choosing one lays it in the room beside it. */
 export function RoomPicker({ floors, start }: { floors: RoomFloor[]; start: string }) {
@@ -41,6 +41,7 @@ export function RoomPicker({ floors, start }: { floors: RoomFloor[]; start: stri
           <div className={styles.planks}>{own.map((floor) => <label key={floor.slug} className={styles.plank} title={floor.name} onPointerEnter={() => warm(floor)}>
             <input type="radio" name={group} checked={floor === chosen} onChange={() => choose(floor)} aria-label={floor.name}/>
             <SiteImage src={stripOf(floor.color)} alt="" fill sizes="60px"/>
+            {floor === chosen && <CheckIcon className={styles.mark}/>}
           </label>)}</div>
           <p><strong>{letter}</strong> <span>{t('{thickness} thick', { thickness: own[0].thickness })}</span></p>
         </div>)}

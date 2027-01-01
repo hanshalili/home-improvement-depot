@@ -52,7 +52,9 @@ test("suggestions finish what was typed, and the added part is marked", () => {
   assert.ok(labels("sm502").includes('Stainless steel sink, 32-1/4" wide F-SM502-16G'));
   assert.ok(labels("cabnets").length > 0);
   assert.deepEqual(suggest(index, "  ", 10), []);
-  assert.deepEqual(markTyped("cabinet handles", "cabin").map(({ text, added }) => added ? `[${text}]` : text).join(""), "cabin[et][ ][handles]");
+  const marked = (label: string, query: string) => markTyped(label, query).map(({ text, added }) => added ? `[${text}]` : text).join("");
+  assert.equal(marked("cabinet handles", "cabin"), "cabin[et][ ][handles]");
+  assert.equal(marked("A001+ Luxury", "a001"), "A001[+][ ][Luxury]");
 });
 
 test("half-typed and misspelled words are guessed from the words the shop uses", () => {
@@ -107,11 +109,13 @@ test("flooring is three series with the store's own numbers", () => {
   assert.equal(floors.length, of("a").length + of("c").length + of("k").length);
 });
 
-test("the A floors are found under their old code and their new one, in search and in an order by code", async () => {
+test("the A floors are found however their code is written, in search and in an order by code", async () => {
   const { codeKey } = await import("../../lib/order-list");
-  for (const typed of ["a001", "A001", "A+001", "a+001", "a 001"]) assert.equal(findProducts(items, typed)[0]?.slug, "flooring-a001-luxury-vinyl-plank", typed);
-  assert.equal(findProducts(items, "A+004")[0]?.slug, "flooring-a004-luxury-vinyl-plank");
-  assert.equal(findProducts(items, "c001")[0]?.slug, "flooring-c001-luxury-vinyl-plank");
-  assert.equal(codeKey("A+001"), codeKey("a001"));
-  assert.equal(catalog.products.find(({ id }) => id === "flooring-a001-luxury-vinyl-plank")?.name, "A+001 Luxury Vinyl Plank");
+  for (const typed of ["A001+", "a001+", "a001", "A001", "A+001", "a+001", "a 001"]) assert.equal(findProducts(items, typed)[0]?.slug, "flooring-a001-luxury-vinyl-plank", typed);
+  for (const typed of ["A004+", "A+004"]) assert.deepEqual(findProducts(items, typed).map(({ slug }) => slug), ["flooring-a004-luxury-vinyl-plank"], typed);
+  // Half a code is enough while typing, and a plus too many on another floor is forgiven.
+  for (const typed of ["a00", "a+00"]) assert.equal(findProducts(items, typed).filter(({ slug }) => slug.startsWith("flooring-a00")).length, 6, typed);
+  for (const typed of ["c001", "C001+"]) assert.equal(findProducts(items, typed)[0]?.slug, "flooring-c001-luxury-vinyl-plank", typed);
+  for (const typed of ["A+001", "a001"]) assert.equal(codeKey(typed), codeKey("A001+"), typed);
+  assert.equal(catalog.products.find(({ id }) => id === "flooring-a001-luxury-vinyl-plank")?.name, "A001+ Luxury Vinyl Plank");
 });

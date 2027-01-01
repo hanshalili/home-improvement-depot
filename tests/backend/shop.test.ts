@@ -190,7 +190,8 @@ test("uploading a price list changes the shop, and a mistake changes nothing", a
   assert.deepEqual([item.price?.listCents, item.price?.priceCents, item.stock, item.wait], [101250, 91125, "order-only", "6 weeks"]);
   const download = await downloadList(request("/api/admin/price-list", undefined, ownerCookie, "GET"));
   const text = new TextDecoder("utf-8", { ignoreBOM: true }).decode(await download.arrayBuffer());
-  assert.equal(text, excel);
+  // It comes back as it was uploaded, with the A floors' older codes written the way the store writes them now.
+  assert.equal(text, excel.replace(/,A(00[1-6]),/g, ",A$1+,"));
   assert.equal(priceListSummary().withoutPrice, 126);
   assert.equal((await upload(before)).status, 200);
   assert.equal(getShopItems().find(({ id }) => id === handle)!.price, null);
@@ -270,6 +271,22 @@ test("an upload is explained first and can be undone, and hidden sizes stay hidd
   assert.equal((await patch({ restore: start.listId, listId: priceListSummary().listId })).status, 200);
   assert.equal(currentPriceListCsv(), before);
   assert.match(priceListSummary().copies[0].note, /^Went back to the list from/);
+});
+
+test("an A floor's code reads the same, however a saved list writes it", async () => {
+  const floor = "flooring-a001-luxury-vinyl-plank", before = currentPriceListCsv();
+  // The code of another product can look just like it, and that one stays as it is.
+  const written = (code: string) => before.replace(`${handle},SRZ23,`, `${handle},A101,`).replace(/^(flooring-a001-luxury-vinyl-plank),[^,]*,/m, `$1,${code},`);
+  for (const code of ["A001", "a001", "A+001", "A001+"]) {
+    assert.equal((await upload(written(code))).status, 200, code);
+    const download = await (await downloadList(request("/api/admin/price-list", undefined, ownerCookie, "GET"))).text();
+    assert.deepEqual([itemOf(floor)!.code, (await openEditor(floor)).rows[0].code, /^flooring-a001-[a-z-]+,([^,]*),/m.exec(download)![1]], ["A001+", "A001+", "A001+"], code);
+    assert.deepEqual([itemOf(handle)!.code, (await openEditor(handle)).rows[0].code], ["A101", "A101"], code);
+  }
+  // A list with the older code says nothing new.
+  const { changes } = await (await compareList(request("/api/admin/price-list", { csv: written("A+001") }, ownerCookie))).json();
+  assert.deepEqual(changes, { added: [], removed: [], changed: [] });
+  assert.equal((await upload(before)).status, 200);
 });
 
 test("a discount level sets the price of everyone on it, and one account can differ", async () => {
@@ -425,7 +442,7 @@ test("only flooring is sold by the box", () => {
   assert.equal(floors.length, 17);
   assert.deepEqual([...new Set(floors.map(({ boxSquareFeet }) => boxSquareFeet))].sort(), [22.63, 30.17]);
   assert.equal(floors.find(({ id }) => id === "flooring-a001-luxury-vinyl-plank")?.boxSquareFeet, 30.17);
-  assert.deepEqual(floors.filter(({ id }) => id.startsWith("flooring-a")).map(({ code }) => code), ["A+001", "A+002", "A+003", "A+004", "A+005", "A+006"]);
+  assert.deepEqual(floors.filter(({ id }) => id.startsWith("flooring-a")).map(({ code }) => code), ["A001+", "A002+", "A003+", "A004+", "A005+", "A006+"]);
   assert.equal(floors.find(({ id }) => id === "flooring-c001-luxury-vinyl-plank")?.code, "C001");
   assert.equal(floors.find(({ id }) => id === "flooring-k003-luxury-vinyl-plank")?.boxSquareFeet, 22.63);
   assert.deepEqual(items.filter(({ category, boxSquareFeet }) => category !== "flooring" && boxSquareFeet !== undefined), []);

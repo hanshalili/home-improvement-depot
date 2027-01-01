@@ -7,7 +7,7 @@ test("the link in the alert email opens that request after signing in, ready to 
   await page.goto("/collections/flooring");
   const added = await page.request.get("/api/admin/inquiries");
   expect(added.status()).toBe(401);
-  await page.getByRole("button", { name: "Add to cart: A+001 Luxury Vinyl Plank" }).click();
+  await page.getByRole("button", { name: "Add to cart: A001+ Luxury Vinyl Plank" }).click();
   await page.goto("/cart");
   const form = page.getByRole("form", { name: "Request a quote" });
   const name = `Linked ${testInfo.project.name} ${Date.now()}`;
@@ -30,7 +30,7 @@ test("the link in the alert email opens that request after signing in, ready to 
   await expect(detail.getByRole("heading", { name })).toBeVisible();
   for (const text of ["1 box", "Covers 30.17 sq ft", "Set the price for the product", "Agree on a pickup day", "Needs a price", "No notes."]) await expect(detail).toContainText(text);
   const mail = decodeURIComponent((await detail.getByRole("link", { name: "Email the quote" }).getAttribute("href"))!);
-  for (const text of ["mailto:linked@example.test", reference, "1 box of A+001 Luxury Vinyl Plank", "Price: ____"]) expect(mail).toContain(text);
+  for (const text of ["mailto:linked@example.test", reference, "1 box of A001+ Luxury Vinyl Plank", "Price: ____"]) expect(mail).toContain(text);
   await expect(detail.getByRole("link", { name: "Text", exact: true })).toHaveAttribute("href", /^sms:\+17605550100/);
   expect((await new AxeBuilder({ page }).include("section[aria-label='Inquiry detail']").analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -48,5 +48,5 @@ test("the link in the alert email opens that request after signing in, ready to 
     await detail.getByRole("button", { name: "← All requests" }).click();
     await expect(detail).toBeHidden();
   }
-  await expect(list).toContainText("1 box of A+001 Luxury Vinyl Plank");
+  await expect(list).toContainText("1 box of A001+ Luxury Vinyl Plank");
 });
