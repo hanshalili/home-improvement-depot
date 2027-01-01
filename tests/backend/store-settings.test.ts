@@ -9,7 +9,7 @@ import { createSession, SESSION_COOKIE, upsertOwner } from "../../lib/server/aut
 import { closeDatabases } from "../../lib/server/db";
 import { getInquiry, saveInquiry } from "../../lib/server/inquiries";
 import { getStoreSettings } from "../../lib/server/store-settings";
-import { factsOf, NO_FACTS, NO_SETTINGS, promiseText, quoteDueAt, sellingUnit, shownNumber, storeYear, textLink } from "../../lib/store-settings";
+import { appointmentDays, factsOf, NO_FACTS, NO_SETTINGS, promiseText, quoteDueAt, sellingUnit, shownNumber, storeDate, storeYear, textLink } from "../../lib/store-settings";
 
 const origin = "http://127.0.0.1:3000";
 let directory = "", cookie = "";
@@ -30,10 +30,15 @@ test("business days skip the weekend and follow the store's clock", () => {
   assert.equal(due("2027-01-02T20:00:00Z", 2), "2027-01-06T07:59:59.000Z", "Saturday counts from Monday");
   assert.equal(due("2027-03-12T20:00:00Z", 1), "2027-03-16T06:59:59.000Z", "over the clock change in March");
 });
-test("the year at the bottom of a page is the store's, on the server and in the browser", () => {
+test("the day and the year are the store's, on the server and in the browser", () => {
   // At 10 PM on New Year's Eve in El Centro it is already the next year in most of the world.
   assert.equal(storeYear(new Date("2027-01-01T06:00:00Z")), "2026");
   assert.equal(storeYear(new Date("2027-01-01T08:00:00Z")), "2027");
+  // The same for the day, in winter and in summer.
+  for (const [time, day] of [["2027-01-01T07:59:59Z", "2026-12-31"], ["2027-01-01T08:00:00Z", "2027-01-01"], ["2026-07-02T06:59:59Z", "2026-07-01"], ["2026-07-02T07:00:00Z", "2026-07-02"]]) assert.equal(storeDate(Date.parse(time)), day, time);
+  // An appointment can be asked for from today to a year from now.
+  assert.deepEqual(appointmentDays(Date.parse("2026-12-30T05:30:00Z")), { first: "2026-12-29", last: "2027-12-29" });
+  assert.deepEqual(appointmentDays(Date.parse("2028-02-01T20:00:00Z")), { first: "2028-02-01", last: "2029-01-31" });
 });
 test("nothing is promised until the store says so, and a given promise never moves", async () => {
   assert.deepEqual(getStoreSettings(), NO_SETTINGS);

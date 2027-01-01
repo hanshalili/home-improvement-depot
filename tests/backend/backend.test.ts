@@ -12,6 +12,7 @@ import { getVisibilityMap, readPublishedProducts } from "../../lib/server/catalo
 import {getInquiry, listInquiries, saveInquiry, validateInquiry } from "../../lib/server/inquiries";
 import { assertSameOrigin, consumeRateLimit, readJson, requestBucket } from "../../lib/server/security";
 import { processNotificationOutbox } from "../../lib/server/outbox";
+import { appointmentDays } from "../../lib/store-settings";
 import { configureOwner } from "../../lib/server/setup";
 import { issueVisitorToken, VISITOR_COOKIE } from "../../lib/server/visitor";
 import { POST as submitInquiry } from "../../app/api/inquiries/route";
@@ -100,6 +101,15 @@ test("simultaneous duplicate submissions create exactly one durable request",asy
   const responses=await Promise.all(Array.from({length:3},()=>submitInquiry(request("/api/inquiries","POST",base,{"Idempotency-Key":key}))));
   const ids=await Promise.all(responses.map(async(response)=>{assert.ok([200,201].includes(response.status));return (await response.json()).id;}));
   assert.equal(new Set(ids).size,1);assert.equal(listInquiries().length,beforeCount+1);
+});
+
+test("a request sent in the evening carries the store's date, and every day the form offers is accepted",(t)=>{
+  // 9:30 PM on December 30 in El Centro is already December 31 on the server's clock.
+  t.mock.timers.enable({apis:["Date"],now:Date.parse("2026-12-31T05:30:00Z")});
+  assert.match(saveInquiry(base,randomUUID()).reference,/^HID-20261230-[A-F0-9]{8}$/);
+  const {first,last}=appointmentDays(), asked=(preferredDate:string)=>{try{return validateInquiry({...base,type:"appointment",preferredDate}).preferredDate;}catch(error){assert.ok(error instanceof ApiError&&error.status===422);return "refused";}};
+  assert.deepEqual([first,last].map(asked),["2026-12-30","2027-12-30"]);
+  assert.deepEqual(["2026-12-29","2027-12-31","2027-02-29"].map(asked),["refused","refused","refused"]);
 });
 
 test("validation rejects missing consent, impossible dates, unknown products, and oversized selection",()=>{

@@ -11,7 +11,7 @@ import { MAX_FILES } from "../uploads";
 import type { SentFile } from "../uploads";
 import type { ReadyNotice } from "../ready";
 import { getReady } from "./ready";
-import { quoteDueAt } from "../store-settings";
+import { appointmentDays, quoteDueAt, storeDate } from "../store-settings";
 import { getStoreSettings } from "./store-settings";
 import { attachUploads, listUploads } from "./uploads";
 import { decryptPrivateData, encryptPrivateData } from "./privacy";
@@ -33,9 +33,8 @@ const inputSchema = z.object({
     timeline: z.enum(TIMELINES).optional(),
   }).strict().optional(),
   preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date.").refine((value) => {
-    const date = new Date(`${value}T12:00:00Z`);
-    const today = new Date(); today.setUTCHours(0,0,0,0);
-    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0,10) === value && date >= today && date.getTime() < today.getTime()+366*86_400_000;
+    const date = new Date(`${value}T12:00:00Z`), {first,last} = appointmentDays();
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0,10) === value && value >= first && value <= last;
   },"Choose a future date within the next year.").optional(),
   consent: z.literal(true, { error: "Please agree to be contacted about your request." }),
   files: z.array(z.uuid()).max(MAX_FILES).transform((ids) => [...new Set(ids)]).optional(),
@@ -91,7 +90,7 @@ export function storeRequest(idempotencyKey: string, fingerprint: string, trappe
   const {type,payload,items,message,files,confirmCustomer} = prepare();
   const now = Date.now();
   const id = randomUUID();
-  const reference = `HID-${new Date(now).toISOString().slice(0,10).replaceAll("-","")}-${id.slice(0,8).toUpperCase()}`;
+  const reference = `HID-${storeDate(now).replaceAll("-","")}-${id.slice(0,8).toUpperCase()}`;
   // The promise the customer saw, so changing it later never moves a date already given.
   const {quoteDays,holdDays} = getStoreSettings();
   const promise = type === "quote" && quoteDays ? {promise:{dueAt:quoteDueAt(now,quoteDays),holdDays}} : {};

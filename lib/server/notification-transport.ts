@@ -95,7 +95,7 @@ export function customerEmailAvailable(): boolean {
 
 interface Notice {id: string; reference: string; type: string; order?: QuoteOrder; products?: string[]}
 /** `items` is what was chosen without a cart, such as products on the request form or attached files. */
-interface StaffNotice extends Notice {items?: string[]; received?: string; dueBy?: string; contact?: {name: string; phone?: string}}
+interface StaffNotice extends Notice {items?: string[]; received?: string; dueBy?: string; asked?: string; contact?: {name: string; phone?: string}}
 const STAFF_TITLES: Record<string, string> = {quote: "New quote request", appointment: "New design appointment request"};
 
 /** Quote requests stand out in a busy inbox: what was asked for comes first, and never who asked. */
@@ -109,17 +109,17 @@ function staffSubject({reference, type, products = []}: Notice): string {
 
 /** Holds the order, and the customer's name and phone so the team can call back. The email address, delivery address and notes stay in the dashboard. */
 export function sendStaffAlert(notice: StaffNotice, send?: typeof fetch): Promise<void> {
-  const {id, reference, type, order, items = [], received, dueBy, contact} = notice;
+  const {id, reference, type, order, items = [], received, dueBy, asked, contact} = notice;
   const {origin, environment} = notificationConfiguration();
   // The part after # stays in the browser and opens this request once the owner is signed in.
   const title = STAFF_TITLES[type] || "New message from a customer", link = `${origin}/admin#${reference}`;
   return deliver(id, environment.NOTIFICATION_EMAIL!, staffSubject(notice),
     [
-      [title, `Reference: ${reference}`, received && `Received: ${received}`, dueBy && `Quote promised by: ${dueBy}`, contact && `Customer: ${contact.name}`, contact && `Phone: ${contact.phone || "not given"}`].filter(Boolean).join("\n"),
+      [title, `Reference: ${reference}`, received && `Received: ${received}`, dueBy && `Quote promised by: ${dueBy}`, asked && `Requested date: ${asked}`, contact && `Customer: ${contact.name}`, contact && `Phone: ${contact.phone || "not given"}`].filter(Boolean).join("\n"),
       `Open this request: ${link}`,
       ...(order ? [orderText(order), `Before you send the quote:\n${quoteSteps(order).map((step) => `- ${step}`).join("\n")}`] : items.length ? [`What they chose:\n${items.map((item) => `- ${item}`).join("\n")}`] : []),
       STAFF_FOOTER,
-    ].join("\n\n"), send, undefined, staffEmailHtml({title, reference, received, dueBy, contact, link, order, items}));
+    ].join("\n\n"), send, undefined, staffEmailHtml({title, reference, received, dueBy, asked, contact, link, order, items}));
 }
 
 /** For the person who looks after the website. Holds only what problems.ts stores, which is never about a customer. */

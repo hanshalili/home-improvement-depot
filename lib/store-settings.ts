@@ -53,6 +53,15 @@ export const storeDay = (time: number): string => new Date(time).toLocaleDateStr
 export const storeTime = (time: number): string => new Date(time).toLocaleString('en-US', { ...storeClock, hour: 'numeric', minute: '2-digit' });
 /** The server's clock is hours ahead of the store's, so on New Year's Eve the two would write a different year on the same page. */
 export const storeYear = (now = new Date()): string => now.toLocaleDateString('en-US', { timeZone: storeClock.timeZone, year: 'numeric' });
+/** "2026-12-30" on the store's calendar. In the evening the server's own date is already the next day. */
+export const storeDate = (time = Date.now()): string => new Date(pacific(time)).toISOString().slice(0, 10);
+/** "2026-12-30", a day on the calendar, as "Wed, Dec 30, 2026". */
+export const calendarDay = (day: string): string => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { ...storeClock, timeZone: 'UTC', year: 'numeric' });
+/** The days an appointment can be asked for, from today to a year from now. The form offers them and the server accepts the same ones. */
+export function appointmentDays(time = Date.now()): { first: string; last: string } {
+  const first = storeDate(time);
+  return { first, last: new Date(Date.parse(`${first}T12:00:00Z`) + 365 * 86_400_000).toISOString().slice(0, 10) };
+}
 
 const pacific = (time: number) => {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(time).map(({ type, value }) => [type, Number(value)]));

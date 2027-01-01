@@ -8,6 +8,7 @@ import { closeDatabases, getDatabase } from "../../lib/server/db";
 import { saveInquiry } from "../../lib/server/inquiries";
 import { processNotificationOutbox } from "../../lib/server/outbox";
 import { getOperationsSnapshot } from "../../lib/server/operations";
+import { appointmentDays } from "../../lib/store-settings";
 import { notificationConfiguration, notificationsConfigured, runWithNotificationEnvironment, sendStaffAlert, type NotificationEnvironment, type StaffEmail } from "../../lib/server/notification-transport";
 
 const directory = mkdtempSync(join(tmpdir(), "hid-email-"));
@@ -137,6 +138,16 @@ test("customer confirmations stay off until switched on, then use the customer a
   messages.length=0;
   await runWithNotificationEnvironment({...live,CUSTOMER_EMAILS:"true",APP_ORIGIN:"http://127.0.0.1:3000"},async()=>{request("quote");await deliver();});
   assert.deepEqual(messages.map(({to})=>to),["verified@example.test","verified@example.test"],"a test site never writes to a customer");
+});
+
+test("the alert about an appointment says which day the customer asked for",async()=>{
+  const seen:StaffEmail[]=[], day=appointmentDays().last;
+  const request=(preferredDate?:string)=>saveInquiry({name:"Test Customer",email:"customer@example.test",message:"We would like to plan our kitchen.",type:"appointment",productIds:[],preferredDate,consent:true},randomUUID());
+  await runWithNotificationEnvironment(environment(async(message)=>{seen.push(message);}),async()=>{request(day);request();await processNotificationOutbox({now:()=>Date.now()+1000});});
+  const [dated,open]=seen, asked=`${new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US",{timeZone:"UTC",weekday:"short",month:"short",day:"numeric",year:"numeric"})}`;
+  assert.match(asked,/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}, \d{4}$/);
+  for(const body of [dated.text,dated.html!])assert.ok(body.includes(`Requested date: ${asked}`),body);
+  for(const body of [open.text,open.html!])assert.doesNotMatch(body,/Requested date|undefined|Invalid/);
 });
 
 test("quote alerts name the products in the subject and never the customer",async()=>{
