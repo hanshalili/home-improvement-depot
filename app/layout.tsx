@@ -24,6 +24,7 @@ import { currentCustomer } from '@/lib/server/customer-session';
 import { accountsEnabled, shopEnabled } from '@/lib/server/shop';
 import { getCatalog, getCategory, getProduct } from '@/lib/catalog';
 import { productMenu } from '@/lib/menu';
+import { EARLY_TAP } from '@/lib/early-tap';
 import { OwnerView } from '@/components/owner-view';
 import { ownerView } from '@/lib/server/owner-view';
 import './globals.css';
@@ -56,5 +57,5 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const owner=await ownerView();
   const page=<><SiteHeader menu={menu} shop={shop} facts={facts}/>{children}<SiteFooter shop={Boolean(shop)} text={settings.textNumber} facts={facts}/></>;
 
-  return <html lang={locale} data-scroll-behavior="smooth"><body><LanguageProvider locale={locale} words={wordsFor(locale)} offered={spanishEnabled()}><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">{t('Skip to content')}</a>{owner?<OwnerView data={owner}>{page}</OwnerView>:page}<ProblemReports/><FreshFiles/><SmoothLoading/><PageTop/><Suspense><PageProgress/></Suspense>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></LanguageProvider></body></html>;
+  return <html lang={locale} data-scroll-behavior="smooth"><body>{shop&&<script nonce={nonce} dangerouslySetInnerHTML={{__html:EARLY_TAP}}/>}<LanguageProvider locale={locale} words={wordsFor(locale)} offered={spanishEnabled()}><QuoteProvider>{structured.length>0&&<script nonce={nonce} type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeStructuredData(structured)}}/>}<a className="skip-link" href="#main-content">{t('Skip to content')}</a>{owner?<OwnerView data={owner}>{page}</OwnerView>:page}<ProblemReports/><FreshFiles/><SmoothLoading/><PageTop/><Suspense><PageProgress/></Suspense>{shop&&<CartDrawer/>}<AnalyticsConsentControl id={analyticsId} nonce={nonce}/></QuoteProvider></LanguageProvider></body></html>;
 }

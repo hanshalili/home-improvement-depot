@@ -13,8 +13,8 @@ function CheckedField({ label, valid, sentence, error, ...box }: Checked & { lab
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [wrong, setWrong] = useState(false);
-  // The browser itself accepts "test@bad", so the form is told not to.
-  const check = (field: HTMLInputElement) => { const text = field.value.trim(), bad = Boolean(text) && !valid(text); field.setCustomValidity(bad ? sentence : ''); return bad; };
+  // The browser itself accepts "test@bad", so the form is told not to. Any other note on the box is not ours to take away.
+  const check = (field: HTMLInputElement) => { const text = field.value.trim(), bad = Boolean(text) && !valid(text); if (bad || field.validationMessage === sentence) field.setCustomValidity(bad ? sentence : ''); return bad; };
   useEffect(() => { if (input.current) check(input.current); });
   const message = wrong ? sentence : error && t(error);
   return <label className="field"><span>{label}</span>

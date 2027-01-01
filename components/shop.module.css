@@ -12,6 +12,7 @@
 .add{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 .add>div{margin-top:0;height:56px;align-items:center}
 .add>button{flex:1;justify-content:center;gap:12px;font-size:14px;white-space:nowrap;padding-inline:18px}
+.add>button[data-early=tapped]{opacity:.6}
 .added{flex-basis:100%;min-height:22px;font-size:14px}
 .box{border-radius:var(--radius-panel);background:var(--panel);padding:28px}
 .box .add>button{flex-basis:100%}

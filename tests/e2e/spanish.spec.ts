@@ -192,3 +192,31 @@ test("no page has English words left on it", async ({ page, context, baseURL }) 
   }
   expect(left).toEqual([]);
 });
+
+test("a box left empty or filled in wrong is explained in Spanish, also on a phone set to English", async ({ page, context, baseURL }) => {
+  test.skip(!offered, "Spanish is hidden in this run.");
+  await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
+  const main = page.getByRole("main"), box = (name: string) => main.locator(`[name=${name}]`);
+  // What the browser says in the little bubble beside the box.
+  const notes = async (names: string[]) => Object.fromEntries(await Promise.all(names.map(async (name) => [name, await box(name).evaluate((field: HTMLInputElement) => field.validationMessage)])));
+  await page.goto("/report-problem");
+  const send = main.getByRole("button", { name: "Enviar mi reporte" });
+  await send.click();
+  expect(await notes(["kind", "notes", "name", "email", "consent"])).toEqual({ kind: "Elija una opción de la lista.", notes: "Llene este campo.", name: "Llene este campo.", email: "Llene este campo.", consent: "Marque esta casilla para continuar." });
+  await box("notes").fill("Rota");
+  expect(await notes(["notes"]), "while typing").toEqual({ notes: "Escriba al menos 10 caracteres." });
+  await box("email").fill("cliente@mal");
+  await send.click();
+  expect(await notes(["notes", "email"])).toEqual({ notes: "Escriba al menos 10 caracteres.", email: "Escriba un correo electrónico válido." });
+  // Once the answers are right, no note stays behind to hold the form back.
+  await box("kind").selectOption({ index: 1 });
+  await box("notes").fill("La puerta llegó rota.");
+  await box("name").fill("Ana");
+  await box("email").fill("cliente@example.test");
+  await box("consent").check();
+  expect(await main.locator("form").evaluate((form: HTMLFormElement) => form.checkValidity())).toBe(true);
+  await page.goto("/quote?type=appointment");
+  await box("preferredDate").fill("2020-01-01");
+  await main.getByRole("button", { name: "Pedir una cita de diseño" }).click();
+  expect(await notes(["preferredDate"])).toEqual({ preferredDate: "Elija una fecha futura dentro del próximo año." });
+});
