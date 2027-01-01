@@ -15,7 +15,7 @@ import OwnerSignIn from "./owner-sign-in";
 import type { Owner } from "@/lib/server/auth";
 import type { InquiryDetails, InquiryPage, InquiryQuery, InquiryStatus } from "@/lib/server/inquiries";
 import styles from "./workspace.module.css";
-import OwnerPayments from "./owner-payments";
+import OwnerShopify from "./owner-shopify";
 import OwnerCustomers from "./owner-customers";
 import type { CustomerData } from "./owner-customers";
 import OwnerOrder from "./owner-order";
@@ -284,7 +284,7 @@ function AuthenticatedWorkspace({ problems, people, secondStep, owner, initialPa
                 {notification.retryable && !emailConfigured && <span>Retrying queues the alert; email delivery still requires a configured service.</span>}
               </>}
             </div>
-            <OwnerPayments key={detail.id} inquiryId={detail.id} />
+            <OwnerShopify key={detail.id} inquiryId={detail.id} order={detail.order} />
             <p className={styles.small}>Customer consent recorded {new Date(detail.consentAt).toLocaleString("en-US")}. Contact details are private to signed-in owners.</p>
             </div>
           </>}

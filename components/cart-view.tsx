@@ -4,12 +4,13 @@ import { useT } from '@/components/language';
 import { showMissing } from '@/lib/show-missing';
 import { newRequestKey } from '@/lib/request-key';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { CART_GLANCE, PLACES } from '@/lib/cart-glance';
 import { extrasFor, MAX_JOB, RECEIVE_OPTIONS } from '@/lib/quote';
 import type { Extra, Receive } from '@/lib/quote';
 import { cartTotals } from '@/lib/shop';
+import { CheckoutBox, usePaidOrder } from './checkout-box';
 import { CartLines, CartMessages, CartTotals } from './cart-lines';
 import { EmailField } from './email-field';
 import { ArrowIcon, CheckIcon } from './icons';
@@ -114,12 +115,12 @@ function EmptyCart() {
 }
 
 type Shown = Pick<CartState, 'lines' | 'waiting' | 'customer' | 'checked' | 'failed' | 'loading' | 'removed' | 'reload'>;
-function FullCart({ cart, accounts, children }: { cart: Shown; accounts: boolean; children?: ReactNode }) {
+function FullCart({ cart, accounts, checkout, children }: { cart: Shown; accounts: boolean; checkout?: ReactNode; children?: ReactNode }) {
   const t = useT();
-  return <><OrderSteps at={2}/><CartMessages cart={cart}/>{cart.lines.length + cart.waiting.length > 0 && <div className={styles.cart}>
+  return <>{!checkout && <OrderSteps at={2}/>}<CartMessages cart={cart}/>{cart.lines.length + cart.waiting.length > 0 && <div className={styles.cart}>
     <h2 className="sr-only">{t('Products in your cart')}</h2>
     <CartLines lines={cart.lines} waiting={cart.waiting}/>
-    <aside className={`${styles.box} ${styles.totals}`} aria-label={t('Order summary')}><h2>{t('Summary')}</h2><CartTotals lines={cart.lines} customer={cart.customer} waiting={cart.waiting.length > 0}/><p className={styles.small}>{t('Tax and delivery are not included.')}</p>{accounts && cart.checked && !cart.customer && <p className={styles.small}><Link href="/account">{t('Sign in')}</Link> {t('to see your own prices.')}</p>}<SaveCart/></aside>
+    <aside className={`${styles.box} ${styles.totals}`} aria-label={t('Order summary')}><h2>{t('Summary')}</h2><CartTotals lines={cart.lines} customer={cart.customer} waiting={cart.waiting.length > 0}/>{checkout || <p className={styles.small}>{t('Tax and delivery are not included.')}</p>}{accounts && cart.checked && !cart.customer && <p className={styles.small}><Link href="/account">{t('Sign in')}</Link> {t('to see your own prices.')}</p>}{checkout}<SaveCart/></aside>
     {children}
   </div>}</>;
 }
@@ -140,14 +141,19 @@ export function CartView({ accounts, promise, reviewUrl = null, nonce }: { accou
   const t = useT();
   const cart = useCartLines();
   const [sent, setSent] = useState<Sent | null>(null);
+  const [paid, setPaid] = useState('');
+  const [asking, setAsking] = useState(false);
   const done = useRef<HTMLDivElement>(null);
+  usePaidOrder(useCallback((orderName: string) => { clearCart(); setPaid(orderName); }, []));
   useEffect(() => forgetTakenOut, []);
-  useEffect(() => { if (sent) { done.current?.focus({ preventScroll: true }); done.current?.scrollIntoView({ block: 'start' }); } }, [sent]);
+  useEffect(() => { if (sent || paid) { done.current?.focus({ preventScroll: true }); done.current?.scrollIntoView({ block: 'start' }); } }, [sent, paid]);
   if (sent) return <div className="request-success" ref={done} tabIndex={-1}><OrderSteps at={4}/><span className="success-icon pulse"><CheckIcon/></span><h2>{t('Your quote request is in.')}</h2><p>{t(sent.message)}{promise && ` ${promise}`}</p><div className="request-reference"><span>{t('Your reference')}</span><strong>{sent.reference}</strong></div><h3>{t('What happens next')}</h3><ol className={styles.next}><li>{t('Our team checks your sizes, prices and availability.')}</li><li>{t('We contact you with your quote.')}</li><li>{t('You decide. Nothing is charged before you say yes.')}</li></ol>{reviewUrl && <p><a className="text-link" href={reviewUrl} target="_blank" rel="noopener noreferrer">{t('Leave us a Google review')} ↗</a></p>}<div className="button-row"><Link href="/products" className="button button-primary">{t('Keep shopping')} <ArrowIcon/></Link><Link href="/orders" className="text-link">{t('See your saved orders')}</Link><a href="tel:+17606884868" className="text-link">{t('Call the showroom')}</a></div></div>;
+  if (paid) return <div className="request-success" ref={done} tabIndex={-1}><span className="success-icon pulse"><CheckIcon/></span><h2>{t('Thank you. Your order is paid.')}</h2><p>{t('Shopify emails your receipt. Our team will contact you about pickup or delivery.')}</p><div className="request-reference"><span>{t('Your order number')}</span><strong>{paid}</strong></div><div className="button-row"><Link href="/products" className="button button-primary">{t('Keep shopping')} <ArrowIcon/></Link><a href="tel:+17606884868" className="text-link">{t('Call the showroom')}</a></div></div>;
   if (!cart.read) return <UnreadCart accounts={accounts} nonce={nonce}/>;
   if (cart.empty) return <><CartMessages cart={cart}/><CartLines lines={cart.lines}/><EmptyCart/><RecentlyViewed/></>;
-  return <FullCart cart={cart} accounts={accounts}>
+  return <FullCart cart={cart} accounts={accounts} checkout={cart.payable && <CheckoutBox cart={cart}/>}>
+    {cart.payable && !asking && <p className={styles.askInstead}>{t('Need advice, or ordering for a whole project?')} <button type="button" className="text-link" onClick={() => setAsking(true)}>{t('Ask for a quote instead')}</button></p>}
     {/* The account's name and email fill the form, so it waits for them. */}
-    {cart.checked && cart.lines.length > 0 && <QuoteForm cart={cart} promise={promise} onSent={(result, job) => { saveOrder(job, readCart(), result.reference); setSent(result); clearCart(); }}/>}
+    {cart.checked && cart.lines.length > 0 && (asking || !cart.payable) && <QuoteForm cart={cart} promise={promise} onSent={(result, job) => { saveOrder(job, readCart(), result.reference); setSent(result); clearCart(); }}/>}
   </FullCart>;
 }

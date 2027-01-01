@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { quoteReason } from '@/lib/checkout';
 import { CART_KEY, LIST_KEY } from '@/lib/cart-glance';
 import { MAX_CART_LINES } from '@/lib/quote';
 import type { CartLine, ShopItem } from '@/lib/shop';
@@ -44,7 +45,7 @@ export const useTakenOut = () => useSyncExternalStore(watch, () => takenOut, () 
 
 export interface CartCustomer { name: string; email: string; phone: string; discountPercent: number; levelName: string | null }
 /** `old` is from an earlier look at the cart. It is shown while the server is asked again, so prices are always checked. */
-interface Loaded { items: Record<string, ShopItem>; customer: CartCustomer | null; old?: boolean }
+interface Loaded { items: Record<string, ShopItem>; customer: CartCustomer | null; checkout: boolean; old?: boolean }
 /** What the server said last, so a cart that is opened again is there at once. */
 let known: Loaded | null = null;
 
@@ -90,10 +91,10 @@ export function useCartLines() {
     fetch('/api/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: all }), signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error();
-        const { items, customer } = await response.json() as { items: ShopItem[]; customer: CartCustomer | null };
+        const { items, customer, checkout } = await response.json() as { items: ShopItem[]; customer: CartCustomer | null; checkout: boolean };
         const found = Object.fromEntries(items.map((item) => [item.id, item]));
         const gone = all.filter((id) => !found[id]);
-        known = { items: found, customer };
+        known = { items: found, customer, checkout };
         setLoaded(known);
         setChecked(true);
         setFailed(false);
@@ -111,6 +112,8 @@ export function useCartLines() {
   const lines: CartLine[] = ids.filter((id) => loaded?.items[id]).map((id) => ({ item: loaded!.items[id], quantity: quantities[id] }));
   return {
     lines, customer: loaded?.customer ?? null, removed, failed,
+    /** True when this cart can be paid for now. Every other cart is a quote request. */
+    payable: Boolean(loaded?.checkout) && ids.length > 0 && !failed && ids.every((id) => loaded!.items[id]) && !quoteReason(lines.map(({ item }) => item)),
     /** Products whose name and price have not arrived yet. */
     waiting: failed ? [] : missing,
     /** False until this browser's cart has been read, when nobody can say yet whether it is empty. */

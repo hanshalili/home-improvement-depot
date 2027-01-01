@@ -22,7 +22,7 @@ function DrawerContent({ added, name }: { added: string; name: string }) {
       {cart.empty && <div className={styles.empty}><p>{t('Your cart is empty.')}</p><Link href="/products" className="button button-outline" onClick={closeCart}>{t('Shop all products')} <ArrowIcon/></Link></div>}
     </div>
     <div className={styles.drawerFoot}>
-      {cart.lines.length + cart.waiting.length > 0 && <><CartTotals lines={cart.lines} customer={cart.customer} waiting={cart.waiting.length > 0}/><Link href="/cart" className="button button-primary" onClick={closeCart}>{t('Review and request a quote')} <ArrowIcon/></Link></>}
+      {cart.lines.length + cart.waiting.length > 0 && <><CartTotals lines={cart.lines} customer={cart.customer} waiting={cart.waiting.length > 0}/><Link href="/cart" className="button button-primary" onClick={closeCart}>{cart.payable ? t('View cart and check out') : t('Review and request a quote')} <ArrowIcon/></Link></>}
       <button type="button" className="text-link" onClick={closeCart}>{t('Keep shopping')}</button>
     </div>
   </>;

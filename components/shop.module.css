@@ -60,6 +60,16 @@
 .from{font-size:14px;color:var(--muted)}
 .cart>.totals{grid-column:2;grid-row:1/span 2;position:sticky;top:calc(var(--header-height) + 24px)}
 .quoteForm{border-radius:var(--radius-panel);background:var(--panel);padding:34px}
+.checkout{margin-top:22px}
+.checkout .receive{margin-bottom:16px}
+.checkout .receive label{flex-basis:100%}
+.zip{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.zip .field{flex:1 1 110px;margin:0}
+.zip .button{flex:1 1 160px}
+.checkout .specs{margin-top:20px}
+.checkout>.button{width:100%;margin-top:20px}
+.checkout :global(.form-error){margin-top:16px}
+.askInstead{font-size:15px;color:var(--muted)}
 .quoteForm h2{font-size:var(--panel-heading)}
 .quoteForm h2+p{margin:10px 0 26px;font-size:15px;color:var(--muted)}
 .receive{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 22px;padding:0;border:0}

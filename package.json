@@ -25,6 +25,8 @@
     "backup:cloud": "node --import tsx scripts/backup-cloud.ts",
     "backup:restore": "node --import tsx scripts/restore-backup.ts",
     "stripe:connect": "python3 scripts/stripe-local.py",
+    "preview:prices": "node --env-file-if-exists=.env.local --import tsx scripts/sample-prices.ts",
+    "shopify:connect": "python3 scripts/shopify-connect.py",
     "cloudflare:dev": "vite",
     "cloudflare:build": "vite build",
     "cloudflare:preview": "vite preview",

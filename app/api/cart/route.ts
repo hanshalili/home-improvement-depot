@@ -3,6 +3,7 @@ import { MAX_CART_LINES } from "@/lib/quote";
 import { customerOf } from "@/lib/server/customers";
 import { ApiError, errorResponse } from "@/lib/server/errors";
 import { assertSameOrigin, readJson } from "@/lib/server/security";
+import { checkoutAvailable } from "@/lib/server/shopify";
 import { findShopItems, requireShop } from "@/lib/server/shop";
 
 const schema = z.object({ ids: z.array(z.string().max(180)).max(MAX_CART_LINES) }).strict();
@@ -17,6 +18,7 @@ export async function POST(request: Request) {
     const customer = customerOf(request);
     return Response.json({
       items: findShopItems(parsed.data.ids, customer?.discountPercent),
+      checkout: checkoutAvailable(),
       customer: customer && { name: customer.name, email: customer.email, phone: customer.phone, discountPercent: customer.discountPercent, levelName: customer.levelName },
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) { return errorResponse(error); }
