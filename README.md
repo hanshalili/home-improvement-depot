@@ -39,7 +39,7 @@ A website for a home improvement showroom in El Centro, California. Customers br
 
 ## Versions
 
-Every finished step of the website is saved, so it is easy to go back. Version 3.31.2 is live.
+Every finished step of the website is saved, so it is easy to go back. Version 3.32.1 is live.
 
 - **[See all versions and what changed in each](VERSIONS.md)**
 - [Download any version as a ZIP](https://github.com/hanshalili/home-improvement-depot/tags)
@@ -53,7 +53,7 @@ Every finished step of the website is saved, so it is easy to go back. Version 3
 
 ## Built with
 
-Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 236 automated backend tests, and GitHub runs them on every change.
+Next.js, React, and TypeScript, with a SQLite database. It runs on Cloudflare's free plan. The code has 296 automated backend tests, and GitHub runs them on every change.
 
 ## Run it yourself
 
