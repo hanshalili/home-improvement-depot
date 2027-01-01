@@ -120,7 +120,7 @@ function FullCart({ cart, accounts, checkout, children }: { cart: Shown; account
   return <>{!checkout && <OrderSteps at={2}/>}<CartMessages cart={cart}/>{cart.lines.length + cart.waiting.length > 0 && <div className={styles.cart}>
     <h2 className="sr-only">{t('Products in your cart')}</h2>
     <CartLines lines={cart.lines} waiting={cart.waiting}/>
-    <aside className={`${styles.box} ${styles.totals}`} aria-label={t('Order summary')}><h2>{t('Summary')}</h2><CartTotals lines={cart.lines} customer={cart.customer} waiting={cart.waiting.length > 0}/>{checkout || <p className={styles.small}>{t('Tax and delivery are not included.')}</p>}{accounts && cart.checked && !cart.customer && <p className={styles.small}><Link href="/account">{t('Sign in')}</Link> {t('to see your own prices.')}</p>}{checkout}<SaveCart/></aside>
+    <aside className={`${styles.box} ${styles.totals}`} aria-label={t('Order summary')}><h2>{t('Summary')}</h2><CartTotals lines={cart.lines} customer={cart.customer} waiting={cart.waiting.length > 0}/>{!checkout && <p className={styles.small}>{t('Tax and delivery are not included.')}</p>}{accounts && cart.checked && !cart.customer && <p className={styles.small}><Link href="/account">{t('Sign in')}</Link> {t('to see your own prices.')}</p>}{checkout}<SaveCart/></aside>
     {children}
   </div>}</>;
 }

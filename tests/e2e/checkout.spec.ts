@@ -12,7 +12,7 @@ async function open(page: Page, category = "fixtures") {
     const { zip, receive } = route.request().postDataJSON();
     return route.fulfill({ json: receive === "pickup" ? { deliveryCents: 0, deliveryName: "", taxCents: 2325, totalCents: 32323 } : zip === "99999" ? { deliveryCents: null, deliveryName: "", taxCents: 0, totalCents: 29998 } : { deliveryCents: 4900, deliveryName: "Local delivery", taxCents: 2325, totalCents: 37223 } });
   });
-  await page.addInitScript((id) => { if (!sessionStorage.getItem("filled")) { sessionStorage.setItem("filled", "1"); localStorage.setItem("hidepot-cart", JSON.stringify({ [id]: 2 })); } }, SINK);
+  await page.addInitScript((id) => { if (!sessionStorage.getItem("filled")) { sessionStorage.setItem("filled", "1"); localStorage.setItem("hidepot-cart-v2", JSON.stringify({ [id]: 2 })); } }, SINK);
   await page.goto("/cart");
 }
 
@@ -22,13 +22,13 @@ test("a ready cart shows delivery and tax, then opens the payment page", async (
   await expect(summary.getByRole("button", { name: "Check out" })).toBeVisible();
   await expect(page.getByRole("form", { name: "Request a quote" })).toHaveCount(0);
   await summary.getByLabel("ZIP code").fill("92243");
-  await summary.getByRole("button", { name: "See delivery and tax" }).click();
+  await summary.getByRole("button", { name: "See total" }).click();
   await expect(summary.getByText("$372.23")).toBeVisible();
   // Another quantity makes the old total wrong, so it goes away.
-  await page.getByRole("button", { name: /^(Increase|Add one|More)/ }).first().click();
+  await page.getByRole("button", { name: /^Increase quantity/ }).first().click();
   await expect(summary.getByText("$372.23")).toHaveCount(0);
   await summary.getByLabel("ZIP code").fill("99999");
-  await summary.getByRole("button", { name: "See delivery and tax" }).click();
+  await summary.getByRole("button", { name: "See total" }).click();
   await expect(summary.getByText(/no delivery price for that ZIP code/)).toBeVisible();
   await expect(summary.getByRole("button", { name: "Check out" })).toBeDisabled();
   await summary.getByLabel("Pick up at the showroom").check();

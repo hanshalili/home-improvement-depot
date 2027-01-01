@@ -19,7 +19,7 @@
 .specs>div{display:flex;justify-content:space-between;gap:20px;padding-block:11px;border-top:1px solid var(--border)}
 .specs dt{color:var(--muted)}
 .specs dd{margin:0;text-align:right}
-.cart{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:60px;align-items:start}
+.cart{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto 1fr;gap:60px;align-items:start}
 .lines{list-style:none;margin:0;padding:0}
 .lines>li{display:grid;grid-template-columns:110px 1fr auto;grid-template-rows:auto 1fr;gap:24px;padding-block:24px;border-bottom:1px solid var(--border)}
 .lines .picture{grid-row:1/span 2;height:120px;padding:8px}
@@ -64,10 +64,10 @@
 .checkout .receive{margin-bottom:16px}
 .checkout .receive label{flex-basis:100%}
 .zip{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
-.zip .field{flex:1 1 110px;margin:0}
-.zip .button{flex:1 1 160px}
+.zip :global(.field){flex:1 1 110px;margin:0}
+.zip :global(.button){flex:1 1 130px;justify-content:center;padding-inline:16px;background:#fff}
 .checkout .specs{margin-top:20px}
-.checkout>.button{width:100%;margin-top:20px}
+.checkout>:global(.button){width:100%;justify-content:center;margin-top:20px}
 .checkout :global(.form-error){margin-top:16px}
 .askInstead{font-size:15px;color:var(--muted)}
 .quoteForm h2{font-size:var(--panel-heading)}
