@@ -33,8 +33,8 @@ const config: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/cabinets", destination: "/collections/cabinets", permanent: true },
-      { source: "/countertops", destination: "/collections/countertops", permanent: true },
+      // Each collection at its short address, as on the old site, whose other addresses follow.
+      ...["cabinets", "countertops", "flooring", "hardware", "fixtures", "outdoor-living"].map((slug) => ({ source: `/${slug}`, destination: `/collections/${slug}`, permanent: true })),
       { source: "/copy-of-countertops", destination: "/collections/outdoor-living", permanent: true },
       { source: "/copy-of-outdoor-living", destination: "/collections/flooring", permanent: true },
       { source: "/copy-of-flooring", destination: "/collections/hardware", permanent: true },
