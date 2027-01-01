@@ -1,5 +1,6 @@
 import type { CabinetSize, FrontRow } from '@/lib/shop';
 import { inches } from '@/lib/shop';
+import { useT } from './language';
 
 const TOE_KICK = 4.5;
 const GAP = 0.75;
@@ -21,6 +22,7 @@ function rows(front: FrontRow[], height: number) {
 
 /** Our own front-view drawing, made from the item's size, so every size has a picture. */
 export function CabinetDrawing({ name, size: cabinet, labels = false }: { name: string; size: CabinetSize; labels?: boolean }) {
+  const t = useT();
   const { width, height, group } = cabinet;
   const body = group === 'Wall' ? height : height - TOE_KICK;
   // One scale for a whole group, so a 12-inch cabinet looks narrower than a 36-inch one.
@@ -28,7 +30,7 @@ export function CabinetDrawing({ name, size: cabinet, labels = false }: { name: 
   const left = (frame - width) / 2;
   const top = (frame - height) / 2;
   const text = frame / 17;
-  return <svg className="cabinet-drawing" viewBox={labels ? `${-frame * .12} ${-frame * .06} ${frame * 1.24} ${frame * 1.2}` : `0 0 ${frame} ${frame}`} role="img" aria-label={`Front drawing of ${name}`} strokeWidth={frame / 220} stroke="currentColor" fill="none">
+  return <svg className="cabinet-drawing" viewBox={labels ? `${-frame * .12} ${-frame * .06} ${frame * 1.24} ${frame * 1.2}` : `0 0 ${frame} ${frame}`} role="img" aria-label={t('Front drawing of {name}', { name })} strokeWidth={frame / 220} stroke="currentColor" fill="none">
     {group !== 'Wall' && <rect x={left + 1} y={top + body} width={width - 2} height={TOE_KICK} fill="#d8d6d1"/>}
     <rect x={left} y={top} width={width} height={body} fill="#eceae6"/>
     {rows(cabinet.front, body).map(({ kind, count, top: rowTop, size }, row) => Array.from({ length: count }, (_, index) => {

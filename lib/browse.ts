@@ -1,3 +1,6 @@
+import { english } from './i18n';
+import type { Translate } from './i18n';
+import { itemName } from './names';
 import { searchText, searchWords } from './search';
 import { inches, offerOf, sizeOf } from './shop';
 import type { ItemSize, ShopItem, SizeChoice } from './shop';
@@ -100,10 +103,11 @@ export function findRows(products: ProductSummary[], { q, filters }: Pick<Browse
 }
 
 const priceOf = ({ product, choice }: CatalogRow) => (choice ? choice.price : product.offer?.price)?.priceCents;
-export function sortRows(rows: CatalogRow[], sort: Sort): CatalogRow[] {
+/** `t` sorts the names as the visitor reads them. */
+export function sortRows(rows: CatalogRow[], sort: Sort, t: Translate = english): CatalogRow[] {
   if (sort === 'featured') return rows;
   const direction = sort.endsWith('asc') ? 1 : -1;
-  if (sort.startsWith('name')) return rows.toSorted((left, right) => direction * `${left.product.name} ${left.choice?.option ?? ''}`.localeCompare(`${right.product.name} ${right.choice?.option ?? ''}`, 'en-US', { numeric: true }));
+  if (sort.startsWith('name')) return rows.map((row) => ({ row, name: itemName(t, { id: row.key, productName: row.product.name, option: row.choice?.option ?? '' }) })).sort((left, right) => direction * left.name.localeCompare(right.name, 'en-US', { numeric: true })).map(({ row }) => row);
   // Products without a price always come last.
   return rows.toSorted((left, right) => {
     const [first, second] = [priceOf(left), priceOf(right)];
@@ -111,13 +115,13 @@ export function sortRows(rows: CatalogRow[], sort: Sort): CatalogRow[] {
   });
 }
 
-/** The colors, styles and sizes these products really come in, each with the number of results it would give. */
-export function readFacets(products: ProductSummary[], { q, filters }: Pick<BrowseState, 'q' | 'filters'>): Facet[] {
+/** The colors, styles and sizes these products really come in, each with the number of results it would give. `t` sorts the names as the visitor reads them. */
+export function readFacets(products: ProductSummary[], { q, filters }: Pick<BrowseState, 'q' | 'filters'>, t: Translate = english): Facet[] {
   const units = products.flatMap((product): CatalogRow[] => product.sizes?.map((choice) => ({ key: choice.id, product, choice })) ?? [{ key: product.id, product }]);
   return FACET_NAMES.map((name) => {
     const { title, bySize, read, show } = FACETS[name];
     const values = [...new Set(units.flatMap(read))];
-    if (bySize) values.sort((left, right) => Number(left) - Number(right)); else values.sort();
+    if (bySize) values.sort((left, right) => Number(left) - Number(right)); else values.sort((left, right) => t(left).localeCompare(t(right), 'en-US'));
     // Flooring is grouped by series, so its filter says so.
     const named = name === 'style' && values.length > 0 && values.every((value) => value.endsWith(' Series')) ? 'Series' : title;
     return { name, title: named, bySize, options: values.map((value) => ({ value, label: show(value), count: findRows(products, { q, filters: { ...filters, [name]: [value] } }).length, checked: Boolean(filters[name]?.includes(value)) })) };

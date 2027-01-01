@@ -1,12 +1,11 @@
-import { serverT } from '@/lib/server/language';
-import type { Metadata } from 'next';
+import { serverT, titled } from '@/lib/server/language';
 import Link from 'next/link';
 import { OrderByCode } from '@/components/order-by-code';
 import styles from '@/components/order-by-code.module.css';
 import { matchOrder, readOrderText } from '@/lib/order-list';
 import { openShop } from '@/lib/server/customer-session';
 
-export const metadata: Metadata = { title: 'Order by code', description: 'Type or paste a list of cabinet and product codes with quantities, check it, and add everything to your cart at once.' };
+export const generateMetadata = titled({ title: 'Order by code', description: 'Type or paste a list of cabinet and product codes with quantities, check it, and add everything to your cart at once.' });
 
 export default async function OrderPage() {
   const { items } = await openShop();

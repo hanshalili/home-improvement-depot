@@ -1,6 +1,6 @@
 import { cartTotals, formatMoney, STOCK_LABELS } from './shop';
 import type { Price, ShopItem, Stock } from './shop';
-import { english as same } from './i18n';
+import { describe, english as same } from './i18n';
 import type { Translate } from './i18n';
 
 export const MAX_CART_LINES = 100;
@@ -33,7 +33,7 @@ export interface QuoteOrder { lines: QuoteLine[]; discountPercent: number; disco
 /** `t` puts it in the visitor's language. Emails to the store stay in English. */
 export function availability({ stock, wait }: Pick<ShopItem, 'stock' | 'wait'>, t: Translate = same): string {
   if (!stock) return t('Ask about availability');
-  return wait ? t(`${STOCK_LABELS[stock]}, usually {wait}`, { wait: t(wait) }) : t(STOCK_LABELS[stock]);
+  return wait ? t(`${STOCK_LABELS[stock]}, usually {wait}`, { wait: describe(t, wait) }) : t(STOCK_LABELS[stock]);
 }
 
 /** The same for the store, which is the one to find out. */

@@ -28,9 +28,9 @@ import { OwnerView } from '@/components/owner-view';
 import { ownerView } from '@/lib/server/owner-view';
 import './globals.css';
 export const dynamic = 'force-dynamic';
+const TITLE = { default: 'Home Improvement Depot — A space to call your own', template: '%s | Home Improvement Depot' };
 const baseMetadata: Metadata = {
   metadataBase: new URL(getSiteOrigin()),
-  title: { default: 'Home Improvement Depot — A space to call your own', template: '%s | Home Improvement Depot' },
   description: 'Explore cabinets, countertops, flooring, fixtures and more. Thoughtfully chosen home improvements and free kitchen and bathroom design in El Centro, California.',
   openGraph: { type: 'website', locale: 'en_US', siteName: 'Home Improvement Depot' },
   twitter: { card: 'summary_large_image' },
@@ -39,7 +39,8 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders=await headers(); const path=publicPath(requestHeaders.get('x-site-pathname') || '/');
   const index=indexingEnabled()&&!privatePath(path);
-  return {...baseMetadata,alternates:privatePath(path)?undefined:{canonical:new URL(path,getSiteOrigin()).href},robots:{index,follow:index},openGraph:privatePath(path)?undefined:{...baseMetadata.openGraph,url:new URL(path,getSiteOrigin()).href,images:[{url:'/media/hero-showroom.jpg',alt:'Home Improvement Depot showroom in El Centro'}]}};
+  const t=await serverT();
+  return {...baseMetadata,title:{...TITLE,default:t(TITLE.default)},alternates:privatePath(path)?undefined:{canonical:new URL(path,getSiteOrigin()).href},robots:{index,follow:index},openGraph:privatePath(path)?undefined:{...baseMetadata.openGraph,url:new URL(path,getSiteOrigin()).href,images:[{url:'/media/hero-showroom.jpg',alt:'Home Improvement Depot showroom in El Centro'}]}};
 }
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const requestHeaders=await headers(); const nonce=requestHeaders.get('x-nonce') || '';

@@ -1,12 +1,11 @@
-import { serverT } from '@/lib/server/language';
+import { serverT, titled } from '@/lib/server/language';
 import { SiteImage } from '@/components/site-image';
 import Link from 'next/link';
-import type { Metadata } from 'next';
 import siteContent from '@/data/site-content.json';
 import { ArrowIcon } from '@/components/icons';
 import { PhotoPanel } from '@/components/photo-panel';
 import { Reveal } from '@/components/reveal';
-export const metadata: Metadata = { title: 'Our story', description: 'Affordable, accessible quality for homes in El Centro and the Imperial Valley. Meet Home Improvement Depot and discover a personal approach to creating your home.' };
+export const generateMetadata = titled({ title: 'Our story', description: 'Affordable, accessible quality for homes in El Centro and the Imperial Valley. Meet Home Improvement Depot and discover a personal approach to creating your home.' });
 
 export default async function AboutPage() {
   const t = await serverT();

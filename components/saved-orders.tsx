@@ -3,6 +3,8 @@ import { useLocale, useT } from './language';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { dayIn } from '@/lib/i18n';
+import { itemName } from '@/lib/names';
 import { MAX_CART_LINES } from '@/lib/quote';
 import { cartWith } from '@/lib/saved-orders';
 import type { SavedOrder } from '@/lib/saved-orders';
@@ -13,14 +15,13 @@ import { readCart, replaceCart } from './use-cart';
 import { removeOrder, useOrders } from './use-orders';
 
 const SHOWN = 4;
-const dayIn = (locale: string, at: number) => new Date(at).toLocaleDateString(locale === 'es' ? 'es-US' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
 export function SavedOrders() {
   const t = useT(), locale = useLocale();
   const dayOf = (at: number) => dayIn(locale, at);
   const orders = useOrders();
   const router = useRouter();
-  const [names, setNames] = useState<Record<string, string>>({});
+  const [known, setKnown] = useState<Record<string, ShopItem>>({});
   const [error, setError] = useState('');
   const [asking, setAsking] = useState('');
   const wanted = [...new Set((orders ?? []).flatMap(({ items }) => Object.keys(items).slice(0, SHOWN)))].slice(0, MAX_CART_LINES).join('\n');
@@ -30,7 +31,7 @@ export function SavedOrders() {
     // Only for the names on this page. The cart checks every product and price again.
     fetch('/api/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: wanted.split('\n') }), signal: controller.signal })
       .then((response) => response.ok ? response.json() : null)
-      .then((found: { items: ShopItem[] } | null) => { if (found) setNames(Object.fromEntries(found.items.map(({ id, name }) => [id, name]))); })
+      .then((found: { items: ShopItem[] } | null) => { if (found) setKnown(Object.fromEntries(found.items.map((item) => [item.id, item]))); })
       .catch(() => { /* The orders can still be used without the names. */ });
     return () => controller.abort();
   }, [wanted]);
@@ -47,13 +48,13 @@ export function SavedOrders() {
     <ul className={styles.orders}>{orders.map((order) => {
       const entries = Object.entries(order.items), pieces = entries.reduce((sum, [, quantity]) => sum + quantity, 0);
       const title = order.name || t('Order of {day}', { day: dayOf(order.at) });
-      const lines = entries.slice(0, SHOWN).filter(([id]) => names[id]);
+      const lines = entries.slice(0, SHOWN).filter(([id]) => known[id]);
       const more = entries.length - lines.length;
       return <li key={order.id}>
         <div>
           <h2>{title}</h2>
           <p>{order.reference ? t('Sent {day}, reference {reference}', { day: dayOf(order.at), reference: order.reference }) : t('Saved {day}, not sent', { day: dayOf(order.at) })} · {pieces === 1 ? t('1 piece') : t('{count} pieces', { count: pieces })}</p>
-          {lines.length > 0 && <ul>{lines.map(([id, quantity]) => <li key={id}>{quantity} × {names[id]}</li>)}{more > 0 && <li>{t('and {count} more', { count: more })}</li>}</ul>}
+          {lines.length > 0 && <ul>{lines.map(([id, quantity]) => <li key={id}>{quantity} × {itemName(t, known[id])}</li>)}{more > 0 && <li>{t('and {count} more', { count: more })}</li>}</ul>}
         </div>
         <div className={styles.actions}>
           <button type="button" className="button button-primary" aria-label={`${order.reference ? t('Order again') : t('Add to cart')}: ${title}`} onClick={() => again(order)}>{order.reference ? t('Order again') : t('Add to cart')}<ArrowIcon/></button>

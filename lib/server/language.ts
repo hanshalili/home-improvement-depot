@@ -1,4 +1,5 @@
 import "server-only";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import es from "../es";
@@ -13,3 +14,5 @@ export const currentLocale = cache(async (): Promise<Locale> => spanishEnabled()
 /** Only sent to the browser for a visitor who reads Spanish, so English pages stay as light as before. */
 export const wordsFor = (locale: Locale): Words => locale === "es" ? es : null;
 export const serverT = async () => translator(wordsFor(await currentLocale()));
+/** What a page tells the browser, with the title of its tab in the visitor's language. Only search engines read the description, and they get the English site. */
+export const titled = ({ title, ...rest }: Metadata & { title: string }) => async (): Promise<Metadata> => ({ ...rest, title: (await serverT())(title) });

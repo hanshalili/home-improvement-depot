@@ -1,11 +1,10 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { serverT } from '@/lib/server/language';
+import { serverT, titled } from '@/lib/server/language';
 import { shownFacts } from '@/lib/server/store-examples';
 import { ExampleTag } from '@/components/example-tag';
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Delivery and returns', description: 'How Home Improvement Depot in El Centro delivers orders, and what can be returned.', alternates: { canonical: '/delivery-returns' } };
+export const generateMetadata = titled({ title: 'Delivery and returns', description: 'How Home Improvement Depot in El Centro delivers orders, and what can be returned.', alternates: { canonical: '/delivery-returns' } });
 
 /** The store's own words. The page does not exist until the store has written at least one of the two. */
 export default async function DeliveryReturnsPage() {

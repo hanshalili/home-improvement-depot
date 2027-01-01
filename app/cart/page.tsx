@@ -1,13 +1,12 @@
-import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { CartView } from '@/components/cart-view';
 import { openShop } from '@/lib/server/customer-session';
 import { getStoreSettings } from '@/lib/server/store-settings';
-import { serverT } from '@/lib/server/language';
+import { serverT, titled } from '@/lib/server/language';
 import { promiseText } from '@/lib/store-settings';
 import { accountsEnabled } from '@/lib/server/shop';
 
-export const metadata: Metadata = { title: 'Your cart' };
+export const generateMetadata = titled({ title: 'Your cart' });
 export default async function CartPage() {
   await openShop();
   const t = await serverT();

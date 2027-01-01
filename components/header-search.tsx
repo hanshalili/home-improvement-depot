@@ -1,9 +1,9 @@
 'use client';
-import { useT } from '@/components/language';
+import { useLocale, useT } from '@/components/language';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { markTyped, PAGE_IMAGE, searchHref, suggest } from '@/lib/search';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { markTyped, PAGE_IMAGE, searchHref, searchList, suggest } from '@/lib/search';
 import type { SearchIndex } from '@/lib/search';
 import { CloseIcon, SearchIcon } from './icons';
 import { SiteImage } from './site-image';
@@ -12,7 +12,7 @@ const SHOWN = 10;
 
 /** Finishes the words while someone types, each with a small photo. Enter opens the page with all of them. */
 export function HeaderSearch({ onDone, onShown }: { onDone: () => void; onShown: (shown: boolean) => void }) {
-  const t = useT();
+  const t = useT(), locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const form = useRef<HTMLFormElement>(null);
@@ -21,18 +21,18 @@ export function HeaderSearch({ onDone, onShown }: { onDone: () => void; onShown:
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const asked = useRef(false);
-  function load() {
+  const load = useCallback(() => {
     if (asked.current) return;
     asked.current = true;
     // Without the list, Enter still opens the results page.
-    fetch('/api/search').then((response) => response.ok ? response.json() : Promise.reject(new Error())).then(setIndex, () => { asked.current = false; });
-  }
+    fetch(searchList(locale)).then((response) => response.ok ? response.json() : Promise.reject(new Error())).then(setIndex, () => { asked.current = false; });
+  }, [locale]);
   // The results page keeps its words in the box, and words typed while the page was loading count too.
   useEffect(() => {
     const box = input.current!;
     if (document.activeElement === box) { load(); setQuery(box.value); setOpen(true); }
     else { box.value = pathname === '/search' ? new URLSearchParams(window.location.search).get('q') ?? '' : ''; setQuery(box.value); }
-  }, [pathname]);
+  }, [pathname, load]);
   // Photos of a floor, a countertop or a room fill their square.
   const full = useMemo(() => new Set([PAGE_IMAGE, ...index?.items.flatMap(({ fills, image }) => fills ? [image] : []) ?? []]), [index]);
   const text = query.trim();

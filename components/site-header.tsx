@@ -12,7 +12,7 @@ import type { MenuLink } from '@/lib/menu';
 import { AccountMenu } from './account-menu';
 import type { AccountState } from './account-menu';
 import { ArrowIcon, CartIcon, CloseIcon } from './icons';
-import { LanguageSwitch, useT } from './language';
+import { LanguageSwitch, useLocale, useT } from './language';
 import { HeaderSearch } from './header-search';
 import { ProductNav } from './product-nav';
 import { useQuote } from './quote-provider';
@@ -26,7 +26,7 @@ const AWAY_AFTER = 240;
 /** `shop` is null while the shop is off; then the saved list takes the cart's place. */
 export function SiteHeader({ menu, shop, facts }: { menu: MenuLink[]; shop: { account: AccountState | null } | null; facts: ShownFacts }) {
   const pathname = usePathname();
-  const t = useT();
+  const t = useT(), locale = useLocale();
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -84,7 +84,8 @@ export function SiteHeader({ menu, shop, facts }: { menu: MenuLink[]; shop: { ac
   return <header ref={header} className={`site-header ${overPhoto ? 'is-clear' : ''}`} data-busy={open || searching || signing} style={{ '--solid': overPhoto ? 0 : 1 } as CSSProperties}>
     <div className="header-top" data-account={Boolean(shop?.account)}>
       <Link href="/" className="brand" aria-label={t('Home Improvement Depot home')} onClick={close}><SiteImage src="/media/logo-mark.png" alt="Home Improvement Depot" width={215} height={281} sizes="66px" priority/><span className="brand-words"/></Link>
-      <HeaderSearch onDone={close} onShown={onSearch}/>
+      {/* Each language searches its own list, so a switch starts the box again. */}
+      <HeaderSearch key={locale} onDone={close} onShown={onSearch}/>
       <Link href="/quote?type=appointment" className="button button-primary header-cta">{t('Free design & quote')}</Link>
       <div className="header-links">
         <LanguageSwitch className="header-language"/>

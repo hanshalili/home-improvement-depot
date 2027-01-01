@@ -1,13 +1,12 @@
-import { serverT } from '@/lib/server/language';
+import { serverT, titled } from '@/lib/server/language';
 import Link from 'next/link';
 import { SiteImage } from '@/components/site-image';
-import type { Metadata } from 'next';
 import { ArrowIcon } from '@/components/icons';
 import { shownFacts } from '@/lib/server/store-examples';
 import { ExampleTag } from '@/components/example-tag';
 import type { StoreFacts } from '@/lib/store-settings';
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Visit our El Centro showroom', description: 'Visit Home Improvement Depot at 3751 S Dogwood Rd, El Centro, CA 92243. Call (760) 688-4868 or request a project quote or design appointment.' };
+export const generateMetadata = titled({ title: 'Visit our El Centro showroom', description: 'Visit Home Improvement Depot at 3751 S Dogwood Rd, El Centro, CA 92243. Call (760) 688-4868 or request a project quote or design appointment.' });
 
 export default async function ContactPage() {
   const t = await serverT();

@@ -4,6 +4,7 @@ import { BoxNote } from './box-note';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { itemName, sizeIn } from '@/lib/names';
 import { MAX_ORDER_TEXT } from '@/lib/order-list';
 import type { OrderChoice, OrderRow } from '@/lib/order-list';
 import { asksForColor, colorKey, requestedId, sizeNote } from '@/lib/requested-size';
@@ -33,7 +34,7 @@ function Example({ rows }: { rows: OrderRow[] }) {
   return <section className={styles.example} aria-labelledby="example-title">
     <h2 id="example-title">{t('What you get back')}</h2>
     <p>{t('Each code comes back with its name and size, so you can check it before it goes in your cart.')}</p>
-    <ul>{rows.map(({ text, item, quantity }) => item && <li key={text}><kbd>{text}</kbd><ArrowIcon/><Picture item={item}/><div><h3>{whole(item.name)}</h3><p>{whole(sizeNote(item) || `${t('Code')} ${item.code}`)}</p></div><strong>× {quantity}</strong></li>)}</ul>
+    <ul>{rows.map(({ text, item, quantity }) => item && <li key={text}><kbd>{text}</kbd><ArrowIcon/><Picture item={item}/><div><h3>{whole(itemName(t, item))}</h3><p>{whole(sizeIn(t, sizeNote(item)) || `${t('Code')} ${item.code}`)}</p></div><strong>× {quantity}</strong></li>)}</ul>
   </section>;
 }
 
@@ -105,19 +106,19 @@ export function OrderByCode({ finishes, example }: { finishes: Finish[]; example
         {line.status === 'found' && line.item ? <>
           <Picture item={line.item}/>
           <div>
-            <h3>{whole(line.item.name)}</h3>
-            <p>{whole([line.item.code && `${t('Code')} ${line.item.code}`, sizeNote(line.item)].filter(Boolean).join(' · '))}</p>
+            <h3>{whole(itemName(t, line.item))}</h3>
+            <p>{whole([line.item.code && `${t('Code')} ${line.item.code}`, sizeIn(t, sizeNote(line.item))].filter(Boolean).join(' · '))}</p>
             <p>{line.item.price ? `${formatMoney(line.item.price.priceCents)} ${t('each')}` : t('Request price')}</p>
-            {asksForColor(line.item) && <label className={styles.color}>{t('Color')}<select className="select" aria-label={t('Color of {name}', { name: line.item.name })} value={line.color} onChange={(event) => change(line.key, { color: event.target.value })}><option value="">{t('Choose a color')}</option>{line.item.colors!.map((color) => <option key={color} value={colorKey(color)}>{t(color)}</option>)}</select></label>}
-            <QuantityField name={line.item.name} value={line.quantity} onChange={(quantity) => change(line.key, { quantity })}/>
+            {asksForColor(line.item) && <label className={styles.color}>{t('Color')}<select className="select" aria-label={t('Color of {name}', { name: itemName(t, line.item) })} value={line.color} onChange={(event) => change(line.key, { color: event.target.value })}><option value="">{t('Choose a color')}</option>{line.item.colors!.map((color) => <option key={color} value={colorKey(color)}>{t(color)}</option>)}</select></label>}
+            <QuantityField name={itemName(t, line.item)} value={line.quantity} onChange={(quantity) => change(line.key, { quantity })}/>
             <BoxNote boxes={line.quantity} box={line.item.boxSquareFeet}/>
           </div>
         </> : <div className={styles.question}>
           <h3>{line.text}</h3>
           <p><Question line={line} finish={finishName}/></p>
-          {line.choices.map((choice) => <button key={`${choice.item.id} ${choice.quantity}`} type="button" onClick={() => choose(line.key, choice)}>{choice.quantity} × {choice.item.name} <small>{choice.item.code}</small></button>)}
+          {line.choices.map((choice) => <button key={`${choice.item.id} ${choice.quantity}`} type="button" onClick={() => choose(line.key, choice)}>{choice.quantity} × {itemName(t, choice.item)} <small>{choice.item.code}</small></button>)}
         </div>}
-        <button type="button" className={styles.remove} aria-label={t('Remove {name} from this list', { name: line.item?.name ?? line.text })} onClick={() => { const rest = lines.filter(({ key }) => key !== line.key); setLines(rest.length ? rest : null); }}>{t('Remove')}</button>
+        <button type="button" className={styles.remove} aria-label={t('Remove {name} from this list', { name: line.item ? itemName(t, line.item) : line.text })} onClick={() => { const rest = lines.filter(({ key }) => key !== line.key); setLines(rest.length ? rest : null); }}>{t('Remove')}</button>
       </li>)}</ul>
       <div className={styles.foot}>
         {ready.length > 0 && <button type="button" className="button button-primary" onClick={addAll}><CartIcon/>{ready.length === 1 ? t('Add 1 line to cart') : t('Add {count} lines to cart', { count: ready.length })}</button>}

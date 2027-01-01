@@ -47,12 +47,12 @@ test("every sentence the customer pages ask for has a Spanish version", () => {
 test("stock, prices to come and the store's promises read in Spanish", () => {
   const t = spanish;
   assert.equal(availability({ stock: "in-stock", wait: "" }, t), "En existencia");
-  assert.equal(availability({ stock: null, wait: "" }, t), "Pregunte por disponibilidad");
-  assert.equal(availability({ stock: "order-only", wait: "2 to 3 weeks" }, t), "Sobre pedido, normalmente 2 to 3 weeks");
+  assert.equal(availability({ stock: null, wait: "" }, t), "Pregunte por la disponibilidad");
+  assert.equal(availability({ stock: "order-only", wait: "2 to 3 weeks" }, t), "Sobre pedido, normalmente de 2 a 3 semanas");
   assert.equal(availability({ stock: "order-only", wait: "2 to 3 weeks" }), "Order only, usually 2 to 3 weeks");
   assert.equal(unpricedNote(2, t), "2 productos aún no tienen precio. Los incluiremos en su cotización.");
   assert.equal(unpricedNote(1), "1 product has no price yet. We will include it in your quote.");
-  assert.equal(promiseText({ quoteDays: 1, holdDays: 30 }, t), "Le enviamos su cotización en 1 día hábil. Sus precios se mantienen por 30 días.");
+  assert.equal(promiseText({ quoteDays: 1, holdDays: 30 }, t), "Le enviamos su cotización en un plazo de 1 día hábil. Sus precios se mantienen por 30 días.");
   assert.equal(promiseText({ quoteDays: 0, holdDays: 1 }, t), "Los precios de una cotización se mantienen por 1 día.");
   assert.equal(promiseText({ quoteDays: 2, holdDays: 30 }), "We send your quote within 2 business days. The prices in it are held for 30 days.");
 });

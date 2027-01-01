@@ -96,10 +96,10 @@ export function CatalogBrowser({ products, liked }: { products: ProductSummary[]
     startTransition(() => { addTransitionType('layout'); change({ view, pages: state.pages }); });
   };
   const { q, filters, sort } = state;
-  const facets = useMemo(() => readFacets(products, { q, filters }), [products, q, filters]);
+  const facets = useMemo(() => readFacets(products, { q, filters }, t), [products, q, filters, t]);
   // Worked out before any filter, so the choices shown do not move while someone filters.
   const common = useMemo(() => Object.fromEntries(readFacets(products, { q: '', filters: {} }).map(({ name, options }) => [name, options.toSorted((left, right) => right.count - left.count).slice(0, FIRST).map(({ value }) => value)])), [products]);
-  const rows = useMemo(() => sortRows(findRows(products, { q, filters }), sort), [products, q, filters, sort]);
+  const rows = useMemo(() => sortRows(findRows(products, { q, filters }), sort, t), [products, q, filters, sort, t]);
   const visible = rows.slice(0, state.pages * PAGE_SIZE);
   const chosen = (Object.entries(filters) as [FacetName, string[]][]).flatMap(([name, values]) => values.map((value) => ({ name, value })));
   // A size keeps its numbers; a color or style is put in the visitor's language.

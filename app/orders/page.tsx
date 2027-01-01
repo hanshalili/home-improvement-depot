@@ -1,10 +1,9 @@
-import { serverT } from '@/lib/server/language';
-import type { Metadata } from 'next';
+import { serverT, titled } from '@/lib/server/language';
 import { SavedOrders } from '@/components/saved-orders';
 import styles from '@/components/saved-orders.module.css';
 import { openShop } from '@/lib/server/customer-session';
 
-export const metadata: Metadata = { title: 'Saved orders', robots: { index: false } };
+export const generateMetadata = titled({ title: 'Saved orders', robots: { index: false } });
 
 export default async function OrdersPage() {
   await openShop();

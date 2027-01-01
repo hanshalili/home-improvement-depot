@@ -1,7 +1,37 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import catalog from "../../data/catalog.json";
 
 const offered = process.env.SHOP_PREVIEW === "true" || process.env.SITE_SPANISH === "true";
+
+/** One of each kind of page a customer can open, and one of each kind of product. */
+const PAGES = [
+  "/", "/products", "/about", "/contact", "/design-services", "/delivery-returns", "/privacy", "/cart", "/orders", "/order", "/send-list", "/report-problem",
+  "/quote", "/quote?type=appointment", "/quote?type=general", "/search", "/search?q=grifo", "/search?q=zzzz", "/search?q=W2730", "/no-such-page",
+  ...catalog.categories.map(({ slug }) => `/collections/${slug}`), "/collections/cabinets?width=36", "/collections/cabinets?sort=name-asc&view=grid",
+  "/products/cabinets-slim-shaker-oak", "/products/cabinets-slim-shaker-oak?size=cabinets-slim-shaker-oak.w2730", "/products/countertops-karatagin", "/products/flooring-a001-luxury-vinyl-plank",
+  "/products/hardware-srz25-cabinet-handle", "/products/hardware-srz25-cabinet-handle?size=hardware-srz25-cabinet-handle~cgold",
+  "/products/fixtures-f-ks3320-s", "/products/fixtures-ft-n88486-bg-b", "/products/fixtures-ft-cz612008-bl", "/products/fixtures-oval-vessel-basin",
+  "/products/outdoor-living-outdoor-set", "/products/outdoor-living-modern-gazebo",
+];
+/** The same in both languages: the business, its address, and the names of cabinet and countertop colors. */
+const NAMES = ["Home Improvement Depot", "3751 S Dogwood Rd", "Google Maps", "Google", ...catalog.products.filter(({ category }) => ["cabinets", "countertops"].includes(category)).map(({ name }) => name)].sort((left, right) => right.length - left.length);
+/** Words that are not Spanish and that our English uses all the time. */
+const ENGLISH = /(?<!\p{L})(?:the|this|that|these|and|or|of|with|without|for|from|your|our|you|we|us|it|is|are|was|be|will|can|not|to|in|on|at|by|an|all|any|one|new|more|view|image|gallery|previous|next|front|drawing|close|open|search|results?|found|add|remove|cart|order|orders|quote|request|price|sale|save|size|sizes|wide|deep|long|high|tall|wall|height|width|depth|length|choose|finish|black|white|gold|nickel|chrome|gray|grey|brown|blue|green|cabinets?|vanity|drawer|door|corner|shelf|rack|sinks?|faucets?|basin|shower|handles?|flooring|floors?|plank|waterproof|countertops?|outdoor|table|shade|set|piece|pieces|box|boxes|sq ft|feet|inches|weeks?|days?|stock|available|page|products?|showroom|visit|call|delivery|pickup|returns|contact|home|story|help|details|sample|customer|store|valley)(?!\p{L})/iu;
+
+/** Everything a page says, in its tab, on screen or to a screen reader. The button that leads back to English is in English on purpose. */
+async function englishOn(page: Page): Promise<string[]> {
+  const said = await page.evaluate(() => {
+    const lines = [document.title], skipped = "script, style, noscript, template, [lang=en]";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) if (!walker.currentNode.parentElement?.closest(skipped)) lines.push(walker.currentNode.textContent ?? "");
+    for (const element of document.body.querySelectorAll("*")) if (!element.closest(skipped)) for (const name of ["aria-label", "aria-roledescription", "alt", "title", "placeholder"]) lines.push(element.getAttribute(name) ?? "");
+    return lines.map((line) => line.replace(/\s+/g, " ").trim());
+  });
+  // A model number such as F-AC-RD3219S-BLACK-18G is not a word.
+  return [...new Set(said)].filter((line) => ENGLISH.test(NAMES.reduce((text, name) => text.replaceAll(name, ""), line).replace(/\b[A-Z]+(?:-[A-Z0-9]+)+\b/g, "")));
+}
 
 test("Spanish stays out of sight until the store switches it on", async ({ page, context, baseURL }) => {
   test.skip(offered, "Spanish is offered in this run.");
@@ -67,7 +97,7 @@ test("a customer builds a cart and reaches the order check in Spanish", async ({
 test("the home, design, contact, privacy and quote pages read in Spanish", async ({ page, context, baseURL }) => {
   test.skip(!offered, "Spanish is hidden in this run.");
   await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
-  for (const [path, heading] of [["/", "Un espacio para llamar suyo."], ["/about", "Un mejor hogar. Un poco más cerca."], ["/design-services", "Una visión. Un plan. Su hogar."], ["/contact", "Venga a ver. Váyase con ideas."], ["/privacy", "Privacidad, en pocas palabras."], ["/quote?type=appointment", "Un buen lugar para empezar."]]) {
+  for (const [path, heading] of [["/", "Un espacio para hacerlo suyo."], ["/about", "Un mejor hogar. Un poco más cerca."], ["/design-services", "Una visión. Un plan. Su hogar."], ["/contact", "Venga a ver. Váyase con ideas."], ["/privacy", "Privacidad, en pocas palabras."], ["/quote?type=appointment", "Un buen lugar para empezar."]]) {
     await page.goto(path);
     await expect.poll(async () => (await page.getByRole("heading", { level: 1 }).innerText()).replace(/\s+/g, " ").trim()).toBe(heading);
     expect(await page.evaluate((width) => document.documentElement.scrollWidth <= width + 1, page.viewportSize()!.width)).toBe(true);
@@ -78,4 +108,50 @@ test("the home, design, contact, privacy and quote pages read in Spanish", async
   await page.goto("/products/flooring-a001-luxury-vinyl-plank");
   await expect(page.getByRole("main")).toContainText("Piso de vinil de lujo en tablones, modelo A001+.");
   await expect(page.getByRole("main")).toContainText("Grosor total");
+});
+
+test("a search understands Spanish and answers in it, in the box and on its page", async ({ page, context, baseURL }) => {
+  test.skip(!offered, "Spanish is hidden in this run.");
+  await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
+  await page.goto("/about");
+  const list = page.getByRole("list", { name: "Sugerencias" }), main = page.getByRole("main");
+  await page.getByRole("searchbox", { name: "Buscar en todos los productos" }).fill("llaves neg");
+  await expect(list.getByRole("link").first()).toHaveText("llaves negras");
+  await list.getByRole("link").first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Resultados para “llaves negras”");
+  await expect(main.getByRole("heading", { level: 2 })).toHaveText(Array(7).fill("Llave negra"));
+  await page.getByRole("searchbox").fill("horario");
+  await expect(list.getByRole("link").first()).toHaveText("Horario y cómo llegar");
+  // A handle opens in the color that was asked for, and a question opens its page.
+  await page.goto("/search?q=jaladera dorada");
+  await expect(main.getByRole("link").first()).toHaveAttribute("href", /cgold$/);
+  await page.goto("/search?q=horario");
+  await expect(main.getByRole("link")).toHaveText(["Horario y cómo llegar"]);
+
+  // After the switch back, the same box answers in English.
+  await page.getByRole("contentinfo").getByRole("button", { name: "English" }).click();
+  await page.getByRole("searchbox", { name: "Search all products" }).fill("faucet");
+  await expect(page.getByRole("list", { name: "Suggestions" }).getByRole("link").first()).toHaveText("faucets");
+});
+
+test("recently viewed products keep their Spanish names", async ({ page, context, baseURL }) => {
+  test.skip(!offered, "Spanish is hidden in this run.");
+  await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
+  await page.goto("/products/fixtures-oval-vessel-basin");
+  await page.goto("/products/cabinets-white-shaker");
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await expect(page.getByRole("region", { name: "Vistos recientemente" }).getByRole("link")).toHaveText(["Lavabo ovalado de sobreponer"]);
+});
+
+test("no page has English words left on it", async ({ page, context, baseURL }) => {
+  test.skip(!offered || process.env.SHOP_MODE !== "quotes", "The preview also shows samples and examples that only the store reads.");
+  test.setTimeout(240_000);
+  await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
+  const left: string[] = [];
+  for (const path of PAGES) {
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    left.push(...(await englishOn(page)).map((line) => `${path}: ${line}`));
+  }
+  expect(left).toEqual([]);
 });

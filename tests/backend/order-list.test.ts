@@ -33,6 +33,13 @@ test("a list can be on one line, on many, or copied from a spreadsheet", () => {
   assert.deepEqual(read("Code, Qty\nB36, 2\nW3030; 4\nSRZ25 20"), expected);
 });
 
+test("a list written in Spanish is read the same way", () => {
+  for (const text of ["B36 2 pzas", "B36 2 pza.", "2 pzas B36", "2 piezas B36", "2 piezas de B36", "2 de B36", "B36, 2 pz", "B36 cant. 2", "B36 cantidad: 2", "B36\t2 pzas", "B36 2 c/u"]) assert.deepEqual(read(text), [["found", "white-b36", 2]], text);
+  const expected = [["found", "white-b36", 2], ["found", "white-w3030", 4]];
+  assert.deepEqual(read("Código\tCantidad\nB36\t2\nW3030\t4"), expected);
+  assert.deepEqual(read("Artículo, Cant.\nB36, 2\nW3030, 4"), expected);
+});
+
 test("dashes belong to the code, not the quantity", () => {
   assert.deepEqual(read("DB15-3"), [["found", "white-db", 1]]);
   assert.deepEqual(read("DB15-3 x2"), [["found", "white-db", 2]]);
@@ -44,6 +51,8 @@ test("a line that can mean two things is asked about, never guessed", () => {
   const [row] = matchOrder(readOrderText("W3618 24"), items, "white");
   assert.equal(row.status, "unclear");
   assert.deepEqual(row.choices.map(({ item, quantity }) => [item.id, quantity]), [["white-w3618", 24], ["white-w361824", 1]]);
+  // "3 DB15" can be three of DB15, or the code 3DB15 typed with a space.
+  assert.deepEqual(readOrderText("3 DB15")[0].guesses, [{ code: "DB15", quantity: 3, sure: true }, { code: "3 DB15", quantity: 1, sure: false }]);
 });
 
 test("a cabinet needs a color, and another color is never swapped in", () => {

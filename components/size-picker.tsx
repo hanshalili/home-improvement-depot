@@ -1,6 +1,7 @@
 'use client';
 import { useT } from '@/components/language';
 import { useState } from 'react';
+import { optionName } from '@/lib/names';
 import { colorKey, MEASURES } from '@/lib/requested-size';
 import type { Measure } from '@/lib/requested-size';
 import { formatMoney, inches, kindOf, SHOP_GROUPS } from '@/lib/shop';
@@ -67,7 +68,7 @@ export function SizePicker({ items, chosen, onChoose }: { items: ShopItem[]; cho
       const checked = (chosen ?? (items.length === 1 ? items[0] : undefined))?.size?.[name] === value;
       return <label key={value} data-other={Boolean(chosen && !checked && (only || changed.length))}><input type="radio" name={`size-${name}`} checked={checked} onChange={() => press(name, value)}/>{inches(value)}</label>;
     })}</div><p className={styles.sizeNote} role="status">{note.under === name && note.text}</p></fieldset>)}
-    {(matches.length > 1 || (!rows.length && pool.length > 0)) && <div className={styles.tiles}>{matches.map((item) => <label key={item.id}><input type="radio" name="size-item" checked={item.id === chosen?.id} onChange={() => onChoose(item.id)}/><span>{item.option}</span><span>{item.price ? formatMoney(item.price.priceCents) : t('Request price')}</span></label>)}</div>}
+    {(matches.length > 1 || (!rows.length && pool.length > 0)) && <div className={styles.tiles}>{matches.map((item) => <label key={item.id}><input type="radio" name="size-item" checked={item.id === chosen?.id} onChange={() => onChoose(item.id)}/><span>{optionName(t, item.option)}</span><span>{item.price ? formatMoney(item.price.priceCents) : t('Request price')}</span></label>)}</div>}
   </fieldset>;
 }
 

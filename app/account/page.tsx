@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AccountForms, SignOutButton } from '@/components/account-forms';
 import { AccountsSoon } from '@/components/account-menu';
@@ -9,11 +8,11 @@ import account from '@/components/account.module.css';
 import styles from '@/components/shop.module.css';
 import { botCheckKey } from '@/lib/server/bot-check';
 import { openShop } from '@/lib/server/customer-session';
-import { serverT } from '@/lib/server/language';
+import { serverT, titled } from '@/lib/server/language';
 import { accountsEnabled, shopMode } from '@/lib/server/shop';
 import { AccountPage } from './frame';
 
-export const metadata: Metadata = { title: 'Your account' };
+export const generateMetadata = titled({ title: 'Your account' });
 export default async function Page() {
   if (!accountsEnabled()) return <AccountPage first="Your" second="account." soon><div className={account.card}><AccountsSoon/></div></AccountPage>;
   const { customer } = await openShop();

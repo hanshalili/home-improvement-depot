@@ -1,12 +1,11 @@
-import type { Metadata } from 'next';
 import styles from '@/components/order-by-code.module.css';
 import { SendList } from '@/components/send-list';
 import { getStoreSettings } from '@/lib/server/store-settings';
-import { serverT } from '@/lib/server/language';
+import { serverT, titled } from '@/lib/server/language';
 import { promiseText } from '@/lib/store-settings';
 import { openShop } from '@/lib/server/customer-session';
 
-export const metadata: Metadata = { title: 'Send us your list', description: 'Take a photo of your cabinet list or kitchen sketch, or add a PDF, and our team will prepare your quote.' };
+export const generateMetadata = titled({ title: 'Send us your list', description: 'Take a photo of your cabinet list or kitchen sketch, or add a PDF, and our team will prepare your quote.' });
 
 export default async function SendListPage() {
   const { customer } = await openShop();

@@ -2,6 +2,7 @@
 import { useT } from '@/components/language';
 import Link from 'next/link';
 import { useEffect, useId, useRef } from 'react';
+import { itemName, sizeIn } from '@/lib/names';
 import { unpricedNote } from '@/lib/quote';
 import { sizeNote } from '@/lib/requested-size';
 import { cabinetOf, cartTotals, formatMoney } from '@/lib/shop';
@@ -28,21 +29,21 @@ export function CartMessages({ cart }: { cart: Pick<CartState, 'lines' | 'loadin
 
 function Line({ line: { item, quantity }, back, onLeave }: { line: CartLine; back: boolean; onLeave?: () => void }) {
   const t = useT();
-  const cabinet = cabinetOf(item.size), size = sizeNote(item);
+  const cabinet = cabinetOf(item.size), name = itemName(t, item), size = sizeIn(t, sizeNote(item));
   const remove = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (back) remove.current?.focus(); }, [back]);
   return <li data-row={item.id}>
-    <Link href={item.href} className={styles.picture} data-fill={item.fills} tabIndex={-1} aria-hidden="true" onClick={onLeave}>{cabinet ? <CabinetDrawing name={item.name} size={cabinet}/> : <SiteImage src={item.image} alt="" fill sizes="110px"/>}</Link>
+    <Link href={item.href} className={styles.picture} data-fill={item.fills} tabIndex={-1} aria-hidden="true" onClick={onLeave}>{cabinet ? <CabinetDrawing name={name} size={cabinet}/> : <SiteImage src={item.image} alt="" fill sizes="110px"/>}</Link>
     <div>
-      <h3><Link href={item.href} onClick={onLeave}>{whole(item.name)}</Link></h3>
+      <h3><Link href={item.href} onClick={onLeave}>{whole(name)}</Link></h3>
       {size && <p className={styles.unit}>{t('Size')}: {whole(size)}</p>}
       <p className={styles.unit}>{item.code && `${t('Code')} ${item.code}`}{item.code && item.price && ' · '}{item.price && `${formatMoney(item.price.priceCents)} ${t('each')}`}</p>
       <StockTag stock={item.stock} wait={item.wait}/>
     </div>
     <p className={styles.lineTotal} data-open={!item.price}>{item.price ? <>{item.price.saveCents > 0 && <s><span className="sr-only">{t('Regular price')} </span>{formatMoney(item.price.listCents * quantity)}</s>}{formatMoney(item.price.priceCents * quantity)}</> : t('Request price')}</p>
     <div className={styles.amount}>
-      <QuantityField name={item.name} value={quantity} onChange={(next) => setCartQuantity(item.id, next)}/>
-      <button ref={remove} type="button" className={styles.remove} aria-label={t('Remove {name} from cart', { name: item.name })} onClick={() => takeOut(item.id, item.name)}>{t('Remove')}</button>
+      <QuantityField name={name} value={quantity} onChange={(next) => setCartQuantity(item.id, next)}/>
+      <button ref={remove} type="button" className={styles.remove} aria-label={t('Remove {name} from cart', { name })} onClick={() => takeOut(item.id, name)}>{t('Remove')}</button>
       <BoxNote boxes={quantity} box={item.boxSquareFeet} className={styles.unit}/>
     </div>
   </li>;

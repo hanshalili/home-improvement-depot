@@ -1,5 +1,6 @@
 'use client';
 import { describe } from '@/lib/i18n';
+import { itemName, optionName, productName, sizeIn } from '@/lib/names';
 import { useT } from '@/components/language';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
@@ -48,8 +49,9 @@ export function ProductView({ product, facts, items, stockChecked, text, finishe
   const colors = items?.[0] && asksForColor(items[0]) ? items[0].colors! : null;
   const missing = colors && !color ? t('Choose a color') : !item && t('Choose a size');
   const offer = items && offerOf(item ? [item] : items);
-  const name = item?.name ?? product.name;
-  const title = only ? product.name : name;
+  const plain = productName(t, product.name), looks = finishes.map((finish) => ({ ...finish, name: productName(t, finish.name) }));
+  const name = item ? itemName(t, item) : plain;
+  const title = only ? plain : name;
   const cabinet = cabinetOf(item?.size);
   function choose(id: string) {
     setChosenId(id);
@@ -63,9 +65,9 @@ export function ProductView({ product, facts, items, stockChecked, text, finishe
       {item?.code && <p className={styles.code}>{t('Code')} {item.code}</p>}
       {product.description && <p className={styles.lead}>{describe(t, product.description)}</p>}
       {series.length > 1 && <section className={styles.choice} aria-label={t('Series')}><h2>{t('Series')}</h2><div className={styles.series}>{series.map(({ name: letter, thickness, slug }) => <Link key={letter} href={`/products/${slug}`} scroll={false} onClick={() => carryPhoto()} aria-current={slug === product.slug ? 'page' : undefined}><strong>{letter}</strong><span>{t('{thickness} thick', { thickness })}</span></Link>)}</div><p className={styles.code}>{t('Every plank is 9" × 60". Each series has its own colors.')}</p></section>}
-      {finishes.length > 1 && <section className={styles.choice} aria-label={t(finishLabel)}><div className={styles.named}><h2>{t(finishLabel)}</h2><p>{pointed ?? product.name}</p></div><div className={styles.finishes}>{finishes.map((finish) => <Link key={finish.slug} href={`/products/${finish.slug}`} scroll={false} data-fill={finish.fills} onClick={() => carryPhoto()} onPointerEnter={(event) => { if (event.pointerType === 'mouse') setPointed(finish.name); }} onPointerLeave={() => setPointed(null)} onFocus={() => setPointed(finish.name)} onBlur={() => setPointed(null)} aria-label={finish.name} title={finish.name} aria-current={finish.slug === product.slug ? 'page' : undefined}><SiteImage src={finish.image} alt="" fill sizes="64px"/></Link>)}</div></section>}
+      {finishes.length > 1 && <section className={styles.choice} aria-label={t(finishLabel)}><div className={styles.named}><h2>{t(finishLabel)}</h2><p>{pointed ?? plain}</p></div><div className={styles.finishes}>{looks.map((finish) => <Link key={finish.slug} href={`/products/${finish.slug}`} scroll={false} data-fill={finish.fills} onClick={() => carryPhoto()} onPointerEnter={(event) => { if (event.pointerType === 'mouse') setPointed(finish.name); }} onPointerLeave={() => setPointed(null)} onFocus={() => setPointed(finish.name)} onBlur={() => setPointed(null)} aria-label={finish.name} title={finish.name} aria-current={finish.slug === product.slug ? 'page' : undefined}><SiteImage src={finish.image} alt="" fill sizes="64px"/></Link>)}</div></section>}
       {items && <div ref={choices} className={styles.sizeChoices}>{colors && <ColorPicker colors={colors} chosen={color} onChoose={setColor}/>}{several && <><SizePicker items={items} chosen={chosen} onChoose={choose}/>{items.some(({ hidden }) => hidden) && <p className={styles.sample}>{t('Preview only: customers cannot see these sizes until the store confirms it sells them.')}</p>}</>}</div>}
-      {(item?.size || facts.length > 0) && <section className={`${styles.choice} ${styles.details}`} aria-label={t('Details')}><h2>{t('Details')}</h2><dl>{item?.size && <><div><dt>{t('Size')}</dt><dd>{whole(sizeOf(item.size))}</dd></div>{item.details.length > 0 && <div><dt>{t('Includes')}</dt><dd>{item.details.join(', ')}</dd></div>}</>}{facts.map((fact) => <div key={fact.label}><dt>{t(fact.label)}</dt><dd>{t(fact.value)}</dd></div>)}</dl></section>}
+      {(item?.size || facts.length > 0) && <section className={`${styles.choice} ${styles.details}`} aria-label={t('Details')}><h2>{t('Details')}</h2><dl>{item?.size && <><div><dt>{t('Size')}</dt><dd>{whole(sizeIn(t, sizeOf(item.size)))}</dd></div>{item.details.length > 0 && <div><dt>{t('Includes')}</dt><dd>{item.details.map((detail) => t(detail)).join(', ')}</dd></div>}</>}{facts.map((fact) => <div key={fact.label}><dt>{t(fact.label)}</dt><dd>{describe(t, fact.value)}</dd></div>)}</dl></section>}
     </div>
     <aside ref={box} className={styles.box} aria-label={t('Buy')}>
       {!offer ? <><p>{t('Save it to your list and ask for a quote.')}</p><QuoteButton product={product}/><Link href="/quote" className="text-link">{t('View your list')} <ArrowIcon/></Link></> : <>
@@ -73,7 +75,7 @@ export function ProductView({ product, facts, items, stockChecked, text, finishe
         {stockChecked && offer.stocks.length > 0 && !(item ? [item] : items!).some(({ sample }) => sample) && <p className={styles.code}>{t('Our team checked this on {day}.', { day: stockChecked })}</p>}
         <PriceTag price={offer.price} from={offer.from}/>
         {!offer.price && <p className={styles.code}>{t('Add it to your cart and we will include the price in your quote.')}</p>}
-        {several && item && !missing && <p className={styles.picked}><span>{t('Size')}</span> <strong>{item.size ? whole(sizeOf(item.size)) : item.option}</strong></p>}
+        {several && item && !missing && <p className={styles.picked}><span>{t('Size')}</span> <strong>{item.size ? whole(sizeIn(t, sizeOf(item.size))) : optionName(t, item.option)}</strong></p>}
         {item && !missing ? <AddToCart key={only ? product.id : chosen!.id} id={item.id} name={name} box={item.boxSquareFeet}/> : <button type="button" className="button button-primary" onClick={() => { choices.current?.scrollIntoView({ block: 'center' }); choices.current?.animate(ASK, 1400); choices.current?.querySelector('input')?.focus({ preventScroll: true }); }}>{missing}</button>}
         {(item ? [item] : items!).some(({ sample }) => sample) && <p className={styles.sample}>{several ? t('This size, price and stock status are samples for testing.') : t('This price and stock status are samples for testing.')}</p>}
       </>}

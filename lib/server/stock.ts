@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { dayIn } from "../i18n";
+import type { Locale } from "../i18n";
 import { codeKey, plainCode } from "../order-list";
 import type { Stock } from "../shop";
 import { readSourceCatalog } from "./catalog";
@@ -15,9 +17,9 @@ const KEY = "stock-checked:";
 export const stockChecks = (): Map<string, number> => new Map((getDatabase().prepare("SELECT key,value FROM shop_settings WHERE key LIKE 'stock-checked:%'").all() as { key: string; value: string }[]).map(({ key, value }) => [key.slice(KEY.length), Number(value)]));
 
 /** When the store last confirmed a product's stock, as customers read it. */
-export function stockCheckedOn(productId: string): string | null {
+export function stockCheckedOn(productId: string, locale: Locale = "en"): string | null {
   const at = stockChecks().get(productId);
-  return at ? new Date(at).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "long", day: "numeric", year: "numeric" }) : null;
+  return at ? dayIn(locale, at, "America/Los_Angeles") : null;
 }
 
 export function getStockBoard(): StockBoard {

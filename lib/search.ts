@@ -1,3 +1,4 @@
+import type { Locale } from './i18n';
 import { codeKey, plainCode } from './order-list';
 import type { ShopItem } from './shop';
 import type { Product } from './types';
@@ -7,12 +8,14 @@ type Searched = Pick<Product, 'name' | 'model' | 'category' | 'categoryName' | '
 export interface SearchItem { slug: string; name: string; model?: string; colors?: string[]; note: string; kind: string; image: string; text: string; /** Its photo fills its frame. */ fills?: boolean }
 /** A search worth suggesting, such as "cabinets in white", with a photo of one of its products. */
 export interface SearchTerm { labels: string[]; image: string }
-/** A cabinet code, such as W3030, whatever the color. */
-export interface SearchCode { code: string; option: string; image: string }
+/** A cabinet code, such as W3030, whatever the color. `words` are other names for the same kind. */
+export interface SearchCode { code: string; option: string; image: string; words?: string }
 /** A page of the website that answers a question, such as store hours. `words` are the other things people type for it. */
 export interface SearchPage { label: string; href: string; words: string }
 export interface SearchIndex { items: SearchItem[]; terms: SearchTerm[]; codes?: SearchCode[]; pages?: SearchPage[] }
 export const PAGE_IMAGE = '/media/hero-showroom.jpg';
+/** Where the browser gets the list. Each language has its own address. */
+export const searchList = (locale: Locale): string => locale === 'es' ? '/api/search?lang=es' : '/api/search';
 /** The pages worth finding by search. `policies` is true once the store has written its delivery or returns terms. */
 export function sitePages(shop: boolean, policies: boolean): SearchPage[] {
   const service = 'delivery deliver shipping ship pickup pick up returns return refund exchange policy';
@@ -39,11 +42,11 @@ export function findPages(pages: SearchPage[], query: string): SearchPage[] {
 /** Cabinet sizes called what was typed, such as "vanity" or "sink base". */
 export function findNamed(codes: SearchCode[], query: string): SearchCode[] {
   const typed = searchWords(query);
-  return typed.length ? codes.filter(({ option }) => { const own = wordsIn(option); return typed.every((part) => own.some((word) => word.startsWith(part))); }) : [];
+  return typed.length ? codes.filter(({ option, words = '' }) => { const own = wordsIn(`${option} ${words}`); return typed.every((part) => own.some((word) => word.startsWith(part))); }) : [];
 }
 
 /** Fixtures are named by model number only, so this says what each one is. */
-function kindOf({ name, model = name, category }: Searched): string {
+export function kindOf({ name, model = name, category }: Pick<Searched, 'name' | 'model' | 'category'>): string {
   if (category !== 'fixtures') return '';
   if (/^FT-CZ/.test(model)) return 'shower set';
   return /^(FT|MT)-/.test(model) ? 'faucet' : 'sink';
@@ -51,16 +54,25 @@ function kindOf({ name, model = name, category }: Searched): string {
 // Other words customers use for the same things.
 const ALSO: Record<string, string> = { sink: 'basin', faucet: 'tap', 'shower set': 'faucet', hardware: 'pull knob', flooring: 'luxury vinyl plank lvp', 'outdoor-living': 'patio furniture', Nickel: 'silver', Chrome: 'silver', 'Stainless steel': 'silver' };
 
-// "A001+", "A+001" and "A001" are the same floor, however it is typed.
-const plain = (text: string) => text.toLowerCase().replace(/grey/g, 'gray').replace(/\b([a-z])\+?(\d+)\+?/g, '$1$2');
+// "A001+", "A+001" and "A001" are the same floor, however it is typed, and few people type the accent in "níquel".
+export const plain = (text: string) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/grey/g, 'gray').replace(/\b([a-z])\+?(\d+)\+?/g, '$1$2');
 export function searchText(product: Searched): string {
   const kind = kindOf(product), colors = product.colors ?? [];
   return plain([product.name, product.model, (product.model ?? product.name).replaceAll('-', ''), product.categoryName, product.style, ...colors, kind, ...[product.category, kind, ...colors].map((word) => ALSO[word])].filter(Boolean).join(' '));
 }
 const SMALL_WORDS = new Set(['a', 'and', 'for', 'in', 'of', 'the', 'with']);
+/** The same in Spanish. On its own one of these can still be the start of another word, as "el" is of "Elegant Glacier". */
+const SPANISH_SMALL_WORDS = new Set(['al', 'color', 'con', 'cuanto', 'de', 'del', 'el', 'en', 'estan', 'la', 'las', 'los', 'mi', 'o', 'para', 'por', 'su', 'un', 'una', 'y']);
+/** "Gris" is one gray thing, not many, and blue is not the beginning of "azulejo", a tile. */
+const ONE_OF = new Map([['gris', 'gris'], ['grises', 'gris'], ['azules', 'azul']]);
 /** The words to look for. "Sinks" also finds "sink". */
-export const searchWords = (query: string): string[] => plain(query).split(/\s+/).filter((word) => word && !SMALL_WORDS.has(word)).map((word) => word.length > 3 ? word.replace(/([^s])s$/, '$1') : word);
+export function searchWords(query: string): string[] {
+  const words = plain(query).split(/\s+/).filter((word) => word && !SMALL_WORDS.has(word)), main = words.filter((word) => !SPANISH_SMALL_WORDS.has(word));
+  return (main.length ? main : words).map((word) => ONE_OF.get(word) ?? (word.length > 3 ? word.replace(/([^s])s$/, '$1') : word));
+}
 
+/** Spanish words for other things, a letter or two away from the shop's own. They are never taken for a mistake, so "cortina", a curtain, does not find "cocina". */
+const OTHER_THINGS = new Set('aire ayuda banera cama campana cerca cerradura clavo cobre cortina dueno estante foco hora horno lona loseta maceta malla morado pala parrilla pasto pino reja rojo rosa sierra tablero tarjeta tina'.split(' '));
 /** How many typing mistakes are forgiven in a word of this length. */
 const forgiven = (length: number) => length < 3 ? 0 : length < 5 ? 1 : length < 9 ? 2 : 3;
 /**
@@ -95,7 +107,7 @@ export function vocabularyOf(texts: string[]): Vocabulary {
  */
 export function meant(typed: string, words: Vocabulary): string {
   const most = forgiven(typed.length);
-  if (!most || /\d/.test(typed)) return typed;
+  if (!most || /\d/.test(typed) || OTHER_THINGS.has(typed)) return typed;
   let best = typed, bestScore = Infinity;
   for (const [word, uses] of words) {
     if (word.startsWith(typed)) return typed;
@@ -140,10 +152,18 @@ export function toSearchItem(product: Product): SearchItem {
   return { slug: product.slug, name: product.name, model: product.model, colors: product.colors, note: note[0].toUpperCase() + note.slice(1), kind: kind || product.categoryName, image: product.images[0], text: searchText(product) };
 }
 
+/** How a language names what the search shows. */
+export interface SearchNames { item: (product: Product) => SearchItem; noun: (product: Product) => string; style: (noun: string, style: string) => string[]; color: (noun: string, color: string) => string[] }
 const NOUNS: Record<string, string> = { cabinets: 'cabinets', countertops: 'countertops', flooring: 'flooring', hardware: 'cabinet handles', 'outdoor-living': 'outdoor furniture', sink: 'sinks', faucet: 'faucets', 'shower set': 'shower sets' };
+const ENGLISH: SearchNames = {
+  item: toSearchItem,
+  noun: (product) => NOUNS[kindOf(product) || product.category],
+  style: (noun, style) => [`${style.toLowerCase()} ${noun}`, `${noun} in ${style.toLowerCase()} style`],
+  color: (noun, color) => { const word = color === 'Wood tones' ? 'wood' : color.toLowerCase(); return [`${word} ${noun}`, `${noun} in ${word}`]; },
+};
 /** Suggestions made only from what the store has, so every one of them leads to products. */
-export function toSearchIndex(products: Product[]): SearchIndex {
-  const groups = [...Map.groupBy(products, (product) => NOUNS[kindOf(product) || product.category])];
+export function toSearchIndex(products: Product[], names: SearchNames = ENGLISH): SearchIndex {
+  const groups = [...Map.groupBy(products, names.noun)];
   const terms: SearchTerm[] = [], used = new Set<string>();
   const add = (labels: string[], from: Product[]) => {
     const { images: [image] } = from.find(({ images }) => !used.has(images[0])) ?? from[0];
@@ -153,14 +173,11 @@ export function toSearchIndex(products: Product[]): SearchIndex {
   for (const [noun, own] of groups) add([noun], own);
   for (const [noun, own] of groups) {
     if (own[0].category === 'outdoor-living') continue;
-    for (const [style, same] of Map.groupBy(own, (product) => product.style)) if (style) add([`${style.toLowerCase()} ${noun}`, `${noun} in ${style.toLowerCase()} style`], same);
+    for (const [style, same] of Map.groupBy(own, (product) => product.style)) if (style) add(names.style(noun, style), same);
     const colors = [...new Set(own.flatMap(({ colors = [] }) => colors))].filter((color) => !color.includes(' and '));
-    for (const color of colors) {
-      const word = color === 'Wood tones' ? 'wood' : color.toLowerCase();
-      add([`${word} ${noun}`, `${noun} in ${word}`], own.filter((product) => product.colors?.includes(color)));
-    }
+    for (const color of colors) add(names.color(noun, color), own.filter((product) => product.colors?.includes(color)));
   }
-  return { items: products.map(toSearchItem), terms };
+  return { items: products.map(names.item), terms };
 }
 
 /** Each cabinet code once, because most colors share the same codes. */
@@ -177,9 +194,9 @@ const starts = (word: string, typed: string[]) => typed.filter((part) => plain(w
 const indexWords = new WeakMap<SearchIndex, Vocabulary>();
 /** What was typed with each misspelled or half-typed word replaced by the shop's word, such as "caa" by "cabinet". */
 export function meantQuery(index: SearchIndex, query: string): string {
-  if (!indexWords.has(index)) indexWords.set(index, vocabularyOf([...index.items.map(({ text }) => text), ...index.terms.flatMap(({ labels }) => labels), ...(index.codes ?? []).map(({ option }) => plain(option)), ...(index.pages ?? []).map(({ label, words }) => `${label} ${words}`)]));
+  if (!indexWords.has(index)) indexWords.set(index, vocabularyOf([...index.items.map(({ text }) => text), ...index.terms.flatMap(({ labels }) => labels), ...(index.codes ?? []).map(({ option, words = '' }) => plain(`${option} ${words}`)), ...(index.pages ?? []).map(({ label, words }) => `${label} ${words}`)]));
   const words = indexWords.get(index)!;
-  return plain(query.trim()).split(/\s+/).map((word) => SMALL_WORDS.has(word) ? word : meant(searchWords(word)[0] ?? word, words) === (searchWords(word)[0] ?? word) ? word : meant(searchWords(word)[0], words)).join(' ');
+  return plain(query.trim()).split(/\s+/).map((word) => SMALL_WORDS.has(word) || SPANISH_SMALL_WORDS.has(word) ? word : meant(searchWords(word)[0] ?? word, words) === (searchWords(word)[0] ?? word) ? word : meant(searchWords(word)[0], words)).join(' ');
 }
 
 /** Codes that begin with what was typed, then searches, then sizes named that way, then products. Words are finished and typing mistakes forgiven. */
@@ -189,8 +206,8 @@ export function suggest(index: SearchIndex, typedQuery: string, limit: number): 
   const key = codeKey(typedQuery), coded = key.length > 1 && /\d/.test(key) ? codes.filter(({ code }) => codeKey(code).startsWith(key)).map(({ code, option, image }) => ({ label: `${code} ${option}`, image, href: searchHref(code) })) : [];
   const query = meantQuery(index, typedQuery), text = plain(query.trim()), typed = searchWords(query);
   const found = terms.flatMap(({ labels, image }) => {
-    const label = labels.find((one) => one.startsWith(text)) ?? labels.find((one) => typed.every((part) => one.split(' ').some((word) => word.startsWith(part))));
-    return label ? [{ label, image, href: searchHref(label), first: label.startsWith(text) }] : [];
+    const label = labels.find((one) => plain(one).startsWith(text)) ?? labels.find((one) => typed.every((part) => plain(one).split(' ').some((word) => word.startsWith(part))));
+    return label ? [{ label, image, href: searchHref(label), first: plain(label).startsWith(text) }] : [];
   }).sort((left, right) => Number(right.first) - Number(left.first)).map(({ label, image, href }) => ({ label, image, href }));
   // Many sinks and faucets share a name, so the model number tells them apart.
   const products = findProducts(items, query).map(({ slug, name, model, image }) => ({ label: model ? `${name} ${model}` : name, image, href: `/products/${slug}` }));

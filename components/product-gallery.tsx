@@ -1,6 +1,7 @@
 'use client';
 import { SiteImage } from '@/components/site-image';
 import { ChevronIcon } from '@/components/icons';
+import { useT } from '@/components/language';
 import { useEffect, useRef, useState, ViewTransition } from 'react';
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import { rubberBand, swipeStep } from '@/lib/swipe';
@@ -28,6 +29,7 @@ function Shown({ photo, alt }: { photo: Photo; alt: string }) {
   return <span className="product-photo" data-cover={cover} style={style}>{copy && !here && <SiteImage src={copy} alt="" fill sizes="1px"/>}<SiteImage src={src} alt={alt} fill priority sizes={size && cover !== 'always' ? drawnWidth(size) : '(max-width: 800px) calc(100vw - 48px), 45vw'} onReady={() => setHere(true)}/></span>;
 }
 export function ProductGallery({ slug, photos, name, drawing }: { slug: string; photos: Photo[]; name: string; drawing?: ReactNode }) {
+  const t = useT();
   const views = drawing ? [null, ...photos] : photos;
   const [active, setActive] = useState(() => startingPhoto(views.length));
   useEffect(() => sawPhoto(active), [active]);
@@ -62,5 +64,5 @@ export function ProductGallery({ slug, photos, name, drawing }: { slug: string; 
     },
     onPointerMove: move, onPointerUp: (event: PointerEvent) => drop(event), onPointerCancel: (event: PointerEvent) => drop(event, true),
   } : {};
-  return <div className="product-gallery"><ViewTransition name={`photo-${slug}`} share="grow" default="none"><div className="product-main-image" style={scene} data-swipe={views.length > 1} {...swipe}><div ref={slide} key={from ? active : 'still'} className="product-slide" data-from={from || undefined}>{photo ? <Shown photo={photo} alt={`${name}${views.length > 1 ? ` — view ${active + 1}` : ''}`}/> : drawing}</div>{views.length > 1 && <><button type="button" className="gallery-step gallery-previous" aria-label="Previous image" onClick={() => step(-1)}><ChevronIcon/></button><button type="button" className="gallery-step gallery-next" aria-label="Next image" onClick={() => step(1)}><ChevronIcon/></button></>}</div></ViewTransition>{views.length > 1 && <div className="gallery-thumbnails" data-pair={views.length === 2} role="group" aria-label={`${name} image gallery`}>{views.map((view, index) => <button key={view?.src ?? 'drawing'} type="button" data-fill={view?.fills} className={active === index ? 'is-active' : ''} aria-label={`View image ${index + 1} of ${name}`} aria-pressed={active === index} onClick={() => show(index)}>{view ? <SiteImage src={view.src} alt="" fill sizes="90px"/> : drawing}</button>)}</div>}</div>;
+  return <div className="product-gallery"><ViewTransition name={`photo-${slug}`} share="grow" default="none"><div className="product-main-image" style={scene} data-swipe={views.length > 1} {...swipe}><div ref={slide} key={from ? active : 'still'} className="product-slide" data-from={from || undefined}>{photo ? <Shown photo={photo} alt={views.length > 1 ? t('{name} — view {number}', { name, number: active + 1 }) : name}/> : drawing}</div>{views.length > 1 && <><button type="button" className="gallery-step gallery-previous" aria-label={t('Previous image')} onClick={() => step(-1)}><ChevronIcon/></button><button type="button" className="gallery-step gallery-next" aria-label={t('Next image')} onClick={() => step(1)}><ChevronIcon/></button></>}</div></ViewTransition>{views.length > 1 && <div className="gallery-thumbnails" data-pair={views.length === 2} role="group" aria-label={t('{name} image gallery', { name })}>{views.map((view, index) => <button key={view?.src ?? 'drawing'} type="button" data-fill={view?.fills} className={active === index ? 'is-active' : ''} aria-label={t('View image {number} of {name}', { number: index + 1, name })} aria-pressed={active === index} onClick={() => show(index)}>{view ? <SiteImage src={view.src} alt="" fill sizes="90px"/> : drawing}</button>)}</div>}</div>;
 }

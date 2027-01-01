@@ -9,18 +9,20 @@ export const codeKey = (code: string): string => code.toLowerCase().replace(/[^a
 export interface Guess { code: string; quantity: number; sure: boolean }
 export interface OrderEntry { text: string; guesses: Guess[] }
 
-const COUNT = String.raw`(\d{1,3})\s*(?:ea|each|pcs?|pieces?)?\.?`;
-const ONLY_COUNT = new RegExp(String.raw`^(?:x|×|qty\.?:?)?\s*${COUNT}$`, 'i');
-const HEADINGS = /^(?:(?:code|item|sku|model|product|description|name|size|qty|quantity|count|#)[\s,;:]*)+$/i;
+// Customers write their lists in English or in Spanish.
+const UNIT = 'ea|each|pcs?|pieces?|c/u|pzs?|pzas?|piezas?', QTY = String.raw`(?:qty|cant(?:idad)?)\.?:?`;
+const COUNT = String.raw`(\d{1,3})\s*(?:${UNIT})?\.?`;
+const ONLY_COUNT = new RegExp(String.raw`^(?:x|×|${QTY})?\s*${COUNT}$`, 'i');
+const HEADINGS = /^(?:(?:code|item|sku|model|product|description|name|size|qty|quantity|count|#|c[oó]digo|art[ií]culo|modelo|producto|descripci[oó]n|nombre|tamaño|medida|cantidad|cant|piezas)[\s,;:.]*)+$/i;
 
 function readLine(text: string): Guess[] {
   const guess = (code: string, count: string | number, sure = true): Guess => ({ code, quantity: Number(count), sure });
   const clear = [
-    [/^(\d{1,3})\s*(?:x|×|\*|ea|each|pcs?|pieces?|of)\.?\s+(.+)$/i, 2, 1],
-    [new RegExp(String.raw`^(.+?)\s+(?:x|×|\*|qty\.?:?|=|:|-|–)\s*${COUNT}$`, 'i'), 1, 2],
+    [new RegExp(String.raw`^(\d{1,3})\s*(?:x|×|\*|of|de|(?:${UNIT})\.?\s+(?:of|de)|(?:${UNIT}))\.?\s+(.+)$`, 'i'), 2, 1],
+    [new RegExp(String.raw`^(.+?)\s+(?:x|×|\*|${QTY}|=|:|-|–)\s*${COUNT}$`, 'i'), 1, 2],
     [new RegExp(String.raw`^(.+?)\s*(?:×|\*|=|:)\s*${COUNT}$`, 'i'), 1, 2],
     [/^(.+?)\s*\(\s*x?\s*(\d{1,3})\s*\)$/i, 1, 2],
-    [/^(.+?)\s+(\d{1,3})\s*(?:ea|each|pcs?|pieces?)\.?$/i, 1, 2],
+    [new RegExp(String.raw`^(.+?)\s+(\d{1,3})\s*(?:${UNIT})\.?$`, 'i'), 1, 2],
   ] as const;
   for (const [pattern, code, count] of clear) {
     const match = pattern.exec(text);

@@ -1,4 +1,5 @@
 'use client';
+import { productName } from '@/lib/names';
 import { sendForm } from '@/lib/problem-report';
 import { useT } from '@/components/language';
 import { showMissing } from '@/lib/show-missing';
@@ -19,7 +20,7 @@ export function InquiryForm({ products, shop, promise, defaultType = 'quote' }: 
   const t = useT();
   const { ids: saved, quantities, setQuantity, remove, clear } = useQuote();
   const ids = shop ? [] : saved;
-  const selected = products.filter((product) => ids.includes(product.id));
+  const selected = products.filter((product) => ids.includes(product.id)).map((product) => ({ ...product, name: productName(t, product.name) }));
   const unavailable = ids.length - selected.length;
   const [type, setType] = useState<InquiryInput['type']>(defaultType);
   const [pending, setPending] = useState(false);

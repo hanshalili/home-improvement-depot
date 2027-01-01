@@ -39,6 +39,7 @@ test("a whole line, a few sizes and a wait time are saved in one step that can b
   assert.deepEqual(stocks(handle), ["order-only 2 to 3 weeks"]);
   assert.equal(line(green).status, "in-stock");
   assert.match(stockCheckedOn(green)!, /^[A-Z][a-z]+ \d{1,2}, \d{4}$/);
+  assert.match(stockCheckedOn(green, "es")!, /^\d{1,2} de [a-z]+ de \d{4}$/);
   assert.equal((await save([{ id: green, status: "order only", wait: "6 weeks", codes: "b09, B12" }])).status, 200);
   assert.deepEqual(stocks(green), ["in-stock", "order-only 6 weeks"]);
   assert.match(line(green).summary, /in stock, 2 order only/);

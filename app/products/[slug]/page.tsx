@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { serverT } from '@/lib/server/language';
+import { currentLocale, serverT } from '@/lib/server/language';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCategory, getProduct, getProducts } from '@/lib/catalog';
 import { factsOf } from '@/lib/browse';
+import { productName } from '@/lib/names';
 import { colorOf, readRequestedId } from '@/lib/requested-size';
 import { ProductView } from '@/components/product-view';
 import { CollectionRow } from '@/components/collection-row';
@@ -37,7 +38,7 @@ function seriesFor(product: Product): Series[] {
   });
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> { const { slug } = await params; const product = getProduct(slug); return { title: product?.name || 'Product', description: product?.description, openGraph: product ? { images: [{ url: product.images[0], alt: product.name }] } : undefined }; }
+export async function generateMetadata({ params }: Props): Promise<Metadata> { const { slug } = await params; const product = getProduct(slug); const t = await serverT(); return { title: product ? productName(t, product.name) : t('Product'), description: product?.description, openGraph: product ? { images: [{ url: product.images[0], alt: product.name }] } : undefined }; }
 export default async function ProductPage({ params, searchParams }: Props) {
   const product = getProduct((await params).slug);
   if (!product) notFound();
@@ -54,8 +55,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const startSize = items?.find((item) => item.option && item.id === (requested?.productId ?? size))?.id;
   const isThis = requested?.productId === id || startSize;
   return <main id="main-content" className="page-main"><div className={`section ${styles.page}`}>
-    <nav className="breadcrumbs" aria-label={t('Breadcrumb')}><Link href="/products">{t('All products')}</Link><span>/</span><Link href={`/collections/${product.category}`}>{t(product.categoryName)}</Link><span>/</span><span aria-current="page">{name}</span></nav>
-    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={[...(product.colors?.length === 1 ? [{ label: 'Color', value: product.colors[0] }] : []), ...factsOf(product, items?.length === 1 ? items[0].size : null), ...(unit ? [{ label: 'Sold by the', value: store.examples.some((key) => key.endsWith('Unit')) && unit.startsWith('[') ? `${unit} (${EXAMPLE_LABEL})` : unit }] : []), ...(examplePrice ? [{ label: 'Price', value: `$000.00, trade price $000.00 (${EXAMPLE_LABEL})` }] : [])]} items={items} stockChecked={items && stockCheckedOn(id)} text={items && getStoreSettings().textNumber} series={seriesFor(product)} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photos={images.map((src) => ({ src, size: PHOTO_SIZES[src]?.slice(0, 2), fills: fillsFrame(product.category, src) }))} startSize={startSize} startMeasures={isThis ? requested?.measures : undefined} startColor={isThis && colorOf(product, requested?.color) ? requested?.color : undefined}/>
+    <nav className="breadcrumbs" aria-label={t('Breadcrumb')}><Link href="/products">{t('All products')}</Link><span>/</span><Link href={`/collections/${product.category}`}>{t(product.categoryName)}</Link><span>/</span><span aria-current="page">{productName(t, name)}</span></nav>
+    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={[...(product.colors?.length === 1 ? [{ label: 'Color', value: product.colors[0] }] : []), ...factsOf(product, items?.length === 1 ? items[0].size : null), ...(unit ? [{ label: 'Sold by the', value: store.examples.some((key) => key.endsWith('Unit')) && unit.startsWith('[') ? `${unit} (${EXAMPLE_LABEL})` : unit }] : []), ...(examplePrice ? [{ label: 'Price', value: `$000.00, trade price $000.00 (${EXAMPLE_LABEL})` }] : [])]} items={items} stockChecked={items && stockCheckedOn(id, await currentLocale())} text={items && getStoreSettings().textNumber} series={seriesFor(product)} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photos={images.map((src) => ({ src, size: PHOTO_SIZES[src]?.slice(0, 2), fills: fillsFrame(product.category, src) }))} startSize={startSize} startMeasures={isThis ? requested?.measures : undefined} startColor={isThis && colorOf(product, requested?.color) ? requested?.color : undefined}/>
     <CollectionRow title={t('Other collections')} without={product.category}/>
     {/* Last, because it is only known once the page runs, and nothing should move when it arrives. */}
     <RecentlyViewed slug={slug}/>

@@ -1,11 +1,10 @@
-import { serverT } from '@/lib/server/language';
+import { serverT, titled } from '@/lib/server/language';
 import { SiteImage } from '@/components/site-image';
 import Link from 'next/link';
-import type { Metadata } from 'next';
 import siteContent from '@/data/site-content.json';
 import { ArrowIcon } from '@/components/icons';
 import { PhotoPanel } from '@/components/photo-panel';
-export const metadata: Metadata = { title: 'Free kitchen & bathroom design', description: 'Bring your ideas to our El Centro design team. Explore kitchen and bathroom layouts, materials, and finishes with free design guidance.' };
+export const generateMetadata = titled({ title: 'Free kitchen & bathroom design', description: 'Bring your ideas to our El Centro design team. Explore kitchen and bathroom layouts, materials, and finishes with free design guidance.' });
 
 const STEPS = [
   { title: 'Bring your ideas.', body: 'Photos, a few measurements, a favorite finish, or simply a feeling. Share where you are and what you want your space to become.' },

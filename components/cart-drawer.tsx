@@ -2,6 +2,7 @@
 import { useT } from '@/components/language';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { itemName } from '@/lib/names';
 import { CartLines, CartMessages, CartTotals } from './cart-lines';
 import { ArrowIcon, CheckIcon, CloseIcon } from './icons';
 import { letGo, slideAway, slideIn } from './panels';
@@ -12,7 +13,7 @@ function DrawerContent({ added, name }: { added: string; name: string }) {
   const t = useT();
   const cart = useCartLines();
   useEffect(() => forgetTakenOut, []);
-  const justAdded = cart.lines.find(({ item }) => item.id === added)?.item.name ?? name;
+  const line = cart.lines.find(({ item }) => item.id === added), justAdded = line ? itemName(t, line.item) : name;
   return <>
     <div className={styles.drawerHead}><h2 id="cart-drawer-title">{t('Your cart')}</h2><button type="button" className="icon-button" aria-label={t('Close cart')} onClick={closeCart}><CloseIcon/></button></div>
     <div className={styles.drawerBody}>

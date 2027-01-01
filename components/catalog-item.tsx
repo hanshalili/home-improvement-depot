@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState, ViewTransition } from 'react';
 import type { ReactNode } from 'react';
 import type { CatalogRow, View } from '@/lib/browse';
+import { factIn, itemName } from '@/lib/names';
 import { asksForColor } from '@/lib/requested-size';
 import { cabinetOf, offerOf, sizeOf } from '@/lib/shop';
 import { AddToCart } from './add-to-cart';
@@ -35,7 +36,7 @@ export function CatalogItem({ row: { product, choice }, view, priority = false }
   const list = view === 'list';
   const offer = choice ? offerOf([choice]) : product.offer;
   const cabinet = cabinetOf(choice?.size);
-  const name = choice?.option ? `${product.name} ${choice.option}` : product.name;
+  const name = itemName(t, { id: product.id, productName: product.name, option: choice?.option ?? '' });
   const href = `/products/${product.slug}${choice?.option ? `?size=${choice.id}` : ''}`;
   const facts = choice?.size ? [sizeOf(choice.size), ...choice.details] : product.sizes && product.sizes.length > 1 ? [t('{count} sizes', { count: product.sizes.length }), ...product.facts] : product.facts;
   // The line above the name already says the series.
@@ -53,7 +54,7 @@ export function CatalogItem({ row: { product, choice }, view, priority = false }
       <p className={styles.kind}>{t(product.style || product.categoryName)}</p>
       <h2><Link href={href}>{whole(name)}</Link></h2>
       {choice?.code && <p className={styles.code}>{t('Code')} {choice.code}</p>}
-      {list && told.length > 0 && <ul>{told.map((fact) => <li key={fact}>{whole(fact.replace(/^([A-Za-z ]+): /, (_, label: string) => `${t(label)}: `))}</li>)}</ul>}
+      {list && told.length > 0 && <ul>{told.map((fact) => <li key={fact}>{whole(factIn(t, fact))}</li>)}</ul>}
       <EditButton id={product.id} name={name} size={choice?.option}/>
     </div>
     <div className={styles.buy}>
