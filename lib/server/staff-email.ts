@@ -26,8 +26,9 @@ function orderHtml(order: QuoteOrder): string {
     return `<tr><td style="${cell};font-weight:bold;white-space:nowrap">${count}</td><td style="${cell}"><strong>${safe(line.name)}</strong><br><span style="font-size:13px;color:${MUTED}">${notes.join("<br>")}</span></td><td style="${cell};padding-right:0">${price}</td></tr>`;
   });
   const facts = [
-    totals.saveCents > 0 && fact("Regular price", formatMoney(totals.listCents)),
-    totals.saveCents > 0 && fact("Discount", `${order.discountName ? `${order.discountName}, ` : ""}${order.discountPercent}%, -${formatMoney(totals.saveCents)}`),
+    totals.saveCents > 0 && fact("List price", formatMoney(totals.listCents)),
+    totals.dealCents > 0 && fact("Deals", `-${formatMoney(totals.dealCents)}`),
+    totals.ownCents > 0 && fact("Discount", `${order.discountName ? `${order.discountName}, ` : ""}${order.discountPercent}%, -${formatMoney(totals.ownCents)}`),
     fact("Total before tax and delivery", totals.unpriced === order.lines.length ? "To be quoted" : `${formatMoney(totals.totalCents)}${totals.unpriced ? `, not counting ${totals.unpriced} without a price` : ""}`),
     fact("How they get it", RECEIVE_OPTIONS[order.receive]),
     order.job && fact("Job name or PO", order.job),

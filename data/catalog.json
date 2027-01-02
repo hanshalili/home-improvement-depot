@@ -450,12 +450,18 @@
       "images": [
         "/media/37bc82_6a770d09701a4a68a37f0457f165ab24~mv2.png"
       ],
-      "specifications": [],
+      "specifications": [
+        {
+          "label": "Material",
+          "value": "Quartz"
+        }
+      ],
       "sourceUrl": "https://www.hidepot.net/countertops",
       "sourceName": "ELEGANT GLACIER",
       "colors": [
         "White and gold"
-      ]
+      ],
+      "model": "FS-1712"
     },
     {
       "id": "countertops-karatagin",
@@ -467,29 +473,41 @@
       "images": [
         "/media/37bc82_7819ac76b1d343ca8a3670a1972095da~mv2.jpg"
       ],
-      "specifications": [],
+      "specifications": [
+        {
+          "label": "Material",
+          "value": "Quartz"
+        }
+      ],
       "sourceUrl": "https://www.hidepot.net/countertops",
       "sourceName": "KARATAGIN",
       "colors": [
         "White"
-      ]
+      ],
+      "model": "FS-1749"
     },
     {
       "id": "countertops-crystal-gray",
       "slug": "countertops-crystal-gray",
-      "name": "Crystal Gray",
+      "name": "Gray Crystal",
       "category": "countertops",
       "categoryName": "Countertops",
       "description": "Discover countertop surfaces and patterns to bring your kitchen or bathroom together.",
       "images": [
         "/media/37bc82_546e01e270ec4dfb96e38c3c071e546f~mv2.jpg"
       ],
-      "specifications": [],
+      "specifications": [
+        {
+          "label": "Material",
+          "value": "Quartz"
+        }
+      ],
       "sourceUrl": "https://www.hidepot.net/countertops",
       "sourceName": "CRYSTAL GRAY",
       "colors": [
         "Gray"
-      ]
+      ],
+      "model": "FS-1112"
     },
     {
       "id": "countertops-elizabeth",
@@ -501,29 +519,41 @@
       "images": [
         "/media/37bc82_36e99a54b7e8402f873280db1501aacb~mv2.png"
       ],
-      "specifications": [],
+      "specifications": [
+        {
+          "label": "Material",
+          "value": "Quartz"
+        }
+      ],
       "sourceUrl": "https://www.hidepot.net/countertops",
       "sourceName": "ELIZABETH",
       "colors": [
         "White"
-      ]
+      ],
+      "model": "FS-1401"
     },
     {
       "id": "countertops-half-lamp-years",
       "slug": "countertops-half-lamp-years",
-      "name": "Half Lamp Years",
+      "name": "Half-Lamp Years",
       "category": "countertops",
       "categoryName": "Countertops",
       "description": "Discover countertop surfaces and patterns to bring your kitchen or bathroom together.",
       "images": [
         "/media/37bc82_0fb84e85956e4767b43fc4ac71d9c559~mv2.jpg"
       ],
-      "specifications": [],
+      "specifications": [
+        {
+          "label": "Material",
+          "value": "Quartz"
+        }
+      ],
       "sourceUrl": "https://www.hidepot.net/countertops",
       "sourceName": "HALF LAMP YEARS",
       "colors": [
         "White and gold"
-      ]
+      ],
+      "model": "FS-1733"
     },
     {
       "id": "countertops-lange-glacier",
@@ -535,12 +565,18 @@
       "images": [
         "/media/37bc82_fb89bf8a9e384e31b59bd38f365e7c95~mv2.jpg"
       ],
-      "specifications": [],
+      "specifications": [
+        {
+          "label": "Material",
+          "value": "Quartz"
+        }
+      ],
       "sourceUrl": "https://www.hidepot.net/countertops",
       "sourceName": "LANGE GLACIER",
       "colors": [
         "White and gold"
-      ]
+      ],
+      "model": "FS-1763"
     },
     {
       "id": "countertops-margerie-glacier",
@@ -552,12 +588,18 @@
       "images": [
         "/media/37bc82_753d36be9c6149baad42e161a9445f01~mv2.jpg"
       ],
-      "specifications": [],
+      "specifications": [
+        {
+          "label": "Material",
+          "value": "Quartz"
+        }
+      ],
       "sourceUrl": "https://www.hidepot.net/countertops",
       "sourceName": "MARGERIE GLACIER",
       "colors": [
         "White"
-      ]
+      ],
+      "model": "FS-1764"
     },
     {
       "id": "countertops-bright-moon",
@@ -569,12 +611,18 @@
       "images": [
         "/media/37bc82_6991766497e4407eac1a0d48af89cc85~mv2.jpg"
       ],
-      "specifications": [],
+      "specifications": [
+        {
+          "label": "Material",
+          "value": "Quartz"
+        }
+      ],
       "sourceUrl": "https://www.hidepot.net/countertops",
       "sourceName": "BRIGHT MOON",
       "colors": [
         "White"
-      ]
+      ],
+      "model": "FS-1713"
     },
     {
       "id": "countertops-crystal-silver-white",
@@ -586,12 +634,18 @@
       "images": [
         "/media/37bc82_42b1529e4e314630b8fda04f6c43763b~mv2.jpg"
       ],
-      "specifications": [],
+      "specifications": [
+        {
+          "label": "Material",
+          "value": "Quartz"
+        }
+      ],
       "sourceUrl": "https://www.hidepot.net/countertops",
       "sourceName": "CRYSTAL SILVER WHITE",
       "colors": [
         "White"
-      ]
+      ],
+      "model": "FS-1108"
     },
     {
       "id": "flooring-a001-luxury-vinyl-plank",

@@ -84,6 +84,7 @@ The first number went up twice so far: 2.0.0 was the redesign, and 3.0.0 was the
 | [3.31.2](https://github.com/hanshalili/home-improvement-depot/tree/v3.31.2) | Live from December 31, 2026, until 3.32.1 replaced it on January 1, 2027. Every floor plank in the home page rack is the same length, and a small check marks the one picked. The A+ floors are written A001+ to A006+ everywhere, and A001 or A+001 still finds them. On upright tablets the room is above the planks, so each plank is wide enough to tap. The year at the bottom of each page follows the store's clock | |
 | [3.32.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.32.0) | The Spanish website, checked line by line against the English. 61 sentences are reworded and 134 that were still English now have Spanish: product names, sizes, kinds of cabinet, messages when something is wrong, the note beside an empty box, page titles and dates. Every thing has one Spanish word on every page, such as fregadero for a kitchen sink and lavabo for a bathroom sink. The search box finds and suggests products in Spanish, and a pasted order list may say 2 piezas or Cantidad. Longer Spanish words fit their places on phones, tablets and computers. The English website, and what the store receives, stay as they were. No Spanish speaker has read it yet | |
 | [3.32.1](https://github.com/hanshalili/home-improvement-depot/tree/v3.32.1) | **Live since January 1, 2027**, together with 3.32.0. The 18 problems found by a full test of the website are fixed. All 17 floors on the home page can be reached in every browser, and a phone number with an extension is accepted. Search understands a cabinet size in words, such as 30 inch base cabinet. A saved order asks before it adds to a cart that already has products. Order by code and the square feet box ask again when they cannot read an amount, and never guess. A form keeps what was typed until it is sent, and a tap on Add to cart counts while the page is still loading. Filtered lists count sizes and products apart, and sorting by price waits until there are prices. A file that could not be sent is named on the last page. Every collection opens at its short address, such as /flooring, each product page has its own title, and quote numbers go by the store's calendar | |
+| [3.33.0](https://github.com/hanshalili/home-improvement-depot/tree/v3.33.0) | Not live yet. The nine quartz countertops have their four sizes, prices and stock. A size that is out of stock is grayed out and cannot be added to the cart. Five colors show 15% off with the list price crossed out. The SKU is under the color name. Countertops are for local pickup, with a link to contact the store about delivery. Choosing another size, series or color keeps any product page where it was. The dashboard and the price list have a deal column and an out of stock choice | |
 
 ## Pictures
 
@@ -346,6 +347,13 @@ A cabinet size found by its words, and a saved order that asks before it adds to
 
 <img src="docs/versions/v3.32.1-computer.jpg" width="70%" alt="Version 3.32.1: the sizes found by searching for a 30 inch base cabinet, on a computer">
 <img src="docs/versions/v3.32.1-phone.jpg" width="20%" alt="Version 3.32.1: a saved order on a phone, asking whether to add to the cart or replace it">
+
+### 3.33.0
+
+A countertop with its four sizes, the ones out of stock grayed out, and 15% off the list price.
+
+<img src="docs/versions/v3.33.0-computer.jpg" width="70%" alt="Version 3.33.0: a countertop on a computer, with 15% off, the list price crossed out and three sizes out of stock">
+<img src="docs/versions/v3.33.0-phone.jpg" width="20%" alt="Version 3.33.0: the same countertop on a phone, with its SKU under the name and four size buttons">
 
 ## Go back
 

@@ -5,11 +5,13 @@ import { ViewTransition } from 'react';
 import { summarize, VIEW_COOKIE, VIEWS } from '@/lib/browse';
 import { getCatalog } from '@/lib/catalog';
 import { fillsFrame } from '@/lib/photos';
+import { isPickupOnly } from '@/lib/quote';
 import { visitorItems } from '@/lib/server/customer-session';
 import type { Category } from '@/lib/types';
 import { CatalogBrowser } from './catalog-browser';
 import { CollectionRow } from './collection-row';
 import styles from './catalog.module.css';
+import { PickupNote } from './pickup-note';
 import { SiteImage } from './site-image';
 
 /** The same list for every collection, or for all of them. A collection opens with its photo, which grows out of its tile on the home page. */
@@ -27,6 +29,7 @@ export async function CatalogPage({ category }: { category?: Category }) {
     </header></ViewTransition>}
     <div className={`section ${styles.page}`}>
       {!category && <><header className={styles.heading}><h1>{t('All products')}</h1><p>{t('Cabinets, surfaces, and the finishing touches.')}</p></header><CollectionRow/></>}
+      {category && isPickupOnly(category.slug) && <PickupNote/>}
       <CatalogBrowser key={category?.slug} liked={liked} products={summarize(shown, items ? Map.groupBy(items, (item) => item.productId) : undefined, fillsFrame)}/>
       {category && <CollectionRow title={t('Other collections')} without={category.slug}/>}
     </div>

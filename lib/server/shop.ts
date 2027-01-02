@@ -33,7 +33,7 @@ export function requireAccounts(): void { if (!accountsEnabled()) throw notAvail
 function sellableRows(): PriceRow[] {
   const rows = getPriceRows();
   if (shopMode() === "preview") return rows;
-  return rows.filter(({ sample, option }) => !sample || !option).map((row) => row.sample ? { ...row, listCents: null, stock: null, wait: "", sample: false } : row);
+  return rows.filter(({ sample, option }) => !sample || !option).map((row) => row.sample ? { ...row, listCents: null, dealPercent: 0, stock: null, wait: "", sample: false } : row);
 }
 
 /** Every published product can be bought. One that is missing from the price list simply has no price yet. */
@@ -50,7 +50,7 @@ export function getShopItems(discountPercent = 0): ShopItem[] {
     const rows: Partial<PriceRow>[] = rowsByProduct.get(product.id) ?? [{}];
     const { width, depth, height } = product.size ?? {};
     const known = width && depth && height ? { width, length: null, height, depth, cabinet: null } : null;
-    return rows.map(({ code, option = "", size = null, details = [], listCents, stock = null, wait = "", sample = false, hidden = false }) => {
+    return rows.map(({ code, option = "", size = null, details = [], listCents, dealPercent, stock = null, wait = "", sample = false, hidden = false }) => {
       const own = option && codeId(code!);
       const id = !own ? product.id : uses.get(own)! > 1 ? `${product.id}.${own}` : own;
       return {
@@ -59,7 +59,7 @@ export function getShopItems(discountPercent = 0): ShopItem[] {
         productId: product.id, productName: product.name, category: product.category, categoryName: product.categoryName,
         href: `/products/${product.slug}${option ? `?size=${id}` : ''}`,
         image: product.images[0],
-        price: listCents ? priceFor(listCents, discountPercent) : null,
+        price: listCents ? priceFor(listCents, discountPercent, dealPercent) : null,
         ...(product.boxSquareFeet ? { boxSquareFeet: product.boxSquareFeet } : {}),
         ...(fillsFrame(product.category, product.images[0]) ? { fills: true } : {}),
       };
@@ -67,8 +67,10 @@ export function getShopItems(discountPercent = 0): ShopItem[] {
   });
 }
 
-/** The products behind the ids in a cart. Ids the store cannot sell are left out. */
-export function findShopItems(ids: Iterable<string>, discountPercent = 0): ShopItem[] {
+/** The products behind the ids in a cart. Ids the store cannot sell now are left out, and so are sizes that are out of stock. */
+export const findShopItems = (ids: Iterable<string>, discountPercent = 0): ShopItem[] => findAnyItems(ids, discountPercent).filter(({ stock }) => stock !== "out-of-stock");
+/** The same with what is out of stock, so a cart can say which product it was. */
+export function findAnyItems(ids: Iterable<string>, discountPercent = 0): ShopItem[] {
   const items = new Map(getShopItems(discountPercent).map((item) => [item.id, item]));
   return [...new Set(ids)].flatMap((id) => {
     const requested = readRequestedId(id);

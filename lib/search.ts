@@ -1,5 +1,6 @@
 import type { Locale } from './i18n';
 import { codeKey, plainCode } from './order-list';
+import { isPlainSize } from './shop';
 import type { ShopItem } from './shop';
 import type { Product } from './types';
 
@@ -253,10 +254,16 @@ export function toSearchIndex(products: Product[], names: SearchNames = ENGLISH)
   return { items: products.map(names.item), terms };
 }
 
+/** A countertop's sizes have SKUs of their own, such as "FS-1112-26". Typing one finds the color. */
+export function withSizeCodes(items: SearchItem[], shopItems: ShopItem[]): SearchItem[] {
+  const codes = Map.groupBy(shopItems.filter((item) => item.code && isPlainSize(item)), ({ href }) => href.split('?')[0]);
+  return items.map((item) => { const own = codes.get(`/products/${item.slug}`); return own ? { ...item, text: `${item.text} ${own.map(({ code }) => `${plain(code!)} ${plain(code!).replaceAll('-', '')}`).join(' ')}` } : item; });
+}
+
 /** Each cabinet code once, because most colors share the same codes. */
 export function searchCodes(items: ShopItem[]): SearchCode[] {
   const codes = new Map<string, SearchCode>();
-  for (const { code, option, image } of items) if (code && option && !codes.has(codeKey(plainCode(code)))) codes.set(codeKey(plainCode(code)), { code: plainCode(code), option, image });
+  for (const { code, option, image } of items) if (code && option && !isPlainSize({ option }) && !codes.has(codeKey(plainCode(code)))) codes.set(codeKey(plainCode(code)), { code: plainCode(code), option, image });
   return [...codes.values()];
 }
 

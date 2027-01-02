@@ -42,7 +42,7 @@ test("the store adds a product with colors, a photo and a code, customers can bu
   await expect(visitor.getByRole("main")).toContainText("A sample slab for testing.");
   await expect(visitor.getByRole("main").locator("img[src='/no-photo.svg']")).toHaveCount(0);
   const box = visitor.getByRole("complementary", { name: "Buy" });
-  await expect(visitor.getByRole("main")).toContainText(`Code ${code}`);
+  await expect(visitor.getByRole("main")).toContainText(`SKU ${code}`);
   await visitor.getByRole("group", { name: "Color" }).getByText("Gray", { exact: true }).click();
   expect((await new AxeBuilder({ page: visitor }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   await box.getByRole("button", { name: /^Add to cart: / }).click();

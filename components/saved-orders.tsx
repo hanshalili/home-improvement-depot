@@ -31,7 +31,7 @@ export function SavedOrders() {
     // Only for the names on this page. The cart checks every product and price again.
     fetch('/api/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: wanted.split('\n') }), signal: controller.signal })
       .then((response) => response.ok ? response.json() : null)
-      .then((found: { items: ShopItem[] } | null) => { if (found) setKnown(Object.fromEntries(found.items.map((item) => [item.id, item]))); })
+      .then((found: { items: ShopItem[]; outOfStock: ShopItem[] } | null) => { if (found) setKnown(Object.fromEntries([...found.items, ...found.outOfStock].map((item) => [item.id, item]))); })
       .catch(() => { /* The orders can still be used without the names. */ });
     return () => controller.abort();
   }, [wanted]);

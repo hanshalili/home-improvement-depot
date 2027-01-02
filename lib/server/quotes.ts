@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { EXTRAS, MAX_CART_LINES, MAX_JOB } from "../quote";
+import { EXTRAS, isPickupOnly, MAX_CART_LINES, MAX_JOB, pickupNote } from "../quote";
 import type { QuoteOrder } from "../quote";
 import { sizeNote } from "../requested-size";
 import { cartTotals, coverNote } from "../shop";
@@ -35,11 +35,12 @@ export function requestQuote(input: unknown, idempotencyKey: string, customer: C
     const lines = Object.entries(chosen).map(([id, quantity]) => {
       const item = available.get(id);
       if (!item) throw new ApiError(409, "A product in your cart is no longer available. Your cart has been updated, so please check it and send again.");
-      const { code, name: itemName, price, stock, wait, sample } = item;
+      const { code, name: itemName, price, stock, wait, sample, category } = item;
       // A floor's line says how much floor its boxes cover, so the store and the customer read the same thing.
       const size = [sizeNote(item), item.boxSquareFeet ? coverNote(quantity, item.boxSquareFeet) : ''].filter(Boolean).join(', ');
-      return { id, code, name: itemName, size, quantity, price, stock, wait, sample };
+      return { id, code, name: itemName, size, quantity, price, stock, wait, sample, ...(isPickupOnly(category) ? { pickup: true as const } : {}) };
     });
+    if (receive === "delivery" && pickupNote([...available.values()]) === "all") throw new ApiError(422, "Please check the highlighted fields.", { receive: ["Countertops are local pickup only. Choose pickup, and contact us to arrange a delivery."] });
     if (cartTotals(lines).totalCents !== shownTotalCents) throw new ApiError(409, "Prices changed while your cart was open. Please check the new total and send again.");
     const order: QuoteOrder = { lines, discountPercent: customer?.discountPercent ?? 0, discountName: customer?.levelName ?? "", receive, ...(receive === "delivery" ? { address } : {}), ...(job ? { job } : {}), ...(customer?.trade?.status === "approved" ? { company: customer.trade.company } : {}), ...(extras.length ? { extras } : {}) };
     return {

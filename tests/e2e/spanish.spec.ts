@@ -175,6 +175,8 @@ test("recently viewed products keep their Spanish names", async ({ page, context
   test.skip(!offered, "Spanish is hidden in this run.");
   await context.addCookies([{ name: "hid_lang", value: "es", url: baseURL! }]);
   await page.goto("/products/fixtures-oval-vessel-basin");
+  // The page notes a product a moment after it opens. Leaving sooner would skip it.
+  await page.waitForFunction((id) => localStorage.getItem("hidepot-viewed-v1")?.includes(id), "fixtures-oval-vessel-basin");
   await page.goto("/products/cabinets-white-shaker");
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   await expect(page.getByRole("region", { name: "Vistos recientemente" }).getByRole("link")).toHaveText(["Lavabo ovalado de sobreponer"]);

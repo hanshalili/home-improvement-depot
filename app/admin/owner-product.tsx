@@ -7,9 +7,9 @@ import { MAX_PHOTOS, usePhotoUpload } from "@/components/owner-photos";
 import { ColorChoices } from "./owner-colors";
 import styles from "./workspace.module.css";
 
-const EMPTY: ProductRow = { code: "", option: "", type: "", width: "", length: "", height: "", depth: "", details: "", drawing: "", price: "", stock: "", wait: "", sample: "", show: "" };
+const EMPTY: ProductRow = { code: "", option: "", type: "", width: "", length: "", height: "", depth: "", details: "", drawing: "", price: "", stock: "", wait: "", sample: "", show: "", deal: "" };
 const TEXT_COLUMNS: [keyof ProductRow, string, string][] = [["code", "Code", styles.wide], ["option", "Size name", styles.wider]];
-const NUMBER_COLUMNS: [keyof ProductRow, string][] = [["width", "Width"], ["length", "Length"], ["height", "Height"], ["depth", "Depth"], ["price", "Price"]];
+const NUMBER_COLUMNS: [keyof ProductRow, string][] = [["width", "Width"], ["length", "Length"], ["height", "Height"], ["depth", "Depth"], ["price", "Price"], ["deal", "Deal %"]];
 const isShown = (row: ProductRow) => row.show.toLowerCase() !== "no";
 
 type Save = (body: unknown) => Promise<boolean>;
@@ -52,7 +52,7 @@ function Editor({ product, busy, save, remove, close }: { product: EditableProdu
       {problem && <p role="alert" className={styles.error}>{problem}</p>}
     </fieldset>
     <fieldset className={styles.sizes}><legend>{several ? `Sizes and prices (${rows.length})` : "Price and size"}</legend>
-      <p className={styles.muted}>Measurements are in inches. Leave a price empty to show &quot;Request price&quot;. {several ? "Customers see only the sizes marked as sold." : "Add a size only if customers can choose between several."}</p>
+      <p className={styles.muted}>Measurements are in inches. Leave a price empty to show &quot;Request price&quot;. A deal is a percentage off for everyone, such as 15, with the price crossed out beside it. {several ? "Customers see only the sizes marked as sold." : "Add a size only if customers can choose between several."}</p>
       {several && <div className={styles.sizeTools}>
         <label>Find a size<input type="search" value={find} onChange={(event) => setFind(event.target.value)} placeholder="Such as wall or 36"/></label>
         <button type="button" className={styles.visibility} onClick={() => change(shown.map(({ key }) => key), { show: "" })}>Mark {find ? `these ${shown.length}` : "all"} as sold</button>
@@ -65,7 +65,7 @@ function Editor({ product, busy, save, remove, close }: { product: EditableProdu
           {TEXT_COLUMNS.map(([name, label, width]) => (several || name === "code") && <td key={name} data-label={label}>{field(key, row, name, label, { className: width, required: several })}</td>)}
           <td data-label="Type"><select value={SHOP_GROUPS.find((group) => group.toLowerCase() === row.type.toLowerCase()) ?? ""} aria-label={`Type of ${row.option || row.code || product.name}`} onChange={(event) => change([key], { type: event.target.value })}><option value="">None</option>{SHOP_GROUPS.map((group) => <option key={group}>{group}</option>)}</select></td>
           {NUMBER_COLUMNS.map(([name, label]) => <td key={name} data-label={label}>{field(key, row, name, label, { inputMode: "decimal" })}</td>)}
-          <td data-label="Stock"><select value={row.stock.toLowerCase()} aria-label={`Stock of ${row.option || row.code || product.name}`} onChange={(event) => change([key], { stock: event.target.value, ...(event.target.value === "order only" ? {} : { wait: "" }) })}><option value="">Not sure</option><option value="in stock">In stock</option><option value="order only">Order only</option></select></td>
+          <td data-label="Stock"><select value={row.stock.toLowerCase()} aria-label={`Stock of ${row.option || row.code || product.name}`} onChange={(event) => change([key], { stock: event.target.value, ...(event.target.value === "order only" ? {} : { wait: "" }) })}><option value="">Not sure</option><option value="in stock">In stock</option><option value="order only">Order only</option><option value="out of stock">Out of stock</option></select></td>
           <td data-label="Usual wait">{field(key, row, "wait", "Usual wait", { disabled: row.stock.toLowerCase() !== "order only", className: styles.wide, placeholder: "2 to 3 weeks" })}</td>
           <td data-label="Details" data-wide>{field(key, row, "details", "Details", { className: styles.wider })}</td>
           <td data-label="Sample"><input type="checkbox" checked={row.sample.toLowerCase() === "yes"} aria-label={`Sample: ${row.option || row.code || product.name}`} onChange={(event) => change([key], { sample: event.target.checked ? "yes" : "" })}/></td>

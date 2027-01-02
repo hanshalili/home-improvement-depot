@@ -74,7 +74,7 @@ test("a new cabinet color can start with the sizes of another one, without its p
   const product = createProduct({ category: "cabinets", name: "Sample Navy Shaker", colors: ["Blue"], style: "Shaker", copySizesFrom: shaker }, ownerId);
   assert.equal(product.rows.length, sizes);
   assert.ok(product.rows.every(({ price, stock, sample, code }) => !price && !stock && !sample && code));
-  assert.throws(() => createProduct({ category: "cabinets", name: "Sample Empty", copySizesFrom: "countertops-karatagin" }, ownerId), /no sizes/);
+  assert.throws(() => createProduct({ category: "cabinets", name: "Sample Empty", copySizesFrom: "hardware-srz25-cabinet-handle" }, ownerId), /no sizes/);
   assert.equal(find("cabinets-sample-empty"), undefined);
 });
 

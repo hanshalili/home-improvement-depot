@@ -14,7 +14,7 @@ type Saved = (text: string, before?: EditableProduct, after?: EditableProduct) =
 interface Props { target: Target | 'new' | 'hidden'; data: OwnerViewData; category?: string; call: Call; open: (target: Target) => void; close: () => void; saved: Saved }
 interface Line { key: number; row: ProductRow }
 
-const EMPTY: ProductRow = { code: '', option: '', type: '', width: '', length: '', height: '', depth: '', details: '', drawing: '', price: '', stock: '', wait: '', sample: '', show: '' };
+const EMPTY: ProductRow = { code: '', option: '', type: '', width: '', length: '', height: '', depth: '', details: '', drawing: '', price: '', stock: '', wait: '', sample: '', show: '', deal: '' };
 const MEASUREMENTS = [['width', 'Width'], ['length', 'Length'], ['height', 'Height'], ['depth', 'Depth']] as const;
 const messageOf = (error: unknown) => error instanceof Error ? error.message : 'That did not work. Please try again.';
 const isEmpty = (row: ProductRow) => !Object.values(row).some(Boolean);
@@ -26,6 +26,8 @@ function mistakeIn(rows: ProductRow[], several: boolean): string {
   for (const row of rows) {
     const name = row.option || row.code || 'this product';
     if (row.price && !/^\$?(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(row.price.trim())) return `The price of ${name} should look like 189 or 189.00.`;
+    if (row.deal && !/^([1-9]|[1-8]\d|90)%?$/.test(row.deal.trim())) return `The deal of ${name} should be a whole number from 1 to 90, such as 15.`;
+    if (row.deal && !row.price.trim()) return `${name} has a deal, so it needs a price too.`;
     if (several && !row.option.trim()) return 'Give every size a name, such as 36 x 80.';
     if (several && !row.code.trim()) return `Give ${name} a code. Any short code you use is fine, such as B36.`;
     if (row.code && codes.has(lower(row.code))) return `Two sizes have the code ${row.code}. Each size needs its own.`;
@@ -38,7 +40,8 @@ function PriceAndStock({ row, name, change }: { row: ProductRow; name: string; c
   // A price or stock the owner sets is real, so it is no longer a sample.
   return <div className={styles.pair}>
     <label>Price ($)<input inputMode="decimal" value={row.price} maxLength={20} placeholder="Ask for price" aria-label={`Price of ${name}`} onChange={(event) => change({ price: event.target.value, sample: '' })}/></label>
-    <label>Stock<select value={lower(row.stock)} aria-label={`Stock of ${name}`} onChange={(event) => change({ stock: event.target.value, sample: '', ...(event.target.value === 'order only' ? {} : { wait: '' }) })}><option value="">Not sure</option><option value="in stock">In stock</option><option value="order only">Order only</option></select></label>
+    <label>Stock<select value={lower(row.stock)} aria-label={`Stock of ${name}`} onChange={(event) => change({ stock: event.target.value, sample: '', ...(event.target.value === 'order only' ? {} : { wait: '' }) })}><option value="">Not sure</option><option value="in stock">In stock</option><option value="order only">Order only</option><option value="out of stock">Out of stock</option></select></label>
+    <label>Deal, % off for everyone (optional)<input inputMode="numeric" value={row.deal} maxLength={4} placeholder="Such as 15" aria-label={`Deal of ${name}`} onChange={(event) => change({ deal: event.target.value, sample: '' })}/></label>
     {lower(row.stock) === 'order only' && <label>Usual wait (optional)<input value={row.wait} maxLength={60} placeholder="2 to 3 weeks" aria-label={`Usual wait for ${name}`} onChange={(event) => change({ wait: event.target.value })}/></label>}
   </div>;
 }
@@ -100,7 +103,7 @@ function EditForm({ product, size, call, saved, close, changed }: { product: Edi
         <button type="button" className={styles.link} onClick={addSize}>Sell it in several sizes</button>
       </fieldset> : <fieldset><legend>Sizes, prices and stock ({lines.length})</legend>
         {(lines.length > 5 || find) && <div className={styles.find}><label>Find a size<input type="search" value={find} placeholder="Such as wall or 36" onChange={(event) => setFind(event.target.value)}/></label>{find && <button type="button" className={styles.link} onClick={() => setFind('')}>Show all {lines.length} sizes</button>}</div>}
-        {shown.length > 1 && <label>Set the stock of {shown.length === lines.length ? 'every size' : `these ${shown.length} sizes`}<select value="" onChange={(event) => { const stock = event.target.value; change(shown.map(({ key }) => key), { stock: stock === 'none' ? '' : stock, sample: '', ...(stock === 'order only' ? {} : { wait: '' }) }); }}><option value="" disabled>Choose</option><option value="in stock">In stock</option><option value="order only">Order only</option><option value="none">Not sure</option></select></label>}
+        {shown.length > 1 && <label>Set the stock of {shown.length === lines.length ? 'every size' : `these ${shown.length} sizes`}<select value="" onChange={(event) => { const stock = event.target.value; change(shown.map(({ key }) => key), { stock: stock === 'none' ? '' : stock, sample: '', ...(stock === 'order only' ? {} : { wait: '' }) }); }}><option value="" disabled>Choose</option><option value="in stock">In stock</option><option value="order only">Order only</option><option value="out of stock">Out of stock</option><option value="none">Not sure</option></select></label>}
         <ul className={styles.sizes}>{shown.map(({ key, row }) => { const name = row.option || row.code || 'the new size'; return <li key={key}>
           <div className={styles.sizeTop}><strong>{row.option || 'New size'}</strong><label className={styles.check}><input type="checkbox" checked={lower(row.show) !== 'no'} aria-label={`Sell ${name}`} onChange={(event) => change([key], { show: event.target.checked ? '' : 'no' })}/>Sold</label></div>
           <PriceAndStock row={row} name={name} change={(update) => change([key], update)}/>

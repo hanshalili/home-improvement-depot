@@ -7,13 +7,14 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { CART_GLANCE, PLACES } from '@/lib/cart-glance';
-import { EXTRAS, extrasFor, MAX_JOB, RECEIVE_OPTIONS } from '@/lib/quote';
+import { EXTRAS, extrasFor, MAX_JOB, pickupNote, RECEIVE_OPTIONS } from '@/lib/quote';
 import type { Extra, Receive } from '@/lib/quote';
 import { cartTotals } from '@/lib/shop';
 import { CartLines, CartMessages, CartTotals } from './cart-lines';
 import { EmailField, PhoneField } from './contact-fields';
 import { ArrowIcon, CheckIcon } from './icons';
 import { OrderSteps } from './order-steps';
+import { PickupNote } from './pickup-note';
 import { RecentlyViewed } from './recently-viewed';
 import { OrderCheck } from './order-check';
 import type { CheckedContact } from './order-check';
@@ -28,7 +29,8 @@ const FORM = 'quote';
 
 function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string; onSent: (sent: Sent, job: string) => void }) {
   const t = useT();
-  const [receive, setReceive] = useState<Receive>(() => readKept(FORM).receive === 'pickup' ? 'pickup' : 'delivery');
+  const pickup = pickupNote(cart.lines.map(({ item }) => item));
+  const [wanted, setReceive] = useState<Receive>(() => readKept(FORM).receive === 'pickup' ? 'pickup' : 'delivery'), receive: Receive = pickup === 'all' ? 'pickup' : wanted;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [problems, setProblems] = useState<Record<string, string[]>>({});
@@ -78,7 +80,9 @@ function QuoteForm({ cart, promise, onSent }: { cart: CartState; promise: string
       <EmailField label={t('Email address')} defaultValue={customer?.email} error={problems.email?.[0]}/>
     </div>
     <PhoneField defaultValue={customer?.phone} error={problems.phone?.[0]}/>
-    <fieldset className={styles.receive}><legend>{t('How would you like to get it?')}</legend>{Object.entries(RECEIVE_OPTIONS).map(([value, label]) => <label key={value}><input type="radio" name="receive" value={value} checked={receive === value} onChange={() => { setReceive(value as Receive); keep(FORM, { receive: value }); }}/>{t(label)}</label>)}</fieldset>
+    <fieldset className={styles.receive}><legend>{t('How would you like to get it?')}</legend>{pickup === 'all' ? <p>{t(RECEIVE_OPTIONS.pickup)}</p> : Object.entries(RECEIVE_OPTIONS).map(([value, label]) => <label key={value}><input type="radio" name="receive" value={value} checked={receive === value} onChange={() => { setReceive(value as Receive); keep(FORM, { receive: value }); }}/>{t(label)}</label>)}</fieldset>
+    {problem('receive')}
+    {pickup && <PickupNote mixed={pickup === 'some'}/>}
     {receive === 'delivery' && <label className="field"><span>{t('Delivery address, or city and ZIP code')}</span><input name="address" autoComplete="street-address" required minLength={5} maxLength={300} {...invalid('address')}/>{problem('address')}</label>}
     <label className="field"><span>{t('Job name or PO number')} <span className="optional">{t('(optional)')}</span></span><input name="job" maxLength={MAX_JOB} autoComplete="off" {...invalid('job')}/>{problem('job')}</label>
     <label className="field"><span>{t('Notes for our team')} <span className="optional">{t('(optional)')}</span></span><textarea name="notes" rows={4} maxLength={3000} {...invalid('notes')}/>{problem('notes')}</label>
@@ -118,7 +122,7 @@ function EmptyCart() {
   return <div className="empty-state"><h2>{t('Your cart is empty.')}</h2><Link href="/products" className="button button-primary">{t('Shop all products')} <ArrowIcon/></Link><div className="button-row"><Link href="/order" className="text-link">{t('Order by code')}</Link><Link href="/send-list" className="text-link">{t('Send us your list')}</Link><Link href="/orders" className="text-link">{t('Saved orders')}</Link></div></div>;
 }
 
-type Shown = Pick<CartState, 'lines' | 'waiting' | 'customer' | 'checked' | 'failed' | 'loading' | 'removed' | 'reload'>;
+type Shown = Pick<CartState, 'lines' | 'waiting' | 'customer' | 'checked' | 'failed' | 'loading' | 'removed' | 'outOfStock' | 'reload'>;
 function FullCart({ cart, accounts, children }: { cart: Shown; accounts: boolean; children?: ReactNode }) {
   const t = useT();
   return <><OrderSteps at={2}/><CartMessages cart={cart}/>{cart.lines.length + cart.waiting.length > 0 && <div className={styles.cart}>
@@ -130,7 +134,7 @@ function FullCart({ cart, accounts, children }: { cart: Shown; accounts: boolean
 }
 
 /** Only this browser knows what is in the cart, so the page comes with both answers. A line of code inside it shows the right one at once, before the rest of the page runs. */
-const GUESS: Shown = { lines: [], waiting: Array.from({ length: PLACES }, (_, index) => `place-${index}`), customer: null, checked: false, failed: false, loading: true, removed: 0, reload: () => {} };
+const GUESS: Shown = { lines: [], waiting: Array.from({ length: PLACES }, (_, index) => `place-${index}`), customer: null, checked: false, failed: false, loading: true, removed: 0, outOfStock: [], reload: () => {} };
 function UnreadCart({ accounts, nonce }: { accounts: boolean; nonce?: string }) {
   const t = useT();
   return <div className={styles.unread} suppressHydrationWarning>

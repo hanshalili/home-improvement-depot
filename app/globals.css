@@ -2,7 +2,7 @@
   /* The logo's green on white and warm ivory. */
   --green:#273825;--green-hover:#3f5a3c;--ivory:#f3f0ea;
   --page:#fff;--panel:var(--ivory);--tile:var(--ivory);--ink:var(--green);--muted:#5a6456;--border:rgba(39,56,37,.24);
-  --error:#a32a20;--shade:rgba(0,0,0,.72);--shade-middle:rgba(0,0,0,.52);--shade-light:transparent;
+  --error:#a32a20;--deal:#c4122f;--off:#f4f4f3;--off-ink:#686c67;--shade:rgba(0,0,0,.72);--shade-middle:rgba(0,0,0,.52);--shade-light:transparent;
   --page-gutter:clamp(24px,4.5vw,80px);--section-gap:clamp(72px,8vw,128px);--header-height:150px;
   --radius:12px;--radius-panel:20px;--panel-heading:clamp(27px,2.3vw,34px);
   --font-sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--ease:cubic-bezier(.2,.7,.2,1);

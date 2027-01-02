@@ -10,9 +10,11 @@ import { ApiError } from "./errors";
 export const MAX_PRICE_LIST_BYTES = 1_000_000;
 const MAX_ROWS = 5000;
 const SAVED_LISTS = 50;
-export const COLUMNS = ["product", "code", "option", "type", "width", "length", "height", "depth", "details", "drawing", "price", "stock", "wait", "sample", "show"] as const;
+export const COLUMNS = ["product", "code", "option", "type", "width", "length", "height", "depth", "details", "drawing", "price", "stock", "wait", "sample", "show", "deal"] as const;
+/** Columns that came later. A list saved before them still loads. */
+const LATER_COLUMNS: string[] = ["show", "deal"];
 export type Cells = Record<(typeof COLUMNS)[number], string>;
-export interface PriceRow { productId: string; code: string; option: string; size: ItemSize | null; details: string[]; listCents: number | null; stock: Stock | null; wait: string; sample: boolean; hidden: boolean }
+export interface PriceRow { productId: string; code: string; option: string; size: ItemSize | null; details: string[]; listCents: number | null; /** Percent off the list price for everyone. 0 is no deal. */ dealPercent: number; stock: Stock | null; wait: string; sample: boolean; hidden: boolean }
 export interface PriceListSummary { rows: number; withoutPrice: number; withoutStock: number; withoutCode: number; withoutSize: number; samples: number; hidden: number; showHidden: boolean; listId: string; copies: SavedList[] }
 export interface SavedList { id: string; note: string; savedAt: number | null }
 export interface PriceListChanges { added: string[]; removed: string[]; changed: { name: string; changes: string[] }[] }
@@ -69,7 +71,7 @@ const withFloorCodes = (csv: string): string => csv.replace(/^.*\bflooring-a\d{3
 export function readPriceList(csv: string, productIds: Set<string>): { rows: PriceRow[]; problems: string[] } {
   const [header = [], ...lines] = parseCsv(withFloorCodes(csv).replace(/^\uFEFF/, ""));
   const names = header.map((name) => name.trim().toLowerCase());
-  const missing = COLUMNS.filter((name) => name !== "show" && !names.includes(name));
+  const missing = COLUMNS.filter((name) => !LATER_COLUMNS.includes(name) && !names.includes(name));
   if (missing.length) return { rows: [], problems: [`The first row must have these column names too: ${missing.join(", ")}.`] };
   if (lines.length > MAX_ROWS) return { rows: [], problems: [`Use ${MAX_ROWS} rows or fewer.`] };
   const rows: PriceRow[] = [], problems: string[] = [];
@@ -93,14 +95,17 @@ export function readPriceList(csv: string, productIds: Set<string>): { rows: Pri
     const amount = cells.price.replace(/^\$/, "").replace(/,(?=\d{3}(\D|$))/g, "");
     const listCents = amount ? Math.round(Number(amount) * 100) : null;
     if (listCents !== null && !(/^\d+(\.\d{1,2})?$/.test(amount) && listCents > 0 && listCents <= 100_000_000)) problem('needs a price such as 189.00, or an empty price to show "Request price"');
-    const stock = ({ "in stock": "in-stock", "order only": "order-only", "": null } as Record<string, Stock | null>)[cells.stock.toLowerCase()];
-    if (stock === undefined) problem('needs "in stock", "order only" or nothing under stock');
+    const dealPercent = cells.deal ? Number(cells.deal.replace(/\s*%$/, "")) : 0;
+    if (cells.deal && !(Number.isInteger(dealPercent) && dealPercent >= 1 && dealPercent <= 90)) problem("needs a whole percentage from 1 to 90 under deal, such as 15, or nothing");
+    else if (cells.deal && !amount) problem("has a deal, which needs a price");
+    const stock = ({ "in stock": "in-stock", "order only": "order-only", "out of stock": "out-of-stock", "": null } as Record<string, Stock | null>)[cells.stock.toLowerCase()];
+    if (stock === undefined) problem('needs "in stock", "order only", "out of stock" or nothing under stock');
     if (cells.wait && stock !== "order-only") problem('has a wait time, which only belongs with "order only"');
     if (!["", "no", "yes"].includes(cells.sample.toLowerCase())) problem('needs "yes" or nothing under sample');
     if (!["", "no", "yes"].includes(cells.show.toLowerCase())) problem('needs "no" or nothing under show');
     if (cells.show.toLowerCase() === "no" && !cells.option) problem("cannot be hidden here, because it is a whole product. Hide it under Products");
     const size = readSize(cells, problem);
-    if (valid) rows.push({ productId: cells.product, code: cells.code, option: cells.option, size, details: cells.details.split(";").map((detail) => detail.trim()).filter(Boolean), listCents, stock: stock!, wait: cells.wait, sample: cells.sample.toLowerCase() === "yes", hidden: cells.show.toLowerCase() === "no" });
+    if (valid) rows.push({ productId: cells.product, code: cells.code, option: cells.option, size, details: cells.details.split(";").map((detail) => detail.trim()).filter(Boolean), listCents, dealPercent, stock: stock!, wait: cells.wait, sample: cells.sample.toLowerCase() === "yes", hidden: cells.show.toLowerCase() === "no" });
   });
   return { rows, problems };
 }
@@ -177,7 +182,7 @@ function assertCurrent(listId: string | undefined): void {
 
 const FIELDS: [string, (row: PriceRow) => string][] = [
   ["code", (row) => row.code], ["name", (row) => row.option], ["type", (row) => row.size?.cabinet?.group ?? ""], ["size", (row) => row.size ? sizeOf(row.size) : ""],
-  ["price", (row) => row.listCents === null ? "" : formatMoney(row.listCents)], ["stock", (row) => row.stock ? STOCK_LABELS[row.stock] : ""], ["wait", (row) => row.wait],
+  ["price", (row) => row.listCents === null ? "" : formatMoney(row.listCents)], ["deal", (row) => row.dealPercent ? `${row.dealPercent}% off` : ""], ["stock", (row) => row.stock ? STOCK_LABELS[row.stock] : ""], ["wait", (row) => row.wait],
   ["details", (row) => row.details.join("; ")], ["drawing", (row) => row.size?.cabinet?.front.map((part) => part.join(":")).join(" ") ?? ""], ["sample", (row) => row.sample ? "yes" : "no"], ["shown to customers", (row) => row.hidden ? "no" : "yes"],
 ];
 /** What a new list would change, for the store to read before saving it. */

@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { configureOwner } from "../lib/server/setup";
 import { saveInquiry } from "../lib/server/inquiries";
 import { readSourceCatalog } from "../lib/server/catalog";
-import { savePriceList } from "../lib/server/price-list";
+import { priceListCells, savePriceList, writePriceList } from "../lib/server/price-list";
+import startingPriceList from "../data/starting-price-list";
 import { closeDatabases, getDatabase } from "../lib/server/db";
 
 function main() {
@@ -28,7 +29,10 @@ function main() {
   // Two cabinet colors share their codes, as the store's own price list does.
   const shared = ["oak", "green"].flatMap((color) => ['B36,"Base Cabinet 36""",Base,36,,34.5,24', 'W2730,"Wall Cabinet 27"" x 30""",Wall,27,,30,12'].map((row) => `cabinets-slim-shaker-${color},${row},,,,,,`));
   const list = readFileSync("tests/fixtures/price-list.csv", "utf8").replace(/^cabinets-slim-shaker-(oak|green),.*\n/gm, "") + shared.join("\n") + "\n";
-  savePriceList(list, (db.prepare("SELECT id FROM owners LIMIT 1").get() as { id: string }).id);
+  // The countertops keep the sizes, prices and deals of the store's own list.
+  const isTop = ({ product }: { product: string }) => product.startsWith("countertops-");
+  const rows = [...priceListCells(list).filter((row) => !isTop(row)), ...priceListCells(startingPriceList).filter(isTop)];
+  savePriceList(writePriceList(rows), (db.prepare("SELECT id FROM owners LIMIT 1").get() as { id: string }).id);
   if (!process.env.E2E_FIXTURE_PATH) throw new Error("E2E_FIXTURE_PATH is required.");
   const oldestFixture = { id: oldest.id, reference: oldest.reference, name: "Oldest Pagination Regression", notificationId: notification.id };
   writeFileSync(process.env.E2E_FIXTURE_PATH, JSON.stringify({ oldest: oldestFixture, notifications: { desktop: oldestFixture, mobile: mobileRecovery }, seeded: 321 }), { mode: 0o600 });

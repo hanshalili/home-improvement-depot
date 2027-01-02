@@ -66,7 +66,7 @@ const watch = (watcher: () => void) => { watchers.add(watcher); return () => { w
 export const useCartPanel = () => useSyncExternalStore(watch, () => panel, () => CLOSED);
 export const useCartLanded = () => useSyncExternalStore(watch, () => landed, () => 0);
 
-/** The cart with today's products and prices. Products the store no longer sells are taken out and reported. */
+/** The cart with today's products and prices. Products the store no longer sells, and sizes that are out of stock, are taken out and reported. */
 export function useCartLines() {
   const quantities = useCart();
   const ids = Object.keys(quantities);
@@ -74,6 +74,7 @@ export function useCartLines() {
   const [failed, setFailed] = useState(false);
   const [checked, setChecked] = useState(false);
   const [removed, setRemoved] = useState(0);
+  const [outOfStock, setOutOfStock] = useState<ShopItem[]>([]);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const again = () => { setFailed(false); setLoaded(null); setAttempt((count) => count + 1); };
@@ -90,14 +91,14 @@ export function useCartLines() {
     fetch('/api/cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: all }), signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error();
-        const { items, customer } = await response.json() as { items: ShopItem[]; customer: CartCustomer | null };
+        const { items, outOfStock: out, customer } = await response.json() as { items: ShopItem[]; outOfStock: ShopItem[]; customer: CartCustomer | null };
         const found = Object.fromEntries(items.map((item) => [item.id, item]));
         const gone = all.filter((id) => !found[id]);
         known = { items: found, customer };
         setLoaded(known);
         setChecked(true);
         setFailed(false);
-        if (gone.length) { setRemoved(gone.length); gone.forEach(removeFromCart); }
+        if (gone.length) { setRemoved(gone.length - out.length); setOutOfStock(out); gone.forEach(removeFromCart); }
       })
       .catch(() => {
         if (controller.signal.aborted) return;
@@ -110,7 +111,7 @@ export function useCartLines() {
   }, [wanted, attempt]);
   const lines: CartLine[] = ids.filter((id) => loaded?.items[id]).map((id) => ({ item: loaded!.items[id], quantity: quantities[id] }));
   return {
-    lines, customer: loaded?.customer ?? null, removed, failed,
+    lines, customer: loaded?.customer ?? null, removed, outOfStock, failed,
     /** Products whose name and price have not arrived yet. */
     waiting: failed ? [] : missing,
     /** False until this browser's cart has been read, when nobody can say yet whether it is empty. */

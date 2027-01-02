@@ -8,6 +8,15 @@ export const MAX_JOB = 80;
 export const RECEIVE_OPTIONS = { delivery: 'Delivery', pickup: 'Pick up at the showroom' } as const;
 export type Receive = keyof typeof RECEIVE_OPTIONS;
 
+/** Too long and heavy to deliver without a plan, so customers pick these up or call to arrange it. */
+const PICKUP_ONLY = new Set(['countertops']);
+export const isPickupOnly = (category: string): boolean => PICKUP_ONLY.has(category);
+/** Whether everything in a cart is pickup only, some of it, or nothing. */
+export function pickupNote(items: Pick<ShopItem, 'category'>[]): 'all' | 'some' | null {
+  const count = items.filter(({ category }) => isPickupOnly(category)).length;
+  return !count ? null : count === items.length ? 'all' : 'some';
+}
+
 /** Small parts that are often forgotten. The website does not sell them, so the store adds the ones a customer ticks to the quote. */
 export const EXTRAS = ['Fillers', 'Toe kick', 'End panels', 'Crown molding', 'Cabinet handles'] as const;
 export type Extra = (typeof EXTRAS)[number];
@@ -27,7 +36,7 @@ export function orderQuestions(items: Pick<ShopItem, 'category' | 'productId' | 
 }
 
 /** A copy of what the customer saw, so later price changes never alter a quote that was already sent. */
-export interface QuoteLine { id: string; code: string | null; name: string; size?: string; quantity: number; price: Price | null; stock: Stock | null; wait: string; sample: boolean }
+export interface QuoteLine { id: string; code: string | null; name: string; size?: string; quantity: number; price: Price | null; stock: Stock | null; wait: string; sample: boolean; /** Left out of a delivery. */ pickup?: true }
 export interface QuoteOrder { lines: QuoteLine[]; discountPercent: number; discountName: string; receive: Receive; address?: string; job?: string; company?: string; extras?: Extra[] }
 
 /** `t` puts it in the visitor's language. Emails to the store stay in English. */
@@ -68,6 +77,7 @@ export function quoteSteps({ lines, extras, receive }: QuoteOrder): string[] {
     unchecked > 0 && `Check the stock for ${some(unchecked)}`,
     Boolean(extras?.length) && `Add the extras they asked for: ${extras!.join(', ')}`,
     receive === 'delivery' ? 'Confirm the delivery and what it costs' : 'Agree on a pickup day',
+    receive === 'delivery' && lines.some(({ pickup }) => pickup) && 'Agree on a pickup day for the countertops, which are local pickup only',
   ].filter((step) => typeof step === 'string');
 }
 
@@ -86,17 +96,19 @@ export function orderText(order: QuoteOrder, blanks = false): string {
     `${title}${code ? ` (${code})` : ''}`,
     ...(size ? [`   Size: ${size}`] : []),
     ...(covers ? [`   Covers: ${covers}`] : []),
-    price ? `   ${formatMoney(price.priceCents)} each${price.saveCents ? ` (regular price ${formatMoney(price.listCents)})` : ''}, ${formatMoney(price.priceCents * quantity)} together${sample ? ' [SAMPLE PRICE]' : ''}` : blanks ? '   Price: ____' : '   Price requested',
+    price ? `   ${formatMoney(price.priceCents)} each${price.saveCents ? ` (${price.deal ? `${price.percent}% off the ` : ''}list price${price.deal ? ' of' : ''} ${formatMoney(price.listCents)})` : ''}, ${formatMoney(price.priceCents * quantity)} together${sample ? ' [SAMPLE PRICE]' : ''}` : blanks ? '   Price: ____' : '   Price requested',
     blanks && !item.stock ? '   Availability: ____' : `   ${availability(item)}`,
   ].join('\n'));
   const sums = [
-    totals.saveCents > 0 && `Regular price: ${formatMoney(totals.listCents)}`,
-    totals.saveCents > 0 && `Discount (${order.discountName ? `${order.discountName}, ` : ''}${order.discountPercent}%): -${formatMoney(totals.saveCents)}`,
+    totals.saveCents > 0 && `List price: ${formatMoney(totals.listCents)}`,
+    totals.dealCents > 0 && `Deals: -${formatMoney(totals.dealCents)}`,
+    totals.ownCents > 0 && `Discount (${order.discountName ? `${order.discountName}, ` : ''}${order.discountPercent}%): -${formatMoney(totals.ownCents)}`,
     `Total before tax and delivery: ${totals.unpriced && blanks ? '____' : totals.unpriced === order.lines.length ? 'to be quoted' : formatMoney(totals.totalCents)}`,
     !blanks && totals.unpriced > 0 && totals.unpriced < order.lines.length && `Not in this total: ${totals.unpriced} ${totals.unpriced === 1 ? 'product' : 'products'} waiting for a price`,
   ].filter(Boolean);
   if (order.company) lines.unshift(`Trade account: ${order.company}`);
   if (order.job) lines.unshift(`Job name or PO number: ${order.job}`);
   if (order.extras?.length) lines.push(`Also asked us to quote: ${order.extras.join(', ')}`);
-  return [...lines, '', ...sums, '', RECEIVE_OPTIONS[order.receive]].join('\n');
+  const collected = order.receive === 'delivery' ? order.lines.filter(({ pickup }) => pickup).map(({ name }) => name) : [];
+  return [...lines, '', ...sums, '', RECEIVE_OPTIONS[order.receive], ...(collected.length ? [`Local pickup only: ${collected.join(', ')}`] : [])].join('\n');
 }

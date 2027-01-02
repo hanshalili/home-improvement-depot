@@ -3,10 +3,10 @@ import { useT } from '@/components/language';
 import { BoxNote } from './box-note';
 import { useEffect, useRef } from 'react';
 import { itemName, sizeIn } from '@/lib/names';
-import { extrasFor, orderQuestions, RECEIVE_OPTIONS } from '@/lib/quote';
+import { extrasFor, orderQuestions, pickupNote, RECEIVE_OPTIONS } from '@/lib/quote';
 import type { Extra, Receive } from '@/lib/quote';
 import { sizeNote } from '@/lib/requested-size';
-import { formatMoney } from '@/lib/shop';
+import { codeLabel, formatMoney } from '@/lib/shop';
 import { OrderSteps } from './order-steps';
 import { CartTotals } from './cart-lines';
 import { ArrowIcon, CloseIcon } from './icons';
@@ -36,7 +36,7 @@ export function OrderCheck({ cart, contact, extras, onExtras, pending, error, on
         {offered.length > 0 && <fieldset className={styles.extras}><legend>{t('Did you forget anything?')}</legend><p>{t('Tick what you need and we will include it in your quote.')}</p><div>{offered.map((extra) => <label key={extra}><input type="checkbox" checked={extras.includes(extra)} onChange={(event) => onExtras(event.target.checked ? [...extras, extra] : extras.filter((one) => one !== extra))}/>{t(extra)}</label>)}</div></fieldset>}
         <ul className={styles.checkLines}>{cart.lines.map(({ item, quantity }) => <li key={item.id}>
           <span className={styles.checkPhoto} data-fill={item.fills}><SiteImage src={item.image} alt="" fill sizes="52px"/></span>
-          <div><strong>{whole(itemName(t, item))}</strong><p>{whole([item.code && `${t('Code')} ${item.code}`, sizeIn(t, sizeNote(item)), item.price && `${formatMoney(item.price.priceCents)} ${t('each')}`].filter(Boolean).join(' · '))}</p><BoxNote boxes={quantity} box={item.boxSquareFeet}/></div>
+          <div><strong>{whole(itemName(t, item))}</strong><p>{whole([item.code && `${t(codeLabel(item.category))} ${item.code}`, sizeIn(t, sizeNote(item)), item.price && `${formatMoney(item.price.priceCents)} ${t('each')}`].filter(Boolean).join(' · '))}</p><BoxNote boxes={quantity} box={item.boxSquareFeet}/></div>
           <span className={styles.checkCount}><span className="sr-only">{t('Quantity')} </span>× {quantity}</span>
         </li>)}</ul>
         <CartTotals lines={cart.lines} customer={cart.customer}/>
@@ -45,6 +45,7 @@ export function OrderCheck({ cart, contact, extras, onExtras, pending, error, on
           <div><dt>{t('Email')}</dt><dd>{contact.email}</dd></div>
           {contact.phone && <div><dt>{t('Phone')}</dt><dd>{contact.phone}</dd></div>}
           <div><dt>{t(RECEIVE_OPTIONS[contact.receive])}</dt><dd>{contact.receive === 'delivery' ? contact.address : '3751 S Dogwood Rd, El Centro'}</dd></div>
+          {contact.receive === 'delivery' && pickupNote(items) === 'some' && <div><dt>{t('Countertops')}</dt><dd>{t(RECEIVE_OPTIONS.pickup)}</dd></div>}
           {contact.job && <div><dt>{t('Job name or PO number')}</dt><dd>{contact.job}</dd></div>}
           {contact.notes && <div><dt>{t('Notes')}</dt><dd>{contact.notes}</dd></div>}
         </dl>

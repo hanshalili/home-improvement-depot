@@ -15,11 +15,11 @@ test("a customer fills a cart and sends a quote request that the store can read"
   await box.getByRole("button", { name: /^Add to cart: / }).click();
   await expect(page.getByRole("dialog")).toContainText("Gray Shaker");
   await page.goto("/products/countertops-karatagin");
-  await expect(page.getByRole("group", { name: "Size" })).toHaveCount(0);
+  await page.getByRole("radio", { name: /^26"/ }).check();
   await box.getByRole("button", { name: /^Add to cart: / }).click();
   await expect(page.getByRole("dialog")).toContainText("Karatagin");
   await page.goto("/cart");
-  await expect(page.getByRole("complementary", { name: "Order summary" })).toContainText("To be quoted");
+  await expect(page.getByRole("complementary", { name: "Order summary" })).toContainText("Subtotal$489.00");
   await expect(page.getByRole("main")).not.toContainText(/sample|sign in/i);
   const form = page.getByRole("form", { name: "Request a quote" });
   const name = `Launch ${testInfo.project.name}`;
@@ -88,13 +88,15 @@ test("nothing is sorted by price while the store shows no prices", async ({ page
   await expect(page.getByLabel("Sort products").locator("option")).toHaveText(["Featured", "Name: A to Z", "Name: Z to A"]);
 });
 
-test("no page shows a sample, a price or an account, and every page passes the accessibility check", async ({ page }) => {
+test("no page shows a sample, a price the store has not given or an account, and every page passes the accessibility check", async ({ page }) => {
   test.setTimeout(120_000);
   expect((await page.goto("/account/confirm"))!.status()).toBe(404);
   for (const path of ["/", "/products", "/search?q=sink", "/collections/cabinets", "/collections/countertops", "/collections/flooring", "/collections/hardware", "/collections/fixtures", "/collections/outdoor-living", "/products/cabinets-white-shaker", "/design-services", "/about", "/contact", "/quote", "/cart", "/privacy"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.locator("body")).not.toContainText(/samples? (price|for testing)|\$\d|In stock|Create account|Forgot your password/);
+    await expect(page.locator("body")).not.toContainText(/samples? (price|for testing)|Create account|Forgot your password/);
+    // The store has given prices and stock for its countertops only.
+    if (!["/products", "/collections/countertops"].includes(path)) await expect(page.locator("body")).not.toContainText(/\$\d|In stock/);
     expect(await page.evaluate(fits, page.viewportSize()!.width), `${path} fits the screen`).toBe(true);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(violations.map(({ id, nodes }) => ({ path, id, target: nodes[0].target }))).toEqual([]);

@@ -159,7 +159,7 @@ test("two customers on different discounts each see and send their own prices", 
   await owner.getByLabel("Search inquiries").fill(reference);
   await owner.getByRole("button").filter({ hasText: reference }).click();
   const order = owner.getByRole("region", { name: "Quote request" });
-  for (const text of ["White Shaker Pull-Out Spice Base 9\"", "HID-WS-SPB9", "$336.62", "$269.30", "$807.90", "Needs a price", "discount 20%", "El Centro 92243"]) await expect(order).toContainText(text);
+  for (const text of ["White Shaker Pull-Out Spice Base 9\"", "HID-WS-SPB9", "$336.62", "$269.30", "$807.90", "Needs a price", "discount20%", "El Centro 92243"]) await expect(order).toContainText(text);
   await expect(owner.getByText("Please call before delivery.")).toBeVisible();
 
   // Signing out goes back to regular prices.
@@ -294,7 +294,7 @@ test("the owner's spreadsheet upload changes the shop, and a mistake is explaine
   await expect(page.getByRole("main")).toContainText("$12.50");
   await expect(page.getByRole("main")).toContainText("In stock");
   await owner.getByRole("button", { name: /^Go back to:/ }).first().click();
-  await expect(owner.getByText(/^\d+ have no price|have no price/)).toContainText("129 have no price");
+  await expect(owner.getByText(/^\d+ have no price|have no price/)).toContainText("120 have no price");
   await page.reload();
   await expect(page.getByRole("main")).toContainText("Request price");
   await owner.context().close();

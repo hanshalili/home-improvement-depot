@@ -33,7 +33,7 @@ const saved = z.object({
   published: z.boolean(),
   colors: colorList.optional(),
   style: styleText.optional(),
-  rows: z.array(z.object(Object.fromEntries(COLUMNS.filter((name) => name !== "product").map((name) => [name, cell])) as Record<keyof ProductRow, typeof cell>).strict()).max(1000),
+  rows: z.array(z.object(Object.fromEntries(COLUMNS.filter((name) => name !== "product").map((name) => [name, name === "deal" ? cell.default("") : cell])) as Record<keyof ProductRow, typeof cell>).strict()).max(1000),
   listId: z.string().max(60),
 }).strict();
 const created = z.object({ category: z.string().max(60), name: nameText, description: descriptionText.default(""), colors: colorList.default([]), style: styleText.default(""), copySizesFrom: z.string().max(200).default("") }).strict();
@@ -134,7 +134,7 @@ export function createProduct(input: unknown, ownerId: string): EditableProduct 
   const parsed = created.safeParse(input);
   if (!parsed.success) throw new ApiError(422, `Nothing was changed. ${parsed.error.issues[0].message}`);
   const { copySizesFrom, ...details } = parsed.data;
-  const copied = copySizesFrom ? priceListCells().filter((row) => row.product === copySizesFrom && row.option).map((row): ProductRow => ({ ...withoutProduct(row), price: "", stock: "", wait: "", sample: "" })) : [];
+  const copied = copySizesFrom ? priceListCells().filter((row) => row.product === copySizesFrom && row.option).map((row): ProductRow => ({ ...withoutProduct(row), price: "", stock: "", wait: "", sample: "", deal: "" })) : [];
   if (copySizesFrom && !copied.length) throw new ApiError(422, "Nothing was changed. The product you chose to copy has no sizes.");
   const id = transaction((db) => {
     const now = Date.now(), added = insertProduct(db, { ...details, colors: tidyColors(details.colors) }, ownerId, now);

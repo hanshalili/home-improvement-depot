@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 
 test("the store sets stock in the dashboard and customers see it with the day it was checked", async ({ page, browser }, testInfo) => {
   // Each project uses its own product, because both share one shop.
-  const [name, slug] = testInfo.project.name === "mobile" ? ["Karatagin", "countertops-karatagin"] : ["Black Shaker", "cabinets-black-shaker"];
+  const [name, slug] = testInfo.project.name === "mobile" ? ["Sienna Walnut", "cabinets-sienna-walnut"] : ["Black Shaker", "cabinets-black-shaker"];
   const source = readFileSync(process.env.E2E_CREDENTIALS_PATH!, "utf8");
   await page.goto("/admin");
   await page.getByLabel("Email address").fill(/^Email: (.+)$/m.exec(source)![1]);

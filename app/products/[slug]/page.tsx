@@ -15,6 +15,7 @@ import { fillsFrame, PHOTO_SIZES } from '@/lib/photos';
 import styles from '@/components/catalog.module.css';
 import { getStoreSettings } from '@/lib/server/store-settings';
 import { shownFacts, seesExamples } from '@/lib/server/store-examples';
+import { isPlainSize } from '@/lib/shop';
 import { EXAMPLE_LABEL, sellingUnit } from '@/lib/store-settings';
 import { stockCheckedOn } from '@/lib/server/stock';
 import { visitorItems } from '@/lib/server/customer-session';
@@ -44,19 +45,20 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (!product) notFound();
   const { size } = await searchParams;
   const t = await serverT();
-  const { id, slug, name, images } = product;
+  const { id, slug, name, category, images, model } = product;
   // A product without words of its own has its collection's, which say nothing about it.
   const description = product.description === getCategory(product.category)?.description ? '' : product.description;
-  const store = await shownFacts(), unit = sellingUnit(product.category, store);
   // The store's own people see where a price will go on a product that has none yet.
   const examplePrice = await seesExamples();
   const items = (await visitorItems())?.filter((item) => item.productId === id) ?? null;
+  // A price beside a whole size, such as 26" x 110", is for one piece of that size.
+  const store = await shownFacts(), unit = items?.length && items.every(isPlainSize) ? 'piece' : sellingUnit(product.category, store);
   const requested = typeof size === 'string' ? readRequestedId(size) : null;
   const startSize = items?.find((item) => item.option && item.id === (requested?.productId ?? size))?.id;
   const isThis = requested?.productId === id || startSize;
   return <main id="main-content" className="page-main"><div className={`section ${styles.page}`}>
     <nav className="breadcrumbs" aria-label={t('Breadcrumb')}><Link href="/products">{t('All products')}</Link><span>/</span><Link href={`/collections/${product.category}`}>{t(product.categoryName)}</Link><span>/</span><span aria-current="page">{productName(t, name)}</span></nav>
-    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, description, images }} facts={[...(product.colors?.length === 1 ? [{ label: 'Color', value: product.colors[0] }] : []), ...factsOf(product, items?.length === 1 ? items[0].size : null), ...(unit ? [{ label: 'Sold by the', value: store.examples.some((key) => key.endsWith('Unit')) && unit.startsWith('[') ? `${unit} (${EXAMPLE_LABEL})` : unit }] : []), ...(examplePrice ? [{ label: 'Price', value: `$000.00, trade price $000.00 (${EXAMPLE_LABEL})` }] : [])]} items={items} stockChecked={items && stockCheckedOn(id, await currentLocale())} text={items && getStoreSettings().textNumber} series={seriesFor(product)} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photos={images.map((src) => ({ src, size: PHOTO_SIZES[src]?.slice(0, 2), fills: fillsFrame(product.category, src) }))} startSize={startSize} startMeasures={isThis ? requested?.measures : undefined} startColor={isThis && colorOf(product, requested?.color) ? requested?.color : undefined}/>
+    <ProductView key={`${slug} ${size}`} product={{ id, slug, name, category, description, images, model }} facts={[...(product.colors?.length === 1 ? [{ label: 'Color', value: product.colors[0] }] : []), ...factsOf(product, items?.length === 1 ? items[0].size : null), ...(unit ? [{ label: 'Sold by the', value: unit.startsWith('[') && store.examples.some((key) => key.endsWith('Unit')) ? `${unit} (${EXAMPLE_LABEL})` : unit }] : []), ...(examplePrice && !items?.some(({ price }) => price) ? [{ label: 'Price', value: `$000.00, trade price $000.00 (${EXAMPLE_LABEL})` }] : [])]} items={items} stockChecked={items && stockCheckedOn(id, await currentLocale())} text={items && getStoreSettings().textNumber} series={seriesFor(product)} finishes={finishesFor(product)} finishLabel={FINISH_LABELS[product.category]} photos={images.map((src) => ({ src, size: PHOTO_SIZES[src]?.slice(0, 2), fills: fillsFrame(product.category, src) }))} startSize={startSize} startMeasures={isThis ? requested?.measures : undefined} startColor={isThis && colorOf(product, requested?.color) ? requested?.color : undefined}/>
     <CollectionRow title={t('Other collections')} without={product.category}/>
     {/* Last, because it is only known once the page runs, and nothing should move when it arrives. */}
     <RecentlyViewed slug={slug}/>

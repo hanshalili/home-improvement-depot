@@ -51,6 +51,8 @@ test("long filters start short, and rarely used ones start closed", async ({ pag
 
 test("products seen before are offered again, and the steps show how far a quote is", async ({ page }) => {
   await page.goto("/products/cabinets-white-shaker");
+  // The page notes a product a moment after it opens. Leaving sooner would skip it.
+  await page.waitForFunction((id) => localStorage.getItem("hidepot-viewed-v1")?.includes(id), "cabinets-white-shaker");
   await page.goto(FLOOR);
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   const viewed = page.getByRole("region", { name: "Recently viewed" });

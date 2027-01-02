@@ -31,7 +31,7 @@ export function getStockBoard(): StockBoard {
     const count = (stock: Stock | null) => own.filter((row) => row.stock === stock).length;
     const kinds = new Set(own.map(({ stock, wait }) => `${stock} ${wait}`));
     const first = own[0];
-    const parts = [[count("in-stock"), "in stock"], [count("order-only"), "order only"], [count(null), "not sure"]].filter(([amount]) => amount).map(([amount, label]) => `${amount} ${label}`);
+    const parts = [[count("in-stock"), "in stock"], [count("order-only"), "order only"], [count("out-of-stock"), "out of stock"], [count(null), "not sure"]].filter(([amount]) => amount).map(([amount, label]) => `${amount} ${label}`);
     return { id, name, category: categoryName, sizes: own.filter(({ option }) => option).length, status: kinds.size > 1 ? "mixed" : first?.stock ?? "unknown", summary: kinds.size > 1 ? parts.join(", ") : "", wait: kinds.size > 1 ? "" : first?.wait ?? "", checkedAt: checks.get(id) ?? null };
   }) };
 }
@@ -41,7 +41,7 @@ const input = z.object({
   changes: z.array(z.object({
     id: z.string().max(180),
     /** "same" only confirms that what the shop shows is still right. */
-    status: z.enum(["in stock", "order only", "", "same"]),
+    status: z.enum(["in stock", "order only", "out of stock", "", "same"]),
     wait: z.string().trim().max(60).default(""),
     codes: z.string().max(4000).default(""),
   }).strict()).min(1, "Nothing has changed yet.").max(300),
@@ -68,7 +68,7 @@ export function saveStock(body: unknown, ownerId: string, now = Date.now()): str
     for (const row of own) {
       if (asked.length && !asked.some((code) => [row.code, plainCode(row.code)].some((other) => codeKey(other) === codeKey(code)))) continue;
       // Customers never see a sample row's stock, so a real status takes its made-up price away.
-      if (row.sample.toLowerCase() === "yes") Object.assign(row, { sample: "", price: "" });
+      if (row.sample.toLowerCase() === "yes") Object.assign(row, { sample: "", price: "", deal: "" });
       Object.assign(row, { stock: status, wait: status === "order only" ? wait : "" });
       sizes++;
     }

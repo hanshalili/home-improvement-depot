@@ -25,8 +25,8 @@ before(() => {
 });
 after(() => { closeDatabases(); rmSync(directory, { recursive: true, force: true }); });
 
-test("nothing is in stock until the store says so", () => {
-  assert.ok(getStockBoard().lines.every(({ status, checkedAt }) => status === "unknown" && checkedAt === null));
+test("nothing is in stock until the store says so, as its price list does for countertops", () => {
+  assert.ok(getStockBoard().lines.every(({ id, status, checkedAt }) => checkedAt === null && (status === "unknown") !== id.startsWith("countertops-")));
   assert.equal(stockCheckedOn(green), null);
 });
 

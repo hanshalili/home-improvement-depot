@@ -66,9 +66,21 @@ export function SizePicker({ items, chosen, onChoose }: { items: ShopItem[]; cho
     {rows.map(({ name, values }) => <fieldset key={name} className={styles.measure}><legend>{t(LABELS[name])}</legend><div className={styles.chips}>{values.map((value) => {
       const { only, changed } = pressSize(pool, near, names, name, value);
       const checked = (chosen ?? (items.length === 1 ? items[0] : undefined))?.size?.[name] === value;
-      return <label key={value} data-other={Boolean(chosen && !checked && (only || changed.length))}><input type="radio" name={`size-${name}`} checked={checked} onChange={() => press(name, value)}/>{inches(value)}</label>;
+      const out = pool.filter((item) => item.size?.[name] === value).every(({ stock }) => stock === 'out-of-stock');
+      return <label key={value} data-out={out} data-other={Boolean(chosen && !checked && (only || changed.length))}><input type="radio" name={`size-${name}`} checked={checked} onChange={() => press(name, value)}/>{inches(value)}{out && <span className="sr-only"> {t('Out of stock')}</span>}</label>;
     })}</div><p className={styles.sizeNote} role="status">{note.under === name && note.text}</p></fieldset>)}
-    {(matches.length > 1 || (!rows.length && pool.length > 0)) && <div className={styles.tiles}>{matches.map((item) => <label key={item.id}><input type="radio" name="size-item" checked={item.id === chosen?.id} onChange={() => onChoose(item.id)}/><span>{optionName(t, item.option)}</span><span>{item.price ? formatMoney(item.price.priceCents) : t('Request price')}</span></label>)}</div>}
+    {(matches.length > 1 || (!rows.length && pool.length > 0)) && <div className={styles.tiles}>{matches.map((item) => <label key={item.id} data-out={item.stock === 'out-of-stock'}><input type="radio" name="size-item" checked={item.id === chosen?.id} onChange={() => onChoose(item.id)}/><span>{optionName(t, item.option)}</span><span>{item.stock === 'out-of-stock' ? t('Out of stock') : item.price ? formatMoney(item.price.priceCents) : t('Request price')}</span></label>)}</div>}
+  </fieldset>;
+}
+
+/** Sizes without names of their own, such as a countertop's: one button for each whole size, with its price. A size that is out of stock is grayed out, and can still be read. */
+export function SizeButtons({ items, chosen, onChoose }: { items: ShopItem[]; chosen?: ShopItem; onChoose: (id: string) => void }) {
+  const t = useT();
+  return <fieldset className={styles.choice}><legend>{t('Size')}{chosen && <> <span className={styles.chosenSize}>{chosen.option}</span></>}</legend>
+    <div className={styles.sizeButtons}>{items.map((item) => <label key={item.id} data-out={item.stock === 'out-of-stock'}>
+      <input type="radio" name="size-item" checked={item.id === chosen?.id} onChange={() => onChoose(item.id)}/>
+      <span>{item.option}</span> <span>{item.stock === 'out-of-stock' ? t('Out of stock') : item.price ? formatMoney(item.price.priceCents) : t('Request price')}</span>
+    </label>)}</div>
   </fieldset>;
 }
 

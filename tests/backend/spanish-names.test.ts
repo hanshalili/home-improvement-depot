@@ -9,13 +9,14 @@ import { factIn, itemName, optionName, productName, sizeIn } from "../../lib/nam
 import { availability, orderQuestions } from "../../lib/quote";
 import { withRequest } from "../../lib/requested-size";
 import { parseCsv } from "../../lib/server/price-list";
-import { kindOf } from "../../lib/shop";
+import { isPlainSize, kindOf } from "../../lib/shop";
 import type { ShopItem } from "../../lib/shop";
 import type { Catalog } from "../../lib/types";
 
 const t = translator(es);
 const { products } = JSON.parse(readFileSync("data/catalog.json", "utf8")) as Catalog;
-const options = [...new Set(parseCsv(startingPriceList).slice(1).map((row) => row[2]).filter(Boolean))];
+/** The named sizes. A countertop's are only numbers, which read the same in both languages. */
+const options = [...new Set(parseCsv(startingPriceList).slice(1).map((row) => row[2]).filter((option) => option && !isPlainSize({ option })))];
 const item = (productName: string, option = "", more: Partial<ShopItem> = {}) => ({ id: "one", name: option ? `${productName} ${option}` : productName, productName, option, href: "/products/one", size: null, details: [], ...more }) as ShopItem;
 
 test("every product has a Spanish name, and only the cabinet and countertop colors keep their own", () => {
@@ -48,6 +49,7 @@ test("every kind of cabinet has a Spanish name, with the kind first and the size
     assert.equal(itemName(t, item("White Shaker", option)), `${es[kind]} White Shaker${option.slice(kind.length)}`);
   }
   assert.equal(itemName(t, item("White Shaker", 'Wall Cabinet 12" x 30"')), 'Gabinete de pared White Shaker 12" x 30"');
+  assert.equal(itemName(t, item("Elizabeth", '26" x 110"')), 'Elizabeth 26" x 110"');
   // A kind the store made up itself has no Spanish yet, so the name stays as the store wrote it.
   assert.equal(itemName(t, item("White Shaker", 'Glass Hutch 30"')), 'White Shaker Glass Hutch 30"');
 });

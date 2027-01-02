@@ -3,9 +3,10 @@ export const SHOP_GROUPS = ['Base', 'Wall', 'Tall', 'Vanity'] as const;
 export type ShopGroup = (typeof SHOP_GROUPS)[number];
 export const FRONT_KINDS = ['drawer', 'deep-drawer', 'panel', 'door', 'tall-door'] as const;
 export type FrontRow = [kind: (typeof FRONT_KINDS)[number], count: number];
-export const STOCK_LABELS = { 'in-stock': 'In stock', 'order-only': 'Order only' } as const;
+export const STOCK_LABELS = { 'in-stock': 'In stock', 'order-only': 'Order only', 'out-of-stock': 'Out of stock' } as const;
 export type Stock = keyof typeof STOCK_LABELS;
-export interface Price { listCents: number; priceCents: number; saveCents: number; percent: number }
+/** `deal` is set when the store takes the percentage off for everyone, not for one customer. */
+export interface Price { listCents: number; priceCents: number; saveCents: number; percent: number; deal?: true }
 /** Inches. Any product can have the measurements the store knows. */
 export interface ItemSize { width: number | null; length: number | null; height: number | null; depth: number | null; cabinet: { group: ShopGroup; front: FrontRow[] } | null }
 /** A cabinet the website can draw, because the store said how its front looks. */
@@ -50,21 +51,30 @@ export const squareFeetOf = (boxes: number, box: number): number => Math.round(b
 /** For the quote and its emails, which the store reads in English. */
 export const coverNote = (boxes: number, box: number): string => `${boxes} ${boxes === 1 ? 'box covers' : 'boxes cover'} ${squareFeetOf(boxes, box)} sq ft`;
 
-export function priceFor(listCents: number, discountPercent: number): Price {
-  const priceCents = Math.round(listCents * (100 - discountPercent) / 100);
-  return { listCents, priceCents, saveCents: listCents - priceCents, percent: discountPercent };
+/** A deal for everyone and a customer's own discount never add up. The larger one counts. */
+export function priceFor(listCents: number, discountPercent: number, dealPercent = 0): Price {
+  const deal = dealPercent > 0 && dealPercent >= discountPercent, percent = deal ? dealPercent : discountPercent;
+  const priceCents = Math.round(listCents * (100 - percent) / 100);
+  return { listCents, priceCents, saveCents: listCents - priceCents, percent, ...(deal ? { deal } : {}) };
 }
 
 /** "Wall Cabinet 12\" x 30\"" is a "Wall Cabinet", whatever its size. */
 export const kindOf = ({ option }: Pick<ShopItem, 'option'>): string => option.replace(/\s*\d.*$/, '') || option;
+/** A size with no name of its own, such as the 26" x 110" of a countertop. */
+export const isPlainSize = ({ option }: Pick<ShopItem, 'option'>): boolean => /^\d/.test(option);
+/** What the store calls its item numbers. */
+export const codeLabel = (category: string): string => category === 'countertops' ? 'SKU' : 'Code';
 
 export function offerOf(items: SizeChoice[]): Offer {
-  const priced = items.filter((item) => item.price).sort((left, right) => left.price!.priceCents - right.price!.priceCents);
+  // A product starts at the price of a size someone can buy.
+  const sold = items.filter((item) => item.stock !== 'out-of-stock');
+  const stocks = sold.map((item) => item.stock).filter((stock) => stock !== null);
+  const priced = (sold.length ? sold : items).filter((item) => item.price).sort((left, right) => left.price!.priceCents - right.price!.priceCents);
   return {
     id: items.length === 1 ? items[0].id : null,
     price: priced[0]?.price ?? null,
     from: items.length > 1,
-    stocks: [...new Set(items.map((item) => item.stock).filter((stock) => stock !== null))],
+    stocks: !sold.length ? ['out-of-stock'] : stocks.length ? [...new Set([...stocks, ...(sold.length < items.length ? ['out-of-stock' as const] : [])])] : [],
     wait: items.length === 1 ? items[0].wait : '',
   };
 }
@@ -87,5 +97,7 @@ export function sizeOf({ width, length = null, height, depth }: Omit<ItemSize, '
 export function cartTotals(lines: { price: Price | null; quantity: number }[]) {
   const listCents = lines.reduce((sum, { price, quantity }) => sum + (price?.listCents ?? 0) * quantity, 0);
   const totalCents = lines.reduce((sum, { price, quantity }) => sum + (price?.priceCents ?? 0) * quantity, 0);
-  return { listCents, totalCents, saveCents: listCents - totalCents, unpriced: lines.filter(({ price }) => !price).length };
+  // What everyone saves, and what only this customer saves.
+  const dealCents = lines.reduce((sum, { price, quantity }) => sum + (price?.deal ? price.saveCents : 0) * quantity, 0), saveCents = listCents - totalCents;
+  return { listCents, totalCents, saveCents, dealCents, ownCents: saveCents - dealCents, unpriced: lines.filter(({ price }) => !price).length };
 }

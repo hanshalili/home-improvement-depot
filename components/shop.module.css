@@ -8,6 +8,14 @@
 .price strong{font-size:30px;font-weight:400;letter-spacing:-.03em}
 .price s{margin-left:8px;font-size:16px;color:var(--muted)}
 .price .save{font-size:14px;color:var(--green);font-weight:600}
+.deal{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.deal .from{flex-basis:100%}
+.off{color:var(--deal);font-size:30px;font-weight:300;letter-spacing:-.03em}
+.price .dollars{font-weight:500}
+.dollars span{position:relative;top:-.62em;font-size:.48em;font-weight:500;letter-spacing:0}
+.dollars span:first-child{margin-right:1px}.dollars span:last-child{margin-left:2px}
+.was{font-size:14px;color:var(--muted)}
+.price .was s{margin-left:0;font-size:inherit}
 .badge{display:inline-block;margin-bottom:6px;padding:4px 10px;background:var(--green);color:#fff;font-size:11px;font-weight:600;line-height:1.6}
 .add{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 .add>div{margin-top:0;height:56px;align-items:center}
@@ -55,8 +63,17 @@
 .stock{display:flex;align-items:center;gap:8px;margin-block:8px;font-size:14px}
 .stock:before{content:'';flex-shrink:0;width:9px;height:9px;border:1.5px solid var(--muted);border-radius:50%}
 .stock[data-stock=in-stock]:before{background:#2f7a35;border-color:#2f7a35}
+.stock[data-stock=out-of-stock]{color:var(--muted)}
 .stock[data-stock=order-only]:before{background:linear-gradient(90deg,var(--green) 50%,transparent 50%);border-color:var(--green)}
+.deal b,.specs .saved,.lineTotal b{color:var(--deal)}
+.lineTotal b{margin-right:8px;font-size:14px;font-weight:600}
+.lineTotal .cut{display:block}.lineTotal .cut s{display:inline}
+.pickup{margin-block:14px 18px;font-size:14px;line-height:1.6}
+.pickup a{text-decoration:underline;text-underline-offset:4px}
+.receive+.pickup{margin:-10px 0 22px}
 .price .request{font-size:22px}
+.smallPrice .off{font-size:20px;font-weight:400}
+.price.smallPrice .dollars{font-size:20px}
 .smallPrice strong,.smallPrice .request{font-size:18px;font-weight:500;letter-spacing:-.01em}
 .from{font-size:14px;color:var(--muted)}
 .cart>.totals{grid-column:2;grid-row:1/span 2;position:sticky;top:calc(var(--header-height) + 24px)}

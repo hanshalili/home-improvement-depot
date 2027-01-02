@@ -17,14 +17,16 @@ export default function OwnerOrder({ order, open, confirmation, emailConfigured 
         const { count, size, covers, code } = packed(line);
         return <tr key={line.id}>
           <td><strong>{count}</strong></td>
-          <th scope="row">{line.name}<span className={styles.small}>{[code && `Code ${code}`, size && `Size ${size}`, covers && `Covers ${covers}`, storeStock(line), line.sample && "Sample"].filter(Boolean).join(" · ")}</span></th>
+          <th scope="row">{line.name}<span className={styles.small}>{[code && `Code ${code}`, size && `Size ${size}`, covers && `Covers ${covers}`, storeStock(line), line.pickup && "Local pickup only", line.sample && "Sample"].filter(Boolean).join(" · ")}</span></th>
           <td>{line.price ? <>{line.price.saveCents > 0 && <s>{formatMoney(line.price.listCents)}</s>} {formatMoney(line.price.priceCents)}</> : "Needs a price"}</td>
           {priced && <td>{line.price ? formatMoney(line.price.priceCents * line.quantity) : "—"}</td>}
         </tr>;
       })}</tbody>
     </table></div>
     <dl className={styles.orderFacts}>
-      {totals.saveCents > 0 && <div><dt>Regular price</dt><dd>{formatMoney(totals.listCents)}. {order.discountName || "Customer"} discount {order.discountPercent}%, −{formatMoney(totals.saveCents)}.</dd></div>}
+      {totals.saveCents > 0 && <div><dt>List price</dt><dd>{formatMoney(totals.listCents)}</dd></div>}
+      {totals.dealCents > 0 && <div><dt>Deals</dt><dd>−{formatMoney(totals.dealCents)}</dd></div>}
+      {totals.ownCents > 0 && <div><dt>{order.discountName || "Customer"} discount</dt><dd>{order.discountPercent}%, −{formatMoney(totals.ownCents)}</dd></div>}
       <div><dt>Total before tax and delivery</dt><dd>{priced ? formatMoney(totals.totalCents) : "To be quoted"}{totals.unpriced > 0 && priced && `, not counting ${totals.unpriced} without a price`}</dd></div>
       <div><dt>{order.receive === "delivery" ? "Deliver to" : "How they get it"}</dt><dd>{order.receive === "delivery" ? order.address || RECEIVE_OPTIONS.delivery : RECEIVE_OPTIONS.pickup}</dd></div>
       {order.job && <div><dt>Job name or PO number</dt><dd>{order.job}</dd></div>}

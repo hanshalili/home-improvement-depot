@@ -103,6 +103,8 @@ export interface OrderChoice { item: ShopItem; quantity: number | null }
 /** found: ready. color: needs a cabinet color. other: not made in that color. unclear: two readings. missing: no such code. */
 export interface OrderRow { text: string; status: 'found' | 'color' | 'other' | 'unclear' | 'missing'; quantity: number; item: ShopItem | null; choices: OrderChoice[] }
 
+/** A countertop's SKU without its width can mean any of its four sizes. */
+const CLOSEST = 4;
 const sorted = (key: string) => [...key].sort().join('');
 function closeness(typed: string, key: string): number {
   if (typed.length < 2) return 0;
@@ -140,7 +142,7 @@ export function matchOrder(entries: OrderEntry[], items: ShopItem[], finish: str
         if (score > (best.get(item.id)?.score ?? 0)) best.set(item.id, { item, quantity: unclear ? null : quantity, score });
       }
     }
-    return [...best.values()].sort((left, right) => right.score - left.score).slice(0, 3).map(({ item, quantity }) => ({ item, quantity }));
+    return [...best.values()].sort((left, right) => right.score - left.score).slice(0, CLOSEST).map(({ item, quantity }) => ({ item, quantity }));
   }
 
   return entries.map(({ text, guesses }) => {

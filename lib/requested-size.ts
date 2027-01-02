@@ -1,4 +1,4 @@
-import { sizeOf } from './shop';
+import { isPlainSize, sizeOf } from './shop';
 import type { ItemSize, ShopItem } from './shop';
 
 /** Customers once typed the size they needed, and carts saved back then still hold those. A typed size travels inside the cart id, such as "cabinets-white-shaker~w36-h30", and so does a chosen color, such as "~cgold". */
@@ -14,9 +14,9 @@ export const validInches = (value: number): boolean => value > 0 && value <= MAX
 /** Only a product with a single row and no size of its own takes a typed size. */
 export const takesRequestedSize = (item: ShopItem): boolean => !item.option && !item.size;
 
-/** The size to show beside a product in the cart and the quote. A typed size is already part of the name. */
-export function sizeNote(item: Pick<ShopItem, 'id' | 'size' | 'category'>): string {
-  if (Object.keys(readRequestedId(item.id)?.measures ?? {}).length) return '';
+/** The size to show beside a product in the cart and the quote. A typed size is already part of the name, and so is a plain one such as 26" x 110". */
+export function sizeNote(item: Pick<ShopItem, 'id' | 'size' | 'category' | 'option'>): string {
+  if (isPlainSize(item) || Object.keys(readRequestedId(item.id)?.measures ?? {}).length) return '';
   return item.size ? sizeOf(item.size) : '';
 }
 

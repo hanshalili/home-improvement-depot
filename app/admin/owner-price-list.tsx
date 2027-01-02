@@ -12,11 +12,12 @@ const COLUMNS = [
   ["width, length, height, depth", "Inches, for any product. Customers can filter by them."],
   ["details", "Short facts, separated by a semicolon."],
   ["drawing", "For cabinets: what the front looks like, such as drawer:1 door:2."],
-  ["price", "Regular price, such as 189.00. Empty shows \"Request price\"."],
-  ["stock", "in stock, order only, or empty if you are not sure."],
+  ["price", "List price, such as 189.00. Empty shows \"Request price\"."],
+  ["stock", "in stock, order only, out of stock, or empty if you are not sure."],
   ["wait", "For order only: the usual wait, such as 2 to 3 weeks."],
   ["sample", "yes marks a row as made up for testing. Clear it once the row is real."],
   ["show", "no keeps a size hidden from customers until you sell it. Empty shows it."],
+  ["deal", "A percentage off for everyone, such as 15. The list price is shown crossed out. Empty means no deal."],
 ];
 
 const LONGEST = 40;

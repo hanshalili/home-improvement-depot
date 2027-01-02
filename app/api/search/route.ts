@@ -1,6 +1,6 @@
 import { getProducts } from "@/lib/catalog";
 import { fillsFrame } from "@/lib/photos";
-import { searchCodes, sitePages, toSearchIndex } from "@/lib/search";
+import { searchCodes, sitePages, toSearchIndex, withSizeCodes } from "@/lib/search";
 import { spanishEnabled } from "@/lib/server/language";
 import { codesInSpanish, pagesInSpanish, SPANISH } from "@/lib/server/search-es";
 import { getStoreSettings } from "@/lib/server/store-settings";
@@ -13,6 +13,6 @@ export const dynamic = "force-dynamic";
 export function GET(request: Request) {
   const spanish = spanishEnabled() && new URL(request.url).searchParams.get("lang") === "es";
   const products = getProducts(), { items, terms } = toSearchIndex(products, spanish ? SPANISH : undefined);
-  const codes = searchCodes(getShopItems()), pages = sitePages(shopEnabled(), Boolean(shopEnabled() && (getStoreSettings().delivery || getStoreSettings().returns)));
-  return Response.json({ items: items.map((item, at) => fillsFrame(products[at].category, item.image) ? { ...item, fills: true } : item), terms, codes: spanish ? codesInSpanish(codes) : codes, pages: spanish ? pagesInSpanish(pages) : pages }, { headers: { "Cache-Control": "private, max-age=300" } });
+  const shopItems = getShopItems(), codes = searchCodes(shopItems), pages = sitePages(shopEnabled(), Boolean(shopEnabled() && (getStoreSettings().delivery || getStoreSettings().returns)));
+  return Response.json({ items: withSizeCodes(items, shopItems).map((item, at) => fillsFrame(products[at].category, item.image) ? { ...item, fills: true } : item), terms, codes: spanish ? codesInSpanish(codes) : codes, pages: spanish ? pagesInSpanish(pages) : pages }, { headers: { "Cache-Control": "private, max-age=300" } });
 }

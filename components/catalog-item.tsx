@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import type { CatalogRow, View } from '@/lib/browse';
 import { factIn, itemName } from '@/lib/names';
 import { asksForColor } from '@/lib/requested-size';
-import { cabinetOf, offerOf, sizeOf } from '@/lib/shop';
+import { cabinetOf, codeLabel, isPlainSize, offerOf, sizeOf } from '@/lib/shop';
 import { AddToCart } from './add-to-cart';
 import { CabinetDrawing } from './cabinet-drawing';
 import styles from './catalog.module.css';
@@ -38,7 +38,7 @@ export function CatalogItem({ row: { product, choice }, view, priority = false }
   const cabinet = cabinetOf(choice?.size);
   const name = itemName(t, { id: product.id, productName: product.name, option: choice?.option ?? '' });
   const href = `/products/${product.slug}${choice?.option ? `?size=${choice.id}` : ''}`;
-  const facts = choice?.size ? [sizeOf(choice.size), ...choice.details] : product.sizes && product.sizes.length > 1 ? [t('{count} sizes', { count: product.sizes.length }), ...product.facts] : product.facts;
+  const facts = choice?.size ? [...(isPlainSize(choice) ? product.facts : [sizeOf(choice.size)]), ...choice.details] : product.sizes && product.sizes.length > 1 ? [t('{count} sizes', { count: product.sizes.length }), ...product.facts] : product.facts;
   // The line above the name already says the series.
   const told = facts.filter((fact) => !fact.startsWith('Series: '));
   const choose = asksForColor(product) ? t('Choose a color') : t('Choose a size');
@@ -53,12 +53,12 @@ export function CatalogItem({ row: { product, choice }, view, priority = false }
     <div className={styles.about}>
       <p className={styles.kind}>{t(product.style || product.categoryName)}</p>
       <h2><Link href={href}>{whole(name)}</Link></h2>
-      {choice?.code && <p className={styles.code}>{t('Code')} {choice.code}</p>}
+      {choice?.code && <p className={styles.code}>{t(codeLabel(product.category))} {choice.code}</p>}
       {list && told.length > 0 && <ul>{told.map((fact) => <li key={fact}>{whole(factIn(t, fact))}</li>)}</ul>}
       <EditButton id={product.id} name={name} size={choice?.option}/>
     </div>
     <div className={styles.buy}>
-      {offer ? <><PriceTag price={offer.price} from={offer.from} small/><StockSummary stocks={offer.stocks} wait={offer.wait}/>{choice?.sample && <p className={styles.sample}>{t('Sample price')}</p>}{offer.id && !asksForColor(product) ? <AddToCart id={offer.id} name={name} quick={!list}/> : <Link href={href} className="button button-outline" aria-label={chooseName}>{choose}</Link>}</> : <QuoteButton product={product}/>}
+      {offer ? <><PriceTag price={offer.price} from={offer.from} small/><StockSummary stocks={offer.stocks} wait={offer.wait}/>{choice?.sample && <p className={styles.sample}>{t('Sample price')}</p>}{offer.stocks.join() === 'out-of-stock' ? <Link href="/quote?type=general" className="button button-outline" aria-label={t('Ask about {name}', { name })}>{t('Ask about it')}</Link> : offer.id && !asksForColor(product) ? <AddToCart id={offer.id} name={name} quick={!list}/> : <Link href={href} className="button button-outline" aria-label={chooseName}>{choose}</Link>}</> : <QuoteButton product={product}/>}
     </div>
   </article>;
 }

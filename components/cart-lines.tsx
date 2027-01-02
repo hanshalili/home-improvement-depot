@@ -5,7 +5,7 @@ import { useEffect, useId, useRef } from 'react';
 import { itemName, sizeIn } from '@/lib/names';
 import { unpricedNote } from '@/lib/quote';
 import { sizeNote } from '@/lib/requested-size';
-import { cabinetOf, cartTotals, formatMoney } from '@/lib/shop';
+import { cabinetOf, cartTotals, codeLabel, formatMoney } from '@/lib/shop';
 import type { CartLine } from '@/lib/shop';
 import { CabinetDrawing } from './cabinet-drawing';
 import { StockTag } from './price-tag';
@@ -18,10 +18,11 @@ import type { CartCustomer, CartState } from './use-cart';
 import { useGlide } from './use-glide';
 import { whole } from './whole';
 
-export function CartMessages({ cart }: { cart: Pick<CartState, 'lines' | 'loading' | 'failed' | 'removed' | 'reload'> }) {
+export function CartMessages({ cart }: { cart: Pick<CartState, 'lines' | 'loading' | 'failed' | 'removed' | 'outOfStock' | 'reload'> }) {
   const t = useT();
   return <>
     {cart.removed > 0 && <p className="notice" role="status">{cart.removed === 1 ? t('A product is no longer available and was taken out of your cart.') : t('{count} products are no longer available and were taken out of your cart.', { count: cart.removed })}</p>}
+    {cart.outOfStock.map((item) => <p key={item.id} className="notice" role="status">{t('{name} is out of stock, so it was taken out of your cart.', { name: itemName(t, item) })}</p>)}
     {cart.failed && <div className="form-error" role="alert">{t('We could not load your cart.')} <button type="button" className={styles.remove} onClick={cart.reload}>{t('Try again')}</button></div>}
     <p className="sr-only" role="status">{cart.loading && !cart.lines.length && t('Loading your cart…')}</p>
   </>;
@@ -37,10 +38,10 @@ function Line({ line: { item, quantity }, back, onLeave }: { line: CartLine; bac
     <div>
       <h3><Link href={item.href} onClick={onLeave}>{whole(name)}</Link></h3>
       {size && <p className={styles.unit}>{t('Size')}: {whole(size)}</p>}
-      <p className={styles.unit}>{item.code && `${t('Code')} ${item.code}`}{item.code && item.price && ' · '}{item.price && `${formatMoney(item.price.priceCents)} ${t('each')}`}</p>
+      <p className={styles.unit}>{item.code && `${t(codeLabel(item.category))} ${item.code}`}{item.code && item.price && ' · '}{item.price && `${formatMoney(item.price.priceCents)} ${t('each')}`}</p>
       <StockTag stock={item.stock} wait={item.wait}/>
     </div>
-    <p className={styles.lineTotal} data-open={!item.price}>{item.price ? <>{item.price.saveCents > 0 && <s><span className="sr-only">{t('Regular price')} </span>{formatMoney(item.price.listCents * quantity)}</s>}{formatMoney(item.price.priceCents * quantity)}</> : t('Request price')}</p>
+    <p className={styles.lineTotal} data-open={!item.price}>{item.price ? <>{item.price.saveCents > 0 && <span className={styles.cut}>{item.price.deal && <b>-{item.price.percent}%</b>}<s><span className="sr-only">{t('List price')} </span>{formatMoney(item.price.listCents * quantity)}</s></span>}{formatMoney(item.price.priceCents * quantity)}</> : t('Request price')}</p>
     <div className={styles.amount}>
       <QuantityField name={name} value={quantity} onChange={(next) => setCartQuantity(item.id, next)}/>
       <button ref={remove} type="button" className={styles.remove} aria-label={t('Remove {name} from cart', { name })} onClick={() => takeOut(item.id, name)}>{t('Remove')}</button>
@@ -81,8 +82,9 @@ export function CartTotals({ lines, customer, waiting = false }: { lines: CartLi
   return <>
     <dl className={styles.specs}>
       {totals.saveCents > 0 && <>
-        <div><dt>{t('Regular price')}</dt><dd>{formatMoney(totals.listCents)}</dd></div>
-        <div><dt>{customer?.levelName ? t('{level} discount', { level: customer.levelName }) : t('Your discount')} ({customer?.discountPercent}%)</dt><dd>−{formatMoney(totals.saveCents)}</dd></div>
+        <div><dt>{t('List price')}</dt><dd>{formatMoney(totals.listCents)}</dd></div>
+        {totals.dealCents > 0 && <div><dt>{t('Deals')}</dt><dd className={styles.saved}>−{formatMoney(totals.dealCents)}</dd></div>}
+        {totals.ownCents > 0 && <div><dt>{customer?.levelName ? t('{level} discount', { level: customer.levelName }) : t('Your discount')} ({customer?.discountPercent}%)</dt><dd>−{formatMoney(totals.ownCents)}</dd></div>}
       </>}
       <div className={styles.grand}><dt>{t('Subtotal')}</dt><dd>{waiting ? <i className={styles.bar}/> : totals.unpriced === lines.length ? t('To be quoted') : formatMoney(totals.totalCents)}</dd></div>
     </dl>

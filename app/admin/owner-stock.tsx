@@ -5,8 +5,8 @@ import styles from "./workspace.module.css";
 
 const FRESH_DAYS = 14;
 const day = (time: number) => new Date(time).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric" });
-interface Change { status: "in stock" | "order only" | "" | "same"; wait: string; codes: string }
-const shownAs = ({ status }: StockLine) => status === "in-stock" ? "in stock" : status === "order-only" ? "order only" : status === "mixed" ? "mixed" : "";
+interface Change { status: "in stock" | "order only" | "out of stock" | "" | "same"; wait: string; codes: string }
+const shownAs = ({ status }: StockLine) => status === "in-stock" ? "in stock" : status === "order-only" ? "order only" : status === "out-of-stock" ? "out of stock" : status === "mixed" ? "mixed" : "";
 
 /** One short line for each product, so the whole store can be checked in a few minutes. */
 export default function OwnerStock({ board, busy, send }: { board: StockBoard; busy: boolean; send: (body: unknown) => Promise<boolean> }) {
@@ -31,7 +31,7 @@ export default function OwnerStock({ board, busy, send }: { board: StockBoard; b
       const edit = (next: Partial<Change>) => set(line.id, { status: (status === "mixed" ? "" : status), wait: line.wait, codes: "", ...(change?.status === "same" ? {} : change), ...next });
       return <li key={line.id} data-changed={Boolean(change)}>
         <div><strong>{line.name}</strong><span className={styles.small}>{line.sizes ? `${line.sizes} sizes · ` : ""}{line.summary ? `${line.summary} · ` : ""}{line.checkedAt ? `Checked ${day(line.checkedAt)}` : "Never checked"}</span></div>
-        <label>Stock<select aria-label={`Stock of ${line.name}`} value={status} onChange={(event) => { const next = event.target.value as Change["status"] | "mixed"; if (next === "mixed") set(line.id, null); else edit({ status: next, ...(next === "order only" ? {} : { wait: "" }) }); }}>{current === "mixed" && <option value="mixed">Different by size</option>}<option value="">Not sure</option><option value="in stock">In stock</option><option value="order only">Order only</option></select></label>
+        <label>Stock<select aria-label={`Stock of ${line.name}`} value={status} onChange={(event) => { const next = event.target.value as Change["status"] | "mixed"; if (next === "mixed") set(line.id, null); else edit({ status: next, ...(next === "order only" ? {} : { wait: "" }) }); }}>{current === "mixed" && <option value="mixed">Different by size</option>}<option value="">Not sure</option><option value="in stock">In stock</option><option value="order only">Order only</option><option value="out of stock">Out of stock</option></select></label>
         {status === "order only" && <label>Usual wait<input aria-label={`Usual wait for ${line.name}`} value={change && change.status !== "same" ? change.wait : line.wait} maxLength={60} placeholder="2 to 3 weeks" onChange={(event) => edit({ wait: event.target.value })}/></label>}
         {line.sizes > 0 && change && change.status !== "same" && <label>Only these codes<input aria-label={`Only these codes of ${line.name}`} value={change.codes} maxLength={4000} placeholder="All sizes, or B36, W3030" onChange={(event) => edit({ codes: event.target.value })}/></label>}
         {!change && line.status !== "unknown" && <button type="button" className={styles.visibility} aria-label={`${line.name} is still right`} onClick={() => set(line.id, { status: "same", wait: "", codes: "" })}>Still right</button>}

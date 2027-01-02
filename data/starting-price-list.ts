@@ -1,7 +1,8 @@
 // The price list a new website starts with, as spreadsheet text. Blank cells are facts the store has not given yet.
 // Cabinet sizes are the standard sizes of the cabinet lines the store sells. Rows marked "yes" under sample are made up for testing.
+// Countertop sizes, prices and stock come from the store's own price list of January 1, 2027.
 // The store replaces this list under Price list in its dashboard.
-const startingPriceList = `product,code,option,type,width,length,height,depth,details,drawing,price,stock,wait,sample,show
+const startingPriceList = `product,code,option,type,width,length,height,depth,details,drawing,price,stock,wait,sample,show,deal
 cabinets-gray-shaker,B09,"Base Cabinet 9""",Base,9,,34.5,24,,,,,,
 cabinets-gray-shaker,B12,"Base Cabinet 12""",Base,12,,35,24,,,,,,
 cabinets-gray-shaker,B15,"Base Cabinet 15""",Base,15,,35,24,,,,,,
@@ -1950,15 +1951,42 @@ cabinets-slim-shaker-green,PC189624,"Pantry Cabinet 18"" x 96""",Tall,18,,96,24,
 cabinets-slim-shaker-green,VSD4821D,"Vanity Sink Drawer Cabinet 48"" (VSD4821D)",Vanity,48,,35,21,,,,,,
 cabinets-slim-shaker-green,VSD6021D,"Vanity Sink Drawer Cabinet 60"" (VSD6021D)",Vanity,60,,35,21,,,,,,
 cabinets-slim-shaker-green,VSD6021DD,"Vanity Sink Drawer Cabinet 60"" (VSD6021DD)",Vanity,60,,35,21,,,,,,
-countertops-elegant-glacier,,,,,,,,,,,,,
-countertops-karatagin,,,,,,,,,,,,,
-countertops-crystal-gray,,,,,,,,,,,,,
-countertops-elizabeth,,,,,,,,,,,,,
-countertops-half-lamp-years,,,,,,,,,,,,,
-countertops-lange-glacier,,,,,,,,,,,,,
-countertops-margerie-glacier,,,,,,,,,,,,,
-countertops-bright-moon,,,,,,,,,,,,,
-countertops-crystal-silver-white,,,,,,,,,,,,,
+countertops-elegant-glacier,FS-1712-26,"26"" x 110""",,26,110,,,,,489,in stock,,,,15
+countertops-elegant-glacier,FS-1712-36,"36"" x 110""",,36,110,,,,,789,in stock,,,,15
+countertops-elegant-glacier,FS-1712-42,"42"" x 110""",,42,110,,,,,889,in stock,,,,15
+countertops-elegant-glacier,FS-1712-52,"52"" x 110""",,52,110,,,,,1089,in stock,,,,15
+countertops-karatagin,FS-1749-26,"26"" x 110""",,26,110,,,,,489,in stock,,,
+countertops-karatagin,FS-1749-36,"36"" x 110""",,36,110,,,,,789,in stock,,,
+countertops-karatagin,FS-1749-42,"42"" x 110""",,42,110,,,,,889,in stock,,,
+countertops-karatagin,FS-1749-52,"52"" x 110""",,52,110,,,,,1089,out of stock,,,
+countertops-crystal-gray,FS-1112-26,"26"" x 110""",,26,110,,,,,389,in stock,,,,15
+countertops-crystal-gray,FS-1112-36,"36"" x 110""",,36,110,,,,,489,in stock,,,,15
+countertops-crystal-gray,FS-1112-42,"42"" x 110""",,42,110,,,,,689,in stock,,,,15
+countertops-crystal-gray,FS-1112-52,"52"" x 110""",,52,110,,,,,789,in stock,,,,15
+countertops-elizabeth,FS-1401-26,"26"" x 110""",,26,110,,,,,489,in stock,,,
+countertops-elizabeth,FS-1401-36,"36"" x 110""",,36,110,,,,,689,in stock,,,
+countertops-elizabeth,FS-1401-42,"42"" x 110""",,42,110,,,,,789,in stock,,,
+countertops-elizabeth,FS-1401-52,"52"" x 110""",,52,110,,,,,889,out of stock,,,
+countertops-half-lamp-years,FS-1733-26,"26"" x 110""",,26,110,,,,,489,in stock,,,,15
+countertops-half-lamp-years,FS-1733-36,"36"" x 110""",,36,110,,,,,789,out of stock,,,,15
+countertops-half-lamp-years,FS-1733-42,"42"" x 110""",,42,110,,,,,889,out of stock,,,,15
+countertops-half-lamp-years,FS-1733-52,"52"" x 110""",,52,110,,,,,1089,out of stock,,,,15
+countertops-lange-glacier,FS-1763-26,"26"" x 110""",,26,110,,,,,489,in stock,,,,15
+countertops-lange-glacier,FS-1763-36,"36"" x 110""",,36,110,,,,,789,in stock,,,,15
+countertops-lange-glacier,FS-1763-42,"42"" x 110""",,42,110,,,,,889,in stock,,,,15
+countertops-lange-glacier,FS-1763-52,"52"" x 110""",,52,110,,,,,1089,in stock,,,,15
+countertops-margerie-glacier,FS-1764-26,"26"" x 110""",,26,110,,,,,489,in stock,,,,15
+countertops-margerie-glacier,FS-1764-36,"36"" x 110""",,36,110,,,,,789,in stock,,,,15
+countertops-margerie-glacier,FS-1764-42,"42"" x 110""",,42,110,,,,,889,in stock,,,,15
+countertops-margerie-glacier,FS-1764-52,"52"" x 110""",,52,110,,,,,1089,in stock,,,,15
+countertops-bright-moon,FS-1713-26,"26"" x 110""",,26,110,,,,,489,in stock,,,
+countertops-bright-moon,FS-1713-36,"36"" x 110""",,36,110,,,,,789,in stock,,,
+countertops-bright-moon,FS-1713-42,"42"" x 110""",,42,110,,,,,889,out of stock,,,
+countertops-bright-moon,FS-1713-52,"52"" x 110""",,52,110,,,,,1089,out of stock,,,
+countertops-crystal-silver-white,FS-1108-26,"26"" x 110""",,26,110,,,,,389,in stock,,,
+countertops-crystal-silver-white,FS-1108-36,"36"" x 110""",,36,110,,,,,489,in stock,,,
+countertops-crystal-silver-white,FS-1108-42,"42"" x 110""",,42,110,,,,,689,out of stock,,,
+countertops-crystal-silver-white,FS-1108-52,"52"" x 110""",,52,110,,,,,789,out of stock,,,
 flooring-a001-luxury-vinyl-plank,A001+,,,9,60,,,,,,,,
 flooring-a002-luxury-vinyl-plank,A002+,,,9,60,,,,,,,,
 flooring-a004-luxury-vinyl-plank,A004+,,,9,60,,,,,,,,
