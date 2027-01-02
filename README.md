@@ -34,7 +34,7 @@ A website for a home improvement showroom in El Centro, California. Customers br
 - **Live:** the new design, product pages, flooring in three series with a calculator that turns square feet into boxes, a cart sent as a quote request, appointment requests, the store dashboard, editing products right on the shop pages for the store's team, email alerts, and error tracking: when a page or form breaks for a customer, the store gets an email and a list in the dashboard, without any customer details.
 - **Test mode only:** card payments for approved quotes, built with Stripe. No real money is charged.
 - **Built, switched off for now:** customer register and sign in. Until the store can email its customers, the Sign in button says accounts are coming soon.
-- **In preview, not live:** prices, stock, and a discount level for each customer. The preview uses sample prices.
+- **In preview, not live:** prices and stock for products other than countertops, and a discount level for each customer. The preview uses sample prices.
 - **Next:** online ordering through Shopify.
 
 ## Versions
